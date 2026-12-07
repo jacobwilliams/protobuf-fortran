@@ -1,0 +1,57 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: ${{ matrix.env }} / ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          # Every toolchain comes from the pixi environment named in `env`.
+          - { os: ubuntu-latest,  env: default }
+          - { os: macos-latest,   env: default }
+          - { os: windows-latest, env: default }
+          - { os: ubuntu-latest,  env: gfortran-min }
+          - { os: ubuntu-latest,  env: ifx }
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: prefix-dev/setup-pixi@v0.11.3
+        with:
+          pixi-version: v0.80.0
+          environments: ${{ matrix.env }}
+          locked: true
+          cache: true
+
+      - name: Compiler version
+        run: pixi run -e ${{ matrix.env }} ${{ matrix.env == 'ifx' && 'ifx' || 'gfortran' }} --version
+
+      - name: Test (debug)
+        run: pixi run -e ${{ matrix.env }} test
+
+      - name: Test (release)
+        run: pixi run -e ${{ matrix.env }} fpm test --profile release
+
+  golden-data:
+    name: golden test data is up to date
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: prefix-dev/setup-pixi@v0.11.3
+        with:
+          pixi-version: v0.80.0
+          locked: true
+          cache: true
+      - run: pixi run test-data
+      - run: git diff --exit-code -- test/data

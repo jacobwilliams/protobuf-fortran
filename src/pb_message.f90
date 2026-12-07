@@ -1,0 +1,136 @@
+!> Abstract base type for generated messages, and helpers for embedded messages
+!> and unknown fields.
+module pb_message_mod
+    use pb_kinds
+    use pb_buffer
+    use pb_wire
+    implicit none
+    private
+
+    !> Every generated message extends this type.
+    type, abstract, public :: pb_message
+        !> Raw bytes of fields this message did not recognise, kept on round trip.
+        integer(int8), allocatable :: unknown_fields(:)
+    contains
+        procedure(serialize_to_iface), deferred :: serialize_to
+        procedure(parse_from_iface),   deferred :: parse_from
+        procedure(byte_size_iface),    deferred :: byte_size
+        procedure(clear_iface),        deferred :: clear
+        procedure :: serialize => message_serialize
+        procedure :: parse     => message_parse
+    end type pb_message
+
+    abstract interface
+        !> Append the encoding of `self` (without tag or length) to `out`.
+        subroutine serialize_to_iface(self, out)
+            import :: pb_message, pb_output
+            class(pb_message), intent(in) :: self
+            type(pb_output), intent(inout) :: out
+        end subroutine serialize_to_iface
+
+        !> Merge fields read from `in` up to its current limit into `self`.
+        recursive subroutine parse_from_iface(self, in, stat)
+            import :: pb_message, pb_input
+            class(pb_message), intent(inout) :: self
+            type(pb_input), intent(inout) :: in
+            integer, intent(out) :: stat
+        end subroutine parse_from_iface
+
+        !> Encoded size in bytes (without tag or length).
+        integer function byte_size_iface(self)
+            import :: pb_message
+            class(pb_message), intent(in) :: self
+        end function byte_size_iface
+
+        !> Reset every field to its default.
+        subroutine clear_iface(self)
+            import :: pb_message
+            class(pb_message), intent(inout) :: self
+        end subroutine clear_iface
+    end interface
+
+    public :: pb_write_message, pb_message_field_size, pb_read_message
+    public :: pb_keep_unknown
+
+contains
+
+    !> Encode `self` to a new byte array.
+    function message_serialize(self) result(bytes)
+        class(pb_message), intent(in) :: self
+        integer(int8), allocatable :: bytes(:)
+        type(pb_output) :: out
+        call out%reserve(self%byte_size())
+        call self%serialize_to(out)
+        bytes = out%bytes()
+    end function message_serialize
+
+    !> Clear `self` and parse it from `bytes`.
+    subroutine message_parse(self, bytes, stat, errmsg)
+        class(pb_message), intent(inout) :: self
+        integer(int8), intent(in) :: bytes(:)
+        integer, intent(out) :: stat
+        character(len=:), allocatable, intent(out), optional :: errmsg
+        type(pb_input) :: in
+        call self%clear()
+        call in%init(bytes)
+        call self%parse_from(in, stat)
+        if (present(errmsg)) errmsg = pb_error_message(stat)
+    end subroutine message_parse
+
+    !> Write an embedded message field: tag, length, body.
+    subroutine pb_write_message(out, field, msg)
+        type(pb_output), intent(inout) :: out
+        integer(int32), intent(in) :: field
+        class(pb_message), intent(in) :: msg
+        call pb_write_tag(out, field, PB_WT_LEN)
+        call pb_write_length(out, msg%byte_size())
+        call msg%serialize_to(out)
+    end subroutine pb_write_message
+
+    !> Size of an embedded message field, including its tag and length.
+    integer function pb_message_field_size(field, msg) result(n)
+        integer(int32), intent(in) :: field
+        class(pb_message), intent(in) :: msg
+        n = pb_tag_size(field) + pb_bytes_size(msg%byte_size())
+    end function pb_message_field_size
+
+    !> Read a length-delimited embedded message and merge it into `msg`.
+    recursive subroutine pb_read_message(in, msg, stat)
+        type(pb_input), intent(inout) :: in
+        class(pb_message), intent(inout) :: msg
+        integer, intent(out) :: stat
+        integer :: n, old_limit
+        if (in%depth >= in%recursion_limit) then
+            stat = PB_ERR_RECURSION
+            return
+        end if
+        call pb_read_length(in, n, stat)
+        if (stat /= PB_OK) return
+        call in%push_limit(n, old_limit, stat)
+        if (stat /= PB_OK) return
+        in%depth = in%depth + 1
+        call msg%parse_from(in, stat)
+        in%depth = in%depth - 1
+        if (stat == PB_OK .and. .not. in%at_end()) stat = PB_ERR_LENGTH
+        call in%pop_limit(old_limit)
+    end subroutine pb_read_message
+
+    !> Skip the field whose tag started at index `tag_start` and append its
+    !> raw bytes (tag included) to `unknown`.
+    pure subroutine pb_keep_unknown(in, tag_start, field, wire_type, unknown, stat)
+        type(pb_input), intent(inout) :: in
+        integer, intent(in) :: tag_start
+        integer(int32), intent(in) :: field
+        integer, intent(in) :: wire_type
+        integer(int8), allocatable, intent(inout) :: unknown(:)
+        integer, intent(out) :: stat
+        call pb_skip_field(in, field, wire_type, stat)
+        if (stat /= PB_OK) return
+        if (allocated(unknown)) then
+            unknown = [unknown, in%data(tag_start:in%pos - 1)]
+        else
+            unknown = in%data(tag_start:in%pos - 1)
+        end if
+    end subroutine pb_keep_unknown
+
+end module pb_message_mod

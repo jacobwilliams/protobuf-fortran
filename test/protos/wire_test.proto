@@ -1,0 +1,25 @@
+// Fixture for wire-format tests. test/data/*.bin are produced from the
+// matching *.txtpb files by `pixi run test-data` (protoc --encode).
+syntax = "proto3";
+package pbtest;
+
+message Scalars {
+  int32    i32  = 1;
+  int64    i64  = 2;
+  uint32   u32  = 3;
+  uint64   u64  = 4;
+  sint32   s32  = 5;
+  sint64   s64  = 6;
+  fixed32  f32  = 7;
+  fixed64  f64  = 8;
+  sfixed32 sf32 = 9;
+  sfixed64 sf64 = 10;
+  float    flt  = 11;
+  double   dbl  = 12;
+  bool     b    = 13;
+  string   str  = 14;
+  bytes    raw  = 15;
+  repeated int32  packed   = 16;
+  repeated sint64 unpacked = 17 [packed = false];
+  int32    big_field = 536870911;
+}

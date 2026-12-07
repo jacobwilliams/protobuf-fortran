@@ -3,6 +3,12 @@
 A pure modern Fortran (2008/2018) implementation of [Protocol Buffers](https://github.com/protocolbuffers/protobuf):
 a runtime library for the binary wire format, plus a `protoc` plugin that generates Fortran modules from `.proto` files.
 
+## Status (2026-12-06)
+
+- **Phase 0: mostly done.** `pixi.toml` and the lock cover every environment; fpm skeleton, README and the CI workflow are in place. CI has not run yet (no remote). flang is deferred for now: its environment is defined but it is not in the CI matrix.
+- **Phase 1: done locally.** The runtime is in `src/`. 224 checks pass on gfortran 16 and 14, in debug and release builds, including byte-for-byte matches with `protoc --encode`. Still needs a CI run with ifx.
+- **Next:** Phase 2 (the hand-written `Sample` message).
+
 ## Goals
 
 - Encode and decode the protobuf binary wire format in pure Fortran, with no C dependency.
@@ -72,7 +78,7 @@ All tools come from conda-forge through `pixi.toml`. The workspace currently lis
 |---|---|---|
 | `default` | gfortran 16 | Everyday build, test and code generation |
 | `gfortran-min` | oldest supported gfortran | Checks the minimum compiler version (see open questions) |
-| `flang` | `flang` (LLVM) | Second compiler |
+| `flang` | `flang` (LLVM; linux-64 and win-64 only, since conda-forge has no macOS build) | Second compiler (deferred, not in CI yet) |
 | `ifx` | `ifx_linux-64` (linux-64 only) | Intel compiler |
 | `conformance` | gfortran + cmake, ninja, `cxx-compiler`, git | Builds and runs `conformance_test_runner` |
 | `docs` | gfortran + `ford` | API reference |
@@ -133,7 +139,7 @@ gen = { cmd = "protoc --plugin=protoc-gen-fortran=plugin/protoc-gen-fortran --fo
 
 Notes:
 
-- fpm picks the compiler from `FPM_FC`, which each compiler feature sets on activation. Compiler flags go in `FPM_FFLAGS` the same way if a compiler needs extra ones.
+- fpm picks the compiler from `FPM_FC`, which each compiler feature sets on activation. Each feature also sets `FPM_BUILD_DIR=build/<feature>`: fpm keys its build cache on the compiler *name*, so without this, gfortran 14 and 16 would silently reuse each other's objects. Compiler flags go in `FPM_FFLAGS` the same way if a compiler needs extra ones.
 - Check that every compiler resolves on every listed platform (`pixi lock` fails if not). gfortran on `win-64` and flang on `osx-64` may not be available. Restrict per feature with `platforms = [...]` instead of dropping the platform from the workspace.
 - `protoc` from `libprotobuf` and the Python `protobuf` package must agree on the protobuf release, so the plugin parses what `protoc` sends. Pin both together when upgrading.
 - Tasks use `protoc`, `fpm` and the compilers from the environment, so `pixi run test` and `pixi run -e flang test` are the only commands a developer or CI job needs.
@@ -186,8 +192,9 @@ Errors are reported through an `integer :: stat` argument plus an optional `char
 - Toolchain: extend the existing `pixi.toml` into the features and environments described in [Development environment](#development-environment-pixi). Run `pixi lock` and commit `pixi.lock`. Fix or restrict any compiler that does not resolve on a listed platform.
 - `fpm new` (run as `pixi run fpm new --src .` so the environment's fpm is used), and add a README. `.gitignore` already ignores `.pixi/`; add `build/`.
 - Add `build`, `test` and `gen` pixi tasks so nobody calls fpm or protoc outside the environment.
-- Set up CI with GitHub Actions and [`prefix-dev/setup-pixi`](https://github.com/prefix-dev/setup-pixi) (caches on `pixi.lock`). The matrix is over pixi environments rather than hand-installed compilers: `default` (gfortran 16) on Linux, macOS and Windows; `gfortran-min`, `flang` and `ifx` on Linux. Each job runs `pixi run -e <env> test`. Use `--locked` so CI fails if `pixi.lock` is out of date.
-- Choose a test framework: plain `fpm test` with a small assert module, or test-drive.
+- Set up CI with GitHub Actions and [`prefix-dev/setup-pixi`](https://github.com/prefix-dev/setup-pixi) (caches on `pixi.lock`). The matrix is over pixi environments rather than hand-installed compilers: `default` (gfortran 16) on Linux, macOS and Windows; `gfortran-min` and `ifx` on Linux (`flang` to be added later). Each job runs `pixi run -e <env> test`. Use `--locked` so CI fails if `pixi.lock` is out of date.
+- Test framework: plain `fpm test` with a small assert module (`test/pb_assert.f90`), so there are no extra dependencies.
+- Golden test data: `test/data/*.txtpb` are encoded by `protoc` into `*.bin` (`pixi run test-data`, a Python script so it also runs on Windows). The `.bin` files are committed, so tests don't need `protoc` at run time; a CI job checks they are up to date.
 
 **Done when:** `pixi run test` passes locally for every environment available on the developer's platform, and the CI matrix passes on an empty skeleton.
 
