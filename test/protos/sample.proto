@@ -1,0 +1,15 @@
+// Reference message for Phase 2: exercises every feature the generator must
+// support. test/sample_pb.f90 is the hand-written code for this file.
+syntax = "proto3";
+package pbtest;
+
+message Sample {
+  int32 i32 = 1;  sint64 s64 = 2;  fixed32 f32 = 3;  double d = 4;
+  bool b = 5;  string s = 6;  bytes raw = 7;
+  Color color = 8;  Sample child = 9;  repeated int32 nums = 10;
+  repeated string tags = 11;  optional int64 maybe = 12;
+  oneof pick { string a = 13; Sample b_msg = 14; }
+  map<string, int32> counts = 15;
+}
+
+enum Color { COLOR_UNSPECIFIED = 0; RED = 1; }

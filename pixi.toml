@@ -25,6 +25,9 @@ gfortran = ">=16.2.0,<16.3"
 FPM_FC = "gfortran"
 FPM_BUILD_DIR = "build/gfortran"
 
+[feature.gfortran.tasks]
+test-checked = { cmd = "fpm test --flag '-g -O0 -fcheck=all -finit-real=snan -finit-integer=-77777 -ffpe-trap=invalid,zero,overflow -Wall -Wextra -Wno-compare-reals -Werror'", env = { FPM_BUILD_DIR = "build/gfortran-checked" }, description = "Tests with gfortran runtime checks and warnings as errors" }
+
 [feature.gfortran-min.dependencies]
 gfortran = "14.*"
 [feature.gfortran-min.activation.env]

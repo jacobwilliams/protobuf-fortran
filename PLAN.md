@@ -7,7 +7,8 @@ a runtime library for the binary wire format, plus a `protoc` plugin that genera
 
 - **Phase 0: mostly done.** `pixi.toml` and the lock cover every environment; fpm skeleton, README and the CI workflow are in place. CI has not run yet (no remote). flang is deferred for now: its environment is defined but it is not in the CI matrix.
 - **Phase 1: done locally.** The runtime is in `src/`. 224 checks pass on gfortran 16 and 14, in debug and release builds, including byte-for-byte matches with `protoc --encode`. Still needs a CI run with ifx.
-- **Next:** Phase 2 (the hand-written `Sample` message).
+- **Phase 2: done locally.** `test/sample_pb.f90` is the hand-written `Sample` and the frozen style for the generator (conventions are in its header comment). 313 checks pass on gfortran 16 and 14 (debug, release, and `pixi run test-checked` with `-fcheck=all -Werror`). The recursive `child` component works on gfortran without a pointer fallback. Still needs ifx in CI; flang deferred.
+- **Next:** Phase 3 (the Python `protoc-gen-fortran`).
 
 ## Goals
 
@@ -228,8 +229,8 @@ message Sample {
 enum Color { COLOR_UNSPECIFIED = 0; RED = 1; }
 ```
 
-- Settle the style of the generated code: naming, procedure names, how getters and setters look (or plain public components).
-- Round-trip tests: Fortran → bytes → `protoc --decode` → text, and the reverse direction. `protoc` is the one from the pixi environment, so the expected bytes do not depend on whatever is installed on the machine.
+- Settle the style of the generated code: naming, procedure names, how getters and setters look (or plain public components). **Decided:** plain public components; unallocated strings/bytes mean empty; `has_<name>` for optional scalars; `<oneof>_case` with constants equal to field numbers; `pb_string`/`pb_bytes` wrappers for repeated strings/bytes; maps as arrays of entry types with replace-on-duplicate-key parsing.
+- Round-trip tests: Fortran → bytes → `protoc --decode` → text, and the reverse direction. (Done as byte comparisons against `protoc --encode` output, so tests need no `protoc` at run time: Fortran-built messages must match protoc's bytes exactly, and protoc's bytes must survive parse → serialize unchanged. Map golden data has one entry per message, since upstream map order is unspecified.) `protoc` is the one from the pixi environment, so the expected bytes do not depend on whatever is installed on the machine.
 - Confirm that the recursive `child` component compiles on all three compilers (`pixi run test`, `pixi run -e flang test`, `pixi run -e ifx test`). If gfortran has trouble, fall back to a `pointer` or wrapper type.
 
 **Done when:** the round-trip tests pass on all CI compilers and the code style is reviewed and frozen as the generator's target.
@@ -303,7 +304,7 @@ enum Color { COLOR_UNSPECIFIED = 0; RED = 1; }
 
 ## Open questions
 
-- Components: plain public components (simplest) or accessor methods?
+- ~~Components: plain public components (simplest) or accessor methods?~~ Plain public components (decided in Phase 2).
 - Minimum compiler versions? This determines which F2018 features can be used, and the pin in the `gfortran-min` environment (and whether flang and ifx need minimum pins too).
 - License: BSD-3-Clause to match upstream protobuf?
 - Make Python a hard requirement for code generation in v1, or prioritize Phase 6?

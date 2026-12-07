@@ -43,6 +43,10 @@ jobs:
       - name: Test (release)
         run: pixi run -e ${{ matrix.env }} fpm test --profile release
 
+      - name: Test (runtime checks, -Werror)
+        if: matrix.env == 'default'
+        run: pixi run test-checked
+
   golden-data:
     name: golden test data is up to date
     runs-on: ubuntu-latest

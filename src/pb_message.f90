@@ -22,7 +22,7 @@ module pb_message_mod
 
     abstract interface
         !> Append the encoding of `self` (without tag or length) to `out`.
-        subroutine serialize_to_iface(self, out)
+        recursive subroutine serialize_to_iface(self, out)
             import :: pb_message, pb_output
             class(pb_message), intent(in) :: self
             type(pb_output), intent(inout) :: out
@@ -37,13 +37,13 @@ module pb_message_mod
         end subroutine parse_from_iface
 
         !> Encoded size in bytes (without tag or length).
-        integer function byte_size_iface(self)
+        recursive integer function byte_size_iface(self)
             import :: pb_message
             class(pb_message), intent(in) :: self
         end function byte_size_iface
 
         !> Reset every field to its default.
-        subroutine clear_iface(self)
+        recursive subroutine clear_iface(self)
             import :: pb_message
             class(pb_message), intent(inout) :: self
         end subroutine clear_iface
@@ -78,7 +78,7 @@ contains
     end subroutine message_parse
 
     !> Write an embedded message field: tag, length, body.
-    subroutine pb_write_message(out, field, msg)
+    recursive subroutine pb_write_message(out, field, msg)
         type(pb_output), intent(inout) :: out
         integer(int32), intent(in) :: field
         class(pb_message), intent(in) :: msg
@@ -88,7 +88,7 @@ contains
     end subroutine pb_write_message
 
     !> Size of an embedded message field, including its tag and length.
-    integer function pb_message_field_size(field, msg) result(n)
+    recursive integer function pb_message_field_size(field, msg) result(n)
         integer(int32), intent(in) :: field
         class(pb_message), intent(in) :: msg
         n = pb_tag_size(field) + pb_bytes_size(msg%byte_size())

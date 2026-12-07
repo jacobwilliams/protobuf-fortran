@@ -1,0 +1,14 @@
+i32: -42
+s64: -1234567890123
+f32: 4000000000
+d: 3.5
+b: true
+s: "hello"
+raw: "\001\002\377"
+color: RED
+child { i32: 7 s: "child" nums: [1, 2] }
+nums: [1, -1, 300]
+tags: ["x", "", "zeta"]
+maybe: 0
+a: "picked"
+counts { key: "k" value: 5 }
