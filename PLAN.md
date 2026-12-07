@@ -10,6 +10,7 @@ a runtime library for the binary wire format, plus a `protoc` plugin that genera
 - Support proto3 fully, then proto2 (required fields, defaults, closed enums).
 - Measure correctness with the official protobuf conformance suite.
 - Build with `fpm`. Support gfortran, Intel ifx and LLVM flang.
+- One reproducible toolchain: every compiler, `protoc`, Python and build tool comes from the [pixi](https://pixi.sh) environment (conda-forge), locally and in CI. Nothing is installed system-wide.
 
 ## Non-goals (for now)
 
@@ -42,6 +43,8 @@ a runtime library for the binary wire format, plus a `protoc` plugin that genera
 ```
 protobuf-fortran/
 ├── fpm.toml
+├── pixi.toml                 ! toolchain: compilers, protoc, python, tasks
+├── pixi.lock                 ! committed, so CI and every developer resolve the same versions
 ├── src/
 │   ├── pb_kinds.f90          ! kind parameters, error codes
 │   ├── pb_wire.f90           ! varint/zigzag/fixed encode & decode primitives
@@ -58,6 +61,82 @@ protobuf-fortran/
 │   └── conformance_fortran.f90  ! testee program for conformance_test_runner
 └── examples/
 ```
+
+---
+
+## Development environment (pixi)
+
+All tools come from conda-forge through `pixi.toml`. The workspace currently lists `gfortran`, `fpm` and `libprotobuf` (which provides `protoc`). Every environment shares fpm, libprotobuf, Python and the Python `protobuf` package; each adds exactly one Fortran compiler plus whatever else it needs:
+
+| Environment | Adds | Used for |
+|---|---|---|
+| `default` | gfortran 16 | Everyday build, test and code generation |
+| `gfortran-min` | oldest supported gfortran | Checks the minimum compiler version (see open questions) |
+| `flang` | `flang` (LLVM) | Second compiler |
+| `ifx` | `ifx_linux-64` (linux-64 only) | Intel compiler |
+| `conformance` | gfortran + cmake, ninja, `cxx-compiler`, git | Builds and runs `conformance_test_runner` |
+| `docs` | gfortran + `ford` | API reference |
+
+Sketch of `pixi.toml` (gfortran moves out of the base dependencies into its own feature, so the `flang` and `ifx` environments contain only one Fortran compiler):
+
+```toml
+[dependencies]                 # shared by every environment
+fpm = ">=0.14.0,<0.15"
+libprotobuf = ">=7.36.2,<8"    # provides protoc and the C++ library
+python = "3.13.*"
+protobuf = "*"                 # Python runtime for protoc-gen-fortran; same release line as libprotobuf
+
+[feature.gfortran.dependencies]
+gfortran = ">=16.2.0,<16.3"
+[feature.gfortran.activation.env]
+FPM_FC = "gfortran"
+
+[feature.gfortran-min.dependencies]
+gfortran = "14.*"              # oldest supported version, decided in Phase 0
+[feature.gfortran-min.activation.env]
+FPM_FC = "gfortran"
+
+[feature.flang.dependencies]
+flang = "*"
+[feature.flang.activation.env]
+FPM_FC = "flang"
+
+[feature.ifx]
+platforms = ["linux-64"]
+[feature.ifx.dependencies]
+ifx_linux-64 = "*"
+[feature.ifx.activation.env]
+FPM_FC = "ifx"
+
+[feature.conformance.dependencies]
+cmake = "*"
+ninja = "*"
+cxx-compiler = "*"
+git = "*"
+
+[feature.docs.dependencies]
+ford = "*"
+
+[environments]
+default = ["gfortran"]
+gfortran-min = ["gfortran-min"]
+flang = ["flang"]
+ifx = ["ifx"]
+conformance = ["gfortran", "conformance"]
+docs = ["gfortran", "docs"]
+
+[tasks]
+build = "fpm build"
+test = "fpm test"
+gen = { cmd = "protoc --plugin=protoc-gen-fortran=plugin/protoc-gen-fortran --fortran_out=build/gen", description = "Run protoc with the Fortran plugin" }
+```
+
+Notes:
+
+- fpm picks the compiler from `FPM_FC`, which each compiler feature sets on activation. Compiler flags go in `FPM_FFLAGS` the same way if a compiler needs extra ones.
+- Check that every compiler resolves on every listed platform (`pixi lock` fails if not). gfortran on `win-64` and flang on `osx-64` may not be available. Restrict per feature with `platforms = [...]` instead of dropping the platform from the workspace.
+- `protoc` from `libprotobuf` and the Python `protobuf` package must agree on the protobuf release, so the plugin parses what `protoc` sends. Pin both together when upgrading.
+- Tasks use `protoc`, `fpm` and the compilers from the environment, so `pixi run test` and `pixi run -e flang test` are the only commands a developer or CI job needs.
 
 ---
 
@@ -104,12 +183,13 @@ Errors are reported through an `integer :: stat` argument plus an optional `char
 
 ### Phase 0: Toolchain and scaffolding
 
-- Install the compilers and `protoc`: `conda install -c conda-forge gfortran libprotobuf` (provides `protoc`).
-- `fpm new`, add `.gitignore`, `git init`, and a README.
-- Set up CI with a GitHub Actions matrix: gfortran (13, 14), ifx and flang on Linux, plus gfortran on macOS.
+- Toolchain: extend the existing `pixi.toml` into the features and environments described in [Development environment](#development-environment-pixi). Run `pixi lock` and commit `pixi.lock`. Fix or restrict any compiler that does not resolve on a listed platform.
+- `fpm new` (run as `pixi run fpm new --src .` so the environment's fpm is used), and add a README. `.gitignore` already ignores `.pixi/`; add `build/`.
+- Add `build`, `test` and `gen` pixi tasks so nobody calls fpm or protoc outside the environment.
+- Set up CI with GitHub Actions and [`prefix-dev/setup-pixi`](https://github.com/prefix-dev/setup-pixi) (caches on `pixi.lock`). The matrix is over pixi environments rather than hand-installed compilers: `default` (gfortran 16) on Linux, macOS and Windows; `gfortran-min`, `flang` and `ifx` on Linux. Each job runs `pixi run -e <env> test`. Use `--locked` so CI fails if `pixi.lock` is out of date.
 - Choose a test framework: plain `fpm test` with a small assert module, or test-drive.
 
-**Done when:** `fpm build` and `fpm test` pass locally and in CI on an empty skeleton.
+**Done when:** `pixi run test` passes locally for every environment available on the developer's platform, and the CI matrix passes on an empty skeleton.
 
 ### Phase 1: Wire-format runtime
 
@@ -142,14 +222,15 @@ enum Color { COLOR_UNSPECIFIED = 0; RED = 1; }
 ```
 
 - Settle the style of the generated code: naming, procedure names, how getters and setters look (or plain public components).
-- Round-trip tests: Fortran → bytes → `protoc --decode` → text, and the reverse direction.
-- Confirm that the recursive `child` component compiles on all three compilers. If gfortran has trouble, fall back to a `pointer` or wrapper type.
+- Round-trip tests: Fortran → bytes → `protoc --decode` → text, and the reverse direction. `protoc` is the one from the pixi environment, so the expected bytes do not depend on whatever is installed on the machine.
+- Confirm that the recursive `child` component compiles on all three compilers (`pixi run test`, `pixi run -e flang test`, `pixi run -e ifx test`). If gfortran has trouble, fall back to a `pointer` or wrapper type.
 
 **Done when:** the round-trip tests pass on all CI compilers and the code style is reviewed and frozen as the generator's target.
 
 ### Phase 3: Code generator (`protoc-gen-fortran`, Python)
 
-- Read `CodeGeneratorRequest` from stdin using the Python `protobuf` package's `descriptor_pb2` and `plugin_pb2`.
+- Read `CodeGeneratorRequest` from stdin using the Python `protobuf` package's `descriptor_pb2` and `plugin_pb2`. Python and `protobuf` come from the pixi environment, so the plugin needs no `pip install` and matches the `protoc` version.
+- `plugin/protoc-gen-fortran` is a small launcher script; the `gen` task passes it to `protoc` with `--plugin`, so it works without being on `PATH`.
 - Generate one Fortran module per `.proto` file (`<package>_<file>_pb`). Imports become `use` statements.
 - Name mangling:
   - Flatten nested names: `Outer.Inner` → `outer_inner`.
@@ -158,30 +239,34 @@ enum Color { COLOR_UNSPECIFIED = 0; RED = 1; }
   - Escape names that clash with Fortran intrinsics or keywords used in generated code.
 - Order type definitions so that types are defined before use. For mutually recursive messages, use allocatable or pointer components and test against the forward-reference rules.
 - Support plugin parameters: `--fortran_opt=module_prefix=...,real_kind=...`.
-- Snapshot tests: generate code from fixture `.proto` files, compare against checked-in expected output, and compile it.
+- Snapshot tests: generate code from fixture `.proto` files, compare against checked-in expected output, and compile it. Add a `test-gen` pixi task that runs the generator and then `fpm test`.
+- The well-known types are read from the `include/google/protobuf/` directory that `libprotobuf` installs into the environment (`$CONDA_PREFIX/include`), not from a separate checkout.
 
 **Done when:** the generated `Sample` is equivalent to the hand-written one from Phase 2 and passes the same tests, and the plugin handles the well-known types (`google/protobuf/*.proto`).
 
 ### Phase 4: Conformance testing
 
-- Build `conformance_test_runner` from the protobuf repo.
+- Build `conformance_test_runner` in the `conformance` environment: a `build-conformance` task clones the protobuf tag that matches the locked `libprotobuf` version, and builds it with the environment's cmake, ninja and C++ compiler (`-Dprotobuf_BUILD_CONFORMANCE=ON`, abseil from conda-forge if possible). The binary is cached under `build/conformance/`. conda-forge does not ship the runner, so this cannot be a plain dependency.
 - Write a Fortran testee program for `conformance/conformance.proto`. The runner talks to it over stdin/stdout with length-prefixed messages.
 - Generate the code for `test_messages_proto3.proto` and `test_messages_proto2.proto`.
 - Keep a failure list (JSON and text-format tests are expected to fail) and drive the binary-format failures to zero.
 
-**Done when:** 100% of the binary-format conformance tests pass for proto3, and the failure list is checked in and enforced in CI.
+- A `conformance` task runs the runner against the Fortran testee with the failure list: `pixi run -e conformance conformance`.
+
+**Done when:** 100% of the binary-format conformance tests pass for proto3, and the failure list is checked in and enforced in CI (a CI job on the `conformance` environment, caching the runner build).
 
 ### Phase 5: proto2 and polish
 
 - proto2: `required` fields (with an `is_initialized` check), explicit `[default = ...]`, closed enums (unknown values go to the unknown fields), and groups.
-- Performance: avoid reallocating buffers, precompute sizes (`byte_size`) so each message is written in a single pass, and add benchmarks against the C++ implementation.
-- Documentation: user guide, API reference (FORD), and examples.
+- Performance: avoid reallocating buffers, precompute sizes (`byte_size`) so each message is written in a single pass, and add benchmarks against the C++ implementation, linking the C++ side against the environment's `libprotobuf`.
+- Documentation: user guide, API reference (FORD, from the `docs` environment: `pixi run -e docs docs`), and examples.
+- Users of the library need only fpm and a Fortran compiler; pixi is the development toolchain, not a dependency of the published package. Generating code does need `protoc` and Python, so document how to get them (pixi, or any other install).
 - Publish to the fpm registry.
 
 ### Phase 6 (optional): Self-hosted plugin
 
 - Generate Fortran code for `descriptor.proto` and `plugin.proto` with the Python plugin.
-- Rewrite `protoc-gen-fortran` in Fortran on top of that code, so users don't need Python.
+- Rewrite `protoc-gen-fortran` in Fortran on top of that code, so users don't need Python. Python and `protobuf` then move out of the base dependencies into a `py-plugin` feature that is only used to compare the two plugins.
 - Check that the Fortran plugin produces the same output as the Python one on all fixtures.
 
 ---
@@ -196,6 +281,8 @@ enum Color { COLOR_UNSPECIFIED = 0; RED = 1; }
 | `oneof` without unions | Higher memory use | Accept for v1. Deallocate inactive allocatable members when the case changes. |
 | Large or deeply nested inputs | Stack overflow or excessive allocation | Recursion depth limit (default 100, same as upstream) and length checks before allocating. |
 | Scope creep (JSON, reflection, gRPC) | Delays a usable v1 | Listed as non-goals and kept out until Phase 5 is done. |
+| A compiler is missing from conda-forge on some platform (for example gfortran on `win-64`, flang on `osx-64`, ifx outside Linux) | That platform is not tested with that compiler | Restrict the feature's `platforms` and note the gap in the README. Do not install compilers outside pixi in CI. |
+| `protoc` and Python `protobuf` drift apart, or upstream changes after an upgrade | Plugin or conformance results change unexpectedly | Upgrades happen only through `pixi update` in a dedicated PR; `pixi.lock` is committed and CI runs with `--locked`. |
 
 ## Milestones
 
@@ -210,6 +297,6 @@ enum Color { COLOR_UNSPECIFIED = 0; RED = 1; }
 ## Open questions
 
 - Components: plain public components (simplest) or accessor methods?
-- Minimum compiler versions? This determines which F2018 features can be used.
+- Minimum compiler versions? This determines which F2018 features can be used, and the pin in the `gfortran-min` environment (and whether flang and ifx need minimum pins too).
 - License: BSD-3-Clause to match upstream protobuf?
 - Make Python a hard requirement for code generation in v1, or prioritize Phase 6?
