@@ -198,7 +198,7 @@ contains
         call in%init(out%bytes())
         call pb_read_float(in, f, stat);  call check(ieee_is_nan(f), 'float NaN')
         call pb_read_float(in, f, stat);  call check(f == ieee_value(f, ieee_positive_inf), 'float +Inf')
-        call pb_read_float(in, f, stat);  call check(f == 0 .and. sign(1.0_real32, f) < 0, 'float -0')
+        call pb_read_float(in, f, stat);  call check(transfer(f, 0_int32) == ibset(0_int32, 31), 'float -0')
         call pb_read_double(in, d, stat); call check(ieee_is_nan(d), 'double NaN')
         call pb_read_double(in, d, stat); call check(d == ieee_value(d, ieee_negative_inf), 'double -Inf')
         call pb_read_double(in, d, stat); call check(d == huge(d), 'double max')
