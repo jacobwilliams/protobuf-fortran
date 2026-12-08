@@ -9,7 +9,8 @@ a runtime library for the binary wire format, plus a `protoc` plugin that genera
 - **Phase 1: done locally.** The runtime is in `src/`. 224 checks pass on gfortran 16 and 14, in debug and release builds, including byte-for-byte matches with `protoc --encode`. Still needs a CI run with ifx.
 - **Phase 2: done locally.** `test/sample_pb.f90` is the hand-written `Sample` and the frozen style for the generator (conventions are in its header comment). 313 checks pass on gfortran 16 and 14 (debug, release, and `pixi run test-checked` with `-fcheck=all -Werror`). The recursive `child` component works on gfortran without a pointer fallback. Still needs ifx in CI; flang deferred.
 - **Phase 3: done locally (2026-12-07), as a Fortran plugin.** Python was dropped as a dependency: the plugin is written in Fortran and self-hosted (it reads requests with types it generated from `descriptor.proto` and `plugin.proto`; regenerating them reproduces them exactly). It generates `Sample` equivalently to the Phase 2 hand-written version (the 89 Phase 2 checks pass on the generated module) plus a proto2 fixture. 387 checks pass on gfortran 16 and 14, debug, release and checked. Old Phase 6 is folded into this phase.
-- **Next:** Phase 4 (conformance).
+- **Phase 4: done locally (2026-12-07).** All 1414 binary-format conformance tests (proto2 and proto3, required and recommended) pass with an empty failure list. JSON/text-format tests are skipped. Groups and the well-known types were added along the way.
+- **Next:** Phase 5 (polish: performance, docs, fpm registry), or JSON/text format if wanted.
 
 ## Goals
 
@@ -82,7 +83,6 @@ All tools come from conda-forge through `pixi.toml`. The workspace currently lis
 | Environment | Adds | Used for |
 |---|---|---|
 | `default` | gfortran 16 | Everyday build, test and code generation |
-| `gfortran-min` | oldest supported gfortran | Checks the minimum compiler version (see open questions) |
 | `flang` | `flang` (LLVM; linux-64 and win-64 only, since conda-forge has no macOS build) | Second compiler (deferred, not in CI yet) |
 | `ifx` | `ifx_linux-64` (linux-64 only) | Intel compiler |
 | `conformance` | gfortran + cmake, ninja, `cxx-compiler`, git | Builds and runs `conformance_test_runner` |
@@ -257,18 +257,18 @@ Originally planned in Python (with a Fortran rewrite as Phase 6). Changed on 202
 
 ### Phase 4: Conformance testing
 
-- Build `conformance_test_runner` in the `conformance` environment: a `build-conformance` task clones the protobuf tag that matches the locked `libprotobuf` version, and builds it with the environment's cmake, ninja and C++ compiler (`-Dprotobuf_BUILD_CONFORMANCE=ON`, abseil from conda-forge if possible). The binary is cached under `build/conformance/`. conda-forge does not ship the runner, so this cannot be a plain dependency.
-- Write a Fortran testee program for `conformance/conformance.proto`. The runner talks to it over stdin/stdout with length-prefixed messages.
-- Generate the code for `test_messages_proto3.proto` and `test_messages_proto2.proto`.
-- Keep a failure list (JSON and text-format tests are expected to fail) and drive the binary-format failures to zero.
+- `pixi run -e conformance build-conformance` (scripts/build_conformance.py) clones protobuf at the tag matching `protoc --version` and builds `conformance_test_runner` with the environment's CMake/Ninja/C++ compiler and conda-forge abseil and jsoncpp (shared build, because conda-forge's jsoncpp is shared-only). Upgrading `libprotobuf` therefore upgrades the suite too.
+- `pixi run -e conformance conformance` (scripts/run_conformance.py) generates Fortran for `conformance.proto`, `test_messages_proto3.proto` and `test_messages_proto2.proto` from that checkout, builds the testee, and runs the suite with `conformance/failure_list.txt`. Extra arguments go to the runner (`--test`, `--enforce_recommended`).
+- The testee (`conformance/`, a separate fpm package depending on the library by path, because its generated sources only exist after the checkout) speaks the length-prefixed protocol over binary stdin/stdout (`pb_stdio`). It answers JSON and text-format requests with `skipped`.
+- Needed along the way: proto2 groups (runtime `pb_read_group`/`pb_write_group`, generator support), well-known types shipped in the library (`src/google/protobuf/`), reserving Fortran intrinsics used by generated code (`Any` becomes `any_2`), and field names with a leading underscore (`_field_name3` becomes `x_field_name3`).
+- The only conformance failure found: tags encoded as varints longer than 5 bytes must be rejected.
 
-- A `conformance` task runs the runner against the Fortran testee with the failure list: `pixi run -e conformance conformance`.
-
-**Done when:** 100% of the binary-format conformance tests pass for proto3, and the failure list is checked in and enforced in CI (a CI job on the `conformance` environment, caching the runner build).
+**Done:** 1414/1414 binary tests pass (required and recommended), failure list empty; CI runs the suite with `--enforce_recommended`.
 
 ### Phase 5: proto2 and polish
 
-- proto2: `is_initialized` check for `required` fields, string/bytes defaults, and groups. (Presence, numeric defaults and closed enums were done in Phase 3.)
+- proto2: `is_initialized` check for `required` fields, string/bytes defaults. (Presence, numeric defaults, closed enums and groups are done.)
+- Map entries with an unknown closed-enum value should go to the parent's unknown fields as a whole entry, as upstream does (not covered by the binary conformance tests).
 - Performance: avoid reallocating buffers, precompute sizes (`byte_size`) so each message is written in a single pass, and add benchmarks against the C++ implementation, linking the C++ side against the environment's `libprotobuf`.
 - Documentation: user guide, API reference (FORD, from the `docs` environment: `pixi run -e docs docs`), and examples.
 - Users of the library need only fpm and a Fortran compiler; pixi is the development toolchain, not a dependency of the published package. Generating code needs `protoc` (from pixi, conda-forge or any other install).
@@ -308,4 +308,4 @@ Done as part of Phase 3.
 - Minimum compiler versions? This determines which F2018 features can be used, and the pin in the `gfortran-min` environment (and whether flang and ifx need minimum pins too).
 - License: BSD-3-Clause to match upstream protobuf?
 - ~~Make Python a hard requirement for code generation in v1, or prioritize Phase 6?~~ Neither: the plugin is in Fortran (Phase 3).
-- Minimum gfortran: 14 works except for mutually recursive messages (needed by the conformance protos in Phase 4). Raise the minimum to 15 or 16?
+- ~~Minimum gfortran?~~ The gfortran in the pixi environment (16) is the one supported compiler for now; no older-version support.

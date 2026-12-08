@@ -60,3 +60,12 @@ message Names {
 
 message Stat { optional int32 v = 1; }
 message Int32 { optional Stat s = 1; }
+
+message WithGroup {
+  optional group Data = 1 {
+    optional int32 a = 2;
+    optional WithGroup nested = 3;
+  }
+  repeated group Item = 4 { optional string s = 5; }
+  optional int32 after = 6;
+}

@@ -26,6 +26,9 @@ module pb_buffer
         integer :: pos   = 1
         integer :: limit = 0
         integer :: depth = 0   !! current nesting depth
+        !> Set by a generated `parse_from` that stopped at an end-group tag:
+        !> the field number of that tag (0 if parsing stopped at the limit).
+        integer :: end_group = 0
         integer :: recursion_limit = PB_DEFAULT_RECURSION_LIMIT
     contains
         procedure :: init       => input_init
@@ -106,6 +109,7 @@ contains
         self%pos   = 1
         self%limit = size(bytes)
         self%depth = 0
+        self%end_group = 0
     end subroutine input_init
 
     !> Bytes left before the current limit.

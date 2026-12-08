@@ -1,0 +1,4 @@
+Data { a: 1 nested { Data { a: 7 } after: 2 } }
+Item { s: "x" }
+Item { }
+after: 3

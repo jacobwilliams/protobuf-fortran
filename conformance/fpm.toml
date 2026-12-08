@@ -1,0 +1,22 @@
+# Conformance testee: speaks protobuf's conformance protocol on stdin/stdout.
+# Its generated sources (src/generated/) come from `pixi run -e conformance conformance`.
+name = "protobuf-fortran-conformance"
+version = "0.1.0"
+
+[build]
+auto-executables = false
+auto-tests = false
+auto-examples = false
+
+[fortran]
+implicit-typing = false
+implicit-external = false
+source-form = "free"
+
+[dependencies]
+protobuf-fortran = { path = ".." }
+
+[[executable]]
+name = "conformance-fortran"
+source-dir = "src"
+main = "conformance_fortran.f90"

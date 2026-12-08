@@ -2,6 +2,7 @@
 
 - src/google/protobuf/{descriptor,compiler/plugin}_pb.f90: the plugin's own
   input types (self-hosting: the plugin is built from this output).
+- src/google/protobuf/*_pb.f90: the other well-known types.
 - test/generated/*_pb.f90: fixtures from test/protos/*.proto.
 
 Run through `pixi run regen`, which installs the plugin into build/install first.
@@ -22,6 +23,10 @@ include = pathlib.Path(os.environ["CONDA_PREFIX"]) / ("Library/include" if os.na
 JOBS = [
     # (include dir, proto files, output dir)
     (include, ["google/protobuf/descriptor.proto", "google/protobuf/compiler/plugin.proto"], root / "src"),
+    # well-known types, shipped with the library
+    (include, [f"google/protobuf/{name}.proto" for name in (
+        "any", "api", "duration", "empty", "field_mask", "source_context",
+        "struct", "timestamp", "type", "wrappers")], root / "src"),
     (root / "test" / "protos", ["sample.proto", "proto2_test.proto"], root / "test" / "generated"),
 ]
 

@@ -33,7 +33,8 @@ Fortran is case-insensitive and limits names to 63 characters, so the generator 
 
 - Names that differ only in case, or that clash with another generated name, get a suffix: `fooBar` and `foobar` become `foobar` and `foobar_2`.
 - A field named after a type-bound procedure (`clear`, `parse`, `serialize`, ...) or `unknown_fields` gets a suffix: `clear_2`.
-- A message named like something every module uses (`Int32`, `Stat`, `In`, `Type`, ...) gets a suffix: `int32_2`.
+- A message named like something every module uses (`Int32`, `Stat`, `In`, `Type`, or an intrinsic the generated code calls, such as `Any`, `Size`, `Sum`) gets a suffix: `int32_2`, and the well-known type `google.protobuf.Any` is `any_2`.
+- Names that don't start with a letter get an `x` prefix: field `_field_name3` becomes `x_field_name3`.
 - Names longer than 63 characters are shortened and end in a hash of the full name.
 - Names starting with `pb_` or `pbl_` are reserved for the runtime and for locals in generated code.
 
@@ -90,7 +91,12 @@ When parsing, the last oneof member on the wire wins and the others are dealloca
 - An enum field without a default starts at the enum's first value.
 - Enums from proto2 files are closed: a value the enum doesn't define is kept in `unknown_fields` instead of being stored, as upstream does.
 - Repeated scalars are unpacked unless `[packed = true]`. Both forms are accepted when parsing.
+- Groups are message components like any other; they are just encoded between start-group and end-group tags.
 - `required` fields are written like `optional` ones; there is no initialization check yet.
+
+## Well-known types
+
+The library includes the generated well-known types: `google_protobuf_any_pb` (type `any_2`), `..._api_pb`, `..._duration_pb`, `..._empty_pb`, `..._field_mask_pb`, `..._source_context_pb`, `..._struct_pb`, `..._timestamp_pb`, `..._type_pb`, `..._wrappers_pb`, plus `..._descriptor_pb` and `..._compiler_plugin_pb`. Code generated from a `.proto` that imports them uses these modules.
 
 ## Unknown fields
 
@@ -98,12 +104,7 @@ Fields the message doesn't know (including a known field with an unexpected wire
 
 ## Not supported yet
 
-- Groups (proto2): the plugin reports an error.
 - Protobuf editions: the plugin reports an error.
 - String and bytes default values.
 - Extensions: they are parsed and kept as unknown fields.
 - Services: ignored.
-
-## Compiler notes
-
-Mutually recursive messages (`A` contains `B`, `B` contains `A`) crash gfortran 14 with an internal compiler error; gfortran 16 compiles them. Types are emitted in dependency order, so other messages are not affected. A message that contains itself is fine on both.

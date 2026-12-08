@@ -14,6 +14,8 @@ program test_proto2
     call test_closed_enum_unknown()
     call test_presence()
     call test_names()
+    call test_groups()
+    call test_group_errors()
     call assert_summary()
 
 contains
@@ -160,5 +162,42 @@ contains
         allocate(i%s); i%s%v = 1; i%s%has_v = .true.
         call assert_equal(size(i%serialize()), 4, 'names: types named Int32 and Stat')
     end subroutine test_names
+
+    subroutine test_groups()
+        type(with_group) :: m, back
+        integer(int8), allocatable :: want(:)
+        integer :: stat
+        allocate(m%data); m%data%a = 1; m%data%has_a = .true.
+        allocate(m%data%nested)
+        allocate(m%data%nested%data); m%data%nested%data%a = 7; m%data%nested%data%has_a = .true.
+        m%data%nested%after = 2; m%data%nested%has_after = .true.
+        allocate(m%item(2)); m%item(1)%s = 'x'; m%item(1)%has_s = .true.
+        m%after = 3; m%has_after = .true.
+        call read_file_bytes('test/data/group_full.bin', want)
+        call assert_equal(m%serialize(), want, 'groups: Fortran encoding matches protoc')
+        call assert_equal(m%byte_size(), size(want), 'groups: byte_size')
+        call back%parse(want, stat)
+        call assert_equal(stat, PB_OK, 'groups: parse stat')
+        call assert_equal(back%serialize(), want, 'groups: round trip')
+        call assert_equal(back%data%nested%data%a, 7_int32, 'groups: nested group value')
+        call assert_equal(size(back%item), 2, 'groups: repeated group count')
+        call assert_equal(back%after, 3_int32, 'groups: field after groups')
+    end subroutine test_groups
+
+    subroutine expect_error(bytes, name)
+        integer, intent(in) :: bytes(:)
+        character(len=*), intent(in) :: name
+        type(with_group) :: m
+        integer :: stat
+        call m%parse(pb_to_byte(int(bytes, int64)), stat)
+        call check(stat /= PB_OK, 'group error: ' // name)
+    end subroutine expect_error
+
+    subroutine test_group_errors()
+        call expect_error([11, 16, 1, 36], 'mismatched end tag')            ! Data { a: 1 } closed as Item
+        call expect_error([11, 16, 1], 'unterminated group')
+        call expect_error([48, 3, 12], 'stray end group at top level')
+        call expect_error([11, 26, 1, 12, 12], 'end group inside a length-delimited message')
+    end subroutine test_group_errors
 
 end program test_proto2

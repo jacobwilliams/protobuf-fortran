@@ -50,6 +50,7 @@ module pb_message_mod
     end interface
 
     public :: pb_write_message, pb_message_field_size, pb_read_message
+    public :: pb_write_group, pb_group_field_size, pb_read_group
     public :: pb_keep_unknown, pb_add_unknown_varint
 
 contains
@@ -74,6 +75,7 @@ contains
         call self%clear()
         call in%init(bytes)
         call self%parse_from(in, stat)
+        if (stat == PB_OK .and. in%end_group /= 0) stat = PB_ERR_GROUP   ! stray end-group tag
         if (present(errmsg)) errmsg = pb_error_message(stat)
     end subroutine message_parse
 
@@ -111,9 +113,52 @@ contains
         in%depth = in%depth + 1
         call msg%parse_from(in, stat)
         in%depth = in%depth - 1
+        if (stat == PB_OK .and. in%end_group /= 0) stat = PB_ERR_GROUP   ! stray end-group tag
         if (stat == PB_OK .and. .not. in%at_end()) stat = PB_ERR_LENGTH
         call in%pop_limit(old_limit)
     end subroutine pb_read_message
+
+    !> Write a group field (proto2): start-group tag, body, end-group tag.
+    recursive subroutine pb_write_group(out, field, msg)
+        type(pb_output), intent(inout) :: out
+        integer(int32), intent(in) :: field
+        class(pb_message), intent(in) :: msg
+        call pb_write_tag(out, field, PB_WT_SGROUP)
+        call msg%serialize_to(out)
+        call pb_write_tag(out, field, PB_WT_EGROUP)
+    end subroutine pb_write_group
+
+    !> Size of a group field, including both tags.
+    recursive integer function pb_group_field_size(field, msg) result(n)
+        integer(int32), intent(in) :: field
+        class(pb_message), intent(in) :: msg
+        n = 2*pb_tag_size(field) + msg%byte_size()
+    end function pb_group_field_size
+
+    !> Read a group body whose start-group tag (for `field`) was just read,
+    !> up to and including the matching end-group tag, merging it into `msg`.
+    recursive subroutine pb_read_group(in, field, msg, stat)
+        type(pb_input), intent(inout) :: in
+        integer(int32), intent(in) :: field
+        class(pb_message), intent(inout) :: msg
+        integer, intent(out) :: stat
+        if (in%depth >= in%recursion_limit) then
+            stat = PB_ERR_RECURSION
+            return
+        end if
+        in%end_group = 0
+        in%depth = in%depth + 1
+        call msg%parse_from(in, stat)
+        in%depth = in%depth - 1
+        if (stat == PB_OK) then
+            if (in%end_group == 0) then
+                stat = PB_ERR_TRUNCATED        ! input ended before the end-group tag
+            else if (in%end_group /= field) then
+                stat = PB_ERR_GROUP
+            end if
+        end if
+        in%end_group = 0
+    end subroutine pb_read_group
 
     !> Skip the field whose tag started at index `tag_start` and append its
     !> raw bytes (tag included) to `unknown`.

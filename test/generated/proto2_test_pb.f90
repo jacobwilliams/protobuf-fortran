@@ -95,6 +95,17 @@ module pbtest2_proto2_test_pb
         procedure :: clear        => int32_2_clear
     end type int32_2
 
+    !> pbtest2.WithGroup.Item
+    type, extends(pb_message), public :: with_group_item
+        character(len=:), allocatable :: s  !! s = 5
+        logical :: has_s = .false.
+    contains
+        procedure :: serialize_to => with_group_item_serialize_to
+        procedure :: parse_from   => with_group_item_parse_from
+        procedure :: byte_size    => with_group_item_byte_size
+        procedure :: clear        => with_group_item_clear
+    end type with_group_item
+
     !> pbtest2.Defaults
     type, extends(pb_message), public :: defaults
         integer(int32) :: i32 = (-huge(0_int32) - 1)  !! i32 = 1
@@ -179,6 +190,31 @@ module pbtest2_proto2_test_pb
         procedure :: clear        => names_clear
     end type names
 
+    !> pbtest2.WithGroup
+    type, extends(pb_message), public :: with_group
+        type(with_group_data), allocatable :: data  !! data = 1
+        type(with_group_item), allocatable :: item(:)  !! item = 4
+        integer(int32) :: after = 0  !! after = 6
+        logical :: has_after = .false.
+    contains
+        procedure :: serialize_to => with_group_serialize_to
+        procedure :: parse_from   => with_group_parse_from
+        procedure :: byte_size    => with_group_byte_size
+        procedure :: clear        => with_group_clear
+    end type with_group
+
+    !> pbtest2.WithGroup.Data
+    type, extends(pb_message), public :: with_group_data
+        integer(int32) :: a = 0  !! a = 2
+        logical :: has_a = .false.
+        type(with_group), allocatable :: nested  !! nested = 3
+    contains
+        procedure :: serialize_to => with_group_data_serialize_to
+        procedure :: parse_from   => with_group_data_parse_from
+        procedure :: byte_size    => with_group_data_byte_size
+        procedure :: clear        => with_group_data_clear
+    end type with_group_data
+
 contains
 
     recursive subroutine sample_serialize_to(self, out)
@@ -210,6 +246,10 @@ contains
             pbl_start = in%pos
             call pb_read_tag(in, pbl_field, pbl_wt, stat)
             if (stat /= PB_OK) exit
+            if (pbl_wt == PB_WT_EGROUP) then   ! end of the enclosing group
+                in%end_group = pbl_field
+                exit
+            end if
             pbl_known = .true.
             select case (pbl_field)
             case (1)
@@ -421,6 +461,10 @@ contains
             pbl_start = in%pos
             call pb_read_tag(in, pbl_field, pbl_wt, stat)
             if (stat /= PB_OK) exit
+            if (pbl_wt == PB_WT_EGROUP) then   ! end of the enclosing group
+                in%end_group = pbl_field
+                exit
+            end if
             pbl_known = .true.
             select case (pbl_field)
             case (1)
@@ -774,6 +818,10 @@ contains
             pbl_start = in%pos
             call pb_read_tag(in, pbl_field, pbl_wt, stat)
             if (stat /= PB_OK) exit
+            if (pbl_wt == PB_WT_EGROUP) then   ! end of the enclosing group
+                in%end_group = pbl_field
+                exit
+            end if
             pbl_known = .true.
             select case (pbl_field)
             case (1)
@@ -839,6 +887,10 @@ contains
             pbl_start = in%pos
             call pb_read_tag(in, pbl_field, pbl_wt, stat)
             if (stat /= PB_OK) exit
+            if (pbl_wt == PB_WT_EGROUP) then   ! end of the enclosing group
+                in%end_group = pbl_field
+                exit
+            end if
             pbl_known = .true.
             select case (pbl_field)
             case (1)
@@ -956,6 +1008,10 @@ contains
             pbl_start = in%pos
             call pb_read_tag(in, pbl_field, pbl_wt, stat)
             if (stat /= PB_OK) exit
+            if (pbl_wt == PB_WT_EGROUP) then   ! end of the enclosing group
+                in%end_group = pbl_field
+                exit
+            end if
             pbl_known = .true.
             select case (pbl_field)
             case (1)
@@ -1117,6 +1173,10 @@ contains
             pbl_start = in%pos
             call pb_read_tag(in, pbl_field, pbl_wt, stat)
             if (stat /= PB_OK) exit
+            if (pbl_wt == PB_WT_EGROUP) then   ! end of the enclosing group
+                in%end_group = pbl_field
+                exit
+            end if
             pbl_known = .true.
             select case (pbl_field)
             case (1)
@@ -1169,6 +1229,10 @@ contains
             pbl_start = in%pos
             call pb_read_tag(in, pbl_field, pbl_wt, stat)
             if (stat /= PB_OK) exit
+            if (pbl_wt == PB_WT_EGROUP) then   ! end of the enclosing group
+                in%end_group = pbl_field
+                exit
+            end if
             pbl_known = .true.
             select case (pbl_field)
             case (1)
@@ -1221,6 +1285,10 @@ contains
             pbl_start = in%pos
             call pb_read_tag(in, pbl_field, pbl_wt, stat)
             if (stat /= PB_OK) exit
+            if (pbl_wt == PB_WT_EGROUP) then   ! end of the enclosing group
+                in%end_group = pbl_field
+                exit
+            end if
             pbl_known = .true.
             select case (pbl_field)
             case (1)
@@ -1270,6 +1338,10 @@ contains
             pbl_start = in%pos
             call pb_read_tag(in, pbl_field, pbl_wt, stat)
             if (stat /= PB_OK) exit
+            if (pbl_wt == PB_WT_EGROUP) then   ! end of the enclosing group
+                in%end_group = pbl_field
+                exit
+            end if
             pbl_known = .true.
             select case (pbl_field)
             case (1)
@@ -1291,6 +1363,216 @@ contains
         if (allocated(self%s)) deallocate(self%s)
         if (allocated(self%unknown_fields)) deallocate(self%unknown_fields)
     end subroutine int32_2_clear
+
+    recursive subroutine with_group_serialize_to(self, out)
+        class(with_group), intent(in) :: self
+        type(pb_output), intent(inout) :: out
+        integer :: pbl_i
+        if (allocated(self%data)) call pb_write_group(out, 1_int32, self%data)
+        if (allocated(self%item)) then
+            do pbl_i = 1, size(self%item)
+                call pb_write_group(out, 4_int32, self%item(pbl_i))
+            end do
+        end if
+        if (self%has_after) then
+            call pb_write_tag(out, 6_int32, PB_WT_VARINT)
+            call pb_write_int32(out, self%after)
+        end if
+        if (allocated(self%unknown_fields)) call out%put_bytes(self%unknown_fields)
+    end subroutine with_group_serialize_to
+
+    recursive integer function with_group_byte_size(self) result(pbl_n)
+        class(with_group), intent(in) :: self
+        integer :: pbl_i
+        pbl_n = 0
+        if (allocated(self%data)) pbl_n = pbl_n + pb_group_field_size(1_int32, self%data)
+        if (allocated(self%item)) then
+            do pbl_i = 1, size(self%item)
+                pbl_n = pbl_n + pb_group_field_size(4_int32, self%item(pbl_i))
+            end do
+        end if
+        if (self%has_after) pbl_n = pbl_n + 1 + pb_int32_size(self%after)
+        if (allocated(self%unknown_fields)) pbl_n = pbl_n + size(self%unknown_fields)
+    end function with_group_byte_size
+
+    recursive subroutine with_group_parse_from(self, in, stat)
+        class(with_group), intent(inout) :: self
+        type(pb_input), intent(inout) :: in
+        integer, intent(out) :: stat
+        integer(int32) :: pbl_field
+        integer :: pbl_wt, pbl_start
+        logical :: pbl_known
+        integer :: pbl_c2
+        pbl_c2 = 0
+        if (allocated(self%item)) pbl_c2 = size(self%item)
+        stat = PB_OK
+        do while (.not. in%at_end())
+            pbl_start = in%pos
+            call pb_read_tag(in, pbl_field, pbl_wt, stat)
+            if (stat /= PB_OK) exit
+            if (pbl_wt == PB_WT_EGROUP) then   ! end of the enclosing group
+                in%end_group = pbl_field
+                exit
+            end if
+            pbl_known = .true.
+            select case (pbl_field)
+            case (1)
+                pbl_known = pbl_wt == PB_WT_SGROUP
+                if (pbl_known) then
+                    if (.not. allocated(self%data)) allocate(self%data)
+                    call pb_read_group(in, 1_int32, self%data, stat)
+                end if
+            case (4)
+                pbl_known = pbl_wt == PB_WT_SGROUP
+                if (pbl_known) then
+                    call with_group_item_grow(self%item, pbl_c2)
+                    call pb_read_group(in, 4_int32, self%item(pbl_c2), stat)
+                end if
+            case (6)
+                pbl_known = pbl_wt == PB_WT_VARINT
+                if (pbl_known) then
+                    self%has_after = .true.
+                    call pb_read_int32(in, self%after, stat)
+                end if
+            case default
+                pbl_known = .false.
+            end select
+            if (.not. pbl_known) call pb_keep_unknown(in, pbl_start, pbl_field, pbl_wt, self%unknown_fields, stat)
+            if (stat /= PB_OK) exit
+        end do
+        if (.not. allocated(self%item)) allocate(self%item(0))
+        if (size(self%item) /= pbl_c2) self%item = self%item(1:pbl_c2)
+    end subroutine with_group_parse_from
+
+    recursive subroutine with_group_clear(self)
+        class(with_group), intent(inout) :: self
+        if (allocated(self%data)) deallocate(self%data)
+        if (allocated(self%item)) deallocate(self%item)
+        self%after = 0
+        self%has_after = .false.
+        if (allocated(self%unknown_fields)) deallocate(self%unknown_fields)
+    end subroutine with_group_clear
+
+    recursive subroutine with_group_data_serialize_to(self, out)
+        class(with_group_data), intent(in) :: self
+        type(pb_output), intent(inout) :: out
+        if (self%has_a) then
+            call pb_write_tag(out, 2_int32, PB_WT_VARINT)
+            call pb_write_int32(out, self%a)
+        end if
+        if (allocated(self%nested)) call pb_write_message(out, 3_int32, self%nested)
+        if (allocated(self%unknown_fields)) call out%put_bytes(self%unknown_fields)
+    end subroutine with_group_data_serialize_to
+
+    recursive integer function with_group_data_byte_size(self) result(pbl_n)
+        class(with_group_data), intent(in) :: self
+        pbl_n = 0
+        if (self%has_a) pbl_n = pbl_n + 1 + pb_int32_size(self%a)
+        if (allocated(self%nested)) pbl_n = pbl_n + pb_message_field_size(3_int32, self%nested)
+        if (allocated(self%unknown_fields)) pbl_n = pbl_n + size(self%unknown_fields)
+    end function with_group_data_byte_size
+
+    recursive subroutine with_group_data_parse_from(self, in, stat)
+        class(with_group_data), intent(inout) :: self
+        type(pb_input), intent(inout) :: in
+        integer, intent(out) :: stat
+        integer(int32) :: pbl_field
+        integer :: pbl_wt, pbl_start
+        logical :: pbl_known
+        stat = PB_OK
+        do while (.not. in%at_end())
+            pbl_start = in%pos
+            call pb_read_tag(in, pbl_field, pbl_wt, stat)
+            if (stat /= PB_OK) exit
+            if (pbl_wt == PB_WT_EGROUP) then   ! end of the enclosing group
+                in%end_group = pbl_field
+                exit
+            end if
+            pbl_known = .true.
+            select case (pbl_field)
+            case (2)
+                pbl_known = pbl_wt == PB_WT_VARINT
+                if (pbl_known) then
+                    self%has_a = .true.
+                    call pb_read_int32(in, self%a, stat)
+                end if
+            case (3)
+                pbl_known = pbl_wt == PB_WT_LEN
+                if (pbl_known) then
+                    if (.not. allocated(self%nested)) allocate(self%nested)
+                    call pb_read_message(in, self%nested, stat)
+                end if
+            case default
+                pbl_known = .false.
+            end select
+            if (.not. pbl_known) call pb_keep_unknown(in, pbl_start, pbl_field, pbl_wt, self%unknown_fields, stat)
+            if (stat /= PB_OK) exit
+        end do
+    end subroutine with_group_data_parse_from
+
+    recursive subroutine with_group_data_clear(self)
+        class(with_group_data), intent(inout) :: self
+        self%a = 0
+        self%has_a = .false.
+        if (allocated(self%nested)) deallocate(self%nested)
+        if (allocated(self%unknown_fields)) deallocate(self%unknown_fields)
+    end subroutine with_group_data_clear
+
+    recursive subroutine with_group_item_serialize_to(self, out)
+        class(with_group_item), intent(in) :: self
+        type(pb_output), intent(inout) :: out
+        if (self%has_s) then
+            call pb_write_tag(out, 5_int32, PB_WT_LEN)
+            call pb_write_string(out, pb_str(self%s))
+        end if
+        if (allocated(self%unknown_fields)) call out%put_bytes(self%unknown_fields)
+    end subroutine with_group_item_serialize_to
+
+    recursive integer function with_group_item_byte_size(self) result(pbl_n)
+        class(with_group_item), intent(in) :: self
+        pbl_n = 0
+        if (self%has_s) pbl_n = pbl_n + 1 + pb_bytes_size(pb_len(self%s))
+        if (allocated(self%unknown_fields)) pbl_n = pbl_n + size(self%unknown_fields)
+    end function with_group_item_byte_size
+
+    recursive subroutine with_group_item_parse_from(self, in, stat)
+        class(with_group_item), intent(inout) :: self
+        type(pb_input), intent(inout) :: in
+        integer, intent(out) :: stat
+        integer(int32) :: pbl_field
+        integer :: pbl_wt, pbl_start
+        logical :: pbl_known
+        stat = PB_OK
+        do while (.not. in%at_end())
+            pbl_start = in%pos
+            call pb_read_tag(in, pbl_field, pbl_wt, stat)
+            if (stat /= PB_OK) exit
+            if (pbl_wt == PB_WT_EGROUP) then   ! end of the enclosing group
+                in%end_group = pbl_field
+                exit
+            end if
+            pbl_known = .true.
+            select case (pbl_field)
+            case (5)
+                pbl_known = pbl_wt == PB_WT_LEN
+                if (pbl_known) then
+                    self%has_s = .true.
+                    call pb_read_string(in, self%s, stat)
+                end if
+            case default
+                pbl_known = .false.
+            end select
+            if (.not. pbl_known) call pb_keep_unknown(in, pbl_start, pbl_field, pbl_wt, self%unknown_fields, stat)
+            if (stat /= PB_OK) exit
+        end do
+    end subroutine with_group_item_parse_from
+
+    recursive subroutine with_group_item_clear(self)
+        class(with_group_item), intent(inout) :: self
+        if (allocated(self%s)) deallocate(self%s)
+        self%has_s = .false.
+        if (allocated(self%unknown_fields)) deallocate(self%unknown_fields)
+    end subroutine with_group_item_clear
 
     !> Make room for one more element of a repeated defaults_imap_entry field; n is the count in use.
     subroutine defaults_imap_entry_grow(a, n)
@@ -1319,5 +1601,19 @@ contains
         end if
         n = n + 1
     end subroutine defaults_bmap_entry_grow
+
+    !> Make room for one more element of a repeated with_group_item field; n is the count in use.
+    subroutine with_group_item_grow(a, n)
+        type(with_group_item), allocatable, intent(inout) :: a(:)
+        integer, intent(inout) :: n
+        type(with_group_item), allocatable :: pbl_tmp(:)
+        if (.not. allocated(a)) allocate(a(0))
+        if (n >= size(a)) then
+            allocate(pbl_tmp(max(8, 2*size(a))))
+            pbl_tmp(1:n) = a(1:n)
+            call move_alloc(pbl_tmp, a)
+        end if
+        n = n + 1
+    end subroutine with_group_item_grow
 
 end module pbtest2_proto2_test_pb

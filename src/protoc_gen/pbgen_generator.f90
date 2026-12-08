@@ -241,10 +241,14 @@ contains
     subroutine reserve_common(ns)
         type(name_set), intent(inout) :: ns
         integer :: k
+        ! runtime module and kinds, intrinsic type names, dummy argument names of
+        ! the type-bound procedures, and intrinsics that generated code calls
         character(len=16), parameter :: words(*) = [character(len=16) :: &
             'pb_runtime', 'int8', 'int32', 'int64', 'real32', 'real64', &
             'integer', 'real', 'logical', 'character', 'complex', 'doubleprecision', &
-            'double', 'type', 'class', 'procedure', 'none', 'self', 'out', 'in', 'stat']
+            'double', 'type', 'class', 'procedure', 'none', 'self', 'out', 'in', 'stat', &
+            'allocated', 'size', 'transfer', 'sum', 'int', 'any', 'ior', 'ishft', 'ibset', &
+            'huge', 'max', 'move_alloc']
         do k = 1, size(words)
             call ns%reserve(trim(words(k)))
         end do
@@ -352,13 +356,25 @@ contains
                 ! Enum values are siblings of the enum, as in C++: prefix nested ones
                 ! with the enclosing message's name.
                 if (len(parent) == 0) then
-                    en%consts(j)%s = files(i)%ns%claim(upper(identifier_keep_case(en%names(j)%s)))
+                    en%consts(j)%s = files(i)%ns%claim(upper(letter_first(en%names(j)%s)))
                 else
                     en%consts(j)%s = files(i)%ns%claim(upper(parent // '_' // identifier_keep_case(en%names(j)%s)))
                 end if
             end do
         end associate
     end subroutine collect_enum
+
+    !> Valid Fortran name keeping case: `_field_name3` -> `x_field_name3`.
+    function letter_first(s) result(r)
+        character(len=*), intent(in) :: s
+        character(len=:), allocatable :: r
+        r = identifier_keep_case(s)
+        if (len(r) == 0) then
+            r = 'x'
+        else if (.not. ((r(1:1) >= 'a' .and. r(1:1) <= 'z') .or. (r(1:1) >= 'A' .and. r(1:1) <= 'Z'))) then
+            r = 'x' // r
+        end if
+    end function letter_first
 
     function identifier_keep_case(s) result(r)
         character(len=*), intent(in) :: s
@@ -421,7 +437,7 @@ contains
             end do
             do j = 1, size(infos(k)%fields)
                 associate (f => infos(k)%fields(j))
-                    if (f%presence == P_REPEATED .and. f%type == T_MESSAGE) call need_grow(i, f%tname)
+                    if (f%presence == P_REPEATED .and. is_msg(f%type)) call need_grow(i, f%tname)
                     if (f%presence == P_MAP) then
                         call need_grow(i, f%tname)
                         f%put_proc = files(i)%ns%claim(msgs(infos(k)%m)%fname // '_' // f%comp // '_put')
@@ -627,14 +643,10 @@ contains
                     f%proto_name = pb_str(fd%name)
                     f%num = fd%number
                     f%type = fd%type
-                    if (f%type == T_GROUP) then
-                        err = 'field ' // msgs(m)%fqn(2:) // '.' // f%proto_name // ': groups are not supported yet'
-                        return
-                    end if
-                    f%comp = cs%claim(lower(identifier_keep_case(f%proto_name)))
+                    f%comp = cs%claim(lower(letter_first(f%proto_name)))
                     real_oneof = fd%has_oneof_index .and. .not. fd%proto3_optional
 
-                    if (f%type == T_MESSAGE) then
+                    if (is_msg(f%type)) then
                         f%msg = find_msg(pb_str(fd%type_name))
                         if (f%msg == 0) then
                             err = 'unknown message type ' // pb_str(fd%type_name)
@@ -660,7 +672,7 @@ contains
                     else if (real_oneof) then
                         f%presence = P_ONEOF
                         f%oneof = fd%oneof_index + 1
-                    else if (f%type == T_MESSAGE) then
+                    else if (is_msg(f%type)) then
                         f%presence = P_MESSAGE
                     else if (p3 .and. .not. fd%proto3_optional) then
                         f%presence = P_IMPLICIT
@@ -687,7 +699,7 @@ contains
                     info%fields(j)%has_comp = cs%claim('has_' // info%fields(j)%comp)
             end do
             do k = 1, no
-                info%oneofs(k)%name = lower(identifier_keep_case(pb_str(d%oneof_decl(k)%name)))
+                info%oneofs(k)%name = lower(letter_first(pb_str(d%oneof_decl(k)%name)))
                 info%oneofs(k)%real = any(info%fields%oneof == k)
                 if (info%oneofs(k)%real) then
                     info%oneofs(k)%case_comp = cs%claim(info%oneofs(k)%name // '_case')
@@ -711,6 +723,47 @@ contains
         info%p_clear = files(i)%ns%claim(msgs(m)%fname // '_clear')
     end subroutine layout
 
+    logical function is_msg(t)
+        integer, intent(in) :: t
+        is_msg = t == T_MESSAGE .or. t == T_GROUP
+    end function is_msg
+
+    !> Statement writing message or group field `f` with value `x`.
+    function msg_write(f, x) result(s)
+        type(field_t), intent(in) :: f
+        character(len=*), intent(in) :: x
+        character(len=:), allocatable :: s
+        if (f%type == T_GROUP) then
+            s = 'call pb_write_group(out, ' // itoa(f%num) // '_int32, ' // x // ')'
+        else
+            s = 'call pb_write_message(out, ' // itoa(f%num) // '_int32, ' // x // ')'
+        end if
+    end function msg_write
+
+    !> Size of message or group field `f` with value `x`, tags included.
+    function msg_size(f, x) result(s)
+        type(field_t), intent(in) :: f
+        character(len=*), intent(in) :: x
+        character(len=:), allocatable :: s
+        if (f%type == T_GROUP) then
+            s = 'pb_group_field_size(' // itoa(f%num) // '_int32, ' // x // ')'
+        else
+            s = 'pb_message_field_size(' // itoa(f%num) // '_int32, ' // x // ')'
+        end if
+    end function msg_size
+
+    !> Statement reading message or group field `f` into `x` (tag already read).
+    function msg_read(f, x) result(s)
+        type(field_t), intent(in) :: f
+        character(len=*), intent(in) :: x
+        character(len=:), allocatable :: s
+        if (f%type == T_GROUP) then
+            s = 'call pb_read_group(in, ' // itoa(f%num) // '_int32, ' // x // ', stat)'
+        else
+            s = 'call pb_read_message(in, ' // x // ', stat)'
+        end if
+    end function msg_read
+
     logical function packable(t)
         integer, intent(in) :: t
         packable = t /= T_STRING .and. t /= T_BYTES .and. t /= T_MESSAGE .and. t /= T_GROUP
@@ -731,7 +784,7 @@ contains
         case (T_BOOL);    s = 'logical'
         case (T_STRING);  s = 'character(len=:)'
         case (T_BYTES);   s = 'integer(int8)'
-        case (T_MESSAGE); s = 'type(' // f%tname // ')'
+        case (T_MESSAGE, T_GROUP); s = 'type(' // f%tname // ')'
         case default;     s = 'integer(int64)'   ! int64, uint64, uint32, fixed32/64, sint64, sfixed64
         end select
     end function decl_of
@@ -742,6 +795,7 @@ contains
         case (T_DOUBLE, T_FIXED64, T_SFIXED64); wire_type = PB_WT_I64
         case (T_FLOAT, T_FIXED32, T_SFIXED32);  wire_type = PB_WT_I32
         case (T_STRING, T_BYTES, T_MESSAGE);    wire_type = PB_WT_LEN
+        case (T_GROUP);                         wire_type = PB_WT_SGROUP
         case default;                           wire_type = PB_WT_VARINT
         end select
     end function wire_type
@@ -753,6 +807,7 @@ contains
         case (PB_WT_I64); s = 'PB_WT_I64'
         case (PB_WT_I32); s = 'PB_WT_I32'
         case (PB_WT_LEN); s = 'PB_WT_LEN'
+        case (PB_WT_SGROUP); s = 'PB_WT_SGROUP'
         case default;     s = 'PB_WT_VARINT'
         end select
     end function wt_name
@@ -977,7 +1032,7 @@ contains
             s = '0'
             if (enums(f%enum)%closed .and. size(enums(f%enum)%numbers) > 0) &
                 s = int32_lit(enums(f%enum)%numbers(1))
-        case (T_STRING, T_BYTES, T_MESSAGE)
+        case (T_STRING, T_BYTES, T_MESSAGE, T_GROUP)
             s = ''
         case default
             s = '0'
@@ -1106,7 +1161,7 @@ contains
             case (T_BYTES);  s = 'type(pb_bytes), allocatable :: ' // f%comp // '(:)'
             case default;    s = decl_of(f) // ', allocatable :: ' // f%comp // '(:)'
             end select
-        else if (f%type == T_MESSAGE .or. f%type == T_STRING) then
+        else if (is_msg(f%type) .or. f%type == T_STRING) then
             s = decl_of(f) // ', allocatable :: ' // f%comp
         else if (f%type == T_BYTES) then
             s = decl_of(f) // ', allocatable :: ' // f%comp // '(:)'
@@ -1170,19 +1225,23 @@ contains
                     call b%add(ind // '    ' // write_stmt(f%type, x))
                     call b%add(ind // 'end if')
                 case (P_MESSAGE)
-                    call b%add(ind // 'if (allocated(' // x // ')) call pb_write_message(out, ' // &
-                        itoa(f%num) // '_int32, ' // x // ')')
+                    call b%add(ind // 'if (allocated(' // x // ')) ' // msg_write(f, x))
                 case (P_ALWAYS, P_ONEOF)
                     if (f%presence == P_ONEOF) then
                         call b%add(ind // 'if (self%' // info%oneofs(f%oneof)%case_comp // ' == ' // itoa(f%num) // ') then')
                         ind = ind // '    '
                     end if
-                    if (f%type == T_MESSAGE) then
+                    if (is_msg(f%type)) then
                         call b%add(ind // 'if (allocated(' // x // ')) then')
-                        call b%add(ind // '    call pb_write_message(out, ' // itoa(f%num) // '_int32, ' // x // ')')
+                        call b%add(ind // '    ' // msg_write(f, x))
                         call b%add(ind // 'else')
-                        call b%add(ind // '    ' // tag_stmt_len(f))
-                        call b%add(ind // '    call pb_write_length(out, 0)')
+                        if (f%type == T_GROUP) then
+                            call b%add(ind // '    ' // tag_stmt(f))
+                            call b%add(ind // '    call pb_write_tag(out, ' // itoa(f%num) // '_int32, PB_WT_EGROUP)')
+                        else
+                            call b%add(ind // '    ' // tag_stmt_len(f))
+                            call b%add(ind // '    call pb_write_length(out, 0)')
+                        end if
                         call b%add(ind // 'end if')
                     else
                         call b%add(ind // tag_stmt(f))
@@ -1203,9 +1262,8 @@ contains
                     else
                         call b%add(ind // '    do pbl_i = 1, size(' // x // ')')
                         select case (f%type)
-                        case (T_MESSAGE)
-                            call b%add(ind // '        call pb_write_message(out, ' // itoa(f%num) // '_int32, ' // &
-                                x // '(pbl_i))')
+                        case (T_MESSAGE, T_GROUP)
+                            call b%add(ind // '        ' // msg_write(f, x // '(pbl_i)'))
                         case (T_STRING)
                             call b%add(ind // '        ' // tag_stmt(f))
                             call b%add(ind // '        ' // write_stmt(f%type, x // '(pbl_i)%s'))
@@ -1265,18 +1323,21 @@ contains
                     call b%add(ind // 'if (self%' // f%has_comp // ') pbl_n = pbl_n + ' // ts // ' + ' // &
                         size_expr(f%type, x))
                 case (P_MESSAGE)
-                    call b%add(ind // 'if (allocated(' // x // ')) pbl_n = pbl_n + pb_message_field_size(' // &
-                        itoa(f%num) // '_int32, ' // x // ')')
+                    call b%add(ind // 'if (allocated(' // x // ')) pbl_n = pbl_n + ' // msg_size(f, x))
                 case (P_ALWAYS, P_ONEOF)
                     if (f%presence == P_ONEOF) then
                         call b%add(ind // 'if (self%' // info%oneofs(f%oneof)%case_comp // ' == ' // itoa(f%num) // ') then')
                         ind = ind // '    '
                     end if
-                    if (f%type == T_MESSAGE) then
+                    if (is_msg(f%type)) then
                         call b%add(ind // 'if (allocated(' // x // ')) then')
-                        call b%add(ind // '    pbl_n = pbl_n + pb_message_field_size(' // itoa(f%num) // '_int32, ' // x // ')')
+                        call b%add(ind // '    pbl_n = pbl_n + ' // msg_size(f, x))
                         call b%add(ind // 'else')
-                        call b%add(ind // '    pbl_n = pbl_n + ' // ts // ' + 1')
+                        if (f%type == T_GROUP) then
+                            call b%add(ind // '    pbl_n = pbl_n + 2 * ' // ts)
+                        else
+                            call b%add(ind // '    pbl_n = pbl_n + ' // ts // ' + 1')
+                        end if
                         call b%add(ind // 'end if')
                     else
                         call b%add(ind // 'pbl_n = pbl_n + ' // ts // ' + ' // size_expr(f%type, x))
@@ -1287,13 +1348,12 @@ contains
                     if (f%packed) then
                         call b%add(ind // '    if (size(' // x // ') > 0) pbl_n = pbl_n + ' // ts // &
                             ' + pb_bytes_size(' // packed_len(f%type, x) // ')')
-                    else if (f%type == T_MESSAGE .or. f%type == T_STRING .or. f%type == T_BYTES) then
+                    else if (is_msg(f%type) .or. f%type == T_STRING .or. f%type == T_BYTES) then
                         uses_i = .true.
                         call b%add(ind // '    do pbl_i = 1, size(' // x // ')')
                         select case (f%type)
-                        case (T_MESSAGE)
-                            call b%add(ind // '        pbl_n = pbl_n + pb_message_field_size(' // itoa(f%num) // &
-                                '_int32, ' // x // '(pbl_i))')
+                        case (T_MESSAGE, T_GROUP)
+                            call b%add(ind // '        pbl_n = pbl_n + ' // msg_size(f, x // '(pbl_i)'))
                         case (T_STRING)
                             call b%add(ind // '        pbl_n = pbl_n + ' // ts // ' + ' // size_expr(f%type, x // '(pbl_i)%s'))
                         case (T_BYTES)
@@ -1342,11 +1402,11 @@ contains
                 ind = '                '
                 select case (f%presence)
                 case (P_REPEATED)
-                    if (f%type == T_MESSAGE) then
-                        call b%add(ind // 'pbl_known = pbl_wt == PB_WT_LEN')
+                    if (is_msg(f%type)) then
+                        call b%add(ind // 'pbl_known = pbl_wt == ' // wt)
                         call b%add(ind // 'if (pbl_known) then')
                         call b%add(ind // '    call ' // grow_of(f%tname) // '(' // x // ', ' // cnt // ')')
-                        call b%add(ind // '    call pb_read_message(in, ' // x // '(' // cnt // '), stat)')
+                        call b%add(ind // '    ' // msg_read(f, x // '(' // cnt // ')'))
                         call b%add(ind // 'end if')
                     else if (f%type == T_STRING .or. f%type == T_BYTES) then
                         tmp = temp_of(f%type)
@@ -1386,7 +1446,7 @@ contains
                 case default
                     call b%add(ind // 'pbl_known = pbl_wt == ' // wt)
                     call b%add(ind // 'if (pbl_known) then')
-                    if (f%type == T_MESSAGE) then
+                    if (is_msg(f%type)) then
                         if (f%presence == P_ONEOF) then
                             call b%add(ind // '    if (self%' // info%oneofs(f%oneof)%case_comp // ' /= ' // itoa(f%num) // &
                                 ') then')
@@ -1395,7 +1455,7 @@ contains
                             call b%add(ind // '    end if')
                         end if
                         call b%add(ind // '    if (.not. allocated(' // x // ')) allocate(' // x // ')')
-                        call b%add(ind // '    call pb_read_message(in, ' // x // ', stat)')
+                        call b%add(ind // '    ' // msg_read(f, x))
                     else if (f%type == T_ENUM .and. f%closed_enum) then
                         tmp = temp_of(f%type)
                         call read_stmts(b, ind // '    ', f, tmp)
@@ -1454,6 +1514,10 @@ contains
         call t%add('            pbl_start = in%pos')
         call t%add('            call pb_read_tag(in, pbl_field, pbl_wt, stat)')
         call t%add('            if (stat /= PB_OK) exit')
+        call t%add('            if (pbl_wt == PB_WT_EGROUP) then   ! end of the enclosing group')
+        call t%add('                in%end_group = pbl_field')
+        call t%add('                exit')
+        call t%add('            end if')
         call t%add('            pbl_known = .true.')
         call t%add('            select case (pbl_field)')
         call t%add_text(b)
@@ -1467,7 +1531,7 @@ contains
         do j = 1, size(info%fields)
             associate (f => info%fields(j))
                 x = 'self%' // f%comp
-                if (f%presence == P_MAP .or. (f%presence == P_REPEATED .and. f%type == T_MESSAGE)) then
+                if (f%presence == P_MAP .or. (f%presence == P_REPEATED .and. is_msg(f%type))) then
                     call t%add('        if (.not. allocated(' // x // ')) allocate(' // x // '(0))')
                     call t%add('        if (size(' // x // ') /= pbl_c' // itoa(j) // ') ' // x // ' = ' // x // &
                         '(1:pbl_c' // itoa(j) // ')')
@@ -1533,7 +1597,7 @@ contains
     subroutine clear_field(t, f)
         type(text_t), intent(inout) :: t
         type(field_t), intent(in) :: f
-        if (f%presence == P_REPEATED .or. f%presence == P_MAP .or. f%type == T_MESSAGE .or. &
+        if (f%presence == P_REPEATED .or. f%presence == P_MAP .or. is_msg(f%type) .or. &
             f%type == T_STRING .or. f%type == T_BYTES) then
             call t%add('        if (allocated(self%' // f%comp // ')) deallocate(self%' // f%comp // ')')
         else

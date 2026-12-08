@@ -791,6 +791,10 @@ contains
             pbl_start = in%pos
             call pb_read_tag(in, pbl_field, pbl_wt, stat)
             if (stat /= PB_OK) exit
+            if (pbl_wt == PB_WT_EGROUP) then   ! end of the enclosing group
+                in%end_group = pbl_field
+                exit
+            end if
             pbl_known = .true.
             select case (pbl_field)
             case (1)
@@ -972,6 +976,10 @@ contains
             pbl_start = in%pos
             call pb_read_tag(in, pbl_field, pbl_wt, stat)
             if (stat /= PB_OK) exit
+            if (pbl_wt == PB_WT_EGROUP) then   ! end of the enclosing group
+                in%end_group = pbl_field
+                exit
+            end if
             pbl_known = .true.
             select case (pbl_field)
             case (1)
@@ -1274,6 +1282,10 @@ contains
             pbl_start = in%pos
             call pb_read_tag(in, pbl_field, pbl_wt, stat)
             if (stat /= PB_OK) exit
+            if (pbl_wt == PB_WT_EGROUP) then   ! end of the enclosing group
+                in%end_group = pbl_field
+                exit
+            end if
             pbl_known = .true.
             select case (pbl_field)
             case (1)
@@ -1426,6 +1438,10 @@ contains
             pbl_start = in%pos
             call pb_read_tag(in, pbl_field, pbl_wt, stat)
             if (stat /= PB_OK) exit
+            if (pbl_wt == PB_WT_EGROUP) then   ! end of the enclosing group
+                in%end_group = pbl_field
+                exit
+            end if
             pbl_known = .true.
             select case (pbl_field)
             case (1)
@@ -1498,6 +1514,10 @@ contains
             pbl_start = in%pos
             call pb_read_tag(in, pbl_field, pbl_wt, stat)
             if (stat /= PB_OK) exit
+            if (pbl_wt == PB_WT_EGROUP) then   ! end of the enclosing group
+                in%end_group = pbl_field
+                exit
+            end if
             pbl_known = .true.
             select case (pbl_field)
             case (1)
@@ -1589,6 +1609,10 @@ contains
             pbl_start = in%pos
             call pb_read_tag(in, pbl_field, pbl_wt, stat)
             if (stat /= PB_OK) exit
+            if (pbl_wt == PB_WT_EGROUP) then   ! end of the enclosing group
+                in%end_group = pbl_field
+                exit
+            end if
             pbl_known = .true.
             select case (pbl_field)
             case (999)
@@ -1693,6 +1717,10 @@ contains
             pbl_start = in%pos
             call pb_read_tag(in, pbl_field, pbl_wt, stat)
             if (stat /= PB_OK) exit
+            if (pbl_wt == PB_WT_EGROUP) then   ! end of the enclosing group
+                in%end_group = pbl_field
+                exit
+            end if
             pbl_known = .true.
             select case (pbl_field)
             case (1)
@@ -1825,6 +1853,10 @@ contains
             pbl_start = in%pos
             call pb_read_tag(in, pbl_field, pbl_wt, stat)
             if (stat /= PB_OK) exit
+            if (pbl_wt == PB_WT_EGROUP) then   ! end of the enclosing group
+                in%end_group = pbl_field
+                exit
+            end if
             pbl_known = .true.
             select case (pbl_field)
             case (1)
@@ -1973,6 +2005,10 @@ contains
             pbl_start = in%pos
             call pb_read_tag(in, pbl_field, pbl_wt, stat)
             if (stat /= PB_OK) exit
+            if (pbl_wt == PB_WT_EGROUP) then   ! end of the enclosing group
+                in%end_group = pbl_field
+                exit
+            end if
             pbl_known = .true.
             select case (pbl_field)
             case (1)
@@ -2083,6 +2119,10 @@ contains
             pbl_start = in%pos
             call pb_read_tag(in, pbl_field, pbl_wt, stat)
             if (stat /= PB_OK) exit
+            if (pbl_wt == PB_WT_EGROUP) then   ! end of the enclosing group
+                in%end_group = pbl_field
+                exit
+            end if
             pbl_known = .true.
             select case (pbl_field)
             case (1)
@@ -2188,6 +2228,10 @@ contains
             pbl_start = in%pos
             call pb_read_tag(in, pbl_field, pbl_wt, stat)
             if (stat /= PB_OK) exit
+            if (pbl_wt == PB_WT_EGROUP) then   ! end of the enclosing group
+                in%end_group = pbl_field
+                exit
+            end if
             pbl_known = .true.
             select case (pbl_field)
             case (1)
@@ -2255,6 +2299,10 @@ contains
             pbl_start = in%pos
             call pb_read_tag(in, pbl_field, pbl_wt, stat)
             if (stat /= PB_OK) exit
+            if (pbl_wt == PB_WT_EGROUP) then   ! end of the enclosing group
+                in%end_group = pbl_field
+                exit
+            end if
             pbl_known = .true.
             select case (pbl_field)
             case (1)
@@ -2339,6 +2387,10 @@ contains
             pbl_start = in%pos
             call pb_read_tag(in, pbl_field, pbl_wt, stat)
             if (stat /= PB_OK) exit
+            if (pbl_wt == PB_WT_EGROUP) then   ! end of the enclosing group
+                in%end_group = pbl_field
+                exit
+            end if
             pbl_known = .true.
             select case (pbl_field)
             case (1)
@@ -2429,6 +2481,10 @@ contains
             pbl_start = in%pos
             call pb_read_tag(in, pbl_field, pbl_wt, stat)
             if (stat /= PB_OK) exit
+            if (pbl_wt == PB_WT_EGROUP) then   ! end of the enclosing group
+                in%end_group = pbl_field
+                exit
+            end if
             pbl_known = .true.
             select case (pbl_field)
             case (1)
@@ -2628,6 +2684,10 @@ contains
             pbl_start = in%pos
             call pb_read_tag(in, pbl_field, pbl_wt, stat)
             if (stat /= PB_OK) exit
+            if (pbl_wt == PB_WT_EGROUP) then   ! end of the enclosing group
+                in%end_group = pbl_field
+                exit
+            end if
             pbl_known = .true.
             select case (pbl_field)
             case (1)
@@ -2884,6 +2944,10 @@ contains
             pbl_start = in%pos
             call pb_read_tag(in, pbl_field, pbl_wt, stat)
             if (stat /= PB_OK) exit
+            if (pbl_wt == PB_WT_EGROUP) then   ! end of the enclosing group
+                in%end_group = pbl_field
+                exit
+            end if
             pbl_known = .true.
             select case (pbl_field)
             case (1)
@@ -3070,6 +3134,10 @@ contains
             pbl_start = in%pos
             call pb_read_tag(in, pbl_field, pbl_wt, stat)
             if (stat /= PB_OK) exit
+            if (pbl_wt == PB_WT_EGROUP) then   ! end of the enclosing group
+                in%end_group = pbl_field
+                exit
+            end if
             pbl_known = .true.
             select case (pbl_field)
             case (1)
@@ -3277,6 +3345,10 @@ contains
             pbl_start = in%pos
             call pb_read_tag(in, pbl_field, pbl_wt, stat)
             if (stat /= PB_OK) exit
+            if (pbl_wt == PB_WT_EGROUP) then   ! end of the enclosing group
+                in%end_group = pbl_field
+                exit
+            end if
             pbl_known = .true.
             select case (pbl_field)
             case (3)
@@ -3366,6 +3438,10 @@ contains
             pbl_start = in%pos
             call pb_read_tag(in, pbl_field, pbl_wt, stat)
             if (stat /= PB_OK) exit
+            if (pbl_wt == PB_WT_EGROUP) then   ! end of the enclosing group
+                in%end_group = pbl_field
+                exit
+            end if
             pbl_known = .true.
             select case (pbl_field)
             case (1)
@@ -3486,6 +3562,10 @@ contains
             pbl_start = in%pos
             call pb_read_tag(in, pbl_field, pbl_wt, stat)
             if (stat /= PB_OK) exit
+            if (pbl_wt == PB_WT_EGROUP) then   ! end of the enclosing group
+                in%end_group = pbl_field
+                exit
+            end if
             pbl_known = .true.
             select case (pbl_field)
             case (1)
@@ -3573,6 +3653,10 @@ contains
             pbl_start = in%pos
             call pb_read_tag(in, pbl_field, pbl_wt, stat)
             if (stat /= PB_OK) exit
+            if (pbl_wt == PB_WT_EGROUP) then   ! end of the enclosing group
+                in%end_group = pbl_field
+                exit
+            end if
             pbl_known = .true.
             select case (pbl_field)
             case (2)
@@ -3681,6 +3765,10 @@ contains
             pbl_start = in%pos
             call pb_read_tag(in, pbl_field, pbl_wt, stat)
             if (stat /= PB_OK) exit
+            if (pbl_wt == PB_WT_EGROUP) then   ! end of the enclosing group
+                in%end_group = pbl_field
+                exit
+            end if
             pbl_known = .true.
             select case (pbl_field)
             case (1)
@@ -3781,6 +3869,10 @@ contains
             pbl_start = in%pos
             call pb_read_tag(in, pbl_field, pbl_wt, stat)
             if (stat /= PB_OK) exit
+            if (pbl_wt == PB_WT_EGROUP) then   ! end of the enclosing group
+                in%end_group = pbl_field
+                exit
+            end if
             pbl_known = .true.
             select case (pbl_field)
             case (34)
@@ -3872,6 +3964,10 @@ contains
             pbl_start = in%pos
             call pb_read_tag(in, pbl_field, pbl_wt, stat)
             if (stat /= PB_OK) exit
+            if (pbl_wt == PB_WT_EGROUP) then   ! end of the enclosing group
+                in%end_group = pbl_field
+                exit
+            end if
             pbl_known = .true.
             select case (pbl_field)
             case (33)
@@ -3995,6 +4091,10 @@ contains
             pbl_start = in%pos
             call pb_read_tag(in, pbl_field, pbl_wt, stat)
             if (stat /= PB_OK) exit
+            if (pbl_wt == PB_WT_EGROUP) then   ! end of the enclosing group
+                in%end_group = pbl_field
+                exit
+            end if
             pbl_known = .true.
             select case (pbl_field)
             case (2)
@@ -4101,6 +4201,10 @@ contains
             pbl_start = in%pos
             call pb_read_tag(in, pbl_field, pbl_wt, stat)
             if (stat /= PB_OK) exit
+            if (pbl_wt == PB_WT_EGROUP) then   ! end of the enclosing group
+                in%end_group = pbl_field
+                exit
+            end if
             pbl_known = .true.
             select case (pbl_field)
             case (1)
@@ -4202,6 +4306,10 @@ contains
             pbl_start = in%pos
             call pb_read_tag(in, pbl_field, pbl_wt, stat)
             if (stat /= PB_OK) exit
+            if (pbl_wt == PB_WT_EGROUP) then   ! end of the enclosing group
+                in%end_group = pbl_field
+                exit
+            end if
             pbl_known = .true.
             select case (pbl_field)
             case (1)
@@ -4376,6 +4484,10 @@ contains
             pbl_start = in%pos
             call pb_read_tag(in, pbl_field, pbl_wt, stat)
             if (stat /= PB_OK) exit
+            if (pbl_wt == PB_WT_EGROUP) then   ! end of the enclosing group
+                in%end_group = pbl_field
+                exit
+            end if
             pbl_known = .true.
             select case (pbl_field)
             case default
@@ -4415,6 +4527,10 @@ contains
             pbl_start = in%pos
             call pb_read_tag(in, pbl_field, pbl_wt, stat)
             if (stat /= PB_OK) exit
+            if (pbl_wt == PB_WT_EGROUP) then   ! end of the enclosing group
+                in%end_group = pbl_field
+                exit
+            end if
             pbl_known = .true.
             select case (pbl_field)
             case default
@@ -4480,6 +4596,10 @@ contains
             pbl_start = in%pos
             call pb_read_tag(in, pbl_field, pbl_wt, stat)
             if (stat /= PB_OK) exit
+            if (pbl_wt == PB_WT_EGROUP) then   ! end of the enclosing group
+                in%end_group = pbl_field
+                exit
+            end if
             pbl_known = .true.
             select case (pbl_field)
             case (1)
@@ -4570,6 +4690,10 @@ contains
             pbl_start = in%pos
             call pb_read_tag(in, pbl_field, pbl_wt, stat)
             if (stat /= PB_OK) exit
+            if (pbl_wt == PB_WT_EGROUP) then   ! end of the enclosing group
+                in%end_group = pbl_field
+                exit
+            end if
             pbl_known = .true.
             select case (pbl_field)
             case (3)
@@ -4654,6 +4778,10 @@ contains
             pbl_start = in%pos
             call pb_read_tag(in, pbl_field, pbl_wt, stat)
             if (stat /= PB_OK) exit
+            if (pbl_wt == PB_WT_EGROUP) then   ! end of the enclosing group
+                in%end_group = pbl_field
+                exit
+            end if
             pbl_known = .true.
             select case (pbl_field)
             case (1)
@@ -4761,6 +4889,10 @@ contains
             pbl_start = in%pos
             call pb_read_tag(in, pbl_field, pbl_wt, stat)
             if (stat /= PB_OK) exit
+            if (pbl_wt == PB_WT_EGROUP) then   ! end of the enclosing group
+                in%end_group = pbl_field
+                exit
+            end if
             pbl_known = .true.
             select case (pbl_field)
             case (1)
@@ -4875,6 +5007,10 @@ contains
             pbl_start = in%pos
             call pb_read_tag(in, pbl_field, pbl_wt, stat)
             if (stat /= PB_OK) exit
+            if (pbl_wt == PB_WT_EGROUP) then   ! end of the enclosing group
+                in%end_group = pbl_field
+                exit
+            end if
             pbl_known = .true.
             select case (pbl_field)
             case (1)
@@ -4961,6 +5097,10 @@ contains
             pbl_start = in%pos
             call pb_read_tag(in, pbl_field, pbl_wt, stat)
             if (stat /= PB_OK) exit
+            if (pbl_wt == PB_WT_EGROUP) then   ! end of the enclosing group
+                in%end_group = pbl_field
+                exit
+            end if
             pbl_known = .true.
             select case (pbl_field)
             case (1)

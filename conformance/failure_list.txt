@@ -1,0 +1,6 @@
+# Conformance tests expected to fail (one test name per line).
+#
+# Empty: every binary-format test for proto2 and proto3 passes, including the
+# recommended ones. JSON and text-format tests are answered with "skipped" by the
+# testee and are not listed here. CI fails if a test not listed here fails, or if
+# a listed test starts passing.

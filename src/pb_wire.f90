@@ -377,7 +377,8 @@ contains
         stat = PB_ERR_VARINT
     end subroutine pb_read_varint
 
-    !> Read a tag. Rejects field number 0, tags above 32 bits and wire types 6 and 7.
+    !> Read a tag. Rejects field number 0, tags above 32 bits or encoded in more
+    !> than 5 bytes (as upstream does), and wire types 6 and 7.
     !> An end-group tag is returned like any other; the caller decides what it means.
     pure subroutine pb_read_tag(in, field, wire_type, stat)
         class(pb_input), intent(inout) :: in
@@ -385,12 +386,14 @@ contains
         integer, intent(out) :: wire_type
         integer, intent(out) :: stat
         integer(int64) :: t
+        integer :: start
 
         field = 0
         wire_type = -1
+        start = in%pos
         call pb_read_varint(in, t, stat)
         if (stat /= PB_OK) return
-        if (t < 0 .or. t > MASK32) then
+        if (t < 0 .or. t > MASK32 .or. in%pos - start > 5) then
             stat = PB_ERR_TAG
             return
         end if

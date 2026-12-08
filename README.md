@@ -2,7 +2,7 @@
 
 A pure modern Fortran implementation of [Protocol Buffers](https://protobuf.dev): a runtime library for the binary wire format, and `protoc-gen-fortran`, a `protoc` plugin (written in Fortran) that generates Fortran modules from `.proto` files.
 
-**Status:** early development. The runtime and the code generator work for proto3 and most of proto2; conformance testing is next. See [PLAN.md](PLAN.md).
+**Status:** early development. The runtime and the code generator support proto3 and proto2 (binary format), and pass all 1414 binary-format tests of protobuf's conformance suite. JSON and text format are not implemented. See [PLAN.md](PLAN.md).
 
 ## Generating code
 
@@ -21,11 +21,11 @@ The whole toolchain (compilers, fpm, `protoc`, Python) comes from [pixi](https:/
 
 ```sh
 pixi run test                  # gfortran 16 (default environment)
-pixi run -e gfortran-min test  # oldest supported gfortran
 pixi run -e ifx test           # Intel ifx (linux-64 only)
 pixi run test-checked          # gfortran runtime checks, warnings as errors
 pixi run test-data             # regenerate test/data/*.bin with protoc
 pixi run regen                 # rebuild the plugin and regenerate all generated Fortran
+pixi run -e conformance conformance   # protobuf's conformance suite (builds the runner on first use)
 ```
 
 Each compiler environment sets `FPM_FC` and its own `FPM_BUILD_DIR`, so builds for different compilers do not share object files.
@@ -41,7 +41,8 @@ Each compiler environment sets `FPM_FC` and its own `FPM_BUILD_DIR`, so builds f
 | `src/pb_message.f90` | abstract `pb_message` base type, embedded messages, unknown fields |
 | `src/pb_stdio.F90` | binary standard input/output |
 | `src/pb_runtime.f90` | umbrella module: `use pb_runtime` |
-| `src/google/protobuf/` | generated types for `descriptor.proto` and `plugin.proto` |
+| `src/google/protobuf/` | generated types for `descriptor.proto`, `plugin.proto` and the well-known types |
+| `conformance/` | conformance testee (separate fpm package) and failure list |
 | `src/protoc_gen/`, `app/` | the code generator and the `protoc-gen-fortran` program |
 | `test/protos/`, `test/generated/` | `.proto` fixtures and their generated Fortran (checked in; CI checks they are current) |
 | `test/` | unit tests and golden-byte tests against `protoc --encode` |

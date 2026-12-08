@@ -237,6 +237,13 @@ contains
         call in%init(varint_bytes(ishft(1_int64, 32) + 8))
         call pb_read_tag(in, field, wt, stat)
         call assert_equal(stat, PB_ERR_TAG, 'tag above 32 bits rejected')
+        call in%init(b([136, 128, 128, 128, 128, 128, 128, 128, 0]))   ! field 1 varint, padded to 9 bytes
+        call pb_read_tag(in, field, wt, stat)
+        call assert_equal(stat, PB_ERR_TAG, 'overlong tag rejected')
+        call in%init(b([136, 128, 128, 128, 0]))                       ! padded to 5 bytes: allowed
+        call pb_read_tag(in, field, wt, stat)
+        call assert_equal(stat, PB_OK, '5-byte tag accepted')
+        call assert_equal(field, 1_int32, '5-byte tag field')
 
         call check(pb_valid_field_number(1_int32), 'field 1 valid')
         call check(pb_valid_field_number(PB_FIELD_MAX), 'field max valid')
