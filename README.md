@@ -28,7 +28,7 @@ pixi run regen                 # rebuild the plugin and regenerate all generated
 pixi run -e conformance conformance   # protobuf's conformance suite (builds the runner on first use)
 ```
 
-Each compiler environment sets `FPM_FC` and its own `FPM_BUILD_DIR`, so builds for different compilers do not share object files.
+Each compiler environment sets `FPM_FC`. fpm keeps builds for different compilers and flags apart by itself (`build/<compiler>_<hash>`).
 
 ## Layout
 

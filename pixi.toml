@@ -24,10 +24,9 @@ regen = { cmd = "python scripts/regen.py", depends-on = ["plugin"], description 
 gfortran = ">=16.2.0,<16.3"
 [feature.gfortran.activation.env]
 FPM_FC = "gfortran"
-FPM_BUILD_DIR = "build/gfortran"
 
 [feature.gfortran.tasks]
-test-checked = { cmd = "fpm test --flag '-g -O0 -fcheck=all -finit-real=snan -finit-integer=-77777 -ffpe-trap=invalid,zero,overflow -Wall -Wextra -Wno-compare-reals -Werror'", env = { FPM_BUILD_DIR = "build/gfortran-checked" }, description = "Tests with gfortran runtime checks and warnings as errors" }
+test-checked = { cmd = "fpm test --flag '-g -O0 -fcheck=all -finit-real=snan -finit-integer=-77777 -ffpe-trap=invalid,zero,overflow -Wall -Wextra -Wno-compare-reals -Werror'", description = "Tests with gfortran runtime checks and warnings as errors" }
 
 [feature.flang]
 platforms = ["linux-64", "win-64"]   # conda-forge has no flang for macOS
@@ -35,7 +34,6 @@ platforms = ["linux-64", "win-64"]   # conda-forge has no flang for macOS
 flang = "*"
 [feature.flang.activation.env]
 FPM_FC = "flang"
-FPM_BUILD_DIR = "build/flang"
 
 [feature.ifx]
 platforms = ["linux-64"]
@@ -43,7 +41,9 @@ platforms = ["linux-64"]
 ifx_linux-64 = "*"
 [feature.ifx.activation.env]
 FPM_FC = "ifx"
-FPM_BUILD_DIR = "build/ifx"
+# ifx doesn't add a run path to the environment's Intel runtime (libimf.so etc.),
+# so executables couldn't find it when run.
+FPM_LDFLAGS = "-Wl,-rpath,$CONDA_PREFIX/lib"
 
 # ---- tooling --------------------------------------------------------------
 

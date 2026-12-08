@@ -143,7 +143,7 @@ gen = { cmd = "protoc --plugin=protoc-gen-fortran=plugin/protoc-gen-fortran --fo
 
 Notes:
 
-- fpm picks the compiler from `FPM_FC`, which each compiler feature sets on activation. Each feature also sets `FPM_BUILD_DIR=build/<feature>`: fpm keys its build cache on the compiler *name*, so without this, gfortran 14 and 16 would silently reuse each other's objects. Compiler flags go in `FPM_FFLAGS` the same way if a compiler needs extra ones.
+- fpm picks the compiler from `FPM_FC`, which each compiler feature sets on activation.
 - Check that every compiler resolves on every listed platform (`pixi lock` fails if not). gfortran on `win-64` and flang on `osx-64` may not be available. Restrict per feature with `platforms = [...]` instead of dropping the platform from the workspace.
 - After upgrading `libprotobuf`, run `pixi run regen`: `descriptor.proto` may have changed, and the regenerated descriptor modules must be committed (CI fails otherwise).
 - Tasks use `protoc`, `fpm` and the compilers from the environment, so `pixi run test` and `pixi run -e flang test` are the only commands a developer or CI job needs.
