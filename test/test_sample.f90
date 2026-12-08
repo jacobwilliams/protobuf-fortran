@@ -21,6 +21,7 @@ program test_sample
     call test_errors()
     call test_recursion_limit()
     call test_copy()
+    call test_long_nested()
     call assert_summary()
 
 contains
@@ -169,6 +170,34 @@ contains
         call assert_equal(size(m%counts), 2, 'map dup: size')
         call assert_equal(lookup(m, 'x'), 9_int32, 'map dup: last wins')
         call assert_equal(lookup(m, ''), 0_int32, 'map dup: empty entry')
+
+        ! keys equal except for trailing blanks are different keys
+        call m%clear()
+        allocate(m%counts(4))
+        m%counts(1)%key = 'a';  m%counts(1)%value = 1
+        m%counts(2)%key = 'a '; m%counts(2)%value = 2
+        m%counts(3)%key = 'a';  m%counts(3)%value = 3
+        m%counts(4)%key = 'b';  m%counts(4)%value = 4
+        bytes = m%serialize()
+        call m%parse(bytes, stat)
+        call assert_equal(size(m%counts), 3, 'map blanks: size')
+        call assert_equal(lookup(m, 'a'), 3_int32, 'map blanks: a')
+        call assert_equal(lookup(m, 'a '), 2_int32, 'map blanks: a with blank')
+
+        ! merging (parse_from without clear) replaces existing keys
+        block
+            type(sample) :: extra
+            type(pb_input) :: in
+            allocate(extra%counts(2))
+            extra%counts(1)%key = 'b'; extra%counts(1)%value = 40
+            extra%counts(2)%key = 'c'; extra%counts(2)%value = 50
+            call in%init(extra%serialize())
+            call m%parse_from(in, stat)
+            call assert_equal(size(m%counts), 4, 'map merge: size')
+            call assert_equal(lookup(m, 'b'), 40_int32, 'map merge: replaced')
+            call assert_equal(lookup(m, 'c'), 50_int32, 'map merge: added')
+            call assert_equal(lookup(m, 'a'), 3_int32, 'map merge: kept')
+        end block
     end subroutine test_map
 
     subroutine test_presence()
@@ -356,5 +385,27 @@ contains
         call assert_equal(a%serialize(), a%serialize(), 'copy: original intact after freeing copies')
         call assert_equal(a%child%child%nums(1), 9_int32, 'copy: grandchild intact after freeing copies')
     end subroutine test_copy
+
+    !> Nested messages whose lengths need 2 and 3 bytes (the writer moves the
+    !> body after writing it), checked against byte_size and a parse.
+    subroutine test_long_nested()
+        type(sample) :: m, back
+        integer(int8), allocatable :: bytes(:)
+        integer :: stat
+        allocate(m%child)
+        m%child%s = repeat('x', 200)
+        allocate(m%child%child)
+        m%child%child%s = repeat('y', 70000)
+        m%child%child%i32 = 5
+        m%i32 = 1
+        bytes = m%serialize()
+        call assert_equal(size(bytes), m%byte_size(), 'long nested: size matches byte_size')
+        call back%parse(bytes, stat)
+        call assert_equal(stat, PB_OK, 'long nested: parse')
+        call assert_equal(len(back%child%s), 200, 'long nested: 2-byte length')
+        call assert_equal(len(back%child%child%s), 70000, 'long nested: 3-byte length')
+        call assert_equal(back%child%child%i32, 5_int32, 'long nested: field after long string')
+        call assert_equal(back%serialize(), bytes, 'long nested: round trip')
+    end subroutine test_long_nested
 
 end program test_sample

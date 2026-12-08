@@ -10,7 +10,7 @@ a runtime library for the binary wire format, plus a `protoc` plugin that genera
 - **Phase 2: done locally.** `test/sample_pb.f90` is the hand-written `Sample` and the frozen style for the generator (conventions are in its header comment). 313 checks pass on gfortran 16 and 14 (debug, release, and `pixi run test-checked` with `-fcheck=all -Werror`). The recursive `child` component works on gfortran without a pointer fallback. Still needs ifx in CI; flang deferred.
 - **Phase 3: done locally (2026-12-07), as a Fortran plugin.** Python was dropped as a dependency: the plugin is written in Fortran and self-hosted (it reads requests with types it generated from `descriptor.proto` and `plugin.proto`; regenerating them reproduces them exactly). It generates `Sample` equivalently to the Phase 2 hand-written version (the 89 Phase 2 checks pass on the generated module) plus a proto2 fixture. 387 checks pass on gfortran 16 and 14, debug, release and checked. Old Phase 6 is folded into this phase.
 - **Phase 4: done locally (2026-12-07).** All 1414 binary-format conformance tests (proto2 and proto3, required and recommended) pass with an empty failure list. JSON/text-format tests are skipped. Groups and the well-known types were added along the way.
-- **Phase 5: in progress.** Done: `required` checking (`is_initialized`, `parse` fails unless `partial=.true.`), string/bytes defaults, closed-enum map values, and a workaround for a gfortran 16 bug in copying recursive types (see Risks).
+- **Phase 5: in progress.** Done: `required` checking (`is_initialized`, `parse` fails unless `partial=.true.`), string/bytes defaults, closed-enum map values, a workaround for a gfortran 16 bug in copying recursive types (see Risks), and performance work with a benchmark against C++ ([doc/performance.md](doc/performance.md): serialize 0.6–1.2× of C++, parse into a new object 0.3–0.8×). Next: documentation (FORD, examples), fpm registry.
 
 ## Goals
 
@@ -86,6 +86,7 @@ All tools come from conda-forge through `pixi.toml`. The workspace currently lis
 | `flang` | `flang` (LLVM; linux-64 and win-64 only, since conda-forge has no macOS build) | Second compiler (deferred, not in CI yet) |
 | `ifx` | `ifx_linux-64` (linux-64 only) | Intel compiler |
 | `conformance` | gfortran + cmake, ninja, `cxx-compiler`, git | Builds and runs `conformance_test_runner` |
+| `bench` | gfortran + `cxx-compiler`, `pkg-config`, abseil | Benchmark against the C++ library |
 | `docs` | gfortran + `ford` | API reference |
 
 Sketch of `pixi.toml` (gfortran moves out of the base dependencies into its own feature, so the `flang` and `ifx` environments contain only one Fortran compiler):
@@ -269,7 +270,7 @@ Originally planned in Python (with a Fortran rewrite as Phase 6). Changed on 202
 
 - ~~proto2: `is_initialized` check for `required` fields, string/bytes defaults.~~ Done.
 - ~~Map entries with an unknown closed-enum value go to the parent's unknown fields as a whole entry, as upstream does.~~ Done.
-- Performance: avoid reallocating buffers, precompute sizes (`byte_size`) so each message is written in a single pass, and add benchmarks against the C++ implementation, linking the C++ side against the environment's `libprotobuf`.
+- ~~Performance: avoid reallocating buffers, write each message in a single pass, and benchmark against the C++ implementation linked against the environment's `libprotobuf`.~~ Done: `pixi run -e bench bench`, results and remaining gaps in [doc/performance.md](doc/performance.md). Lengths of nested messages are back-patched instead of precomputed.
 - Documentation: user guide, API reference (FORD, from the `docs` environment: `pixi run -e docs docs`), and examples.
 - Users of the library need only fpm and a Fortran compiler; pixi is the development toolchain, not a dependency of the published package. Generating code needs `protoc` (from pixi, conda-forge or any other install).
 - Publish to the fpm registry.

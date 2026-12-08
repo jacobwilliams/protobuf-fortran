@@ -59,7 +59,7 @@ contains
         integer :: pbl_i
         if (pb_len(self%name) > 0) then
             call pb_write_tag(out, 1_int32, PB_WT_LEN)
-            call pb_write_string(out, pb_str(self%name))
+            call pb_write_astring(out, self%name)
         end if
         if (allocated(self%methods)) then
             do pbl_i = 1, size(self%methods)
@@ -73,7 +73,7 @@ contains
         end if
         if (pb_len(self%version) > 0) then
             call pb_write_tag(out, 4_int32, PB_WT_LEN)
-            call pb_write_string(out, pb_str(self%version))
+            call pb_write_astring(out, self%version)
         end if
         if (allocated(self%source_context)) call pb_write_message(out, 5_int32, self%source_context)
         if (allocated(self%mixins)) then
@@ -87,7 +87,7 @@ contains
         end if
         if (pb_len(self%edition) > 0) then
             call pb_write_tag(out, 8_int32, PB_WT_LEN)
-            call pb_write_string(out, pb_str(self%edition))
+            call pb_write_astring(out, self%edition)
         end if
         if (allocated(self%unknown_fields)) call out%put_bytes(self%unknown_fields)
     end subroutine api_serialize_to
@@ -126,6 +126,7 @@ contains
         integer(int32) :: pbl_field
         integer :: pbl_wt, pbl_start
         logical :: pbl_known
+        integer :: pbl_cnt(3)
         integer :: pbl_c2
         integer :: pbl_c3
         integer :: pbl_c6
@@ -135,8 +136,12 @@ contains
         if (allocated(self%options)) pbl_c3 = size(self%options)
         pbl_c6 = 0
         if (allocated(self%mixins)) pbl_c6 = size(self%mixins)
+        call pb_count_fields(in, [2_int32, 3_int32, 6_int32], [PB_WT_LEN, PB_WT_LEN, PB_WT_LEN], pbl_cnt)
+        call method_grow(self%methods, pbl_c2, pbl_cnt(1))
+        call option_grow(self%options, pbl_c3, pbl_cnt(2))
+        call mixin_grow(self%mixins, pbl_c6, pbl_cnt(3))
         stat = PB_OK
-        do while (.not. in%at_end())
+        do while (in%pos <= in%limit)
             pbl_start = in%pos
             call pb_read_tag(in, pbl_field, pbl_wt, stat)
             if (stat /= PB_OK) exit
@@ -154,13 +159,15 @@ contains
             case (2)
                 pbl_known = pbl_wt == PB_WT_LEN
                 if (pbl_known) then
-                    call method_grow(self%methods, pbl_c2)
+                    pbl_c2 = pbl_c2 + 1
+                    if (pbl_c2 > size(self%methods)) call method_grow(self%methods, pbl_c2 - 1, max(8, pbl_c2))
                     call pb_read_message(in, self%methods(pbl_c2), stat)
                 end if
             case (3)
                 pbl_known = pbl_wt == PB_WT_LEN
                 if (pbl_known) then
-                    call option_grow(self%options, pbl_c3)
+                    pbl_c3 = pbl_c3 + 1
+                    if (pbl_c3 > size(self%options)) call option_grow(self%options, pbl_c3 - 1, max(8, pbl_c3))
                     call pb_read_message(in, self%options(pbl_c3), stat)
                 end if
             case (4)
@@ -177,7 +184,8 @@ contains
             case (6)
                 pbl_known = pbl_wt == PB_WT_LEN
                 if (pbl_known) then
-                    call mixin_grow(self%mixins, pbl_c6)
+                    pbl_c6 = pbl_c6 + 1
+                    if (pbl_c6 > size(self%mixins)) call mixin_grow(self%mixins, pbl_c6 - 1, max(8, pbl_c6))
                     call pb_read_message(in, self%mixins(pbl_c6), stat)
                 end if
             case (7)
@@ -223,11 +231,11 @@ contains
         integer :: pbl_i
         if (pb_len(self%name) > 0) then
             call pb_write_tag(out, 1_int32, PB_WT_LEN)
-            call pb_write_string(out, pb_str(self%name))
+            call pb_write_astring(out, self%name)
         end if
         if (pb_len(self%request_type_url) > 0) then
             call pb_write_tag(out, 2_int32, PB_WT_LEN)
-            call pb_write_string(out, pb_str(self%request_type_url))
+            call pb_write_astring(out, self%request_type_url)
         end if
         if (self%request_streaming) then
             call pb_write_tag(out, 3_int32, PB_WT_VARINT)
@@ -235,7 +243,7 @@ contains
         end if
         if (pb_len(self%response_type_url) > 0) then
             call pb_write_tag(out, 4_int32, PB_WT_LEN)
-            call pb_write_string(out, pb_str(self%response_type_url))
+            call pb_write_astring(out, self%response_type_url)
         end if
         if (self%response_streaming) then
             call pb_write_tag(out, 5_int32, PB_WT_VARINT)
@@ -252,7 +260,7 @@ contains
         end if
         if (pb_len(self%edition) > 0) then
             call pb_write_tag(out, 8_int32, PB_WT_LEN)
-            call pb_write_string(out, pb_str(self%edition))
+            call pb_write_astring(out, self%edition)
         end if
         if (allocated(self%unknown_fields)) call out%put_bytes(self%unknown_fields)
     end subroutine method_serialize_to
@@ -283,11 +291,14 @@ contains
         integer(int32) :: pbl_field
         integer :: pbl_wt, pbl_start
         logical :: pbl_known
+        integer :: pbl_cnt(1)
         integer :: pbl_c6
         pbl_c6 = 0
         if (allocated(self%options)) pbl_c6 = size(self%options)
+        call pb_count_fields(in, [6_int32], [PB_WT_LEN], pbl_cnt)
+        call option_grow(self%options, pbl_c6, pbl_cnt(1))
         stat = PB_OK
-        do while (.not. in%at_end())
+        do while (in%pos <= in%limit)
             pbl_start = in%pos
             call pb_read_tag(in, pbl_field, pbl_wt, stat)
             if (stat /= PB_OK) exit
@@ -325,7 +336,8 @@ contains
             case (6)
                 pbl_known = pbl_wt == PB_WT_LEN
                 if (pbl_known) then
-                    call option_grow(self%options, pbl_c6)
+                    pbl_c6 = pbl_c6 + 1
+                    if (pbl_c6 > size(self%options)) call option_grow(self%options, pbl_c6 - 1, max(8, pbl_c6))
                     call pb_read_message(in, self%options(pbl_c6), stat)
                 end if
             case (7)
@@ -366,11 +378,11 @@ contains
         type(pb_output), intent(inout) :: out
         if (pb_len(self%name) > 0) then
             call pb_write_tag(out, 1_int32, PB_WT_LEN)
-            call pb_write_string(out, pb_str(self%name))
+            call pb_write_astring(out, self%name)
         end if
         if (pb_len(self%root) > 0) then
             call pb_write_tag(out, 2_int32, PB_WT_LEN)
-            call pb_write_string(out, pb_str(self%root))
+            call pb_write_astring(out, self%root)
         end if
         if (allocated(self%unknown_fields)) call out%put_bytes(self%unknown_fields)
     end subroutine mixin_serialize_to
@@ -391,7 +403,7 @@ contains
         integer :: pbl_wt, pbl_start
         logical :: pbl_known
         stat = PB_OK
-        do while (.not. in%at_end())
+        do while (in%pos <= in%limit)
             pbl_start = in%pos
             call pb_read_tag(in, pbl_field, pbl_wt, stat)
             if (stat /= PB_OK) exit
@@ -426,46 +438,46 @@ contains
         if (allocated(self%unknown_fields)) deallocate(self%unknown_fields)
     end subroutine mixin_clear
 
-    !> Make room for one more element of a repeated method field; n is the count in use.
-    subroutine method_grow(a, n)
+    !> Make room in a repeated method field for `extra` elements after the `n` in use.
+    subroutine method_grow(a, n, extra)
         type(method), allocatable, intent(inout) :: a(:)
-        integer, intent(inout) :: n
+        integer, intent(in) :: n, extra
         type(method), allocatable :: pbl_tmp(:)
-        if (.not. allocated(a)) allocate(a(0))
-        if (n >= size(a)) then
-            allocate(pbl_tmp(max(8, 2*size(a))))
+        if (.not. allocated(a)) then
+            allocate(a(extra))
+        else if (n + extra > size(a)) then
+            allocate(pbl_tmp(n + extra))
             pbl_tmp(1:n) = a(1:n)
             call move_alloc(pbl_tmp, a)
         end if
-        n = n + 1
     end subroutine method_grow
 
-    !> Make room for one more element of a repeated option field; n is the count in use.
-    subroutine option_grow(a, n)
+    !> Make room in a repeated option field for `extra` elements after the `n` in use.
+    subroutine option_grow(a, n, extra)
         type(option), allocatable, intent(inout) :: a(:)
-        integer, intent(inout) :: n
+        integer, intent(in) :: n, extra
         type(option), allocatable :: pbl_tmp(:)
-        if (.not. allocated(a)) allocate(a(0))
-        if (n >= size(a)) then
-            allocate(pbl_tmp(max(8, 2*size(a))))
+        if (.not. allocated(a)) then
+            allocate(a(extra))
+        else if (n + extra > size(a)) then
+            allocate(pbl_tmp(n + extra))
             pbl_tmp(1:n) = a(1:n)
             call move_alloc(pbl_tmp, a)
         end if
-        n = n + 1
     end subroutine option_grow
 
-    !> Make room for one more element of a repeated mixin field; n is the count in use.
-    subroutine mixin_grow(a, n)
+    !> Make room in a repeated mixin field for `extra` elements after the `n` in use.
+    subroutine mixin_grow(a, n, extra)
         type(mixin), allocatable, intent(inout) :: a(:)
-        integer, intent(inout) :: n
+        integer, intent(in) :: n, extra
         type(mixin), allocatable :: pbl_tmp(:)
-        if (.not. allocated(a)) allocate(a(0))
-        if (n >= size(a)) then
-            allocate(pbl_tmp(max(8, 2*size(a))))
+        if (.not. allocated(a)) then
+            allocate(a(extra))
+        else if (n + extra > size(a)) then
+            allocate(pbl_tmp(n + extra))
             pbl_tmp(1:n) = a(1:n)
             call move_alloc(pbl_tmp, a)
         end if
-        n = n + 1
     end subroutine mixin_grow
 
 end module google_protobuf_api_pb

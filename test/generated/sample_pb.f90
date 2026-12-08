@@ -78,11 +78,11 @@ contains
         end if
         if (pb_len(self%s) > 0) then
             call pb_write_tag(out, 6_int32, PB_WT_LEN)
-            call pb_write_string(out, pb_str(self%s))
+            call pb_write_astring(out, self%s)
         end if
         if (pb_size(self%raw) > 0) then
             call pb_write_tag(out, 7_int32, PB_WT_LEN)
-            call pb_write_bytes(out, pb_bytes_of(self%raw))
+            call pb_write_abytes(out, self%raw)
         end if
         if (self%color /= 0) then
             call pb_write_tag(out, 8_int32, PB_WT_VARINT)
@@ -101,7 +101,7 @@ contains
         if (allocated(self%tags)) then
             do pbl_i = 1, size(self%tags)
                 call pb_write_tag(out, 11_int32, PB_WT_LEN)
-                call pb_write_string(out, pb_str(self%tags(pbl_i)%s))
+                call pb_write_astring(out, self%tags(pbl_i)%s)
             end do
         end if
         if (self%has_maybe) then
@@ -110,7 +110,7 @@ contains
         end if
         if (self%pick_case == 13) then
             call pb_write_tag(out, 13_int32, PB_WT_LEN)
-            call pb_write_string(out, pb_str(self%a))
+            call pb_write_astring(out, self%a)
         end if
         if (self%pick_case == 14) then
             if (allocated(self%b_msg)) then
@@ -175,22 +175,23 @@ contains
         integer(int32) :: pbl_field
         integer :: pbl_wt, pbl_start
         logical :: pbl_known
-        integer :: pbl_n, pbl_old
+        integer :: pbl_cnt(2)
         integer(int32) :: pbl_i32
         integer(int32) :: pbl_t32
-        character(len=:), allocatable :: pbl_s
         integer :: pbl_c10
         integer :: pbl_c11
         integer :: pbl_c15
-        type(sample_counts_entry) :: pbl_e15
         pbl_c10 = 0
         if (allocated(self%nums)) pbl_c10 = size(self%nums)
         pbl_c11 = 0
         if (allocated(self%tags)) pbl_c11 = size(self%tags)
         pbl_c15 = 0
         if (allocated(self%counts)) pbl_c15 = size(self%counts)
+        call pb_count_fields(in, [11_int32, 15_int32], [PB_WT_LEN, PB_WT_LEN], pbl_cnt)
+        call pb_reserve(self%tags, pbl_c11, pbl_cnt(1))
+        call sample_counts_entry_grow(self%counts, pbl_c15, pbl_cnt(2))
         stat = PB_OK
-        do while (.not. in%at_end())
+        do while (in%pos <= in%limit)
             pbl_start = in%pos
             call pb_read_tag(in, pbl_field, pbl_wt, stat)
             if (stat /= PB_OK) exit
@@ -249,14 +250,7 @@ contains
                 end if
             case (10)
                 if (pbl_wt == PB_WT_LEN) then
-                    call pb_read_length(in, pbl_n, stat)
-                    if (stat /= PB_OK) exit
-                    call in%push_limit(pbl_n, pbl_old, stat)
-                    do while (stat == PB_OK .and. .not. in%at_end())
-                        call pb_read_int32(in, pbl_i32, stat)
-                        if (stat == PB_OK) call pb_push(self%nums, pbl_c10, pbl_i32)
-                    end do
-                    call in%pop_limit(pbl_old)
+                    call pb_read_packed_int32(in, self%nums, pbl_c10, stat)
                 else if (pbl_wt == PB_WT_VARINT) then
                     call pb_read_int32(in, pbl_i32, stat)
                     if (stat == PB_OK) call pb_push(self%nums, pbl_c10, pbl_i32)
@@ -266,8 +260,9 @@ contains
             case (11)
                 pbl_known = pbl_wt == PB_WT_LEN
                 if (pbl_known) then
-                    call pb_read_string(in, pbl_s, stat, check_utf8=.true.)
-                    if (stat == PB_OK) call pb_push(self%tags, pbl_c11, pbl_s)
+                    pbl_c11 = pbl_c11 + 1
+                    if (pbl_c11 > size(self%tags)) call pb_reserve(self%tags, pbl_c11 - 1, max(8, pbl_c11))
+                    call pb_read_string(in, self%tags(pbl_c11)%s, stat, check_utf8=.true.)
                 end if
             case (12)
                 pbl_known = pbl_wt == PB_WT_VARINT
@@ -295,9 +290,9 @@ contains
             case (15)
                 pbl_known = pbl_wt == PB_WT_LEN
                 if (pbl_known) then
-                    call pbl_e15%clear()
-                    call pb_read_message(in, pbl_e15, stat)
-                    if (stat == PB_OK) call sample_counts_put(self%counts, pbl_c15, pbl_e15)
+                    pbl_c15 = pbl_c15 + 1
+                    if (pbl_c15 > size(self%counts)) call sample_counts_entry_grow(self%counts, pbl_c15 - 1, max(8, pbl_c15))
+                    call pb_read_message(in, self%counts(pbl_c15), stat)
                 end if
             case default
                 pbl_known = .false.
@@ -307,6 +302,7 @@ contains
         end do
         call pb_shrink(self%nums, pbl_c10)
         call pb_shrink(self%tags, pbl_c11)
+        if (pbl_c15 > 1) call sample_counts_dedupe(self%counts, pbl_c15)
         if (.not. allocated(self%counts)) allocate(self%counts(0))
         if (size(self%counts) /= pbl_c15) self%counts = self%counts(1:pbl_c15)
     end subroutine sample_parse_from
@@ -339,27 +335,33 @@ contains
         if (allocated(self%b_msg)) deallocate(self%b_msg)
     end subroutine sample_clear_pick
 
-    !> Insert a counts entry, replacing an existing entry with the same key.
-    subroutine sample_counts_put(a, n, e)
+    !> Keep the last counts entry for each key, as a repeated key replaces the value.
+    subroutine sample_counts_dedupe(a, n)
         type(sample_counts_entry), allocatable, intent(inout) :: a(:)
         integer, intent(inout) :: n
-        type(sample_counts_entry), intent(in) :: e
-        integer :: pbl_i
-        do pbl_i = 1, n
-            if (pb_str(a(pbl_i)%key) == pb_str(e%key) .and. pb_len(a(pbl_i)%key) == pb_len(e%key)) then
-                a(pbl_i) = e
-                return
-            end if
-        end do
-        call sample_counts_entry_grow(a, n)
-        a(n) = e
-    end subroutine sample_counts_put
+        logical, allocatable :: pbl_keep(:)
+        logical :: pbl_dup
+        integer :: pbl_i, pbl_j
+        if (n <= 16) then    ! small maps: compare pairwise, without allocating
+            pbl_dup = .false.
+            do pbl_i = 2, n
+                do pbl_j = 1, pbl_i - 1
+                    if (pb_same_string(a(pbl_i)%key, a(pbl_j)%key)) pbl_dup = .true.
+                end do
+            end do
+            if (.not. pbl_dup) return
+        end if
+        call pb_map_keep_last([(pb_string(pb_str(a(pbl_i)%key)), pbl_i = 1, n)], pbl_keep)
+        if (all(pbl_keep)) return
+        a = pack(a(1:n), pbl_keep)
+        n = size(a)
+    end subroutine sample_counts_dedupe
 
     recursive subroutine sample_counts_entry_serialize_to(self, out)
         class(sample_counts_entry), intent(in) :: self
         type(pb_output), intent(inout) :: out
         call pb_write_tag(out, 1_int32, PB_WT_LEN)
-        call pb_write_string(out, pb_str(self%key))
+        call pb_write_astring(out, self%key)
         call pb_write_tag(out, 2_int32, PB_WT_VARINT)
         call pb_write_int32(out, self%value)
         if (allocated(self%unknown_fields)) call out%put_bytes(self%unknown_fields)
@@ -381,7 +383,7 @@ contains
         integer :: pbl_wt, pbl_start
         logical :: pbl_known
         stat = PB_OK
-        do while (.not. in%at_end())
+        do while (in%pos <= in%limit)
             pbl_start = in%pos
             call pb_read_tag(in, pbl_field, pbl_wt, stat)
             if (stat /= PB_OK) exit
@@ -416,18 +418,18 @@ contains
         if (allocated(self%unknown_fields)) deallocate(self%unknown_fields)
     end subroutine sample_counts_entry_clear
 
-    !> Make room for one more element of a repeated sample_counts_entry field; n is the count in use.
-    subroutine sample_counts_entry_grow(a, n)
+    !> Make room in a repeated sample_counts_entry field for `extra` elements after the `n` in use.
+    subroutine sample_counts_entry_grow(a, n, extra)
         type(sample_counts_entry), allocatable, intent(inout) :: a(:)
-        integer, intent(inout) :: n
+        integer, intent(in) :: n, extra
         type(sample_counts_entry), allocatable :: pbl_tmp(:)
-        if (.not. allocated(a)) allocate(a(0))
-        if (n >= size(a)) then
-            allocate(pbl_tmp(max(8, 2*size(a))))
+        if (.not. allocated(a)) then
+            allocate(a(extra))
+        else if (n + extra > size(a)) then
+            allocate(pbl_tmp(n + extra))
             pbl_tmp(1:n) = a(1:n)
             call move_alloc(pbl_tmp, a)
         end if
-        n = n + 1
     end subroutine sample_counts_entry_grow
 
 end module pbtest_sample_pb

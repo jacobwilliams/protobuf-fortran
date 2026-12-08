@@ -23,7 +23,7 @@ contains
         if (allocated(self%paths)) then
             do pbl_i = 1, size(self%paths)
                 call pb_write_tag(out, 1_int32, PB_WT_LEN)
-                call pb_write_string(out, pb_str(self%paths(pbl_i)%s))
+                call pb_write_astring(out, self%paths(pbl_i)%s)
             end do
         end if
         if (allocated(self%unknown_fields)) call out%put_bytes(self%unknown_fields)
@@ -48,12 +48,14 @@ contains
         integer(int32) :: pbl_field
         integer :: pbl_wt, pbl_start
         logical :: pbl_known
-        character(len=:), allocatable :: pbl_s
+        integer :: pbl_cnt(1)
         integer :: pbl_c1
         pbl_c1 = 0
         if (allocated(self%paths)) pbl_c1 = size(self%paths)
+        call pb_count_fields(in, [1_int32], [PB_WT_LEN], pbl_cnt)
+        call pb_reserve(self%paths, pbl_c1, pbl_cnt(1))
         stat = PB_OK
-        do while (.not. in%at_end())
+        do while (in%pos <= in%limit)
             pbl_start = in%pos
             call pb_read_tag(in, pbl_field, pbl_wt, stat)
             if (stat /= PB_OK) exit
@@ -66,8 +68,9 @@ contains
             case (1)
                 pbl_known = pbl_wt == PB_WT_LEN
                 if (pbl_known) then
-                    call pb_read_string(in, pbl_s, stat, check_utf8=.true.)
-                    if (stat == PB_OK) call pb_push(self%paths, pbl_c1, pbl_s)
+                    pbl_c1 = pbl_c1 + 1
+                    if (pbl_c1 > size(self%paths)) call pb_reserve(self%paths, pbl_c1 - 1, max(8, pbl_c1))
+                    call pb_read_string(in, self%paths(pbl_c1)%s, stat, check_utf8=.true.)
                 end if
             case default
                 pbl_known = .false.

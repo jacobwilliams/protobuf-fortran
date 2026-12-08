@@ -53,6 +53,7 @@ module pb_message_mod
     public :: pb_write_message, pb_message_field_size, pb_read_message
     public :: pb_write_group, pb_group_field_size, pb_read_group
     public :: pb_keep_unknown, pb_keep_raw, pb_add_unknown_varint
+    public :: pb_count_fields
 
 contains
 
@@ -63,7 +64,11 @@ contains
         type(pb_output) :: out
         call out%reserve(self%byte_size())
         call self%serialize_to(out)
-        bytes = out%bytes()
+        if (out%n == size(out%data)) then
+            call move_alloc(out%data, bytes)     ! exactly sized: no copy
+        else
+            bytes = out%data(1:out%n)
+        end if
     end function message_serialize
 
     !> Clear `self` and parse it from `bytes`. Unless `partial` is true, a
@@ -106,13 +111,41 @@ contains
     end function message_is_initialized
 
     !> Write an embedded message field: tag, length, body.
+    !>
+    !> The body is written first, after a one-byte placeholder for its length,
+    !> and moved right if the length needs more bytes. This avoids computing
+    !> the size of every nested message (which made writing a tree cost
+    !> nodes x depth).
     recursive subroutine pb_write_message(out, field, msg)
         type(pb_output), intent(inout) :: out
         integer(int32), intent(in) :: field
         class(pb_message), intent(in) :: msg
+        integer :: at, n, k, i
+        integer(int64) :: u
         call pb_write_tag(out, field, PB_WT_LEN)
-        call pb_write_length(out, msg%byte_size())
+        call pb_write_length(out, 0)          ! placeholder, one byte
+        at = out%n
         call msg%serialize_to(out)
+        n = out%n - at
+        if (n < 128) then
+            out%data(at) = int(n, int8)
+            return
+        end if
+        k = pb_varint_size(int(n, int64))
+        call out%reserve(k - 1)
+        do i = out%n, at + 1, -1             ! move the body right by k - 1
+            out%data(i + k - 1) = out%data(i)
+        end do
+        out%n = out%n + k - 1
+        u = n
+        do i = at, at + k - 1
+            if (i < at + k - 1) then
+                out%data(i) = pb_to_byte(ior(iand(u, 127_int64), 128_int64))
+            else
+                out%data(i) = pb_to_byte(u)
+            end if
+            u = ishft(u, -7)
+        end do
     end subroutine pb_write_message
 
     !> Size of an embedded message field, including its tag and length.
@@ -132,16 +165,16 @@ contains
             stat = PB_ERR_RECURSION
             return
         end if
-        call pb_read_length(in, n, stat)
+        call pb_read_length(in, n, stat)      ! checks n against the input left
         if (stat /= PB_OK) return
-        call in%push_limit(n, old_limit, stat)
-        if (stat /= PB_OK) return
+        old_limit = in%limit
+        in%limit = in%pos + n - 1
         in%depth = in%depth + 1
         call msg%parse_from(in, stat)
         in%depth = in%depth - 1
         if (stat == PB_OK .and. in%end_group /= 0) stat = PB_ERR_GROUP   ! stray end-group tag
-        if (stat == PB_OK .and. .not. in%at_end()) stat = PB_ERR_LENGTH
-        call in%pop_limit(old_limit)
+        if (stat == PB_OK .and. in%pos <= in%limit) stat = PB_ERR_LENGTH
+        in%limit = old_limit
     end subroutine pb_read_message
 
     !> Write a group field (proto2): start-group tag, body, end-group tag.
@@ -203,6 +236,32 @@ contains
             unknown = in%data(tag_start:in%pos - 1)
         end if
     end subroutine pb_keep_unknown
+
+    !> Count, from the current position to the limit (or to an end-group tag),
+    !> the fields numbered `fields(k)` with wire type `wire_types(k)`. The
+    !> position is restored. Generated code uses this to allocate repeated
+    !> message fields once, at their final size. Malformed input stops the
+    !> count early; the parse that follows reports the error.
+    pure subroutine pb_count_fields(in, fields, wire_types, counts)
+        type(pb_input), intent(inout) :: in
+        integer(int32), intent(in) :: fields(:)
+        integer, intent(in) :: wire_types(:)
+        integer, intent(out) :: counts(:)
+        integer :: start, wt, k, stat
+        integer(int32) :: field
+        counts = 0
+        start = in%pos
+        do while (in%pos <= in%limit)
+            call pb_read_tag(in, field, wt, stat)
+            if (stat /= PB_OK .or. wt == PB_WT_EGROUP) exit
+            do k = 1, size(fields)
+                if (field == fields(k) .and. wt == wire_types(k)) counts(k) = counts(k) + 1
+            end do
+            call pb_skip_field(in, field, wt, stat)
+            if (stat /= PB_OK) exit
+        end do
+        in%pos = start
+    end subroutine pb_count_fields
 
     !> Append the bytes from index `start` up to the current position to
     !> `unknown`. Used for map entries whose closed-enum value is unknown: the

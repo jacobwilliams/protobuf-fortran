@@ -515,7 +515,7 @@ contains
                     if (f%presence == P_REPEATED .and. is_msg(f%type)) call need_grow(i, f%tname)
                     if (f%presence == P_MAP) then
                         call need_grow(i, f%tname)
-                        f%put_proc = files(i)%ns%claim(msgs(infos(k)%m)%fname // '_' // f%comp // '_put')
+                        f%put_proc = files(i)%ns%claim(msgs(infos(k)%m)%fname // '_' // f%comp // '_dedupe')
                     end if
                 end associate
             end do
@@ -951,8 +951,8 @@ contains
         case (T_FIXED32);  s = 'call pb_write_fixed32(out, pb_low32(' // x // '))'
         case (T_SFIXED32); s = 'call pb_write_fixed32(out, ' // x // ')'
         case (T_BOOL);     s = 'call pb_write_bool(out, ' // x // ')'
-        case (T_STRING);   s = 'call pb_write_string(out, pb_str(' // x // '))'
-        case (T_BYTES);    s = 'call pb_write_bytes(out, pb_bytes_of(' // x // '))'
+        case (T_STRING);   s = 'call pb_write_astring(out, ' // x // ')'
+        case (T_BYTES);    s = 'call pb_write_abytes(out, ' // x // ')'
         case (T_UINT32);   s = 'call pb_write_uint32(out, ' // x // ')'
         case (T_SINT32);   s = 'call pb_write_sint32(out, ' // x // ')'
         case (T_SINT64);   s = 'call pb_write_sint64(out, ' // x // ')'
@@ -1400,7 +1400,7 @@ contains
         do k = 1, size(info%fields)
             if (info%fields(k)%presence /= P_MAP) cycle
             call t%add('')
-            call emit_map_put(t, info, k)
+            call emit_map_dedupe(t, info, k)
         end do
     end subroutine emit_procedures
 
@@ -1590,9 +1590,9 @@ contains
         type(minfo_t), intent(in) :: info
         type(text_t) :: b
         type(field_t) :: val
-        integer :: j
+        integer :: j, n_count
         logical :: uses_limit
-        character(len=:), allocatable :: x, ind, cnt, tmp, wt, entry
+        character(len=:), allocatable :: x, ind, cnt, tmp, wt, entry, nums, wts
 
         used_i32 = .false.; used_i64 = .false.; used_r32 = .false.; used_r64 = .false.
         used_l = .false.; used_s = .false.; used_b = .false.; used_t32 = .false.
@@ -1610,28 +1610,35 @@ contains
                     if (is_msg(f%type)) then
                         call b%add(ind // 'pbl_known = pbl_wt == ' // wt)
                         call b%add(ind // 'if (pbl_known) then')
-                        call b%add(ind // '    call ' // grow_of(f%tname) // '(' // x // ', ' // cnt // ')')
+                        call next_element(b, ind // '    ', f, x, cnt)
                         call b%add(ind // '    ' // msg_read(f, x // '(' // cnt // ')'))
                         call b%add(ind // 'end if')
                     else if (f%type == T_STRING .or. f%type == T_BYTES) then
-                        tmp = temp_of(f%type)
                         call b%add(ind // 'pbl_known = pbl_wt == PB_WT_LEN')
                         call b%add(ind // 'if (pbl_known) then')
-                        call read_stmts(b, ind // '    ', f, tmp)
-                        call b%add(ind // '    if (stat == PB_OK) call pb_push(' // x // ', ' // cnt // ', ' // tmp // ')')
+                        call b%add(ind // '    ' // cnt // ' = ' // cnt // ' + 1')
+                        call b%add(ind // '    if (' // cnt // ' > size(' // x // ')) call pb_reserve(' // x // ', ' // &
+                            cnt // ' - 1, max(8, ' // cnt // '))')
+                        call read_stmts(b, ind // '    ', f, x // '(' // cnt // ')' // merge('%s', '%b', f%type == T_STRING))
                         call b%add(ind // 'end if')
                     else
-                        uses_limit = .true.
                         tmp = temp_of(f%type)
                         call b%add(ind // 'if (pbl_wt == PB_WT_LEN) then')
-                        call b%add(ind // '    call pb_read_length(in, pbl_n, stat)')
-                        call b%add(ind // '    if (stat /= PB_OK) exit')
-                        call b%add(ind // '    call in%push_limit(pbl_n, pbl_old, stat)')
-                        call b%add(ind // '    do while (stat == PB_OK .and. .not. in%at_end())')
-                        call read_stmts(b, ind // '        ', f, tmp)
-                        call push_value(b, ind // '        ', f, x, cnt, tmp)
-                        call b%add(ind // '    end do')
-                        call b%add(ind // '    call in%pop_limit(pbl_old)')
+                        if (f%type == T_ENUM .and. f%closed_enum) then
+                            ! each value is checked, so read them one by one
+                            uses_limit = .true.
+                            call b%add(ind // '    call pb_read_length(in, pbl_n, stat)')
+                            call b%add(ind // '    if (stat /= PB_OK) exit')
+                            call b%add(ind // '    call in%push_limit(pbl_n, pbl_old, stat)')
+                            call b%add(ind // '    do while (stat == PB_OK .and. .not. in%at_end())')
+                            call read_stmts(b, ind // '        ', f, tmp)
+                            call push_value(b, ind // '        ', f, x, cnt, tmp)
+                            call b%add(ind // '    end do')
+                            call b%add(ind // '    call in%pop_limit(pbl_old)')
+                        else
+                            call b%add(ind // '    call pb_read_packed_' // packed_name(f%type) // '(in, ' // x // ', ' // &
+                                cnt // ', stat)')
+                        end if
                         call b%add(ind // 'else if (pbl_wt == ' // wt // ') then')
                         call read_stmts(b, ind // '    ', f, tmp)
                         call push_value(b, ind // '    ', f, x, cnt, tmp)
@@ -1640,24 +1647,22 @@ contains
                         call b%add(ind // 'end if')
                     end if
                 case (P_MAP)
-                    entry = 'pbl_e' // itoa(j)
+                    ! entries are parsed in place; repeated keys are removed after the loop
+                    entry = x // '(' // cnt // ')'
                     call b%add(ind // 'pbl_known = pbl_wt == PB_WT_LEN')
                     call b%add(ind // 'if (pbl_known) then')
-                    call b%add(ind // '    call ' // entry // '%clear()')
+                    call next_element(b, ind // '    ', f, x, cnt)
                     call b%add(ind // '    call pb_read_message(in, ' // entry // ', stat)')
                     val = map_value(f)
                     if (val%type == T_ENUM .and. enums(val%enum)%closed) then
                         ! unknown closed-enum value: keep the whole entry as an unknown field
                         call b%add(ind // '    if (stat == PB_OK) then')
-                        call b%add(ind // '        if (' // enum_check(val, entry // '%' // val%comp) // ') then')
-                        call b%add(ind // '            call ' // f%put_proc // '(' // x // ', ' // cnt // ', ' // entry // ')')
-                        call b%add(ind // '        else')
+                        call b%add(ind // '        if (.not. ' // enum_check(val, entry // '%' // val%comp) // ') then')
                         call b%add(ind // '            call pb_keep_raw(in, pbl_start, self%unknown_fields)')
+                        call b%add(ind // '            call ' // entry // '%clear()')
+                        call b%add(ind // '            ' // cnt // ' = ' // cnt // ' - 1')
                         call b%add(ind // '        end if')
                         call b%add(ind // '    end if')
-                    else
-                        call b%add(ind // '    if (stat == PB_OK) call ' // f%put_proc // '(' // x // ', ' // &
-                            cnt // ', ' // entry // ')')
                     end if
                     call b%add(ind // 'end if')
                 case default
@@ -1702,6 +1707,11 @@ contains
         call t%add('        integer :: pbl_wt, pbl_start')
         call t%add('        logical :: pbl_known')
         if (uses_limit) call t%add('        integer :: pbl_n, pbl_old')
+        n_count = 0
+        do j = 1, size(info%fields)
+            if (counted(info%fields(j))) n_count = n_count + 1
+        end do
+        if (n_count > 0) call t%add('        integer :: pbl_cnt(' // itoa(n_count) // ')')
         if (used_i32) call t%add('        integer(int32) :: pbl_i32')
         if (used_t32) call t%add('        integer(int32) :: pbl_t32')
         if (used_i64) call t%add('        integer(int64) :: pbl_i64')
@@ -1714,7 +1724,6 @@ contains
             associate (f => info%fields(j))
                 if (f%presence == P_REPEATED .or. f%presence == P_MAP) &
                     call t%add('        integer :: pbl_c' // itoa(j))
-                if (f%presence == P_MAP) call t%add('        type(' // f%tname // ') :: pbl_e' // itoa(j))
             end associate
         end do
         do j = 1, size(info%fields)
@@ -1726,8 +1735,44 @@ contains
                 end if
             end associate
         end do
+        ! allocate repeated message and map fields once, at their final size
+        n_count = 0
+        nums = ''
+        wts = ''
+        do j = 1, size(info%fields)
+            associate (f => info%fields(j))
+                if (counted(f)) then
+                    n_count = n_count + 1
+                    if (n_count > 1) then
+                        nums = nums // ', '
+                        wts = wts // ', '
+                    end if
+                    nums = nums // itoa(f%num) // '_int32'
+                    wts = wts // merge('PB_WT_SGROUP', 'PB_WT_LEN   ', f%type == T_GROUP)
+                    wts = trim(wts)
+                end if
+            end associate
+        end do
+        if (n_count > 0) then
+            call t%add('        call pb_count_fields(in, [' // nums // '], [' // wts // '], pbl_cnt)')
+            n_count = 0
+            do j = 1, size(info%fields)
+                associate (f => info%fields(j))
+                    if (counted(f)) then
+                        n_count = n_count + 1
+                        if (is_msg(f%type)) then
+                            call t%add('        call ' // grow_of(f%tname) // '(self%' // f%comp // ', pbl_c' // itoa(j) // &
+                                ', pbl_cnt(' // itoa(n_count) // '))')
+                        else
+                            call t%add('        call pb_reserve(self%' // f%comp // ', pbl_c' // itoa(j) // &
+                                ', pbl_cnt(' // itoa(n_count) // '))')
+                        end if
+                    end if
+                end associate
+            end do
+        end if
         call t%add('        stat = PB_OK')
-        call t%add('        do while (.not. in%at_end())')
+        call t%add('        do while (in%pos <= in%limit)')
         call t%add('            pbl_start = in%pos')
         call t%add('            call pb_read_tag(in, pbl_field, pbl_wt, stat)')
         call t%add('            if (stat /= PB_OK) exit')
@@ -1748,6 +1793,8 @@ contains
         do j = 1, size(info%fields)
             associate (f => info%fields(j))
                 x = 'self%' // f%comp
+                if (f%presence == P_MAP) call t%add('        if (pbl_c' // itoa(j) // ' > 1) call ' // f%put_proc // &
+                    '(' // x // ', pbl_c' // itoa(j) // ')')
                 if (f%presence == P_MAP .or. (f%presence == P_REPEATED .and. is_msg(f%type))) then
                     call t%add('        if (.not. allocated(' // x // ')) allocate(' // x // '(0))')
                     call t%add('        if (size(' // x // ') /= pbl_c' // itoa(j) // ') ' // x // ' = ' // x // &
@@ -1841,43 +1888,77 @@ contains
         call t%add('    end subroutine ' // info%oneofs(k)%clear_proc)
     end subroutine emit_clear_oneof
 
-    subroutine emit_map_put(t, info, j)
+    !> Remove entries whose key appears again later (the last value wins).
+    subroutine emit_map_dedupe(t, info, j)
         type(text_t), intent(inout) :: t
         type(minfo_t), intent(in) :: info
         integer, intent(in) :: j
         type(field_t) :: key
-        character(len=:), allocatable :: name, et, cmp
+        character(len=:), allocatable :: k, eq
 
         associate (f => info%fields(j))
-            et = f%tname
-            name = f%put_proc
             key = entry_field(f, 1_int32)
             select case (key%type)
             case (T_STRING)
-                cmp = 'pb_str(a(pbl_i)%' // key%comp // ') == pb_str(e%' // key%comp // ') .and. pb_len(a(pbl_i)%' // &
-                    key%comp // ') == pb_len(e%' // key%comp // ')'
+                k = 'pb_string(pb_str(a(pbl_i)%' // key%comp // '))'
+                eq = 'pb_same_string(a(pbl_i)%' // key%comp // ', a(pbl_j)%' // key%comp // ')'
             case (T_BOOL)
-                cmp = 'a(pbl_i)%' // key%comp // ' .eqv. e%' // key%comp
+                k = 'merge(1_int64, 0_int64, a(pbl_i)%' // key%comp // ')'
+                eq = 'a(pbl_i)%' // key%comp // ' .eqv. a(pbl_j)%' // key%comp
             case default
-                cmp = 'a(pbl_i)%' // key%comp // ' == e%' // key%comp
+                k = 'int(a(pbl_i)%' // key%comp // ', int64)'
+                eq = 'a(pbl_i)%' // key%comp // ' == a(pbl_j)%' // key%comp
             end select
-            call t%add('    !> Insert a ' // f%proto_name // ' entry, replacing an existing entry with the same key.')
-            call t%add('    subroutine ' // name // '(a, n, e)')
-            call t%add('        type(' // et // '), allocatable, intent(inout) :: a(:)')
+            call t%add('    !> Keep the last ' // f%proto_name // ' entry for each key, as a repeated key replaces the value.')
+            call t%add('    subroutine ' // f%put_proc // '(a, n)')
+            call t%add('        type(' // f%tname // '), allocatable, intent(inout) :: a(:)')
             call t%add('        integer, intent(inout) :: n')
-            call t%add('        type(' // et // '), intent(in) :: e')
-            call t%add('        integer :: pbl_i')
-            call t%add('        do pbl_i = 1, n')
-            call t%add('            if (' // cmp // ') then')
-            call t%add('                a(pbl_i) = e')
-            call t%add('                return')
-            call t%add('            end if')
-            call t%add('        end do')
-            call t%add('        call ' // grow_of(et) // '(a, n)')
-            call t%add('        a(n) = e')
-            call t%add('    end subroutine ' // name)
+            call t%add('        logical, allocatable :: pbl_keep(:)')
+            call t%add('        logical :: pbl_dup')
+            call t%add('        integer :: pbl_i, pbl_j')
+            call t%add('        if (n <= 16) then    ! small maps: compare pairwise, without allocating')
+            call t%add('            pbl_dup = .false.')
+            call t%add('            do pbl_i = 2, n')
+            call t%add('                do pbl_j = 1, pbl_i - 1')
+            call t%add('                    if (' // eq // ') pbl_dup = .true.')
+            call t%add('                end do')
+            call t%add('            end do')
+            call t%add('            if (.not. pbl_dup) return')
+            call t%add('        end if')
+            call t%add('        call pb_map_keep_last([(' // k // ', pbl_i = 1, n)], pbl_keep)')
+            call t%add('        if (all(pbl_keep)) return')
+            call t%add('        a = pack(a(1:n), pbl_keep)')
+            call t%add('        n = size(a)')
+            call t%add('    end subroutine ' // f%put_proc)
         end associate
-    end subroutine emit_map_put
+    end subroutine emit_map_dedupe
+
+    !> Repeated fields counted before parsing, so they are allocated once.
+    logical function counted(f)
+        type(field_t), intent(in) :: f
+        counted = f%presence == P_MAP .or. (f%presence == P_REPEATED .and. &
+            (is_msg(f%type) .or. f%type == T_STRING .or. f%type == T_BYTES))
+    end function counted
+
+    !> Suffix of the runtime's packed reader for scalar type `t`.
+    function packed_name(t) result(s)
+        integer, intent(in) :: t
+        character(len=:), allocatable :: s
+        select case (t)
+        case (T_INT32, T_ENUM);   s = 'int32'
+        case (T_INT64);           s = 'int64'
+        case (T_UINT32);          s = 'uint32'
+        case (T_UINT64);          s = 'uint64'
+        case (T_SINT32);          s = 'sint32'
+        case (T_SINT64);          s = 'sint64'
+        case (T_BOOL);            s = 'bool'
+        case (T_FIXED32);         s = 'fixed32'
+        case (T_SFIXED32);        s = 'sfixed32'
+        case (T_FLOAT);           s = 'float'
+        case (T_FIXED64, T_SFIXED64); s = 'fixed64'
+        case default;             s = 'double'
+        end select
+    end function packed_name
 
     !> Field `num` (1: key, 2: value) of the entry type of map field `f`.
     !> Map entry types are nested in the message, so they are in this file.
@@ -1981,19 +2062,30 @@ contains
     subroutine emit_grow(t, tname, proc)
         type(text_t), intent(inout) :: t
         character(len=*), intent(in) :: tname, proc
-        call t%add('    !> Make room for one more element of a repeated ' // tname // ' field; n is the count in use.')
-        call t%add('    subroutine ' // proc // '(a, n)')
+        call t%add('    !> Make room in a repeated ' // tname // ' field for `extra` elements after the `n` in use.')
+        call t%add('    subroutine ' // proc // '(a, n, extra)')
         call t%add('        type(' // tname // '), allocatable, intent(inout) :: a(:)')
-        call t%add('        integer, intent(inout) :: n')
+        call t%add('        integer, intent(in) :: n, extra')
         call t%add('        type(' // tname // '), allocatable :: pbl_tmp(:)')
-        call t%add('        if (.not. allocated(a)) allocate(a(0))')
-        call t%add('        if (n >= size(a)) then')
-        call t%add('            allocate(pbl_tmp(max(8, 2*size(a))))')
+        call t%add('        if (.not. allocated(a)) then')
+        call t%add('            allocate(a(extra))')
+        call t%add('        else if (n + extra > size(a)) then')
+        call t%add('            allocate(pbl_tmp(n + extra))')
         call t%add('            pbl_tmp(1:n) = a(1:n)')
         call t%add('            call move_alloc(pbl_tmp, a)')
         call t%add('        end if')
-        call t%add('        n = n + 1')
         call t%add('    end subroutine ' // proc)
     end subroutine emit_grow
+
+    !> Advance count `cnt` of repeated message field `f` (component `x`), growing
+    !> it if the elements counted before parsing are used up.
+    subroutine next_element(b, ind, f, x, cnt)
+        type(text_t), intent(inout) :: b
+        character(len=*), intent(in) :: ind, x, cnt
+        type(field_t), intent(in) :: f
+        call b%add(ind // cnt // ' = ' // cnt // ' + 1')
+        call b%add(ind // 'if (' // cnt // ' > size(' // x // ')) call ' // grow_of(f%tname) // '(' // x // ', ' // &
+            cnt // ' - 1, max(8, ' // cnt // '))')
+    end subroutine next_element
 
 end module pbgen_generator

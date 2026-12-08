@@ -59,6 +59,14 @@ jsoncpp = "*"
 build-conformance = { cmd = "python scripts/build_conformance.py", description = "Build protobuf's conformance_test_runner matching this protoc" }
 conformance = { cmd = "python scripts/run_conformance.py", depends-on = ["build-conformance", "plugin"], description = "Run the conformance suite against the Fortran testee" }
 
+[feature.bench.dependencies]
+cxx-compiler = "*"
+pkg-config = "*"
+libabseil = "*"
+
+[feature.bench.tasks]
+bench = { cmd = "python scripts/bench.py", depends-on = ["plugin"], description = "Benchmark encode/decode against the C++ protobuf library" }
+
 [feature.docs.dependencies]
 ford = "*"
 
@@ -67,4 +75,5 @@ default = ["gfortran"]
 flang = ["flang"]
 ifx = ["ifx"]
 conformance = ["gfortran", "conformance"]
+bench = ["gfortran", "bench"]
 docs = ["gfortran", "docs"]

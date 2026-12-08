@@ -14,6 +14,10 @@ module pb_wire
 
     integer(int64), parameter :: MASK32 = int(z'FFFFFFFF', int64)
 
+    !> Host byte order. On little-endian hosts (the wire order) fixed-size values
+    !> are copied with one `transfer`; otherwise they are assembled byte by byte.
+    logical, parameter :: LITTLE_ENDIAN = transfer([1_int8, 0_int8, 0_int8, 0_int8], 0_int32) == 1
+
     ! bit conversions
     public :: pb_to_byte, pb_from_byte, pb_u32, pb_low32
     public :: pb_zigzag32, pb_zigzag64, pb_unzigzag32, pb_unzigzag64
@@ -25,7 +29,7 @@ module pb_wire
     public :: pb_write_int32, pb_write_int64, pb_write_uint32, pb_write_uint64
     public :: pb_write_sint32, pb_write_sint64, pb_write_bool
     public :: pb_write_fixed32, pb_write_fixed64, pb_write_float, pb_write_double
-    public :: pb_write_length, pb_write_bytes, pb_write_string
+    public :: pb_write_length, pb_write_bytes, pb_write_string, pb_write_astring, pb_write_abytes
 
     ! sizes
     public :: pb_varint_size, pb_tag_size
@@ -123,6 +127,8 @@ contains
         integer(int8), intent(in) :: b(:)
         integer :: i, n, k, c, c1, lo, hi
 
+        ok = .true.
+        if (all(b >= 0)) return     ! ASCII
         ok = .false.
         n = size(b)
         i = 1
@@ -163,10 +169,10 @@ contains
 
     !> Base-128 varint of the 64-bit pattern of `v` (1 to 10 bytes).
     pure subroutine pb_write_varint(out, v)
-        class(pb_output), intent(inout) :: out
+        type(pb_output), intent(inout) :: out
         integer(int64), intent(in) :: v
         integer(int64) :: u
-        call out%reserve(10)
+        call room(out, 10)
         u = v
         do
             if (iand(u, not(127_int64)) == 0) then
@@ -181,7 +187,7 @@ contains
     end subroutine pb_write_varint
 
     pure subroutine pb_write_tag(out, field, wire_type)
-        class(pb_output), intent(inout) :: out
+        type(pb_output), intent(inout) :: out
         integer(int32), intent(in) :: field
         integer, intent(in) :: wire_type
         call pb_write_varint(out, ior(ishft(int(field, int64), 3), int(wire_type, int64)))
@@ -189,103 +195,150 @@ contains
 
     !> int32: negative values are sign-extended to 10 bytes.
     pure subroutine pb_write_int32(out, v)
-        class(pb_output), intent(inout) :: out
+        type(pb_output), intent(inout) :: out
         integer(int32), intent(in) :: v
         call pb_write_varint(out, int(v, int64))
     end subroutine pb_write_int32
 
     pure subroutine pb_write_int64(out, v)
-        class(pb_output), intent(inout) :: out
+        type(pb_output), intent(inout) :: out
         integer(int64), intent(in) :: v
         call pb_write_varint(out, v)
     end subroutine pb_write_int64
 
     !> uint32 held in an int64; only the low 32 bits are written.
     pure subroutine pb_write_uint32(out, v)
-        class(pb_output), intent(inout) :: out
+        type(pb_output), intent(inout) :: out
         integer(int64), intent(in) :: v
         call pb_write_varint(out, iand(v, MASK32))
     end subroutine pb_write_uint32
 
     pure subroutine pb_write_uint64(out, v)
-        class(pb_output), intent(inout) :: out
+        type(pb_output), intent(inout) :: out
         integer(int64), intent(in) :: v
         call pb_write_varint(out, v)
     end subroutine pb_write_uint64
 
     pure subroutine pb_write_sint32(out, v)
-        class(pb_output), intent(inout) :: out
+        type(pb_output), intent(inout) :: out
         integer(int32), intent(in) :: v
         call pb_write_varint(out, pb_u32(pb_zigzag32(v)))
     end subroutine pb_write_sint32
 
     pure subroutine pb_write_sint64(out, v)
-        class(pb_output), intent(inout) :: out
+        type(pb_output), intent(inout) :: out
         integer(int64), intent(in) :: v
         call pb_write_varint(out, pb_zigzag64(v))
     end subroutine pb_write_sint64
 
     pure subroutine pb_write_bool(out, v)
-        class(pb_output), intent(inout) :: out
+        type(pb_output), intent(inout) :: out
         logical, intent(in) :: v
         call out%put_byte(merge(1_int8, 0_int8, v))
     end subroutine pb_write_bool
 
     !> fixed32 / sfixed32: 4 bytes little-endian of the int32 bit pattern.
     pure subroutine pb_write_fixed32(out, v)
-        class(pb_output), intent(inout) :: out
+        type(pb_output), intent(inout) :: out
         integer(int32), intent(in) :: v
         integer :: i
-        call out%reserve(4)
-        do i = 0, 3
-            out%data(out%n + 1 + i) = pb_to_byte(int(ibits(v, 8*i, 8), int64))
-        end do
+        call room(out, 4)
+        if (LITTLE_ENDIAN) then
+            out%data(out%n + 1:out%n + 4) = transfer(v, out%data, 4)
+        else
+            do i = 0, 3
+                out%data(out%n + 1 + i) = pb_to_byte(int(ibits(v, 8*i, 8), int64))
+            end do
+        end if
         out%n = out%n + 4
     end subroutine pb_write_fixed32
 
     !> fixed64 / sfixed64: 8 bytes little-endian.
     pure subroutine pb_write_fixed64(out, v)
-        class(pb_output), intent(inout) :: out
+        type(pb_output), intent(inout) :: out
         integer(int64), intent(in) :: v
         integer :: i
-        call out%reserve(8)
-        do i = 0, 7
-            out%data(out%n + 1 + i) = pb_to_byte(ibits(v, 8*i, 8))
-        end do
+        call room(out, 8)
+        if (LITTLE_ENDIAN) then
+            out%data(out%n + 1:out%n + 8) = transfer(v, out%data, 8)
+        else
+            do i = 0, 7
+                out%data(out%n + 1 + i) = pb_to_byte(ibits(v, 8*i, 8))
+            end do
+        end if
         out%n = out%n + 8
     end subroutine pb_write_fixed64
 
     pure subroutine pb_write_float(out, v)
-        class(pb_output), intent(inout) :: out
+        type(pb_output), intent(inout) :: out
         real(real32), intent(in) :: v
         call pb_write_fixed32(out, transfer(v, 0_int32))
     end subroutine pb_write_float
 
     pure subroutine pb_write_double(out, v)
-        class(pb_output), intent(inout) :: out
+        type(pb_output), intent(inout) :: out
         real(real64), intent(in) :: v
         call pb_write_fixed64(out, transfer(v, 0_int64))
     end subroutine pb_write_double
 
     pure subroutine pb_write_length(out, n)
-        class(pb_output), intent(inout) :: out
+        type(pb_output), intent(inout) :: out
         integer, intent(in) :: n
         call pb_write_varint(out, int(n, int64))
     end subroutine pb_write_length
 
     !> Length prefix followed by the bytes.
     pure subroutine pb_write_bytes(out, b)
-        class(pb_output), intent(inout) :: out
+        type(pb_output), intent(inout) :: out
         integer(int8), intent(in) :: b(:)
         call pb_write_length(out, size(b))
         call out%put_bytes(b)
     end subroutine pb_write_bytes
 
     pure subroutine pb_write_string(out, s)
-        class(pb_output), intent(inout) :: out
+        type(pb_output), intent(inout) :: out
         character(len=*), intent(in) :: s
-        call pb_write_bytes(out, pb_string_to_bytes(s))
+        integer :: i, m
+        m = len(s)
+        call pb_write_length(out, m)
+        call room(out, m)
+        do i = 1, m
+            out%data(out%n + i) = transfer(s(i:i), 0_int8)
+        end do
+        out%n = out%n + m
     end subroutine pb_write_string
+
+    !> String field value that may be unallocated (written as empty).
+    pure subroutine pb_write_astring(out, s)
+        type(pb_output), intent(inout) :: out
+        character(len=:), allocatable, intent(in) :: s
+        if (allocated(s)) then
+            call pb_write_string(out, s)
+        else
+            call pb_write_length(out, 0)
+        end if
+    end subroutine pb_write_astring
+
+    !> Bytes field value that may be unallocated (written as empty).
+    pure subroutine pb_write_abytes(out, b)
+        type(pb_output), intent(inout) :: out
+        integer(int8), allocatable, intent(in) :: b(:)
+        if (allocated(b)) then
+            call pb_write_bytes(out, b)
+        else
+            call pb_write_length(out, 0)
+        end if
+    end subroutine pb_write_abytes
+
+    !> Make sure `out` has room for `extra` more bytes (the common case inline).
+    pure subroutine room(out, extra)
+        type(pb_output), intent(inout) :: out
+        integer, intent(in) :: extra
+        if (allocated(out%data)) then
+            if (out%n + extra <= size(out%data)) return
+        end if
+        call out%reserve(extra)
+    end subroutine room
 
     ! =======================================================================
     !  Sizes
@@ -350,12 +403,20 @@ contains
 
     !> Read a varint of up to 10 bytes. Bits above 64 are discarded, as upstream does.
     pure subroutine pb_read_varint(in, v, stat)
-        class(pb_input), intent(inout) :: in
+        type(pb_input), intent(inout) :: in
         integer(int64), intent(out) :: v
         integer, intent(out) :: stat
         integer(int64) :: b
         integer :: i
 
+        if (in%pos <= in%limit) then          ! one-byte varint: the common case
+            if (in%data(in%pos) >= 0) then
+                v = in%data(in%pos)
+                in%pos = in%pos + 1
+                stat = PB_OK
+                return
+            end if
+        end if
         v = 0
         do i = 0, 9
             if (in%pos > in%limit) then
@@ -381,13 +442,28 @@ contains
     !> than 5 bytes (as upstream does), and wire types 6 and 7.
     !> An end-group tag is returned like any other; the caller decides what it means.
     pure subroutine pb_read_tag(in, field, wire_type, stat)
-        class(pb_input), intent(inout) :: in
+        type(pb_input), intent(inout) :: in
         integer(int32), intent(out) :: field
         integer, intent(out) :: wire_type
         integer, intent(out) :: stat
         integer(int64) :: t
-        integer :: start
+        integer :: start, b
 
+        if (in%pos <= in%limit) then          ! one-byte tag (fields 1 to 15)
+            b = in%data(in%pos)
+            if (b >= 0) then
+                in%pos = in%pos + 1
+                field = ishft(b, -3)
+                wire_type = iand(b, 7)
+                stat = PB_OK
+                if (field == 0) then
+                    stat = PB_ERR_TAG
+                else if (wire_type > PB_WT_I32) then
+                    stat = PB_ERR_WIRE_TYPE
+                end if
+                return
+            end if
+        end if
         field = 0
         wire_type = -1
         start = in%pos
@@ -408,7 +484,7 @@ contains
 
     !> int32 is encoded as a sign-extended int64; keep the low 32 bits.
     pure subroutine pb_read_int32(in, v, stat)
-        class(pb_input), intent(inout) :: in
+        type(pb_input), intent(inout) :: in
         integer(int32), intent(out) :: v
         integer, intent(out) :: stat
         integer(int64) :: t
@@ -417,7 +493,7 @@ contains
     end subroutine pb_read_int32
 
     pure subroutine pb_read_int64(in, v, stat)
-        class(pb_input), intent(inout) :: in
+        type(pb_input), intent(inout) :: in
         integer(int64), intent(out) :: v
         integer, intent(out) :: stat
         call pb_read_varint(in, v, stat)
@@ -425,7 +501,7 @@ contains
 
     !> uint32 into an int64 in 0..2**32-1.
     pure subroutine pb_read_uint32(in, v, stat)
-        class(pb_input), intent(inout) :: in
+        type(pb_input), intent(inout) :: in
         integer(int64), intent(out) :: v
         integer, intent(out) :: stat
         call pb_read_varint(in, v, stat)
@@ -433,14 +509,14 @@ contains
     end subroutine pb_read_uint32
 
     pure subroutine pb_read_uint64(in, v, stat)
-        class(pb_input), intent(inout) :: in
+        type(pb_input), intent(inout) :: in
         integer(int64), intent(out) :: v
         integer, intent(out) :: stat
         call pb_read_varint(in, v, stat)
     end subroutine pb_read_uint64
 
     pure subroutine pb_read_sint32(in, v, stat)
-        class(pb_input), intent(inout) :: in
+        type(pb_input), intent(inout) :: in
         integer(int32), intent(out) :: v
         integer, intent(out) :: stat
         integer(int64) :: t
@@ -449,7 +525,7 @@ contains
     end subroutine pb_read_sint32
 
     pure subroutine pb_read_sint64(in, v, stat)
-        class(pb_input), intent(inout) :: in
+        type(pb_input), intent(inout) :: in
         integer(int64), intent(out) :: v
         integer, intent(out) :: stat
         integer(int64) :: t
@@ -458,7 +534,7 @@ contains
     end subroutine pb_read_sint64
 
     pure subroutine pb_read_bool(in, v, stat)
-        class(pb_input), intent(inout) :: in
+        type(pb_input), intent(inout) :: in
         logical, intent(out) :: v
         integer, intent(out) :: stat
         integer(int64) :: t
@@ -467,41 +543,53 @@ contains
     end subroutine pb_read_bool
 
     pure subroutine pb_read_fixed32(in, v, stat)
-        class(pb_input), intent(inout) :: in
+        type(pb_input), intent(inout) :: in
         integer(int32), intent(out) :: v
         integer, intent(out) :: stat
         integer :: i
+        integer(int8) :: b4(4)
         v = 0
-        if (in%remaining() < 4) then
+        if (in%limit - in%pos + 1 < 4) then
             stat = PB_ERR_TRUNCATED
             return
         end if
-        do i = 0, 3
-            call mvbits(int(pb_from_byte(in%data(in%pos + i)), int32), 0, 8, v, 8*i)
-        end do
+        if (LITTLE_ENDIAN) then
+            b4 = in%data(in%pos:in%pos + 3)     ! fixed-size copy: a load, not a memcpy call
+            v = transfer(b4, v)
+        else
+            do i = 0, 3
+                call mvbits(int(pb_from_byte(in%data(in%pos + i)), int32), 0, 8, v, 8*i)
+            end do
+        end if
         in%pos = in%pos + 4
         stat = PB_OK
     end subroutine pb_read_fixed32
 
     pure subroutine pb_read_fixed64(in, v, stat)
-        class(pb_input), intent(inout) :: in
+        type(pb_input), intent(inout) :: in
         integer(int64), intent(out) :: v
         integer, intent(out) :: stat
         integer :: i
+        integer(int8) :: b8(8)
         v = 0
-        if (in%remaining() < 8) then
+        if (in%limit - in%pos + 1 < 8) then
             stat = PB_ERR_TRUNCATED
             return
         end if
-        do i = 0, 7
-            call mvbits(pb_from_byte(in%data(in%pos + i)), 0, 8, v, 8*i)
-        end do
+        if (LITTLE_ENDIAN) then
+            b8 = in%data(in%pos:in%pos + 7)
+            v = transfer(b8, v)
+        else
+            do i = 0, 7
+                call mvbits(pb_from_byte(in%data(in%pos + i)), 0, 8, v, 8*i)
+            end do
+        end if
         in%pos = in%pos + 8
         stat = PB_OK
     end subroutine pb_read_fixed64
 
     pure subroutine pb_read_float(in, v, stat)
-        class(pb_input), intent(inout) :: in
+        type(pb_input), intent(inout) :: in
         real(real32), intent(out) :: v
         integer, intent(out) :: stat
         integer(int32) :: t
@@ -510,7 +598,7 @@ contains
     end subroutine pb_read_float
 
     pure subroutine pb_read_double(in, v, stat)
-        class(pb_input), intent(inout) :: in
+        type(pb_input), intent(inout) :: in
         real(real64), intent(out) :: v
         integer, intent(out) :: stat
         integer(int64) :: t
@@ -520,7 +608,7 @@ contains
 
     !> Length prefix of a length-delimited field, checked against the input left.
     pure subroutine pb_read_length(in, n, stat)
-        class(pb_input), intent(inout) :: in
+        type(pb_input), intent(inout) :: in
         integer, intent(out) :: n
         integer, intent(out) :: stat
         integer(int64) :: t
@@ -532,11 +620,11 @@ contains
             return
         end if
         n = int(t)
-        if (n > in%remaining()) stat = PB_ERR_TRUNCATED
+        if (n > in%limit - in%pos + 1) stat = PB_ERR_TRUNCATED
     end subroutine pb_read_length
 
     pure subroutine pb_read_bytes(in, b, stat)
-        class(pb_input), intent(inout) :: in
+        type(pb_input), intent(inout) :: in
         integer(int8), allocatable, intent(out) :: b(:)
         integer, intent(out) :: stat
         integer :: n
@@ -551,24 +639,32 @@ contains
 
     !> Read a string. Set `check_utf8` (proto3 semantics) to reject invalid UTF-8.
     pure subroutine pb_read_string(in, s, stat, check_utf8)
-        class(pb_input), intent(inout) :: in
+        type(pb_input), intent(inout) :: in
         character(len=:), allocatable, intent(out) :: s
         integer, intent(out) :: stat
         logical, intent(in), optional :: check_utf8
-        integer(int8), allocatable :: b(:)
-        call pb_read_bytes(in, b, stat)
-        if (stat == PB_OK .and. present(check_utf8)) then
+        integer :: n, i
+        call pb_read_length(in, n, stat)
+        if (stat /= PB_OK) then
+            s = ''
+            return
+        end if
+        if (present(check_utf8)) then
             if (check_utf8) then
-                if (.not. pb_valid_utf8(b)) stat = PB_ERR_LENGTH
+                if (.not. pb_valid_utf8(in%data(in%pos:in%pos + n - 1))) stat = PB_ERR_LENGTH
             end if
         end if
-        s = pb_bytes_to_string(b)
+        allocate(character(len=n) :: s)
+        do i = 1, n
+            s(i:i) = transfer(in%data(in%pos + i - 1), 'a')
+        end do
+        in%pos = in%pos + n
     end subroutine pb_read_string
 
     !> Skip the value of a field whose tag was just read.
     !> Groups are skipped up to the matching end-group tag.
     pure recursive subroutine pb_skip_field(in, field, wire_type, stat)
-        class(pb_input), intent(inout) :: in
+        type(pb_input), intent(inout) :: in
         integer(int32), intent(in) :: field
         integer, intent(in) :: wire_type
         integer, intent(out) :: stat
@@ -581,7 +677,7 @@ contains
             call pb_read_varint(in, t, stat)
         case (PB_WT_I64, PB_WT_I32)
             n = merge(8, 4, wire_type == PB_WT_I64)
-            if (in%remaining() < n) then
+            if (in%limit - in%pos + 1 < n) then
                 stat = PB_ERR_TRUNCATED
             else
                 in%pos = in%pos + n

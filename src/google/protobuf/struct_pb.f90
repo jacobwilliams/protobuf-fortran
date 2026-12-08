@@ -96,12 +96,14 @@ contains
         integer(int32) :: pbl_field
         integer :: pbl_wt, pbl_start
         logical :: pbl_known
+        integer :: pbl_cnt(1)
         integer :: pbl_c1
-        type(struct_fields_entry) :: pbl_e1
         pbl_c1 = 0
         if (allocated(self%fields)) pbl_c1 = size(self%fields)
+        call pb_count_fields(in, [1_int32], [PB_WT_LEN], pbl_cnt)
+        call struct_fields_entry_grow(self%fields, pbl_c1, pbl_cnt(1))
         stat = PB_OK
-        do while (.not. in%at_end())
+        do while (in%pos <= in%limit)
             pbl_start = in%pos
             call pb_read_tag(in, pbl_field, pbl_wt, stat)
             if (stat /= PB_OK) exit
@@ -114,9 +116,9 @@ contains
             case (1)
                 pbl_known = pbl_wt == PB_WT_LEN
                 if (pbl_known) then
-                    call pbl_e1%clear()
-                    call pb_read_message(in, pbl_e1, stat)
-                    if (stat == PB_OK) call struct_fields_put(self%fields, pbl_c1, pbl_e1)
+                    pbl_c1 = pbl_c1 + 1
+                    if (pbl_c1 > size(self%fields)) call struct_fields_entry_grow(self%fields, pbl_c1 - 1, max(8, pbl_c1))
+                    call pb_read_message(in, self%fields(pbl_c1), stat)
                 end if
             case default
                 pbl_known = .false.
@@ -124,6 +126,7 @@ contains
             if (.not. pbl_known) call pb_keep_unknown(in, pbl_start, pbl_field, pbl_wt, self%unknown_fields, stat)
             if (stat /= PB_OK) exit
         end do
+        if (pbl_c1 > 1) call struct_fields_dedupe(self%fields, pbl_c1)
         if (.not. allocated(self%fields)) allocate(self%fields(0))
         if (size(self%fields) /= pbl_c1) self%fields = self%fields(1:pbl_c1)
     end subroutine struct_parse_from
@@ -134,27 +137,33 @@ contains
         if (allocated(self%unknown_fields)) deallocate(self%unknown_fields)
     end subroutine struct_clear
 
-    !> Insert a fields entry, replacing an existing entry with the same key.
-    subroutine struct_fields_put(a, n, e)
+    !> Keep the last fields entry for each key, as a repeated key replaces the value.
+    subroutine struct_fields_dedupe(a, n)
         type(struct_fields_entry), allocatable, intent(inout) :: a(:)
         integer, intent(inout) :: n
-        type(struct_fields_entry), intent(in) :: e
-        integer :: pbl_i
-        do pbl_i = 1, n
-            if (pb_str(a(pbl_i)%key) == pb_str(e%key) .and. pb_len(a(pbl_i)%key) == pb_len(e%key)) then
-                a(pbl_i) = e
-                return
-            end if
-        end do
-        call struct_fields_entry_grow(a, n)
-        a(n) = e
-    end subroutine struct_fields_put
+        logical, allocatable :: pbl_keep(:)
+        logical :: pbl_dup
+        integer :: pbl_i, pbl_j
+        if (n <= 16) then    ! small maps: compare pairwise, without allocating
+            pbl_dup = .false.
+            do pbl_i = 2, n
+                do pbl_j = 1, pbl_i - 1
+                    if (pb_same_string(a(pbl_i)%key, a(pbl_j)%key)) pbl_dup = .true.
+                end do
+            end do
+            if (.not. pbl_dup) return
+        end if
+        call pb_map_keep_last([(pb_string(pb_str(a(pbl_i)%key)), pbl_i = 1, n)], pbl_keep)
+        if (all(pbl_keep)) return
+        a = pack(a(1:n), pbl_keep)
+        n = size(a)
+    end subroutine struct_fields_dedupe
 
     recursive subroutine struct_fields_entry_serialize_to(self, out)
         class(struct_fields_entry), intent(in) :: self
         type(pb_output), intent(inout) :: out
         call pb_write_tag(out, 1_int32, PB_WT_LEN)
-        call pb_write_string(out, pb_str(self%key))
+        call pb_write_astring(out, self%key)
         if (allocated(self%value)) then
             call pb_write_message(out, 2_int32, self%value)
         else
@@ -184,7 +193,7 @@ contains
         integer :: pbl_wt, pbl_start
         logical :: pbl_known
         stat = PB_OK
-        do while (.not. in%at_end())
+        do while (in%pos <= in%limit)
             pbl_start = in%pos
             call pb_read_tag(in, pbl_field, pbl_wt, stat)
             if (stat /= PB_OK) exit
@@ -233,7 +242,7 @@ contains
         end if
         if (self%kind_case == 3) then
             call pb_write_tag(out, 3_int32, PB_WT_LEN)
-            call pb_write_string(out, pb_str(self%string_value))
+            call pb_write_astring(out, self%string_value)
         end if
         if (self%kind_case == 4) then
             call pb_write_tag(out, 4_int32, PB_WT_VARINT)
@@ -298,7 +307,7 @@ contains
         integer :: pbl_wt, pbl_start
         logical :: pbl_known
         stat = PB_OK
-        do while (.not. in%at_end())
+        do while (in%pos <= in%limit)
             pbl_start = in%pos
             call pb_read_tag(in, pbl_field, pbl_wt, stat)
             if (stat /= PB_OK) exit
@@ -413,11 +422,14 @@ contains
         integer(int32) :: pbl_field
         integer :: pbl_wt, pbl_start
         logical :: pbl_known
+        integer :: pbl_cnt(1)
         integer :: pbl_c1
         pbl_c1 = 0
         if (allocated(self%values)) pbl_c1 = size(self%values)
+        call pb_count_fields(in, [1_int32], [PB_WT_LEN], pbl_cnt)
+        call value_grow(self%values, pbl_c1, pbl_cnt(1))
         stat = PB_OK
-        do while (.not. in%at_end())
+        do while (in%pos <= in%limit)
             pbl_start = in%pos
             call pb_read_tag(in, pbl_field, pbl_wt, stat)
             if (stat /= PB_OK) exit
@@ -430,7 +442,8 @@ contains
             case (1)
                 pbl_known = pbl_wt == PB_WT_LEN
                 if (pbl_known) then
-                    call value_grow(self%values, pbl_c1)
+                    pbl_c1 = pbl_c1 + 1
+                    if (pbl_c1 > size(self%values)) call value_grow(self%values, pbl_c1 - 1, max(8, pbl_c1))
                     call pb_read_message(in, self%values(pbl_c1), stat)
                 end if
             case default
@@ -449,32 +462,32 @@ contains
         if (allocated(self%unknown_fields)) deallocate(self%unknown_fields)
     end subroutine list_value_clear
 
-    !> Make room for one more element of a repeated struct_fields_entry field; n is the count in use.
-    subroutine struct_fields_entry_grow(a, n)
+    !> Make room in a repeated struct_fields_entry field for `extra` elements after the `n` in use.
+    subroutine struct_fields_entry_grow(a, n, extra)
         type(struct_fields_entry), allocatable, intent(inout) :: a(:)
-        integer, intent(inout) :: n
+        integer, intent(in) :: n, extra
         type(struct_fields_entry), allocatable :: pbl_tmp(:)
-        if (.not. allocated(a)) allocate(a(0))
-        if (n >= size(a)) then
-            allocate(pbl_tmp(max(8, 2*size(a))))
+        if (.not. allocated(a)) then
+            allocate(a(extra))
+        else if (n + extra > size(a)) then
+            allocate(pbl_tmp(n + extra))
             pbl_tmp(1:n) = a(1:n)
             call move_alloc(pbl_tmp, a)
         end if
-        n = n + 1
     end subroutine struct_fields_entry_grow
 
-    !> Make room for one more element of a repeated value field; n is the count in use.
-    subroutine value_grow(a, n)
+    !> Make room in a repeated value field for `extra` elements after the `n` in use.
+    subroutine value_grow(a, n, extra)
         type(value), allocatable, intent(inout) :: a(:)
-        integer, intent(inout) :: n
+        integer, intent(in) :: n, extra
         type(value), allocatable :: pbl_tmp(:)
-        if (.not. allocated(a)) allocate(a(0))
-        if (n >= size(a)) then
-            allocate(pbl_tmp(max(8, 2*size(a))))
+        if (.not. allocated(a)) then
+            allocate(a(extra))
+        else if (n + extra > size(a)) then
+            allocate(pbl_tmp(n + extra))
             pbl_tmp(1:n) = a(1:n)
             call move_alloc(pbl_tmp, a)
         end if
-        n = n + 1
     end subroutine value_grow
 
 end module google_protobuf_struct_pb

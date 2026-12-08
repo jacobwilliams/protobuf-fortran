@@ -121,7 +121,7 @@ contains
         integer :: pbl_wt, pbl_start
         logical :: pbl_known
         stat = PB_OK
-        do while (.not. in%at_end())
+        do while (in%pos <= in%limit)
             pbl_start = in%pos
             call pb_read_tag(in, pbl_field, pbl_wt, stat)
             if (stat /= PB_OK) exit
@@ -175,7 +175,7 @@ contains
         integer :: pbl_wt, pbl_start
         logical :: pbl_known
         stat = PB_OK
-        do while (.not. in%at_end())
+        do while (in%pos <= in%limit)
             pbl_start = in%pos
             call pb_read_tag(in, pbl_field, pbl_wt, stat)
             if (stat /= PB_OK) exit
@@ -229,7 +229,7 @@ contains
         integer :: pbl_wt, pbl_start
         logical :: pbl_known
         stat = PB_OK
-        do while (.not. in%at_end())
+        do while (in%pos <= in%limit)
             pbl_start = in%pos
             call pb_read_tag(in, pbl_field, pbl_wt, stat)
             if (stat /= PB_OK) exit
@@ -283,7 +283,7 @@ contains
         integer :: pbl_wt, pbl_start
         logical :: pbl_known
         stat = PB_OK
-        do while (.not. in%at_end())
+        do while (in%pos <= in%limit)
             pbl_start = in%pos
             call pb_read_tag(in, pbl_field, pbl_wt, stat)
             if (stat /= PB_OK) exit
@@ -337,7 +337,7 @@ contains
         integer :: pbl_wt, pbl_start
         logical :: pbl_known
         stat = PB_OK
-        do while (.not. in%at_end())
+        do while (in%pos <= in%limit)
             pbl_start = in%pos
             call pb_read_tag(in, pbl_field, pbl_wt, stat)
             if (stat /= PB_OK) exit
@@ -391,7 +391,7 @@ contains
         integer :: pbl_wt, pbl_start
         logical :: pbl_known
         stat = PB_OK
-        do while (.not. in%at_end())
+        do while (in%pos <= in%limit)
             pbl_start = in%pos
             call pb_read_tag(in, pbl_field, pbl_wt, stat)
             if (stat /= PB_OK) exit
@@ -445,7 +445,7 @@ contains
         integer :: pbl_wt, pbl_start
         logical :: pbl_known
         stat = PB_OK
-        do while (.not. in%at_end())
+        do while (in%pos <= in%limit)
             pbl_start = in%pos
             call pb_read_tag(in, pbl_field, pbl_wt, stat)
             if (stat /= PB_OK) exit
@@ -479,7 +479,7 @@ contains
         type(pb_output), intent(inout) :: out
         if (pb_len(self%value) > 0) then
             call pb_write_tag(out, 1_int32, PB_WT_LEN)
-            call pb_write_string(out, pb_str(self%value))
+            call pb_write_astring(out, self%value)
         end if
         if (allocated(self%unknown_fields)) call out%put_bytes(self%unknown_fields)
     end subroutine string_value_serialize_to
@@ -499,7 +499,7 @@ contains
         integer :: pbl_wt, pbl_start
         logical :: pbl_known
         stat = PB_OK
-        do while (.not. in%at_end())
+        do while (in%pos <= in%limit)
             pbl_start = in%pos
             call pb_read_tag(in, pbl_field, pbl_wt, stat)
             if (stat /= PB_OK) exit
@@ -533,7 +533,7 @@ contains
         type(pb_output), intent(inout) :: out
         if (pb_size(self%value) > 0) then
             call pb_write_tag(out, 1_int32, PB_WT_LEN)
-            call pb_write_bytes(out, pb_bytes_of(self%value))
+            call pb_write_abytes(out, self%value)
         end if
         if (allocated(self%unknown_fields)) call out%put_bytes(self%unknown_fields)
     end subroutine bytes_value_serialize_to
@@ -553,7 +553,7 @@ contains
         integer :: pbl_wt, pbl_start
         logical :: pbl_known
         stat = PB_OK
-        do while (.not. in%at_end())
+        do while (in%pos <= in%limit)
             pbl_start = in%pos
             call pb_read_tag(in, pbl_field, pbl_wt, stat)
             if (stat /= PB_OK) exit

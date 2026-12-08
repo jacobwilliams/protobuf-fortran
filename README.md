@@ -26,6 +26,7 @@ pixi run test-checked          # gfortran runtime checks, warnings as errors
 pixi run test-data             # regenerate test/data/*.bin with protoc
 pixi run regen                 # rebuild the plugin and regenerate all generated Fortran
 pixi run -e conformance conformance   # protobuf's conformance suite (builds the runner on first use)
+pixi run -e bench bench        # encode/decode benchmark against the C++ library (doc/performance.md)
 ```
 
 Each compiler environment sets `FPM_FC`. fpm keeps builds for different compilers and flags apart by itself (`build/<compiler>_<hash>`).
@@ -37,12 +38,14 @@ Each compiler environment sets `FPM_FC`. fpm keeps builds for different compiler
 | `src/pb_kinds.f90` | kinds, wire types, limits, status codes |
 | `src/pb_buffer.f90` | `pb_output` (growable buffer) and `pb_input` (bounds-checked cursor) |
 | `src/pb_wire.f90` | varint, zigzag, fixed, float, tag and length-delimited encode/decode; field skipping |
-| `src/pb_repeated.f90` | growable arrays for repeated fields |
+| `src/pb_repeated.f90` | growable arrays for repeated fields, map key helpers |
+| `src/pb_packed.f90` | readers for packed repeated scalars |
 | `src/pb_message.f90` | abstract `pb_message` base type, embedded messages, unknown fields |
 | `src/pb_stdio.F90` | binary standard input/output |
 | `src/pb_runtime.f90` | umbrella module: `use pb_runtime` |
 | `src/google/protobuf/` | generated types for `descriptor.proto`, `plugin.proto` and the well-known types |
 | `conformance/` | conformance testee (separate fpm package) and failure list |
+| `bench/` | benchmark programs, Fortran and C++ ([doc/performance.md](doc/performance.md)) |
 | `src/protoc_gen/`, `app/` | the code generator and the `protoc-gen-fortran` program |
 | `test/protos/`, `test/generated/` | `.proto` fixtures and their generated Fortran (checked in; CI checks they are current) |
 | `test/` | unit tests and golden-byte tests against `protoc --encode` |

@@ -1,0 +1,35 @@
+// Benchmark workloads, shared by the Fortran and C++ benchmark programs.
+syntax = "proto3";
+package bench;
+
+message Point { double x = 1; double y = 2; double z = 3; }
+
+// Mixed record: varints, strings, packed arrays, a nested message, a map, bytes.
+message Record {
+  int64 id = 1;
+  string name = 2;
+  repeated double values = 3;
+  repeated int32 counts = 4;
+  Point position = 5;
+  repeated string tags = 6;
+  bytes blob = 7;
+  map<string, int64> attrs = 8;
+  sint32 delta = 9;
+  bool flag = 10;
+  fixed64 stamp = 11;
+}
+
+message Records { repeated Record records = 1; }
+
+// Many small messages.
+message Points { repeated Point points = 1; }
+
+// Deep nesting.
+message Node {
+  int32 value = 1;
+  string label = 2;
+  repeated Node children = 3;
+}
+
+// One large map.
+message Dict { map<string, int64> entries = 1; }

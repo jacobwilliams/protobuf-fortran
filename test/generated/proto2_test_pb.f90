@@ -349,7 +349,7 @@ contains
         integer :: pbl_wt, pbl_start
         logical :: pbl_known
         stat = PB_OK
-        do while (.not. in%at_end())
+        do while (in%pos <= in%limit)
             pbl_start = in%pos
             call pb_read_tag(in, pbl_field, pbl_wt, stat)
             if (stat /= PB_OK) exit
@@ -434,7 +434,7 @@ contains
         end if
         if (self%has_s) then
             call pb_write_tag(out, 13_int32, PB_WT_LEN)
-            call pb_write_string(out, pb_str(self%s))
+            call pb_write_astring(out, self%s)
         end if
         if (self%has_req) then
             call pb_write_tag(out, 14_int32, PB_WT_VARINT)
@@ -469,7 +469,7 @@ contains
         end if
         if (self%choice_case == 21) then
             call pb_write_tag(out, 21_int32, PB_WT_LEN)
-            call pb_write_string(out, pb_str(self%cs))
+            call pb_write_astring(out, self%cs)
         end if
         if (allocated(self%imap)) then
             do pbl_i = 1, size(self%imap)
@@ -483,7 +483,7 @@ contains
         end if
         if (self%has_raw) then
             call pb_write_tag(out, 24_int32, PB_WT_LEN)
-            call pb_write_bytes(out, pb_bytes_of(self%raw))
+            call pb_write_abytes(out, self%raw)
         end if
         if (allocated(self%kmap)) then
             do pbl_i = 1, size(self%kmap)
@@ -555,16 +555,14 @@ contains
         integer :: pbl_wt, pbl_start
         logical :: pbl_known
         integer :: pbl_n, pbl_old
+        integer :: pbl_cnt(3)
         integer(int32) :: pbl_i32
         integer :: pbl_c15
         integer :: pbl_c16
         integer :: pbl_c19
         integer :: pbl_c22
-        type(defaults_imap_entry) :: pbl_e22
         integer :: pbl_c23
-        type(defaults_bmap_entry) :: pbl_e23
         integer :: pbl_c25
-        type(defaults_kmap_entry) :: pbl_e25
         pbl_c15 = 0
         if (allocated(self%kinds)) pbl_c15 = size(self%kinds)
         pbl_c16 = 0
@@ -577,8 +575,12 @@ contains
         if (allocated(self%bmap)) pbl_c23 = size(self%bmap)
         pbl_c25 = 0
         if (allocated(self%kmap)) pbl_c25 = size(self%kmap)
+        call pb_count_fields(in, [22_int32, 23_int32, 25_int32], [PB_WT_LEN, PB_WT_LEN, PB_WT_LEN], pbl_cnt)
+        call defaults_imap_entry_grow(self%imap, pbl_c22, pbl_cnt(1))
+        call defaults_bmap_entry_grow(self%bmap, pbl_c23, pbl_cnt(2))
+        call defaults_kmap_entry_grow(self%kmap, pbl_c25, pbl_cnt(3))
         stat = PB_OK
-        do while (.not. in%at_end())
+        do while (in%pos <= in%limit)
             pbl_start = in%pos
             call pb_read_tag(in, pbl_field, pbl_wt, stat)
             if (stat /= PB_OK) exit
@@ -756,14 +758,7 @@ contains
                 end if
             case (19)
                 if (pbl_wt == PB_WT_LEN) then
-                    call pb_read_length(in, pbl_n, stat)
-                    if (stat /= PB_OK) exit
-                    call in%push_limit(pbl_n, pbl_old, stat)
-                    do while (stat == PB_OK .and. .not. in%at_end())
-                        call pb_read_int32(in, pbl_i32, stat)
-                        if (stat == PB_OK) call pb_push(self%nums, pbl_c19, pbl_i32)
-                    end do
-                    call in%pop_limit(pbl_old)
+                    call pb_read_packed_int32(in, self%nums, pbl_c19, stat)
                 else if (pbl_wt == PB_WT_VARINT) then
                     call pb_read_int32(in, pbl_i32, stat)
                     if (stat == PB_OK) call pb_push(self%nums, pbl_c19, pbl_i32)
@@ -794,16 +789,16 @@ contains
             case (22)
                 pbl_known = pbl_wt == PB_WT_LEN
                 if (pbl_known) then
-                    call pbl_e22%clear()
-                    call pb_read_message(in, pbl_e22, stat)
-                    if (stat == PB_OK) call defaults_imap_put(self%imap, pbl_c22, pbl_e22)
+                    pbl_c22 = pbl_c22 + 1
+                    if (pbl_c22 > size(self%imap)) call defaults_imap_entry_grow(self%imap, pbl_c22 - 1, max(8, pbl_c22))
+                    call pb_read_message(in, self%imap(pbl_c22), stat)
                 end if
             case (23)
                 pbl_known = pbl_wt == PB_WT_LEN
                 if (pbl_known) then
-                    call pbl_e23%clear()
-                    call pb_read_message(in, pbl_e23, stat)
-                    if (stat == PB_OK) call defaults_bmap_put(self%bmap, pbl_c23, pbl_e23)
+                    pbl_c23 = pbl_c23 + 1
+                    if (pbl_c23 > size(self%bmap)) call defaults_bmap_entry_grow(self%bmap, pbl_c23 - 1, max(8, pbl_c23))
+                    call pb_read_message(in, self%bmap(pbl_c23), stat)
                 end if
             case (24)
                 pbl_known = pbl_wt == PB_WT_LEN
@@ -814,13 +809,14 @@ contains
             case (25)
                 pbl_known = pbl_wt == PB_WT_LEN
                 if (pbl_known) then
-                    call pbl_e25%clear()
-                    call pb_read_message(in, pbl_e25, stat)
+                    pbl_c25 = pbl_c25 + 1
+                    if (pbl_c25 > size(self%kmap)) call defaults_kmap_entry_grow(self%kmap, pbl_c25 - 1, max(8, pbl_c25))
+                    call pb_read_message(in, self%kmap(pbl_c25), stat)
                     if (stat == PB_OK) then
-                        if (any(pbl_e25%value == [0_int32, 1_int32])) then
-                            call defaults_kmap_put(self%kmap, pbl_c25, pbl_e25)
-                        else
+                        if (.not. any(self%kmap(pbl_c25)%value == [0_int32, 1_int32])) then
                             call pb_keep_raw(in, pbl_start, self%unknown_fields)
+                            call self%kmap(pbl_c25)%clear()
+                            pbl_c25 = pbl_c25 - 1
                         end if
                     end if
                 end if
@@ -833,10 +829,13 @@ contains
         call pb_shrink(self%kinds, pbl_c15)
         call pb_shrink(self%packed_kinds, pbl_c16)
         call pb_shrink(self%nums, pbl_c19)
+        if (pbl_c22 > 1) call defaults_imap_dedupe(self%imap, pbl_c22)
         if (.not. allocated(self%imap)) allocate(self%imap(0))
         if (size(self%imap) /= pbl_c22) self%imap = self%imap(1:pbl_c22)
+        if (pbl_c23 > 1) call defaults_bmap_dedupe(self%bmap, pbl_c23)
         if (.not. allocated(self%bmap)) allocate(self%bmap(0))
         if (size(self%bmap) /= pbl_c23) self%bmap = self%bmap(1:pbl_c23)
+        if (pbl_c25 > 1) call defaults_kmap_dedupe(self%kmap, pbl_c25)
         if (.not. allocated(self%kmap)) allocate(self%kmap(0))
         if (size(self%kmap) /= pbl_c25) self%kmap = self%kmap(1:pbl_c25)
     end subroutine defaults_parse_from
@@ -907,53 +906,71 @@ contains
         if (allocated(self%cs)) deallocate(self%cs)
     end subroutine defaults_clear_choice
 
-    !> Insert a imap entry, replacing an existing entry with the same key.
-    subroutine defaults_imap_put(a, n, e)
+    !> Keep the last imap entry for each key, as a repeated key replaces the value.
+    subroutine defaults_imap_dedupe(a, n)
         type(defaults_imap_entry), allocatable, intent(inout) :: a(:)
         integer, intent(inout) :: n
-        type(defaults_imap_entry), intent(in) :: e
-        integer :: pbl_i
-        do pbl_i = 1, n
-            if (a(pbl_i)%key == e%key) then
-                a(pbl_i) = e
-                return
-            end if
-        end do
-        call defaults_imap_entry_grow(a, n)
-        a(n) = e
-    end subroutine defaults_imap_put
+        logical, allocatable :: pbl_keep(:)
+        logical :: pbl_dup
+        integer :: pbl_i, pbl_j
+        if (n <= 16) then    ! small maps: compare pairwise, without allocating
+            pbl_dup = .false.
+            do pbl_i = 2, n
+                do pbl_j = 1, pbl_i - 1
+                    if (a(pbl_i)%key == a(pbl_j)%key) pbl_dup = .true.
+                end do
+            end do
+            if (.not. pbl_dup) return
+        end if
+        call pb_map_keep_last([(int(a(pbl_i)%key, int64), pbl_i = 1, n)], pbl_keep)
+        if (all(pbl_keep)) return
+        a = pack(a(1:n), pbl_keep)
+        n = size(a)
+    end subroutine defaults_imap_dedupe
 
-    !> Insert a bmap entry, replacing an existing entry with the same key.
-    subroutine defaults_bmap_put(a, n, e)
+    !> Keep the last bmap entry for each key, as a repeated key replaces the value.
+    subroutine defaults_bmap_dedupe(a, n)
         type(defaults_bmap_entry), allocatable, intent(inout) :: a(:)
         integer, intent(inout) :: n
-        type(defaults_bmap_entry), intent(in) :: e
-        integer :: pbl_i
-        do pbl_i = 1, n
-            if (a(pbl_i)%key .eqv. e%key) then
-                a(pbl_i) = e
-                return
-            end if
-        end do
-        call defaults_bmap_entry_grow(a, n)
-        a(n) = e
-    end subroutine defaults_bmap_put
+        logical, allocatable :: pbl_keep(:)
+        logical :: pbl_dup
+        integer :: pbl_i, pbl_j
+        if (n <= 16) then    ! small maps: compare pairwise, without allocating
+            pbl_dup = .false.
+            do pbl_i = 2, n
+                do pbl_j = 1, pbl_i - 1
+                    if (a(pbl_i)%key .eqv. a(pbl_j)%key) pbl_dup = .true.
+                end do
+            end do
+            if (.not. pbl_dup) return
+        end if
+        call pb_map_keep_last([(merge(1_int64, 0_int64, a(pbl_i)%key), pbl_i = 1, n)], pbl_keep)
+        if (all(pbl_keep)) return
+        a = pack(a(1:n), pbl_keep)
+        n = size(a)
+    end subroutine defaults_bmap_dedupe
 
-    !> Insert a kmap entry, replacing an existing entry with the same key.
-    subroutine defaults_kmap_put(a, n, e)
+    !> Keep the last kmap entry for each key, as a repeated key replaces the value.
+    subroutine defaults_kmap_dedupe(a, n)
         type(defaults_kmap_entry), allocatable, intent(inout) :: a(:)
         integer, intent(inout) :: n
-        type(defaults_kmap_entry), intent(in) :: e
-        integer :: pbl_i
-        do pbl_i = 1, n
-            if (a(pbl_i)%key == e%key) then
-                a(pbl_i) = e
-                return
-            end if
-        end do
-        call defaults_kmap_entry_grow(a, n)
-        a(n) = e
-    end subroutine defaults_kmap_put
+        logical, allocatable :: pbl_keep(:)
+        logical :: pbl_dup
+        integer :: pbl_i, pbl_j
+        if (n <= 16) then    ! small maps: compare pairwise, without allocating
+            pbl_dup = .false.
+            do pbl_i = 2, n
+                do pbl_j = 1, pbl_i - 1
+                    if (a(pbl_i)%key == a(pbl_j)%key) pbl_dup = .true.
+                end do
+            end do
+            if (.not. pbl_dup) return
+        end if
+        call pb_map_keep_last([(int(a(pbl_i)%key, int64), pbl_i = 1, n)], pbl_keep)
+        if (all(pbl_keep)) return
+        a = pack(a(1:n), pbl_keep)
+        n = size(a)
+    end subroutine defaults_kmap_dedupe
 
     recursive subroutine defaults_imap_entry_serialize_to(self, out)
         class(defaults_imap_entry), intent(in) :: self
@@ -981,7 +998,7 @@ contains
         integer :: pbl_wt, pbl_start
         logical :: pbl_known
         stat = PB_OK
-        do while (.not. in%at_end())
+        do while (in%pos <= in%limit)
             pbl_start = in%pos
             call pb_read_tag(in, pbl_field, pbl_wt, stat)
             if (stat /= PB_OK) exit
@@ -1050,7 +1067,7 @@ contains
         integer :: pbl_wt, pbl_start
         logical :: pbl_known
         stat = PB_OK
-        do while (.not. in%at_end())
+        do while (in%pos <= in%limit)
             pbl_start = in%pos
             call pb_read_tag(in, pbl_field, pbl_wt, stat)
             if (stat /= PB_OK) exit
@@ -1112,7 +1129,7 @@ contains
         integer :: pbl_wt, pbl_start
         logical :: pbl_known
         stat = PB_OK
-        do while (.not. in%at_end())
+        do while (in%pos <= in%limit)
             pbl_start = in%pos
             call pb_read_tag(in, pbl_field, pbl_wt, stat)
             if (stat /= PB_OK) exit
@@ -1232,7 +1249,7 @@ contains
         logical :: pbl_known
         integer(int32) :: pbl_i32
         stat = PB_OK
-        do while (.not. in%at_end())
+        do while (in%pos <= in%limit)
             pbl_start = in%pos
             call pb_read_tag(in, pbl_field, pbl_wt, stat)
             if (stat /= PB_OK) exit
@@ -1397,7 +1414,7 @@ contains
         integer :: pbl_wt, pbl_start
         logical :: pbl_known
         stat = PB_OK
-        do while (.not. in%at_end())
+        do while (in%pos <= in%limit)
             pbl_start = in%pos
             call pb_read_tag(in, pbl_field, pbl_wt, stat)
             if (stat /= PB_OK) exit
@@ -1453,7 +1470,7 @@ contains
         integer :: pbl_wt, pbl_start
         logical :: pbl_known
         stat = PB_OK
-        do while (.not. in%at_end())
+        do while (in%pos <= in%limit)
             pbl_start = in%pos
             call pb_read_tag(in, pbl_field, pbl_wt, stat)
             if (stat /= PB_OK) exit
@@ -1509,7 +1526,7 @@ contains
         integer :: pbl_wt, pbl_start
         logical :: pbl_known
         stat = PB_OK
-        do while (.not. in%at_end())
+        do while (in%pos <= in%limit)
             pbl_start = in%pos
             call pb_read_tag(in, pbl_field, pbl_wt, stat)
             if (stat /= PB_OK) exit
@@ -1562,7 +1579,7 @@ contains
         integer :: pbl_wt, pbl_start
         logical :: pbl_known
         stat = PB_OK
-        do while (.not. in%at_end())
+        do while (in%pos <= in%limit)
             pbl_start = in%pos
             call pb_read_tag(in, pbl_field, pbl_wt, stat)
             if (stat /= PB_OK) exit
@@ -1630,11 +1647,14 @@ contains
         integer(int32) :: pbl_field
         integer :: pbl_wt, pbl_start
         logical :: pbl_known
+        integer :: pbl_cnt(1)
         integer :: pbl_c2
         pbl_c2 = 0
         if (allocated(self%item)) pbl_c2 = size(self%item)
+        call pb_count_fields(in, [4_int32], [PB_WT_SGROUP], pbl_cnt)
+        call with_group_item_grow(self%item, pbl_c2, pbl_cnt(1))
         stat = PB_OK
-        do while (.not. in%at_end())
+        do while (in%pos <= in%limit)
             pbl_start = in%pos
             call pb_read_tag(in, pbl_field, pbl_wt, stat)
             if (stat /= PB_OK) exit
@@ -1653,7 +1673,8 @@ contains
             case (4)
                 pbl_known = pbl_wt == PB_WT_SGROUP
                 if (pbl_known) then
-                    call with_group_item_grow(self%item, pbl_c2)
+                    pbl_c2 = pbl_c2 + 1
+                    if (pbl_c2 > size(self%item)) call with_group_item_grow(self%item, pbl_c2 - 1, max(8, pbl_c2))
                     call pb_read_group(in, 4_int32, self%item(pbl_c2), stat)
                 end if
             case (6)
@@ -1708,7 +1729,7 @@ contains
         integer :: pbl_wt, pbl_start
         logical :: pbl_known
         stat = PB_OK
-        do while (.not. in%at_end())
+        do while (in%pos <= in%limit)
             pbl_start = in%pos
             call pb_read_tag(in, pbl_field, pbl_wt, stat)
             if (stat /= PB_OK) exit
@@ -1751,7 +1772,7 @@ contains
         type(pb_output), intent(inout) :: out
         if (self%has_s) then
             call pb_write_tag(out, 5_int32, PB_WT_LEN)
-            call pb_write_string(out, pb_str(self%s))
+            call pb_write_astring(out, self%s)
         end if
         if (allocated(self%unknown_fields)) call out%put_bytes(self%unknown_fields)
     end subroutine with_group_item_serialize_to
@@ -1771,7 +1792,7 @@ contains
         integer :: pbl_wt, pbl_start
         logical :: pbl_known
         stat = PB_OK
-        do while (.not. in%at_end())
+        do while (in%pos <= in%limit)
             pbl_start = in%pos
             call pb_read_tag(in, pbl_field, pbl_wt, stat)
             if (stat /= PB_OK) exit
@@ -1874,15 +1895,18 @@ contains
         integer(int32) :: pbl_field
         integer :: pbl_wt, pbl_start
         logical :: pbl_known
+        integer :: pbl_cnt(2)
         integer :: pbl_c3
         integer :: pbl_c4
-        type(required_by_name_entry) :: pbl_e4
         pbl_c3 = 0
         if (allocated(self%items)) pbl_c3 = size(self%items)
         pbl_c4 = 0
         if (allocated(self%by_name)) pbl_c4 = size(self%by_name)
+        call pb_count_fields(in, [3_int32, 4_int32], [PB_WT_LEN, PB_WT_LEN], pbl_cnt)
+        call required_grow(self%items, pbl_c3, pbl_cnt(1))
+        call required_by_name_entry_grow(self%by_name, pbl_c4, pbl_cnt(2))
         stat = PB_OK
-        do while (.not. in%at_end())
+        do while (in%pos <= in%limit)
             pbl_start = in%pos
             call pb_read_tag(in, pbl_field, pbl_wt, stat)
             if (stat /= PB_OK) exit
@@ -1907,15 +1931,16 @@ contains
             case (3)
                 pbl_known = pbl_wt == PB_WT_LEN
                 if (pbl_known) then
-                    call required_grow(self%items, pbl_c3)
+                    pbl_c3 = pbl_c3 + 1
+                    if (pbl_c3 > size(self%items)) call required_grow(self%items, pbl_c3 - 1, max(8, pbl_c3))
                     call pb_read_message(in, self%items(pbl_c3), stat)
                 end if
             case (4)
                 pbl_known = pbl_wt == PB_WT_LEN
                 if (pbl_known) then
-                    call pbl_e4%clear()
-                    call pb_read_message(in, pbl_e4, stat)
-                    if (stat == PB_OK) call required_by_name_put(self%by_name, pbl_c4, pbl_e4)
+                    pbl_c4 = pbl_c4 + 1
+                    if (pbl_c4 > size(self%by_name)) call required_by_name_entry_grow(self%by_name, pbl_c4 - 1, max(8, pbl_c4))
+                    call pb_read_message(in, self%by_name(pbl_c4), stat)
                 end if
             case (5)
                 pbl_known = pbl_wt == PB_WT_LEN
@@ -1948,6 +1973,7 @@ contains
         end do
         if (.not. allocated(self%items)) allocate(self%items(0))
         if (size(self%items) /= pbl_c3) self%items = self%items(1:pbl_c3)
+        if (pbl_c4 > 1) call required_by_name_dedupe(self%by_name, pbl_c4)
         if (.not. allocated(self%by_name)) allocate(self%by_name(0))
         if (size(self%by_name) /= pbl_c4) self%by_name = self%by_name(1:pbl_c4)
     end subroutine required_parse_from
@@ -2027,27 +2053,33 @@ contains
         self%none = 0
     end subroutine required_clear_pick
 
-    !> Insert a by_name entry, replacing an existing entry with the same key.
-    subroutine required_by_name_put(a, n, e)
+    !> Keep the last by_name entry for each key, as a repeated key replaces the value.
+    subroutine required_by_name_dedupe(a, n)
         type(required_by_name_entry), allocatable, intent(inout) :: a(:)
         integer, intent(inout) :: n
-        type(required_by_name_entry), intent(in) :: e
-        integer :: pbl_i
-        do pbl_i = 1, n
-            if (pb_str(a(pbl_i)%key) == pb_str(e%key) .and. pb_len(a(pbl_i)%key) == pb_len(e%key)) then
-                a(pbl_i) = e
-                return
-            end if
-        end do
-        call required_by_name_entry_grow(a, n)
-        a(n) = e
-    end subroutine required_by_name_put
+        logical, allocatable :: pbl_keep(:)
+        logical :: pbl_dup
+        integer :: pbl_i, pbl_j
+        if (n <= 16) then    ! small maps: compare pairwise, without allocating
+            pbl_dup = .false.
+            do pbl_i = 2, n
+                do pbl_j = 1, pbl_i - 1
+                    if (pb_same_string(a(pbl_i)%key, a(pbl_j)%key)) pbl_dup = .true.
+                end do
+            end do
+            if (.not. pbl_dup) return
+        end if
+        call pb_map_keep_last([(pb_string(pb_str(a(pbl_i)%key)), pbl_i = 1, n)], pbl_keep)
+        if (all(pbl_keep)) return
+        a = pack(a(1:n), pbl_keep)
+        n = size(a)
+    end subroutine required_by_name_dedupe
 
     recursive subroutine required_by_name_entry_serialize_to(self, out)
         class(required_by_name_entry), intent(in) :: self
         type(pb_output), intent(inout) :: out
         call pb_write_tag(out, 1_int32, PB_WT_LEN)
-        call pb_write_string(out, pb_str(self%key))
+        call pb_write_astring(out, self%key)
         if (allocated(self%value)) then
             call pb_write_message(out, 2_int32, self%value)
         else
@@ -2077,7 +2109,7 @@ contains
         integer :: pbl_wt, pbl_start
         logical :: pbl_known
         stat = PB_OK
-        do while (.not. in%at_end())
+        do while (in%pos <= in%limit)
             pbl_start = in%pos
             call pb_read_tag(in, pbl_field, pbl_wt, stat)
             if (stat /= PB_OK) exit
@@ -2138,7 +2170,7 @@ contains
         type(pb_output), intent(inout) :: out
         if (self%has_name) then
             call pb_write_tag(out, 1_int32, PB_WT_LEN)
-            call pb_write_string(out, pb_str(self%name))
+            call pb_write_astring(out, self%name)
         end if
         if (allocated(self%unknown_fields)) call out%put_bytes(self%unknown_fields)
     end subroutine leaf_serialize_to
@@ -2158,7 +2190,7 @@ contains
         integer :: pbl_wt, pbl_start
         logical :: pbl_known
         stat = PB_OK
-        do while (.not. in%at_end())
+        do while (in%pos <= in%limit)
             pbl_start = in%pos
             call pb_read_tag(in, pbl_field, pbl_wt, stat)
             if (stat /= PB_OK) exit
@@ -2234,12 +2266,14 @@ contains
         integer(int32) :: pbl_field
         integer :: pbl_wt, pbl_start
         logical :: pbl_known
+        integer :: pbl_cnt(1)
         integer :: pbl_c1
-        type(holds_required_m_entry) :: pbl_e1
         pbl_c1 = 0
         if (allocated(self%m)) pbl_c1 = size(self%m)
+        call pb_count_fields(in, [1_int32], [PB_WT_LEN], pbl_cnt)
+        call holds_required_m_entry_grow(self%m, pbl_c1, pbl_cnt(1))
         stat = PB_OK
-        do while (.not. in%at_end())
+        do while (in%pos <= in%limit)
             pbl_start = in%pos
             call pb_read_tag(in, pbl_field, pbl_wt, stat)
             if (stat /= PB_OK) exit
@@ -2252,9 +2286,9 @@ contains
             case (1)
                 pbl_known = pbl_wt == PB_WT_LEN
                 if (pbl_known) then
-                    call pbl_e1%clear()
-                    call pb_read_message(in, pbl_e1, stat)
-                    if (stat == PB_OK) call holds_required_m_put(self%m, pbl_c1, pbl_e1)
+                    pbl_c1 = pbl_c1 + 1
+                    if (pbl_c1 > size(self%m)) call holds_required_m_entry_grow(self%m, pbl_c1 - 1, max(8, pbl_c1))
+                    call pb_read_message(in, self%m(pbl_c1), stat)
                 end if
             case default
                 pbl_known = .false.
@@ -2262,6 +2296,7 @@ contains
             if (.not. pbl_known) call pb_keep_unknown(in, pbl_start, pbl_field, pbl_wt, self%unknown_fields, stat)
             if (stat /= PB_OK) exit
         end do
+        if (pbl_c1 > 1) call holds_required_m_dedupe(self%m, pbl_c1)
         if (.not. allocated(self%m)) allocate(self%m(0))
         if (size(self%m) /= pbl_c1) self%m = self%m(1:pbl_c1)
     end subroutine holds_required_parse_from
@@ -2291,21 +2326,27 @@ contains
         if (present(missing)) missing = ''
     end function holds_required_is_initialized
 
-    !> Insert a m entry, replacing an existing entry with the same key.
-    subroutine holds_required_m_put(a, n, e)
+    !> Keep the last m entry for each key, as a repeated key replaces the value.
+    subroutine holds_required_m_dedupe(a, n)
         type(holds_required_m_entry), allocatable, intent(inout) :: a(:)
         integer, intent(inout) :: n
-        type(holds_required_m_entry), intent(in) :: e
-        integer :: pbl_i
-        do pbl_i = 1, n
-            if (a(pbl_i)%key == e%key) then
-                a(pbl_i) = e
-                return
-            end if
-        end do
-        call holds_required_m_entry_grow(a, n)
-        a(n) = e
-    end subroutine holds_required_m_put
+        logical, allocatable :: pbl_keep(:)
+        logical :: pbl_dup
+        integer :: pbl_i, pbl_j
+        if (n <= 16) then    ! small maps: compare pairwise, without allocating
+            pbl_dup = .false.
+            do pbl_i = 2, n
+                do pbl_j = 1, pbl_i - 1
+                    if (a(pbl_i)%key == a(pbl_j)%key) pbl_dup = .true.
+                end do
+            end do
+            if (.not. pbl_dup) return
+        end if
+        call pb_map_keep_last([(int(a(pbl_i)%key, int64), pbl_i = 1, n)], pbl_keep)
+        if (all(pbl_keep)) return
+        a = pack(a(1:n), pbl_keep)
+        n = size(a)
+    end subroutine holds_required_m_dedupe
 
     recursive subroutine holds_required_m_entry_serialize_to(self, out)
         class(holds_required_m_entry), intent(in) :: self
@@ -2341,7 +2382,7 @@ contains
         integer :: pbl_wt, pbl_start
         logical :: pbl_known
         stat = PB_OK
-        do while (.not. in%at_end())
+        do while (in%pos <= in%limit)
             pbl_start = in%pos
             call pb_read_tag(in, pbl_field, pbl_wt, stat)
             if (stat /= PB_OK) exit
@@ -2402,23 +2443,23 @@ contains
         type(pb_output), intent(inout) :: out
         if (self%has_s) then
             call pb_write_tag(out, 1_int32, PB_WT_LEN)
-            call pb_write_string(out, pb_str(self%s))
+            call pb_write_astring(out, self%s)
         end if
         if (self%has_b) then
             call pb_write_tag(out, 2_int32, PB_WT_LEN)
-            call pb_write_bytes(out, pb_bytes_of(self%b))
+            call pb_write_abytes(out, self%b)
         end if
         if (self%has_u) then
             call pb_write_tag(out, 3_int32, PB_WT_LEN)
-            call pb_write_string(out, pb_str(self%u))
+            call pb_write_astring(out, self%u)
         end if
         if (self%has_empty) then
             call pb_write_tag(out, 4_int32, PB_WT_LEN)
-            call pb_write_string(out, pb_str(self%empty))
+            call pb_write_astring(out, self%empty)
         end if
         if (self%has_long) then
             call pb_write_tag(out, 5_int32, PB_WT_LEN)
-            call pb_write_string(out, pb_str(self%long))
+            call pb_write_astring(out, self%long)
         end if
         if (allocated(self%unknown_fields)) call out%put_bytes(self%unknown_fields)
     end subroutine string_defaults_serialize_to
@@ -2442,7 +2483,7 @@ contains
         integer :: pbl_wt, pbl_start
         logical :: pbl_known
         stat = PB_OK
-        do while (.not. in%at_end())
+        do while (in%pos <= in%limit)
             pbl_start = in%pos
             call pb_read_tag(in, pbl_field, pbl_wt, stat)
             if (stat /= PB_OK) exit
@@ -2505,102 +2546,102 @@ contains
         if (allocated(self%unknown_fields)) deallocate(self%unknown_fields)
     end subroutine string_defaults_clear
 
-    !> Make room for one more element of a repeated defaults_imap_entry field; n is the count in use.
-    subroutine defaults_imap_entry_grow(a, n)
+    !> Make room in a repeated defaults_imap_entry field for `extra` elements after the `n` in use.
+    subroutine defaults_imap_entry_grow(a, n, extra)
         type(defaults_imap_entry), allocatable, intent(inout) :: a(:)
-        integer, intent(inout) :: n
+        integer, intent(in) :: n, extra
         type(defaults_imap_entry), allocatable :: pbl_tmp(:)
-        if (.not. allocated(a)) allocate(a(0))
-        if (n >= size(a)) then
-            allocate(pbl_tmp(max(8, 2*size(a))))
+        if (.not. allocated(a)) then
+            allocate(a(extra))
+        else if (n + extra > size(a)) then
+            allocate(pbl_tmp(n + extra))
             pbl_tmp(1:n) = a(1:n)
             call move_alloc(pbl_tmp, a)
         end if
-        n = n + 1
     end subroutine defaults_imap_entry_grow
 
-    !> Make room for one more element of a repeated defaults_bmap_entry field; n is the count in use.
-    subroutine defaults_bmap_entry_grow(a, n)
+    !> Make room in a repeated defaults_bmap_entry field for `extra` elements after the `n` in use.
+    subroutine defaults_bmap_entry_grow(a, n, extra)
         type(defaults_bmap_entry), allocatable, intent(inout) :: a(:)
-        integer, intent(inout) :: n
+        integer, intent(in) :: n, extra
         type(defaults_bmap_entry), allocatable :: pbl_tmp(:)
-        if (.not. allocated(a)) allocate(a(0))
-        if (n >= size(a)) then
-            allocate(pbl_tmp(max(8, 2*size(a))))
+        if (.not. allocated(a)) then
+            allocate(a(extra))
+        else if (n + extra > size(a)) then
+            allocate(pbl_tmp(n + extra))
             pbl_tmp(1:n) = a(1:n)
             call move_alloc(pbl_tmp, a)
         end if
-        n = n + 1
     end subroutine defaults_bmap_entry_grow
 
-    !> Make room for one more element of a repeated defaults_kmap_entry field; n is the count in use.
-    subroutine defaults_kmap_entry_grow(a, n)
+    !> Make room in a repeated defaults_kmap_entry field for `extra` elements after the `n` in use.
+    subroutine defaults_kmap_entry_grow(a, n, extra)
         type(defaults_kmap_entry), allocatable, intent(inout) :: a(:)
-        integer, intent(inout) :: n
+        integer, intent(in) :: n, extra
         type(defaults_kmap_entry), allocatable :: pbl_tmp(:)
-        if (.not. allocated(a)) allocate(a(0))
-        if (n >= size(a)) then
-            allocate(pbl_tmp(max(8, 2*size(a))))
+        if (.not. allocated(a)) then
+            allocate(a(extra))
+        else if (n + extra > size(a)) then
+            allocate(pbl_tmp(n + extra))
             pbl_tmp(1:n) = a(1:n)
             call move_alloc(pbl_tmp, a)
         end if
-        n = n + 1
     end subroutine defaults_kmap_entry_grow
 
-    !> Make room for one more element of a repeated with_group_item field; n is the count in use.
-    subroutine with_group_item_grow(a, n)
+    !> Make room in a repeated with_group_item field for `extra` elements after the `n` in use.
+    subroutine with_group_item_grow(a, n, extra)
         type(with_group_item), allocatable, intent(inout) :: a(:)
-        integer, intent(inout) :: n
+        integer, intent(in) :: n, extra
         type(with_group_item), allocatable :: pbl_tmp(:)
-        if (.not. allocated(a)) allocate(a(0))
-        if (n >= size(a)) then
-            allocate(pbl_tmp(max(8, 2*size(a))))
+        if (.not. allocated(a)) then
+            allocate(a(extra))
+        else if (n + extra > size(a)) then
+            allocate(pbl_tmp(n + extra))
             pbl_tmp(1:n) = a(1:n)
             call move_alloc(pbl_tmp, a)
         end if
-        n = n + 1
     end subroutine with_group_item_grow
 
-    !> Make room for one more element of a repeated required field; n is the count in use.
-    subroutine required_grow(a, n)
+    !> Make room in a repeated required field for `extra` elements after the `n` in use.
+    subroutine required_grow(a, n, extra)
         type(required), allocatable, intent(inout) :: a(:)
-        integer, intent(inout) :: n
+        integer, intent(in) :: n, extra
         type(required), allocatable :: pbl_tmp(:)
-        if (.not. allocated(a)) allocate(a(0))
-        if (n >= size(a)) then
-            allocate(pbl_tmp(max(8, 2*size(a))))
+        if (.not. allocated(a)) then
+            allocate(a(extra))
+        else if (n + extra > size(a)) then
+            allocate(pbl_tmp(n + extra))
             pbl_tmp(1:n) = a(1:n)
             call move_alloc(pbl_tmp, a)
         end if
-        n = n + 1
     end subroutine required_grow
 
-    !> Make room for one more element of a repeated required_by_name_entry field; n is the count in use.
-    subroutine required_by_name_entry_grow(a, n)
+    !> Make room in a repeated required_by_name_entry field for `extra` elements after the `n` in use.
+    subroutine required_by_name_entry_grow(a, n, extra)
         type(required_by_name_entry), allocatable, intent(inout) :: a(:)
-        integer, intent(inout) :: n
+        integer, intent(in) :: n, extra
         type(required_by_name_entry), allocatable :: pbl_tmp(:)
-        if (.not. allocated(a)) allocate(a(0))
-        if (n >= size(a)) then
-            allocate(pbl_tmp(max(8, 2*size(a))))
+        if (.not. allocated(a)) then
+            allocate(a(extra))
+        else if (n + extra > size(a)) then
+            allocate(pbl_tmp(n + extra))
             pbl_tmp(1:n) = a(1:n)
             call move_alloc(pbl_tmp, a)
         end if
-        n = n + 1
     end subroutine required_by_name_entry_grow
 
-    !> Make room for one more element of a repeated holds_required_m_entry field; n is the count in use.
-    subroutine holds_required_m_entry_grow(a, n)
+    !> Make room in a repeated holds_required_m_entry field for `extra` elements after the `n` in use.
+    subroutine holds_required_m_entry_grow(a, n, extra)
         type(holds_required_m_entry), allocatable, intent(inout) :: a(:)
-        integer, intent(inout) :: n
+        integer, intent(in) :: n, extra
         type(holds_required_m_entry), allocatable :: pbl_tmp(:)
-        if (.not. allocated(a)) allocate(a(0))
-        if (n >= size(a)) then
-            allocate(pbl_tmp(max(8, 2*size(a))))
+        if (.not. allocated(a)) then
+            allocate(a(extra))
+        else if (n + extra > size(a)) then
+            allocate(pbl_tmp(n + extra))
             pbl_tmp(1:n) = a(1:n)
             call move_alloc(pbl_tmp, a)
         end if
-        n = n + 1
     end subroutine holds_required_m_entry_grow
 
 end module pbtest2_proto2_test_pb

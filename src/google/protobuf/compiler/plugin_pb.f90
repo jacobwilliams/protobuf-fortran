@@ -96,7 +96,7 @@ contains
         end if
         if (self%has_suffix) then
             call pb_write_tag(out, 4_int32, PB_WT_LEN)
-            call pb_write_string(out, pb_str(self%suffix))
+            call pb_write_astring(out, self%suffix)
         end if
         if (allocated(self%unknown_fields)) call out%put_bytes(self%unknown_fields)
     end subroutine version_serialize_to
@@ -119,7 +119,7 @@ contains
         integer :: pbl_wt, pbl_start
         logical :: pbl_known
         stat = PB_OK
-        do while (.not. in%at_end())
+        do while (in%pos <= in%limit)
             pbl_start = in%pos
             call pb_read_tag(in, pbl_field, pbl_wt, stat)
             if (stat /= PB_OK) exit
@@ -181,12 +181,12 @@ contains
         if (allocated(self%file_to_generate)) then
             do pbl_i = 1, size(self%file_to_generate)
                 call pb_write_tag(out, 1_int32, PB_WT_LEN)
-                call pb_write_string(out, pb_str(self%file_to_generate(pbl_i)%s))
+                call pb_write_astring(out, self%file_to_generate(pbl_i)%s)
             end do
         end if
         if (self%has_parameter) then
             call pb_write_tag(out, 2_int32, PB_WT_LEN)
-            call pb_write_string(out, pb_str(self%parameter))
+            call pb_write_astring(out, self%parameter)
         end if
         if (allocated(self%compiler_version)) call pb_write_message(out, 3_int32, self%compiler_version)
         if (allocated(self%proto_file)) then
@@ -233,7 +233,7 @@ contains
         integer(int32) :: pbl_field
         integer :: pbl_wt, pbl_start
         logical :: pbl_known
-        character(len=:), allocatable :: pbl_s
+        integer :: pbl_cnt(3)
         integer :: pbl_c1
         integer :: pbl_c3
         integer :: pbl_c4
@@ -243,8 +243,12 @@ contains
         if (allocated(self%proto_file)) pbl_c3 = size(self%proto_file)
         pbl_c4 = 0
         if (allocated(self%source_file_descriptors)) pbl_c4 = size(self%source_file_descriptors)
+        call pb_count_fields(in, [1_int32, 15_int32, 17_int32], [PB_WT_LEN, PB_WT_LEN, PB_WT_LEN], pbl_cnt)
+        call pb_reserve(self%file_to_generate, pbl_c1, pbl_cnt(1))
+        call file_descriptor_proto_grow(self%proto_file, pbl_c3, pbl_cnt(2))
+        call file_descriptor_proto_grow(self%source_file_descriptors, pbl_c4, pbl_cnt(3))
         stat = PB_OK
-        do while (.not. in%at_end())
+        do while (in%pos <= in%limit)
             pbl_start = in%pos
             call pb_read_tag(in, pbl_field, pbl_wt, stat)
             if (stat /= PB_OK) exit
@@ -257,8 +261,9 @@ contains
             case (1)
                 pbl_known = pbl_wt == PB_WT_LEN
                 if (pbl_known) then
-                    call pb_read_string(in, pbl_s, stat)
-                    if (stat == PB_OK) call pb_push(self%file_to_generate, pbl_c1, pbl_s)
+                    pbl_c1 = pbl_c1 + 1
+                    if (pbl_c1 > size(self%file_to_generate)) call pb_reserve(self%file_to_generate, pbl_c1 - 1, max(8, pbl_c1))
+                    call pb_read_string(in, self%file_to_generate(pbl_c1)%s, stat)
                 end if
             case (2)
                 pbl_known = pbl_wt == PB_WT_LEN
@@ -269,13 +274,16 @@ contains
             case (15)
                 pbl_known = pbl_wt == PB_WT_LEN
                 if (pbl_known) then
-                    call file_descriptor_proto_grow(self%proto_file, pbl_c3)
+                    pbl_c3 = pbl_c3 + 1
+                    if (pbl_c3 > size(self%proto_file)) call file_descriptor_proto_grow(self%proto_file, pbl_c3 - 1, max(8, pbl_c3))
                     call pb_read_message(in, self%proto_file(pbl_c3), stat)
                 end if
             case (17)
                 pbl_known = pbl_wt == PB_WT_LEN
                 if (pbl_known) then
-                    call file_descriptor_proto_grow(self%source_file_descriptors, pbl_c4)
+                    pbl_c4 = pbl_c4 + 1
+                    if (pbl_c4 > size(self%source_file_descriptors)) call  &
+                        file_descriptor_proto_grow(self%source_file_descriptors, pbl_c4 - 1, max(8, pbl_c4))
                     call pb_read_message(in, self%source_file_descriptors(pbl_c4), stat)
                 end if
             case (3)
@@ -341,7 +349,7 @@ contains
         integer :: pbl_i
         if (self%has_error) then
             call pb_write_tag(out, 1_int32, PB_WT_LEN)
-            call pb_write_string(out, pb_str(self%error))
+            call pb_write_astring(out, self%error)
         end if
         if (self%has_supported_features) then
             call pb_write_tag(out, 2_int32, PB_WT_VARINT)
@@ -386,11 +394,14 @@ contains
         integer(int32) :: pbl_field
         integer :: pbl_wt, pbl_start
         logical :: pbl_known
+        integer :: pbl_cnt(1)
         integer :: pbl_c5
         pbl_c5 = 0
         if (allocated(self%file)) pbl_c5 = size(self%file)
+        call pb_count_fields(in, [15_int32], [PB_WT_LEN], pbl_cnt)
+        call code_generator_response_file_grow(self%file, pbl_c5, pbl_cnt(1))
         stat = PB_OK
-        do while (.not. in%at_end())
+        do while (in%pos <= in%limit)
             pbl_start = in%pos
             call pb_read_tag(in, pbl_field, pbl_wt, stat)
             if (stat /= PB_OK) exit
@@ -427,7 +438,8 @@ contains
             case (15)
                 pbl_known = pbl_wt == PB_WT_LEN
                 if (pbl_known) then
-                    call code_generator_response_file_grow(self%file, pbl_c5)
+                    pbl_c5 = pbl_c5 + 1
+                    if (pbl_c5 > size(self%file)) call code_generator_response_file_grow(self%file, pbl_c5 - 1, max(8, pbl_c5))
                     call pb_read_message(in, self%file(pbl_c5), stat)
                 end if
             case default
@@ -459,15 +471,15 @@ contains
         type(pb_output), intent(inout) :: out
         if (self%has_name) then
             call pb_write_tag(out, 1_int32, PB_WT_LEN)
-            call pb_write_string(out, pb_str(self%name))
+            call pb_write_astring(out, self%name)
         end if
         if (self%has_insertion_point) then
             call pb_write_tag(out, 2_int32, PB_WT_LEN)
-            call pb_write_string(out, pb_str(self%insertion_point))
+            call pb_write_astring(out, self%insertion_point)
         end if
         if (self%has_content) then
             call pb_write_tag(out, 15_int32, PB_WT_LEN)
-            call pb_write_string(out, pb_str(self%content))
+            call pb_write_astring(out, self%content)
         end if
         if (allocated(self%generated_code_info)) call pb_write_message(out, 16_int32, self%generated_code_info)
         if (allocated(self%unknown_fields)) call out%put_bytes(self%unknown_fields)
@@ -491,7 +503,7 @@ contains
         integer :: pbl_wt, pbl_start
         logical :: pbl_known
         stat = PB_OK
-        do while (.not. in%at_end())
+        do while (in%pos <= in%limit)
             pbl_start = in%pos
             call pb_read_tag(in, pbl_field, pbl_wt, stat)
             if (stat /= PB_OK) exit
@@ -545,32 +557,32 @@ contains
         if (allocated(self%unknown_fields)) deallocate(self%unknown_fields)
     end subroutine code_generator_response_file_clear
 
-    !> Make room for one more element of a repeated file_descriptor_proto field; n is the count in use.
-    subroutine file_descriptor_proto_grow(a, n)
+    !> Make room in a repeated file_descriptor_proto field for `extra` elements after the `n` in use.
+    subroutine file_descriptor_proto_grow(a, n, extra)
         type(file_descriptor_proto), allocatable, intent(inout) :: a(:)
-        integer, intent(inout) :: n
+        integer, intent(in) :: n, extra
         type(file_descriptor_proto), allocatable :: pbl_tmp(:)
-        if (.not. allocated(a)) allocate(a(0))
-        if (n >= size(a)) then
-            allocate(pbl_tmp(max(8, 2*size(a))))
+        if (.not. allocated(a)) then
+            allocate(a(extra))
+        else if (n + extra > size(a)) then
+            allocate(pbl_tmp(n + extra))
             pbl_tmp(1:n) = a(1:n)
             call move_alloc(pbl_tmp, a)
         end if
-        n = n + 1
     end subroutine file_descriptor_proto_grow
 
-    !> Make room for one more element of a repeated code_generator_response_file field; n is the count in use.
-    subroutine code_generator_response_file_grow(a, n)
+    !> Make room in a repeated code_generator_response_file field for `extra` elements after the `n` in use.
+    subroutine code_generator_response_file_grow(a, n, extra)
         type(code_generator_response_file), allocatable, intent(inout) :: a(:)
-        integer, intent(inout) :: n
+        integer, intent(in) :: n, extra
         type(code_generator_response_file), allocatable :: pbl_tmp(:)
-        if (.not. allocated(a)) allocate(a(0))
-        if (n >= size(a)) then
-            allocate(pbl_tmp(max(8, 2*size(a))))
+        if (.not. allocated(a)) then
+            allocate(a(extra))
+        else if (n + extra > size(a)) then
+            allocate(pbl_tmp(n + extra))
             pbl_tmp(1:n) = a(1:n)
             call move_alloc(pbl_tmp, a)
         end if
-        n = n + 1
     end subroutine code_generator_response_file_grow
 
 end module google_protobuf_compiler_plugin_pb

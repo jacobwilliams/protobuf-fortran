@@ -119,7 +119,7 @@ contains
         integer :: pbl_i
         if (pb_len(self%name) > 0) then
             call pb_write_tag(out, 1_int32, PB_WT_LEN)
-            call pb_write_string(out, pb_str(self%name))
+            call pb_write_astring(out, self%name)
         end if
         if (allocated(self%fields)) then
             do pbl_i = 1, size(self%fields)
@@ -129,7 +129,7 @@ contains
         if (allocated(self%oneofs)) then
             do pbl_i = 1, size(self%oneofs)
                 call pb_write_tag(out, 3_int32, PB_WT_LEN)
-                call pb_write_string(out, pb_str(self%oneofs(pbl_i)%s))
+                call pb_write_astring(out, self%oneofs(pbl_i)%s)
             end do
         end if
         if (allocated(self%options)) then
@@ -144,7 +144,7 @@ contains
         end if
         if (pb_len(self%edition) > 0) then
             call pb_write_tag(out, 7_int32, PB_WT_LEN)
-            call pb_write_string(out, pb_str(self%edition))
+            call pb_write_astring(out, self%edition)
         end if
         if (allocated(self%unknown_fields)) call out%put_bytes(self%unknown_fields)
     end subroutine type_2_serialize_to
@@ -182,7 +182,7 @@ contains
         integer(int32) :: pbl_field
         integer :: pbl_wt, pbl_start
         logical :: pbl_known
-        character(len=:), allocatable :: pbl_s
+        integer :: pbl_cnt(3)
         integer :: pbl_c2
         integer :: pbl_c3
         integer :: pbl_c4
@@ -192,8 +192,12 @@ contains
         if (allocated(self%oneofs)) pbl_c3 = size(self%oneofs)
         pbl_c4 = 0
         if (allocated(self%options)) pbl_c4 = size(self%options)
+        call pb_count_fields(in, [2_int32, 3_int32, 4_int32], [PB_WT_LEN, PB_WT_LEN, PB_WT_LEN], pbl_cnt)
+        call field_grow(self%fields, pbl_c2, pbl_cnt(1))
+        call pb_reserve(self%oneofs, pbl_c3, pbl_cnt(2))
+        call option_grow(self%options, pbl_c4, pbl_cnt(3))
         stat = PB_OK
-        do while (.not. in%at_end())
+        do while (in%pos <= in%limit)
             pbl_start = in%pos
             call pb_read_tag(in, pbl_field, pbl_wt, stat)
             if (stat /= PB_OK) exit
@@ -211,19 +215,22 @@ contains
             case (2)
                 pbl_known = pbl_wt == PB_WT_LEN
                 if (pbl_known) then
-                    call field_grow(self%fields, pbl_c2)
+                    pbl_c2 = pbl_c2 + 1
+                    if (pbl_c2 > size(self%fields)) call field_grow(self%fields, pbl_c2 - 1, max(8, pbl_c2))
                     call pb_read_message(in, self%fields(pbl_c2), stat)
                 end if
             case (3)
                 pbl_known = pbl_wt == PB_WT_LEN
                 if (pbl_known) then
-                    call pb_read_string(in, pbl_s, stat, check_utf8=.true.)
-                    if (stat == PB_OK) call pb_push(self%oneofs, pbl_c3, pbl_s)
+                    pbl_c3 = pbl_c3 + 1
+                    if (pbl_c3 > size(self%oneofs)) call pb_reserve(self%oneofs, pbl_c3 - 1, max(8, pbl_c3))
+                    call pb_read_string(in, self%oneofs(pbl_c3)%s, stat, check_utf8=.true.)
                 end if
             case (4)
                 pbl_known = pbl_wt == PB_WT_LEN
                 if (pbl_known) then
-                    call option_grow(self%options, pbl_c4)
+                    pbl_c4 = pbl_c4 + 1
+                    if (pbl_c4 > size(self%options)) call option_grow(self%options, pbl_c4 - 1, max(8, pbl_c4))
                     call pb_read_message(in, self%options(pbl_c4), stat)
                 end if
             case (5)
@@ -285,11 +292,11 @@ contains
         end if
         if (pb_len(self%name) > 0) then
             call pb_write_tag(out, 4_int32, PB_WT_LEN)
-            call pb_write_string(out, pb_str(self%name))
+            call pb_write_astring(out, self%name)
         end if
         if (pb_len(self%type_url) > 0) then
             call pb_write_tag(out, 6_int32, PB_WT_LEN)
-            call pb_write_string(out, pb_str(self%type_url))
+            call pb_write_astring(out, self%type_url)
         end if
         if (self%oneof_index /= 0) then
             call pb_write_tag(out, 7_int32, PB_WT_VARINT)
@@ -306,11 +313,11 @@ contains
         end if
         if (pb_len(self%json_name) > 0) then
             call pb_write_tag(out, 10_int32, PB_WT_LEN)
-            call pb_write_string(out, pb_str(self%json_name))
+            call pb_write_astring(out, self%json_name)
         end if
         if (pb_len(self%default_value) > 0) then
             call pb_write_tag(out, 11_int32, PB_WT_LEN)
-            call pb_write_string(out, pb_str(self%default_value))
+            call pb_write_astring(out, self%default_value)
         end if
         if (allocated(self%unknown_fields)) call out%put_bytes(self%unknown_fields)
     end subroutine field_serialize_to
@@ -343,11 +350,14 @@ contains
         integer(int32) :: pbl_field
         integer :: pbl_wt, pbl_start
         logical :: pbl_known
+        integer :: pbl_cnt(1)
         integer :: pbl_c8
         pbl_c8 = 0
         if (allocated(self%options)) pbl_c8 = size(self%options)
+        call pb_count_fields(in, [9_int32], [PB_WT_LEN], pbl_cnt)
+        call option_grow(self%options, pbl_c8, pbl_cnt(1))
         stat = PB_OK
-        do while (.not. in%at_end())
+        do while (in%pos <= in%limit)
             pbl_start = in%pos
             call pb_read_tag(in, pbl_field, pbl_wt, stat)
             if (stat /= PB_OK) exit
@@ -395,7 +405,8 @@ contains
             case (9)
                 pbl_known = pbl_wt == PB_WT_LEN
                 if (pbl_known) then
-                    call option_grow(self%options, pbl_c8)
+                    pbl_c8 = pbl_c8 + 1
+                    if (pbl_c8 > size(self%options)) call option_grow(self%options, pbl_c8 - 1, max(8, pbl_c8))
                     call pb_read_message(in, self%options(pbl_c8), stat)
                 end if
             case (10)
@@ -439,7 +450,7 @@ contains
         integer :: pbl_i
         if (pb_len(self%name) > 0) then
             call pb_write_tag(out, 1_int32, PB_WT_LEN)
-            call pb_write_string(out, pb_str(self%name))
+            call pb_write_astring(out, self%name)
         end if
         if (allocated(self%enumvalue)) then
             do pbl_i = 1, size(self%enumvalue)
@@ -458,7 +469,7 @@ contains
         end if
         if (pb_len(self%edition) > 0) then
             call pb_write_tag(out, 6_int32, PB_WT_LEN)
-            call pb_write_string(out, pb_str(self%edition))
+            call pb_write_astring(out, self%edition)
         end if
         if (allocated(self%unknown_fields)) call out%put_bytes(self%unknown_fields)
     end subroutine enum_serialize_to
@@ -491,14 +502,18 @@ contains
         integer(int32) :: pbl_field
         integer :: pbl_wt, pbl_start
         logical :: pbl_known
+        integer :: pbl_cnt(2)
         integer :: pbl_c2
         integer :: pbl_c3
         pbl_c2 = 0
         if (allocated(self%enumvalue)) pbl_c2 = size(self%enumvalue)
         pbl_c3 = 0
         if (allocated(self%options)) pbl_c3 = size(self%options)
+        call pb_count_fields(in, [2_int32, 3_int32], [PB_WT_LEN, PB_WT_LEN], pbl_cnt)
+        call enum_value_grow(self%enumvalue, pbl_c2, pbl_cnt(1))
+        call option_grow(self%options, pbl_c3, pbl_cnt(2))
         stat = PB_OK
-        do while (.not. in%at_end())
+        do while (in%pos <= in%limit)
             pbl_start = in%pos
             call pb_read_tag(in, pbl_field, pbl_wt, stat)
             if (stat /= PB_OK) exit
@@ -516,13 +531,15 @@ contains
             case (2)
                 pbl_known = pbl_wt == PB_WT_LEN
                 if (pbl_known) then
-                    call enum_value_grow(self%enumvalue, pbl_c2)
+                    pbl_c2 = pbl_c2 + 1
+                    if (pbl_c2 > size(self%enumvalue)) call enum_value_grow(self%enumvalue, pbl_c2 - 1, max(8, pbl_c2))
                     call pb_read_message(in, self%enumvalue(pbl_c2), stat)
                 end if
             case (3)
                 pbl_known = pbl_wt == PB_WT_LEN
                 if (pbl_known) then
-                    call option_grow(self%options, pbl_c3)
+                    pbl_c3 = pbl_c3 + 1
+                    if (pbl_c3 > size(self%options)) call option_grow(self%options, pbl_c3 - 1, max(8, pbl_c3))
                     call pb_read_message(in, self%options(pbl_c3), stat)
                 end if
             case (4)
@@ -570,7 +587,7 @@ contains
         integer :: pbl_i
         if (pb_len(self%name) > 0) then
             call pb_write_tag(out, 1_int32, PB_WT_LEN)
-            call pb_write_string(out, pb_str(self%name))
+            call pb_write_astring(out, self%name)
         end if
         if (self%number /= 0) then
             call pb_write_tag(out, 2_int32, PB_WT_VARINT)
@@ -605,11 +622,14 @@ contains
         integer(int32) :: pbl_field
         integer :: pbl_wt, pbl_start
         logical :: pbl_known
+        integer :: pbl_cnt(1)
         integer :: pbl_c3
         pbl_c3 = 0
         if (allocated(self%options)) pbl_c3 = size(self%options)
+        call pb_count_fields(in, [3_int32], [PB_WT_LEN], pbl_cnt)
+        call option_grow(self%options, pbl_c3, pbl_cnt(1))
         stat = PB_OK
-        do while (.not. in%at_end())
+        do while (in%pos <= in%limit)
             pbl_start = in%pos
             call pb_read_tag(in, pbl_field, pbl_wt, stat)
             if (stat /= PB_OK) exit
@@ -632,7 +652,8 @@ contains
             case (3)
                 pbl_known = pbl_wt == PB_WT_LEN
                 if (pbl_known) then
-                    call option_grow(self%options, pbl_c3)
+                    pbl_c3 = pbl_c3 + 1
+                    if (pbl_c3 > size(self%options)) call option_grow(self%options, pbl_c3 - 1, max(8, pbl_c3))
                     call pb_read_message(in, self%options(pbl_c3), stat)
                 end if
             case default
@@ -658,7 +679,7 @@ contains
         type(pb_output), intent(inout) :: out
         if (pb_len(self%name) > 0) then
             call pb_write_tag(out, 1_int32, PB_WT_LEN)
-            call pb_write_string(out, pb_str(self%name))
+            call pb_write_astring(out, self%name)
         end if
         if (allocated(self%value)) call pb_write_message(out, 2_int32, self%value)
         if (allocated(self%unknown_fields)) call out%put_bytes(self%unknown_fields)
@@ -680,7 +701,7 @@ contains
         integer :: pbl_wt, pbl_start
         logical :: pbl_known
         stat = PB_OK
-        do while (.not. in%at_end())
+        do while (in%pos <= in%limit)
             pbl_start = in%pos
             call pb_read_tag(in, pbl_field, pbl_wt, stat)
             if (stat /= PB_OK) exit
@@ -716,46 +737,46 @@ contains
         if (allocated(self%unknown_fields)) deallocate(self%unknown_fields)
     end subroutine option_clear
 
-    !> Make room for one more element of a repeated field field; n is the count in use.
-    subroutine field_grow(a, n)
+    !> Make room in a repeated field field for `extra` elements after the `n` in use.
+    subroutine field_grow(a, n, extra)
         type(field), allocatable, intent(inout) :: a(:)
-        integer, intent(inout) :: n
+        integer, intent(in) :: n, extra
         type(field), allocatable :: pbl_tmp(:)
-        if (.not. allocated(a)) allocate(a(0))
-        if (n >= size(a)) then
-            allocate(pbl_tmp(max(8, 2*size(a))))
+        if (.not. allocated(a)) then
+            allocate(a(extra))
+        else if (n + extra > size(a)) then
+            allocate(pbl_tmp(n + extra))
             pbl_tmp(1:n) = a(1:n)
             call move_alloc(pbl_tmp, a)
         end if
-        n = n + 1
     end subroutine field_grow
 
-    !> Make room for one more element of a repeated option field; n is the count in use.
-    subroutine option_grow(a, n)
+    !> Make room in a repeated option field for `extra` elements after the `n` in use.
+    subroutine option_grow(a, n, extra)
         type(option), allocatable, intent(inout) :: a(:)
-        integer, intent(inout) :: n
+        integer, intent(in) :: n, extra
         type(option), allocatable :: pbl_tmp(:)
-        if (.not. allocated(a)) allocate(a(0))
-        if (n >= size(a)) then
-            allocate(pbl_tmp(max(8, 2*size(a))))
+        if (.not. allocated(a)) then
+            allocate(a(extra))
+        else if (n + extra > size(a)) then
+            allocate(pbl_tmp(n + extra))
             pbl_tmp(1:n) = a(1:n)
             call move_alloc(pbl_tmp, a)
         end if
-        n = n + 1
     end subroutine option_grow
 
-    !> Make room for one more element of a repeated enum_value field; n is the count in use.
-    subroutine enum_value_grow(a, n)
+    !> Make room in a repeated enum_value field for `extra` elements after the `n` in use.
+    subroutine enum_value_grow(a, n, extra)
         type(enum_value), allocatable, intent(inout) :: a(:)
-        integer, intent(inout) :: n
+        integer, intent(in) :: n, extra
         type(enum_value), allocatable :: pbl_tmp(:)
-        if (.not. allocated(a)) allocate(a(0))
-        if (n >= size(a)) then
-            allocate(pbl_tmp(max(8, 2*size(a))))
+        if (.not. allocated(a)) then
+            allocate(a(extra))
+        else if (n + extra > size(a)) then
+            allocate(pbl_tmp(n + extra))
             pbl_tmp(1:n) = a(1:n)
             call move_alloc(pbl_tmp, a)
         end if
-        n = n + 1
     end subroutine enum_value_grow
 
 end module google_protobuf_type_pb
