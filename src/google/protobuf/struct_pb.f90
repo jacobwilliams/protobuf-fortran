@@ -29,7 +29,7 @@ module google_protobuf_struct_pb
     !> google.protobuf.Struct.FieldsEntry
     type, extends(pb_message), public :: struct_fields_entry
         character(len=:), allocatable :: key  !! key = 1
-        type(value), allocatable :: value  !! value = 2
+        class(value), allocatable :: value  !! value = 2
     contains
         procedure :: serialize_to => struct_fields_entry_serialize_to
         procedure :: parse_from   => struct_fields_entry_parse_from
@@ -44,8 +44,8 @@ module google_protobuf_struct_pb
         real(real64) :: number_value = 0  !! number_value = 2
         character(len=:), allocatable :: string_value  !! string_value = 3
         logical :: bool_value = .false.  !! bool_value = 4
-        type(struct), allocatable :: struct_value  !! struct_value = 5
-        type(list_value), allocatable :: list_value  !! list_value = 6
+        class(struct), allocatable :: struct_value  !! struct_value = 5
+        class(list_value), allocatable :: list_value  !! list_value = 6
     contains
         procedure :: serialize_to => value_serialize_to
         procedure :: parse_from   => value_parse_from

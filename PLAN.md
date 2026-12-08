@@ -10,7 +10,7 @@ a runtime library for the binary wire format, plus a `protoc` plugin that genera
 - **Phase 2: done locally.** `test/sample_pb.f90` is the hand-written `Sample` and the frozen style for the generator (conventions are in its header comment). 313 checks pass on gfortran 16 and 14 (debug, release, and `pixi run test-checked` with `-fcheck=all -Werror`). The recursive `child` component works on gfortran without a pointer fallback. Still needs ifx in CI; flang deferred.
 - **Phase 3: done locally (2026-12-07), as a Fortran plugin.** Python was dropped as a dependency: the plugin is written in Fortran and self-hosted (it reads requests with types it generated from `descriptor.proto` and `plugin.proto`; regenerating them reproduces them exactly). It generates `Sample` equivalently to the Phase 2 hand-written version (the 89 Phase 2 checks pass on the generated module) plus a proto2 fixture. 387 checks pass on gfortran 16 and 14, debug, release and checked. Old Phase 6 is folded into this phase.
 - **Phase 4: done locally (2026-12-07).** All 1414 binary-format conformance tests (proto2 and proto3, required and recommended) pass with an empty failure list. JSON/text-format tests are skipped. Groups and the well-known types were added along the way.
-- **Next:** Phase 5 (polish: performance, docs, fpm registry), or JSON/text format if wanted.
+- **Phase 5: in progress.** Done: `required` checking (`is_initialized`, `parse` fails unless `partial=.true.`), string/bytes defaults, closed-enum map values, and a workaround for a gfortran 16 bug in copying recursive types (see Risks).
 
 ## Goals
 
@@ -267,8 +267,8 @@ Originally planned in Python (with a Fortran rewrite as Phase 6). Changed on 202
 
 ### Phase 5: proto2 and polish
 
-- proto2: `is_initialized` check for `required` fields, string/bytes defaults. (Presence, numeric defaults, closed enums and groups are done.)
-- Map entries with an unknown closed-enum value should go to the parent's unknown fields as a whole entry, as upstream does (not covered by the binary conformance tests).
+- ~~proto2: `is_initialized` check for `required` fields, string/bytes defaults.~~ Done.
+- ~~Map entries with an unknown closed-enum value go to the parent's unknown fields as a whole entry, as upstream does.~~ Done.
 - Performance: avoid reallocating buffers, precompute sizes (`byte_size`) so each message is written in a single pass, and add benchmarks against the C++ implementation, linking the C++ side against the environment's `libprotobuf`.
 - Documentation: user guide, API reference (FORD, from the `docs` environment: `pixi run -e docs docs`), and examples.
 - Users of the library need only fpm and a Fortran compiler; pixi is the development toolchain, not a dependency of the published package. Generating code needs `protoc` (from pixi, conda-forge or any other install).
@@ -285,7 +285,7 @@ Done as part of Phase 3.
 | Risk | Impact | Mitigation |
 |---|---|---|
 | No unsigned integers in standard Fortran | `uint64` values above 2⁶³ appear negative | Document the bit-pattern semantics and provide `pb_uint64_to_string`-style helpers. Consider a compiler-specific `UNSIGNED` option later. |
-| Compiler bugs with recursive allocatable components or deep `extends` | Generated code fails to compile on some compilers | Test the Phase 2 code on every compiler early, and keep a pointer-based fallback. |
+| Compiler bugs with recursive allocatable components or deep `extends` | Generated code fails to compile on some compilers | Test the Phase 2 code on every compiler early, and keep a pointer-based fallback. **Found (Phase 5):** gfortran 16's intrinsic assignment copies a scalar `type(T), allocatable` component of a recursive type shallowly (contents shared, then freed twice), which broke growing repeated fields of recursive messages. Such components are generated as `class(T), allocatable`, which gfortran copies correctly; `test_sample` has a regression test. |
 | Case-insensitive names and the 63-character limit | Name collisions in generated code | Deterministic mangling with collision detection, covered by tests. |
 | `oneof` without unions | Higher memory use | Accept for v1. Deallocate inactive allocatable members when the case changes. |
 | Large or deeply nested inputs | Stack overflow or excessive allocation | Recursion depth limit (default 100, same as upstream) and length checks before allocating. |

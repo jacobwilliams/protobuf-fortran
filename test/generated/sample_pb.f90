@@ -34,14 +34,14 @@ module pbtest_sample_pb
         character(len=:), allocatable :: s  !! s = 6
         integer(int8), allocatable :: raw(:)  !! raw = 7
         integer(int32) :: color = 0  !! color = 8
-        type(sample), allocatable :: child  !! child = 9
+        class(sample), allocatable :: child  !! child = 9
         integer(int32), allocatable :: nums(:)  !! nums = 10
         type(pb_string), allocatable :: tags(:)  !! tags = 11
         integer(int64) :: maybe = 0  !! maybe = 12
         logical :: has_maybe = .false.
         integer :: pick_case = 0
         character(len=:), allocatable :: a  !! a = 13
-        type(sample), allocatable :: b_msg  !! b_msg = 14
+        class(sample), allocatable :: b_msg  !! b_msg = 14
         type(sample_counts_entry), allocatable :: counts(:)  !! counts = 15
     contains
         procedure :: serialize_to => sample_serialize_to

@@ -16,6 +16,9 @@ program test_proto2
     call test_names()
     call test_groups()
     call test_group_errors()
+    call test_required()
+    call test_string_defaults()
+    call test_closed_enum_map()
     call assert_summary()
 
 contains
@@ -47,7 +50,7 @@ contains
         m%i32 = 1; m%has_i32 = .true.; m%kind = KIND_A; m%has_kind = .true.
         call m%clear()
         call check_defaults(m, 'clear')
-        call m%parse([integer(int8) ::], stat)
+        call m%parse([integer(int8) ::], stat, partial=.true.)
         call check_defaults(m, 'parse empty')
     end subroutine test_defaults
 
@@ -110,7 +113,7 @@ contains
         call pb_write_tag(out, 15_int32, PB_WT_VARINT); call pb_write_int32(out, 1_int32)      ! kinds: A
         call pb_write_tag(out, 15_int32, PB_WT_VARINT); call pb_write_int32(out, 9_int32)      ! kinds: 9 (unknown)
         call pb_write_tag(out, 20_int32, PB_WT_VARINT); call pb_write_int32(out, 7_int32)      ! ck: 7 (unknown)
-        call m%parse(out%bytes(), stat)
+        call m%parse(out%bytes(), stat, partial=.true.)    ! required req is not set
         call assert_equal(stat, PB_OK, 'closed enum: stat')
         call assert_equal(m%has_kind, .false., 'closed enum: unknown value not stored')
         call assert_equal(m%kind, KIND_B, 'closed enum: default kept')
@@ -199,5 +202,103 @@ contains
         call expect_error([48, 3, 12], 'stray end group at top level')
         call expect_error([11, 26, 1, 12, 12], 'end group inside a length-delimited message')
     end subroutine test_group_errors
+
+    !> Required fields: parse reports the first missing one unless partial.
+    subroutine test_required()
+        type(required) :: r, back
+        type(holds_required) :: h, hback
+        character(len=:), allocatable :: missing, errmsg
+        integer :: stat
+
+        call check(.not. r%is_initialized(missing), 'required: empty message not initialized')
+        call assert_equal(missing, 'a', 'required: first missing field')
+        r%a = 1; r%has_a = .true.
+        call check(.not. r%is_initialized(missing), 'required: message field missing')
+        call assert_equal(missing, 'leaf', 'required: required message field')
+        allocate(r%leaf); r%leaf%name = 'x'; r%leaf%has_name = .true.
+        call check(r%is_initialized(missing), 'required: all set')
+        call assert_equal(missing, '', 'required: nothing missing')
+
+        allocate(r%child)                  ! child lacks a and leaf
+        call check(.not. r%is_initialized(missing), 'required: child checked')
+        call assert_equal(missing, 'child.a', 'required: path into child')
+
+        ! parse: an error naming the field, but the fields read are kept
+        call back%parse(r%serialize(), stat, errmsg)
+        call assert_equal(stat, PB_ERR_MISSING_REQUIRED, 'required: parse stat')
+        call assert_equal(errmsg, 'required field missing: child.a', 'required: parse errmsg')
+        call assert_equal(back%a, 1_int32, 'required: fields kept after error')
+        call back%parse(r%serialize(), stat, partial=.true.)
+        call assert_equal(stat, PB_OK, 'required: partial parse')
+
+        r%child%a = 2; r%child%has_a = .true.
+        allocate(r%child%leaf); r%child%leaf%has_name = .true.
+        allocate(r%items(2)); r%items(1) = r%child; r%items(2) = r%child
+        deallocate(r%items(2)%leaf)
+        call check(.not. r%is_initialized(missing), 'required: repeated checked')
+        call assert_equal(missing, 'items.leaf', 'required: path into repeated')
+        allocate(r%items(2)%leaf); r%items(2)%leaf%has_name = .true.
+        call back%parse(r%serialize(), stat)
+        call assert_equal(stat, PB_OK, 'required: complete message parses')
+        call assert_equal(back%serialize(), r%serialize(), 'required: round trip')
+
+        r%pick_case = REQUIRED_PICK_ONE
+        allocate(r%one)
+        call check(.not. r%is_initialized(missing), 'required: oneof member checked')
+        call assert_equal(missing, 'one.a', 'required: path into oneof')
+        r%pick_case = REQUIRED_PICK_NONE   ! another member selected: one is ignored
+        call check(r%is_initialized(), 'required: inactive oneof member ignored')
+
+        ! a message with required fields only inside a map value
+        allocate(h%m(1)); h%m(1)%key = 3
+        call check(.not. h%is_initialized(missing), 'required: absent map value is empty')
+        call assert_equal(missing, 'm.value', 'required: path to absent map value')
+        allocate(h%m(1)%value); h%m(1)%value = back
+        call check(h%is_initialized(), 'required: map value complete')
+        h%m(1)%value%has_a = .false.
+        call hback%parse(h%serialize(), stat, errmsg)
+        call assert_equal(errmsg, 'required field missing: m.value.a', 'required: path through map')
+    end subroutine test_required
+
+    !> String and bytes defaults are assigned by clear(), and so by parse().
+    subroutine test_string_defaults()
+        type(string_defaults) :: m
+        integer :: stat
+        call check(.not. allocated(m%s), 'string defaults: fresh variable is unallocated')
+        call m%clear()
+        call assert_equal(m%s, 'it''s "quoted"', 'string defaults: quotes')
+        call assert_equal(m%b, [integer(int8) :: 0, 1, -1, 97, 98, 10], 'string defaults: escaped bytes')
+        call assert_equal(m%u, 'h' // char(195) // char(169) // 'llo', 'string defaults: UTF-8')
+        call check(allocated(m%empty), 'string defaults: empty default is allocated')
+        call assert_equal(len(m%long), 80, 'string defaults: long literal')
+        call assert_equal(m%has_s .or. m%has_b, .false., 'string defaults: not present')
+        call assert_equal(size(m%serialize()), 0, 'string defaults: nothing written')
+        m%s = 'x'; m%has_s = .true.
+        call m%parse(m%serialize(), stat)
+        call assert_equal(m%s, 'x', 'string defaults: parsed value replaces default')
+        call assert_equal(m%b, [integer(int8) :: 0, 1, -1, 97, 98, 10], 'string defaults: set by parse')
+    end subroutine test_string_defaults
+
+    !> A map entry with an unknown closed-enum value goes to unknown_fields whole.
+    subroutine test_closed_enum_map()
+        type(defaults) :: m
+        type(defaults_kmap_entry) :: e
+        type(pb_output) :: out
+        integer(int8), allocatable :: known(:), unknown(:)
+        integer :: stat
+        e%key = 1; e%value = LEVEL_ONE
+        call pb_write_message(out, 25_int32, e)
+        known = out%bytes()
+        call out%clear()
+        e%key = 2; e%value = 7               ! not a Level
+        call pb_write_message(out, 25_int32, e)
+        unknown = out%bytes()
+        call m%parse([known, unknown], stat, partial=.true.)
+        call assert_equal(stat, PB_OK, 'closed enum map: stat')
+        call assert_equal(size(m%kmap), 1, 'closed enum map: known entry kept')
+        call assert_equal(m%kmap(1)%value, LEVEL_ONE, 'closed enum map: known value')
+        call assert_equal(m%unknown_fields, unknown, 'closed enum map: whole entry is an unknown field')
+        call assert_equal(m%serialize(), [known, unknown], 'closed enum map: round trip')
+    end subroutine test_closed_enum_map
 
 end program test_proto2

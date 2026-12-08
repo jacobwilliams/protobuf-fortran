@@ -233,6 +233,7 @@ module google_protobuf_descriptor_pb
         procedure :: parse_from   => uninterpreted_option_name_part_parse_from
         procedure :: byte_size    => uninterpreted_option_name_part_byte_size
         procedure :: clear        => uninterpreted_option_name_part_clear
+        procedure :: is_initialized => uninterpreted_option_name_part_is_initialized
     end type uninterpreted_option_name_part
 
     !> google.protobuf.FeatureSet
@@ -347,6 +348,7 @@ module google_protobuf_descriptor_pb
         procedure :: parse_from   => uninterpreted_option_parse_from
         procedure :: byte_size    => uninterpreted_option_byte_size
         procedure :: clear        => uninterpreted_option_clear
+        procedure :: is_initialized => uninterpreted_option_is_initialized
     end type uninterpreted_option
 
     !> google.protobuf.FeatureSetDefaults
@@ -395,6 +397,7 @@ module google_protobuf_descriptor_pb
         procedure :: parse_from   => extension_range_options_parse_from
         procedure :: byte_size    => extension_range_options_byte_size
         procedure :: clear        => extension_range_options_clear
+        procedure :: is_initialized => extension_range_options_is_initialized
     end type extension_range_options
 
     !> google.protobuf.FileOptions
@@ -444,6 +447,7 @@ module google_protobuf_descriptor_pb
         procedure :: parse_from   => file_options_parse_from
         procedure :: byte_size    => file_options_byte_size
         procedure :: clear        => file_options_clear
+        procedure :: is_initialized => file_options_is_initialized
     end type file_options
 
     !> google.protobuf.MessageOptions
@@ -465,6 +469,7 @@ module google_protobuf_descriptor_pb
         procedure :: parse_from   => message_options_parse_from
         procedure :: byte_size    => message_options_byte_size
         procedure :: clear        => message_options_clear
+        procedure :: is_initialized => message_options_is_initialized
     end type message_options
 
     !> google.protobuf.FieldOptions
@@ -497,6 +502,7 @@ module google_protobuf_descriptor_pb
         procedure :: parse_from   => field_options_parse_from
         procedure :: byte_size    => field_options_byte_size
         procedure :: clear        => field_options_clear
+        procedure :: is_initialized => field_options_is_initialized
     end type field_options
 
     !> google.protobuf.OneofOptions
@@ -508,6 +514,7 @@ module google_protobuf_descriptor_pb
         procedure :: parse_from   => oneof_options_parse_from
         procedure :: byte_size    => oneof_options_byte_size
         procedure :: clear        => oneof_options_clear
+        procedure :: is_initialized => oneof_options_is_initialized
     end type oneof_options
 
     !> google.protobuf.EnumOptions
@@ -525,6 +532,7 @@ module google_protobuf_descriptor_pb
         procedure :: parse_from   => enum_options_parse_from
         procedure :: byte_size    => enum_options_byte_size
         procedure :: clear        => enum_options_clear
+        procedure :: is_initialized => enum_options_is_initialized
     end type enum_options
 
     !> google.protobuf.EnumValueOptions
@@ -541,6 +549,7 @@ module google_protobuf_descriptor_pb
         procedure :: parse_from   => enum_value_options_parse_from
         procedure :: byte_size    => enum_value_options_byte_size
         procedure :: clear        => enum_value_options_clear
+        procedure :: is_initialized => enum_value_options_is_initialized
     end type enum_value_options
 
     !> google.protobuf.ServiceOptions
@@ -554,6 +563,7 @@ module google_protobuf_descriptor_pb
         procedure :: parse_from   => service_options_parse_from
         procedure :: byte_size    => service_options_byte_size
         procedure :: clear        => service_options_clear
+        procedure :: is_initialized => service_options_is_initialized
     end type service_options
 
     !> google.protobuf.MethodOptions
@@ -569,6 +579,7 @@ module google_protobuf_descriptor_pb
         procedure :: parse_from   => method_options_parse_from
         procedure :: byte_size    => method_options_byte_size
         procedure :: clear        => method_options_clear
+        procedure :: is_initialized => method_options_is_initialized
     end type method_options
 
     !> google.protobuf.DescriptorProto.ExtensionRange
@@ -583,6 +594,7 @@ module google_protobuf_descriptor_pb
         procedure :: parse_from   => descriptor_proto_extension_range_parse_from
         procedure :: byte_size    => descriptor_proto_extension_range_byte_size
         procedure :: clear        => descriptor_proto_extension_range_clear
+        procedure :: is_initialized => descriptor_proto_extension_range_is_initialized
     end type descriptor_proto_extension_range
 
     !> google.protobuf.FieldDescriptorProto
@@ -613,6 +625,7 @@ module google_protobuf_descriptor_pb
         procedure :: parse_from   => field_descriptor_proto_parse_from
         procedure :: byte_size    => field_descriptor_proto_byte_size
         procedure :: clear        => field_descriptor_proto_clear
+        procedure :: is_initialized => field_descriptor_proto_is_initialized
     end type field_descriptor_proto
 
     !> google.protobuf.OneofDescriptorProto
@@ -625,6 +638,7 @@ module google_protobuf_descriptor_pb
         procedure :: parse_from   => oneof_descriptor_proto_parse_from
         procedure :: byte_size    => oneof_descriptor_proto_byte_size
         procedure :: clear        => oneof_descriptor_proto_clear
+        procedure :: is_initialized => oneof_descriptor_proto_is_initialized
     end type oneof_descriptor_proto
 
     !> google.protobuf.EnumValueDescriptorProto
@@ -639,6 +653,7 @@ module google_protobuf_descriptor_pb
         procedure :: parse_from   => enum_value_descriptor_proto_parse_from
         procedure :: byte_size    => enum_value_descriptor_proto_byte_size
         procedure :: clear        => enum_value_descriptor_proto_clear
+        procedure :: is_initialized => enum_value_descriptor_proto_is_initialized
     end type enum_value_descriptor_proto
 
     !> google.protobuf.MethodDescriptorProto
@@ -659,6 +674,7 @@ module google_protobuf_descriptor_pb
         procedure :: parse_from   => method_descriptor_proto_parse_from
         procedure :: byte_size    => method_descriptor_proto_byte_size
         procedure :: clear        => method_descriptor_proto_clear
+        procedure :: is_initialized => method_descriptor_proto_is_initialized
     end type method_descriptor_proto
 
     !> google.protobuf.EnumDescriptorProto
@@ -676,6 +692,7 @@ module google_protobuf_descriptor_pb
         procedure :: parse_from   => enum_descriptor_proto_parse_from
         procedure :: byte_size    => enum_descriptor_proto_byte_size
         procedure :: clear        => enum_descriptor_proto_clear
+        procedure :: is_initialized => enum_descriptor_proto_is_initialized
     end type enum_descriptor_proto
 
     !> google.protobuf.ServiceDescriptorProto
@@ -689,6 +706,7 @@ module google_protobuf_descriptor_pb
         procedure :: parse_from   => service_descriptor_proto_parse_from
         procedure :: byte_size    => service_descriptor_proto_byte_size
         procedure :: clear        => service_descriptor_proto_clear
+        procedure :: is_initialized => service_descriptor_proto_is_initialized
     end type service_descriptor_proto
 
     !> google.protobuf.DescriptorProto
@@ -711,6 +729,7 @@ module google_protobuf_descriptor_pb
         procedure :: parse_from   => descriptor_proto_parse_from
         procedure :: byte_size    => descriptor_proto_byte_size
         procedure :: clear        => descriptor_proto_clear
+        procedure :: is_initialized => descriptor_proto_is_initialized
     end type descriptor_proto
 
     !> google.protobuf.FileDescriptorProto
@@ -738,6 +757,7 @@ module google_protobuf_descriptor_pb
         procedure :: parse_from   => file_descriptor_proto_parse_from
         procedure :: byte_size    => file_descriptor_proto_byte_size
         procedure :: clear        => file_descriptor_proto_clear
+        procedure :: is_initialized => file_descriptor_proto_is_initialized
     end type file_descriptor_proto
 
     !> google.protobuf.FileDescriptorSet
@@ -748,6 +768,7 @@ module google_protobuf_descriptor_pb
         procedure :: parse_from   => file_descriptor_set_parse_from
         procedure :: byte_size    => file_descriptor_set_byte_size
         procedure :: clear        => file_descriptor_set_clear
+        procedure :: is_initialized => file_descriptor_set_is_initialized
     end type file_descriptor_set
 
 contains
@@ -818,6 +839,25 @@ contains
         if (allocated(self%file)) deallocate(self%file)
         if (allocated(self%unknown_fields)) deallocate(self%unknown_fields)
     end subroutine file_descriptor_set_clear
+
+    !> True when every required field, here and in contained messages, is present;
+    !> otherwise `missing` names the first one that is not.
+    recursive logical function file_descriptor_set_is_initialized(self, missing) result(pbl_ok)
+        class(file_descriptor_set), intent(in) :: self
+        character(len=:), allocatable, intent(out), optional :: missing
+        integer :: pbl_i
+        pbl_ok = .false.
+        if (allocated(self%file)) then
+            do pbl_i = 1, size(self%file)
+                if (.not. self%file(pbl_i)%is_initialized(missing)) then
+                    if (present(missing)) missing = 'file.' // missing
+                    return
+                end if
+            end do
+        end if
+        pbl_ok = .true.
+        if (present(missing)) missing = ''
+    end function file_descriptor_set_is_initialized
 
     recursive subroutine file_descriptor_proto_serialize_to(self, out)
         class(file_descriptor_proto), intent(in) :: self
@@ -1137,6 +1177,55 @@ contains
         if (allocated(self%unknown_fields)) deallocate(self%unknown_fields)
     end subroutine file_descriptor_proto_clear
 
+    !> True when every required field, here and in contained messages, is present;
+    !> otherwise `missing` names the first one that is not.
+    recursive logical function file_descriptor_proto_is_initialized(self, missing) result(pbl_ok)
+        class(file_descriptor_proto), intent(in) :: self
+        character(len=:), allocatable, intent(out), optional :: missing
+        integer :: pbl_i
+        pbl_ok = .false.
+        if (allocated(self%message_type)) then
+            do pbl_i = 1, size(self%message_type)
+                if (.not. self%message_type(pbl_i)%is_initialized(missing)) then
+                    if (present(missing)) missing = 'message_type.' // missing
+                    return
+                end if
+            end do
+        end if
+        if (allocated(self%enum_type)) then
+            do pbl_i = 1, size(self%enum_type)
+                if (.not. self%enum_type(pbl_i)%is_initialized(missing)) then
+                    if (present(missing)) missing = 'enum_type.' // missing
+                    return
+                end if
+            end do
+        end if
+        if (allocated(self%service)) then
+            do pbl_i = 1, size(self%service)
+                if (.not. self%service(pbl_i)%is_initialized(missing)) then
+                    if (present(missing)) missing = 'service.' // missing
+                    return
+                end if
+            end do
+        end if
+        if (allocated(self%extension)) then
+            do pbl_i = 1, size(self%extension)
+                if (.not. self%extension(pbl_i)%is_initialized(missing)) then
+                    if (present(missing)) missing = 'extension.' // missing
+                    return
+                end if
+            end do
+        end if
+        if (allocated(self%options)) then
+            if (.not. self%options%is_initialized(missing)) then
+                if (present(missing)) missing = 'options.' // missing
+                return
+            end if
+        end if
+        pbl_ok = .true.
+        if (present(missing)) missing = ''
+    end function file_descriptor_proto_is_initialized
+
     recursive subroutine descriptor_proto_serialize_to(self, out)
         class(descriptor_proto), intent(in) :: self
         type(pb_output), intent(inout) :: out
@@ -1402,6 +1491,71 @@ contains
         if (allocated(self%unknown_fields)) deallocate(self%unknown_fields)
     end subroutine descriptor_proto_clear
 
+    !> True when every required field, here and in contained messages, is present;
+    !> otherwise `missing` names the first one that is not.
+    recursive logical function descriptor_proto_is_initialized(self, missing) result(pbl_ok)
+        class(descriptor_proto), intent(in) :: self
+        character(len=:), allocatable, intent(out), optional :: missing
+        integer :: pbl_i
+        pbl_ok = .false.
+        if (allocated(self%field)) then
+            do pbl_i = 1, size(self%field)
+                if (.not. self%field(pbl_i)%is_initialized(missing)) then
+                    if (present(missing)) missing = 'field.' // missing
+                    return
+                end if
+            end do
+        end if
+        if (allocated(self%nested_type)) then
+            do pbl_i = 1, size(self%nested_type)
+                if (.not. self%nested_type(pbl_i)%is_initialized(missing)) then
+                    if (present(missing)) missing = 'nested_type.' // missing
+                    return
+                end if
+            end do
+        end if
+        if (allocated(self%enum_type)) then
+            do pbl_i = 1, size(self%enum_type)
+                if (.not. self%enum_type(pbl_i)%is_initialized(missing)) then
+                    if (present(missing)) missing = 'enum_type.' // missing
+                    return
+                end if
+            end do
+        end if
+        if (allocated(self%extension_range)) then
+            do pbl_i = 1, size(self%extension_range)
+                if (.not. self%extension_range(pbl_i)%is_initialized(missing)) then
+                    if (present(missing)) missing = 'extension_range.' // missing
+                    return
+                end if
+            end do
+        end if
+        if (allocated(self%extension)) then
+            do pbl_i = 1, size(self%extension)
+                if (.not. self%extension(pbl_i)%is_initialized(missing)) then
+                    if (present(missing)) missing = 'extension.' // missing
+                    return
+                end if
+            end do
+        end if
+        if (allocated(self%options)) then
+            if (.not. self%options%is_initialized(missing)) then
+                if (present(missing)) missing = 'options.' // missing
+                return
+            end if
+        end if
+        if (allocated(self%oneof_decl)) then
+            do pbl_i = 1, size(self%oneof_decl)
+                if (.not. self%oneof_decl(pbl_i)%is_initialized(missing)) then
+                    if (present(missing)) missing = 'oneof_decl.' // missing
+                    return
+                end if
+            end do
+        end if
+        pbl_ok = .true.
+        if (present(missing)) missing = ''
+    end function descriptor_proto_is_initialized
+
     recursive subroutine descriptor_proto_extension_range_serialize_to(self, out)
         class(descriptor_proto_extension_range), intent(in) :: self
         type(pb_output), intent(inout) :: out
@@ -1479,6 +1633,22 @@ contains
         if (allocated(self%options)) deallocate(self%options)
         if (allocated(self%unknown_fields)) deallocate(self%unknown_fields)
     end subroutine descriptor_proto_extension_range_clear
+
+    !> True when every required field, here and in contained messages, is present;
+    !> otherwise `missing` names the first one that is not.
+    recursive logical function descriptor_proto_extension_range_is_initialized(self, missing) result(pbl_ok)
+        class(descriptor_proto_extension_range), intent(in) :: self
+        character(len=:), allocatable, intent(out), optional :: missing
+        pbl_ok = .false.
+        if (allocated(self%options)) then
+            if (.not. self%options%is_initialized(missing)) then
+                if (present(missing)) missing = 'options.' // missing
+                return
+            end if
+        end if
+        pbl_ok = .true.
+        if (present(missing)) missing = ''
+    end function descriptor_proto_extension_range_is_initialized
 
     recursive subroutine descriptor_proto_reserved_range_serialize_to(self, out)
         class(descriptor_proto_reserved_range), intent(in) :: self
@@ -1667,6 +1837,25 @@ contains
         self%has_verification = .false.
         if (allocated(self%unknown_fields)) deallocate(self%unknown_fields)
     end subroutine extension_range_options_clear
+
+    !> True when every required field, here and in contained messages, is present;
+    !> otherwise `missing` names the first one that is not.
+    recursive logical function extension_range_options_is_initialized(self, missing) result(pbl_ok)
+        class(extension_range_options), intent(in) :: self
+        character(len=:), allocatable, intent(out), optional :: missing
+        integer :: pbl_i
+        pbl_ok = .false.
+        if (allocated(self%uninterpreted_option)) then
+            do pbl_i = 1, size(self%uninterpreted_option)
+                if (.not. self%uninterpreted_option(pbl_i)%is_initialized(missing)) then
+                    if (present(missing)) missing = 'uninterpreted_option.' // missing
+                    return
+                end if
+            end do
+        end if
+        pbl_ok = .true.
+        if (present(missing)) missing = ''
+    end function extension_range_options_is_initialized
 
     recursive subroutine extension_range_options_declaration_2_serialize_to(self, out)
         class(extension_range_options_declaration_2), intent(in) :: self
@@ -1974,6 +2163,22 @@ contains
         if (allocated(self%unknown_fields)) deallocate(self%unknown_fields)
     end subroutine field_descriptor_proto_clear
 
+    !> True when every required field, here and in contained messages, is present;
+    !> otherwise `missing` names the first one that is not.
+    recursive logical function field_descriptor_proto_is_initialized(self, missing) result(pbl_ok)
+        class(field_descriptor_proto), intent(in) :: self
+        character(len=:), allocatable, intent(out), optional :: missing
+        pbl_ok = .false.
+        if (allocated(self%options)) then
+            if (.not. self%options%is_initialized(missing)) then
+                if (present(missing)) missing = 'options.' // missing
+                return
+            end if
+        end if
+        pbl_ok = .true.
+        if (present(missing)) missing = ''
+    end function field_descriptor_proto_is_initialized
+
     recursive subroutine oneof_descriptor_proto_serialize_to(self, out)
         class(oneof_descriptor_proto), intent(in) :: self
         type(pb_output), intent(inout) :: out
@@ -2038,6 +2243,22 @@ contains
         if (allocated(self%options)) deallocate(self%options)
         if (allocated(self%unknown_fields)) deallocate(self%unknown_fields)
     end subroutine oneof_descriptor_proto_clear
+
+    !> True when every required field, here and in contained messages, is present;
+    !> otherwise `missing` names the first one that is not.
+    recursive logical function oneof_descriptor_proto_is_initialized(self, missing) result(pbl_ok)
+        class(oneof_descriptor_proto), intent(in) :: self
+        character(len=:), allocatable, intent(out), optional :: missing
+        pbl_ok = .false.
+        if (allocated(self%options)) then
+            if (.not. self%options%is_initialized(missing)) then
+                if (present(missing)) missing = 'options.' // missing
+                return
+            end if
+        end if
+        pbl_ok = .true.
+        if (present(missing)) missing = ''
+    end function oneof_descriptor_proto_is_initialized
 
     recursive subroutine enum_descriptor_proto_serialize_to(self, out)
         class(enum_descriptor_proto), intent(in) :: self
@@ -2194,6 +2415,31 @@ contains
         if (allocated(self%unknown_fields)) deallocate(self%unknown_fields)
     end subroutine enum_descriptor_proto_clear
 
+    !> True when every required field, here and in contained messages, is present;
+    !> otherwise `missing` names the first one that is not.
+    recursive logical function enum_descriptor_proto_is_initialized(self, missing) result(pbl_ok)
+        class(enum_descriptor_proto), intent(in) :: self
+        character(len=:), allocatable, intent(out), optional :: missing
+        integer :: pbl_i
+        pbl_ok = .false.
+        if (allocated(self%value)) then
+            do pbl_i = 1, size(self%value)
+                if (.not. self%value(pbl_i)%is_initialized(missing)) then
+                    if (present(missing)) missing = 'value.' // missing
+                    return
+                end if
+            end do
+        end if
+        if (allocated(self%options)) then
+            if (.not. self%options%is_initialized(missing)) then
+                if (present(missing)) missing = 'options.' // missing
+                return
+            end if
+        end if
+        pbl_ok = .true.
+        if (present(missing)) missing = ''
+    end function enum_descriptor_proto_is_initialized
+
     recursive subroutine enum_descriptor_proto_enum_reserved_range_serialize_to(self, out)
         class(enum_descriptor_proto_enum_reserved_range), intent(in) :: self
         type(pb_output), intent(inout) :: out
@@ -2341,6 +2587,22 @@ contains
         if (allocated(self%unknown_fields)) deallocate(self%unknown_fields)
     end subroutine enum_value_descriptor_proto_clear
 
+    !> True when every required field, here and in contained messages, is present;
+    !> otherwise `missing` names the first one that is not.
+    recursive logical function enum_value_descriptor_proto_is_initialized(self, missing) result(pbl_ok)
+        class(enum_value_descriptor_proto), intent(in) :: self
+        character(len=:), allocatable, intent(out), optional :: missing
+        pbl_ok = .false.
+        if (allocated(self%options)) then
+            if (.not. self%options%is_initialized(missing)) then
+                if (present(missing)) missing = 'options.' // missing
+                return
+            end if
+        end if
+        pbl_ok = .true.
+        if (present(missing)) missing = ''
+    end function enum_value_descriptor_proto_is_initialized
+
     recursive subroutine service_descriptor_proto_serialize_to(self, out)
         class(service_descriptor_proto), intent(in) :: self
         type(pb_output), intent(inout) :: out
@@ -2429,6 +2691,31 @@ contains
         if (allocated(self%options)) deallocate(self%options)
         if (allocated(self%unknown_fields)) deallocate(self%unknown_fields)
     end subroutine service_descriptor_proto_clear
+
+    !> True when every required field, here and in contained messages, is present;
+    !> otherwise `missing` names the first one that is not.
+    recursive logical function service_descriptor_proto_is_initialized(self, missing) result(pbl_ok)
+        class(service_descriptor_proto), intent(in) :: self
+        character(len=:), allocatable, intent(out), optional :: missing
+        integer :: pbl_i
+        pbl_ok = .false.
+        if (allocated(self%method)) then
+            do pbl_i = 1, size(self%method)
+                if (.not. self%method(pbl_i)%is_initialized(missing)) then
+                    if (present(missing)) missing = 'method.' // missing
+                    return
+                end if
+            end do
+        end if
+        if (allocated(self%options)) then
+            if (.not. self%options%is_initialized(missing)) then
+                if (present(missing)) missing = 'options.' // missing
+                return
+            end if
+        end if
+        pbl_ok = .true.
+        if (present(missing)) missing = ''
+    end function service_descriptor_proto_is_initialized
 
     recursive subroutine method_descriptor_proto_serialize_to(self, out)
         class(method_descriptor_proto), intent(in) :: self
@@ -2546,6 +2833,22 @@ contains
         self%has_server_streaming = .false.
         if (allocated(self%unknown_fields)) deallocate(self%unknown_fields)
     end subroutine method_descriptor_proto_clear
+
+    !> True when every required field, here and in contained messages, is present;
+    !> otherwise `missing` names the first one that is not.
+    recursive logical function method_descriptor_proto_is_initialized(self, missing) result(pbl_ok)
+        class(method_descriptor_proto), intent(in) :: self
+        character(len=:), allocatable, intent(out), optional :: missing
+        pbl_ok = .false.
+        if (allocated(self%options)) then
+            if (.not. self%options%is_initialized(missing)) then
+                if (present(missing)) missing = 'options.' // missing
+                return
+            end if
+        end if
+        pbl_ok = .true.
+        if (present(missing)) missing = ''
+    end function method_descriptor_proto_is_initialized
 
     recursive subroutine file_options_serialize_to(self, out)
         class(file_options), intent(in) :: self
@@ -2878,6 +3181,25 @@ contains
         if (allocated(self%unknown_fields)) deallocate(self%unknown_fields)
     end subroutine file_options_clear
 
+    !> True when every required field, here and in contained messages, is present;
+    !> otherwise `missing` names the first one that is not.
+    recursive logical function file_options_is_initialized(self, missing) result(pbl_ok)
+        class(file_options), intent(in) :: self
+        character(len=:), allocatable, intent(out), optional :: missing
+        integer :: pbl_i
+        pbl_ok = .false.
+        if (allocated(self%uninterpreted_option)) then
+            do pbl_i = 1, size(self%uninterpreted_option)
+                if (.not. self%uninterpreted_option(pbl_i)%is_initialized(missing)) then
+                    if (present(missing)) missing = 'uninterpreted_option.' // missing
+                    return
+                end if
+            end do
+        end if
+        pbl_ok = .true.
+        if (present(missing)) missing = ''
+    end function file_options_is_initialized
+
     recursive subroutine message_options_serialize_to(self, out)
         class(message_options), intent(in) :: self
         type(pb_output), intent(inout) :: out
@@ -3018,6 +3340,25 @@ contains
         if (allocated(self%uninterpreted_option)) deallocate(self%uninterpreted_option)
         if (allocated(self%unknown_fields)) deallocate(self%unknown_fields)
     end subroutine message_options_clear
+
+    !> True when every required field, here and in contained messages, is present;
+    !> otherwise `missing` names the first one that is not.
+    recursive logical function message_options_is_initialized(self, missing) result(pbl_ok)
+        class(message_options), intent(in) :: self
+        character(len=:), allocatable, intent(out), optional :: missing
+        integer :: pbl_i
+        pbl_ok = .false.
+        if (allocated(self%uninterpreted_option)) then
+            do pbl_i = 1, size(self%uninterpreted_option)
+                if (.not. self%uninterpreted_option(pbl_i)%is_initialized(missing)) then
+                    if (present(missing)) missing = 'uninterpreted_option.' // missing
+                    return
+                end if
+            end do
+        end if
+        pbl_ok = .true.
+        if (present(missing)) missing = ''
+    end function message_options_is_initialized
 
     recursive subroutine field_options_serialize_to(self, out)
         class(field_options), intent(in) :: self
@@ -3310,6 +3651,25 @@ contains
         if (allocated(self%unknown_fields)) deallocate(self%unknown_fields)
     end subroutine field_options_clear
 
+    !> True when every required field, here and in contained messages, is present;
+    !> otherwise `missing` names the first one that is not.
+    recursive logical function field_options_is_initialized(self, missing) result(pbl_ok)
+        class(field_options), intent(in) :: self
+        character(len=:), allocatable, intent(out), optional :: missing
+        integer :: pbl_i
+        pbl_ok = .false.
+        if (allocated(self%uninterpreted_option)) then
+            do pbl_i = 1, size(self%uninterpreted_option)
+                if (.not. self%uninterpreted_option(pbl_i)%is_initialized(missing)) then
+                    if (present(missing)) missing = 'uninterpreted_option.' // missing
+                    return
+                end if
+            end do
+        end if
+        pbl_ok = .true.
+        if (present(missing)) missing = ''
+    end function field_options_is_initialized
+
     recursive subroutine field_options_edition_default_serialize_to(self, out)
         class(field_options_edition_default), intent(in) :: self
         type(pb_output), intent(inout) :: out
@@ -3597,6 +3957,25 @@ contains
         if (allocated(self%unknown_fields)) deallocate(self%unknown_fields)
     end subroutine oneof_options_clear
 
+    !> True when every required field, here and in contained messages, is present;
+    !> otherwise `missing` names the first one that is not.
+    recursive logical function oneof_options_is_initialized(self, missing) result(pbl_ok)
+        class(oneof_options), intent(in) :: self
+        character(len=:), allocatable, intent(out), optional :: missing
+        integer :: pbl_i
+        pbl_ok = .false.
+        if (allocated(self%uninterpreted_option)) then
+            do pbl_i = 1, size(self%uninterpreted_option)
+                if (.not. self%uninterpreted_option(pbl_i)%is_initialized(missing)) then
+                    if (present(missing)) missing = 'uninterpreted_option.' // missing
+                    return
+                end if
+            end do
+        end if
+        pbl_ok = .true.
+        if (present(missing)) missing = ''
+    end function oneof_options_is_initialized
+
     recursive subroutine enum_options_serialize_to(self, out)
         class(enum_options), intent(in) :: self
         type(pb_output), intent(inout) :: out
@@ -3712,6 +4091,25 @@ contains
         if (allocated(self%unknown_fields)) deallocate(self%unknown_fields)
     end subroutine enum_options_clear
 
+    !> True when every required field, here and in contained messages, is present;
+    !> otherwise `missing` names the first one that is not.
+    recursive logical function enum_options_is_initialized(self, missing) result(pbl_ok)
+        class(enum_options), intent(in) :: self
+        character(len=:), allocatable, intent(out), optional :: missing
+        integer :: pbl_i
+        pbl_ok = .false.
+        if (allocated(self%uninterpreted_option)) then
+            do pbl_i = 1, size(self%uninterpreted_option)
+                if (.not. self%uninterpreted_option(pbl_i)%is_initialized(missing)) then
+                    if (present(missing)) missing = 'uninterpreted_option.' // missing
+                    return
+                end if
+            end do
+        end if
+        pbl_ok = .true.
+        if (present(missing)) missing = ''
+    end function enum_options_is_initialized
+
     recursive subroutine enum_value_options_serialize_to(self, out)
         class(enum_value_options), intent(in) :: self
         type(pb_output), intent(inout) :: out
@@ -3823,6 +4221,25 @@ contains
         if (allocated(self%unknown_fields)) deallocate(self%unknown_fields)
     end subroutine enum_value_options_clear
 
+    !> True when every required field, here and in contained messages, is present;
+    !> otherwise `missing` names the first one that is not.
+    recursive logical function enum_value_options_is_initialized(self, missing) result(pbl_ok)
+        class(enum_value_options), intent(in) :: self
+        character(len=:), allocatable, intent(out), optional :: missing
+        integer :: pbl_i
+        pbl_ok = .false.
+        if (allocated(self%uninterpreted_option)) then
+            do pbl_i = 1, size(self%uninterpreted_option)
+                if (.not. self%uninterpreted_option(pbl_i)%is_initialized(missing)) then
+                    if (present(missing)) missing = 'uninterpreted_option.' // missing
+                    return
+                end if
+            end do
+        end if
+        pbl_ok = .true.
+        if (present(missing)) missing = ''
+    end function enum_value_options_is_initialized
+
     recursive subroutine service_options_serialize_to(self, out)
         class(service_options), intent(in) :: self
         type(pb_output), intent(inout) :: out
@@ -3911,6 +4328,25 @@ contains
         if (allocated(self%uninterpreted_option)) deallocate(self%uninterpreted_option)
         if (allocated(self%unknown_fields)) deallocate(self%unknown_fields)
     end subroutine service_options_clear
+
+    !> True when every required field, here and in contained messages, is present;
+    !> otherwise `missing` names the first one that is not.
+    recursive logical function service_options_is_initialized(self, missing) result(pbl_ok)
+        class(service_options), intent(in) :: self
+        character(len=:), allocatable, intent(out), optional :: missing
+        integer :: pbl_i
+        pbl_ok = .false.
+        if (allocated(self%uninterpreted_option)) then
+            do pbl_i = 1, size(self%uninterpreted_option)
+                if (.not. self%uninterpreted_option(pbl_i)%is_initialized(missing)) then
+                    if (present(missing)) missing = 'uninterpreted_option.' // missing
+                    return
+                end if
+            end do
+        end if
+        pbl_ok = .true.
+        if (present(missing)) missing = ''
+    end function service_options_is_initialized
 
     recursive subroutine method_options_serialize_to(self, out)
         class(method_options), intent(in) :: self
@@ -4021,6 +4457,25 @@ contains
         if (allocated(self%uninterpreted_option)) deallocate(self%uninterpreted_option)
         if (allocated(self%unknown_fields)) deallocate(self%unknown_fields)
     end subroutine method_options_clear
+
+    !> True when every required field, here and in contained messages, is present;
+    !> otherwise `missing` names the first one that is not.
+    recursive logical function method_options_is_initialized(self, missing) result(pbl_ok)
+        class(method_options), intent(in) :: self
+        character(len=:), allocatable, intent(out), optional :: missing
+        integer :: pbl_i
+        pbl_ok = .false.
+        if (allocated(self%uninterpreted_option)) then
+            do pbl_i = 1, size(self%uninterpreted_option)
+                if (.not. self%uninterpreted_option(pbl_i)%is_initialized(missing)) then
+                    if (present(missing)) missing = 'uninterpreted_option.' // missing
+                    return
+                end if
+            end do
+        end if
+        pbl_ok = .true.
+        if (present(missing)) missing = ''
+    end function method_options_is_initialized
 
     recursive subroutine uninterpreted_option_serialize_to(self, out)
         class(uninterpreted_option), intent(in) :: self
@@ -4167,6 +4622,25 @@ contains
         if (allocated(self%unknown_fields)) deallocate(self%unknown_fields)
     end subroutine uninterpreted_option_clear
 
+    !> True when every required field, here and in contained messages, is present;
+    !> otherwise `missing` names the first one that is not.
+    recursive logical function uninterpreted_option_is_initialized(self, missing) result(pbl_ok)
+        class(uninterpreted_option), intent(in) :: self
+        character(len=:), allocatable, intent(out), optional :: missing
+        integer :: pbl_i
+        pbl_ok = .false.
+        if (allocated(self%name)) then
+            do pbl_i = 1, size(self%name)
+                if (.not. self%name(pbl_i)%is_initialized(missing)) then
+                    if (present(missing)) missing = 'name.' // missing
+                    return
+                end if
+            end do
+        end if
+        pbl_ok = .true.
+        if (present(missing)) missing = ''
+    end function uninterpreted_option_is_initialized
+
     recursive subroutine uninterpreted_option_name_part_serialize_to(self, out)
         class(uninterpreted_option_name_part), intent(in) :: self
         type(pb_output), intent(inout) :: out
@@ -4235,6 +4709,24 @@ contains
         self%has_is_extension = .false.
         if (allocated(self%unknown_fields)) deallocate(self%unknown_fields)
     end subroutine uninterpreted_option_name_part_clear
+
+    !> True when every required field, here and in contained messages, is present;
+    !> otherwise `missing` names the first one that is not.
+    recursive logical function uninterpreted_option_name_part_is_initialized(self, missing) result(pbl_ok)
+        class(uninterpreted_option_name_part), intent(in) :: self
+        character(len=:), allocatable, intent(out), optional :: missing
+        pbl_ok = .false.
+        if (.not. self%has_name_part) then
+            if (present(missing)) missing = 'name_part'
+            return
+        end if
+        if (.not. self%has_is_extension) then
+            if (present(missing)) missing = 'is_extension'
+            return
+        end if
+        pbl_ok = .true.
+        if (present(missing)) missing = ''
+    end function uninterpreted_option_name_part_is_initialized
 
     recursive subroutine feature_set_serialize_to(self, out)
         class(feature_set), intent(in) :: self

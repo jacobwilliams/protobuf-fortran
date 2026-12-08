@@ -10,6 +10,10 @@ module pbtest2_proto2_test_pb
     integer(int32), parameter, public :: KIND_B = 2
     integer(int32), parameter, public :: KIND_NEG = -1
 
+    ! enum pbtest2.Level
+    integer(int32), parameter, public :: LEVEL_ZERO = 0
+    integer(int32), parameter, public :: LEVEL_ONE = 1
+
     ! enum pbtest2.Names.Mode
     integer(int32), parameter, public :: NAMES_MODE_X = 0
     integer(int32), parameter, public :: NAMES_MODE_Y = 1
@@ -18,6 +22,11 @@ module pbtest2_proto2_test_pb
     integer, parameter, public :: DEFAULTS_CHOICE_NOT_SET = 0
     integer, parameter, public :: DEFAULTS_CHOICE_CK = 20
     integer, parameter, public :: DEFAULTS_CHOICE_CS = 21
+
+    ! oneof pbtest2.Required.pick
+    integer, parameter, public :: REQUIRED_PICK_NOT_SET = 0
+    integer, parameter, public :: REQUIRED_PICK_ONE = 5
+    integer, parameter, public :: REQUIRED_PICK_NONE = 6
 
     !> pbtest2.Sample
     type, extends(pb_message), public :: sample
@@ -51,6 +60,17 @@ module pbtest2_proto2_test_pb
         procedure :: byte_size    => defaults_bmap_entry_byte_size
         procedure :: clear        => defaults_bmap_entry_clear
     end type defaults_bmap_entry
+
+    !> pbtest2.Defaults.KmapEntry
+    type, extends(pb_message), public :: defaults_kmap_entry
+        integer(int32) :: key = 0  !! key = 1
+        integer(int32) :: value = 0  !! value = 2
+    contains
+        procedure :: serialize_to => defaults_kmap_entry_serialize_to
+        procedure :: parse_from   => defaults_kmap_entry_parse_from
+        procedure :: byte_size    => defaults_kmap_entry_byte_size
+        procedure :: clear        => defaults_kmap_entry_clear
+    end type defaults_kmap_entry
 
     !> pbtest2.Names.In
     type, extends(pb_message), public :: names_in
@@ -106,6 +126,37 @@ module pbtest2_proto2_test_pb
         procedure :: clear        => with_group_item_clear
     end type with_group_item
 
+    !> pbtest2.Leaf
+    type, extends(pb_message), public :: leaf
+        character(len=:), allocatable :: name  !! name = 1
+        logical :: has_name = .false.
+    contains
+        procedure :: serialize_to => leaf_serialize_to
+        procedure :: parse_from   => leaf_parse_from
+        procedure :: byte_size    => leaf_byte_size
+        procedure :: clear        => leaf_clear
+        procedure :: is_initialized => leaf_is_initialized
+    end type leaf
+
+    !> pbtest2.StringDefaults
+    type, extends(pb_message), public :: string_defaults
+        character(len=:), allocatable :: s  !! s = 1
+        logical :: has_s = .false.
+        integer(int8), allocatable :: b(:)  !! b = 2
+        logical :: has_b = .false.
+        character(len=:), allocatable :: u  !! u = 3
+        logical :: has_u = .false.
+        character(len=:), allocatable :: empty  !! empty = 4
+        logical :: has_empty = .false.
+        character(len=:), allocatable :: long  !! long = 5
+        logical :: has_long = .false.
+    contains
+        procedure :: serialize_to => string_defaults_serialize_to
+        procedure :: parse_from   => string_defaults_parse_from
+        procedure :: byte_size    => string_defaults_byte_size
+        procedure :: clear        => string_defaults_clear
+    end type string_defaults
+
     !> pbtest2.Defaults
     type, extends(pb_message), public :: defaults
         integer(int32) :: i32 = (-huge(0_int32) - 1)  !! i32 = 1
@@ -148,11 +199,13 @@ module pbtest2_proto2_test_pb
         type(defaults_bmap_entry), allocatable :: bmap(:)  !! bmap = 23
         integer(int8), allocatable :: raw(:)  !! raw = 24
         logical :: has_raw = .false.
+        type(defaults_kmap_entry), allocatable :: kmap(:)  !! kmap = 25
     contains
         procedure :: serialize_to => defaults_serialize_to
         procedure :: parse_from   => defaults_parse_from
         procedure :: byte_size    => defaults_byte_size
         procedure :: clear        => defaults_clear
+        procedure :: is_initialized => defaults_is_initialized
     end type defaults
 
     !> pbtest2.Names
@@ -192,7 +245,7 @@ module pbtest2_proto2_test_pb
 
     !> pbtest2.WithGroup
     type, extends(pb_message), public :: with_group
-        type(with_group_data), allocatable :: data  !! data = 1
+        class(with_group_data), allocatable :: data  !! data = 1
         type(with_group_item), allocatable :: item(:)  !! item = 4
         integer(int32) :: after = 0  !! after = 6
         logical :: has_after = .false.
@@ -207,13 +260,67 @@ module pbtest2_proto2_test_pb
     type, extends(pb_message), public :: with_group_data
         integer(int32) :: a = 0  !! a = 2
         logical :: has_a = .false.
-        type(with_group), allocatable :: nested  !! nested = 3
+        class(with_group), allocatable :: nested  !! nested = 3
     contains
         procedure :: serialize_to => with_group_data_serialize_to
         procedure :: parse_from   => with_group_data_parse_from
         procedure :: byte_size    => with_group_data_byte_size
         procedure :: clear        => with_group_data_clear
     end type with_group_data
+
+    !> pbtest2.Required
+    type, extends(pb_message), public :: required
+        integer(int32) :: a = 0  !! a = 1
+        logical :: has_a = .false.
+        class(required), allocatable :: child  !! child = 2
+        type(required), allocatable :: items(:)  !! items = 3
+        type(required_by_name_entry), allocatable :: by_name(:)  !! by_name = 4
+        integer :: pick_case = 0
+        class(required), allocatable :: one  !! one = 5
+        integer(int32) :: none = 0  !! none = 6
+        type(leaf), allocatable :: leaf  !! leaf = 7
+    contains
+        procedure :: serialize_to => required_serialize_to
+        procedure :: parse_from   => required_parse_from
+        procedure :: byte_size    => required_byte_size
+        procedure :: clear        => required_clear
+        procedure :: is_initialized => required_is_initialized
+    end type required
+
+    !> pbtest2.Required.ByNameEntry
+    type, extends(pb_message), public :: required_by_name_entry
+        character(len=:), allocatable :: key  !! key = 1
+        class(required), allocatable :: value  !! value = 2
+    contains
+        procedure :: serialize_to => required_by_name_entry_serialize_to
+        procedure :: parse_from   => required_by_name_entry_parse_from
+        procedure :: byte_size    => required_by_name_entry_byte_size
+        procedure :: clear        => required_by_name_entry_clear
+        procedure :: is_initialized => required_by_name_entry_is_initialized
+    end type required_by_name_entry
+
+    !> pbtest2.HoldsRequired.MEntry
+    type, extends(pb_message), public :: holds_required_m_entry
+        integer(int32) :: key = 0  !! key = 1
+        type(required), allocatable :: value  !! value = 2
+    contains
+        procedure :: serialize_to => holds_required_m_entry_serialize_to
+        procedure :: parse_from   => holds_required_m_entry_parse_from
+        procedure :: byte_size    => holds_required_m_entry_byte_size
+        procedure :: clear        => holds_required_m_entry_clear
+        procedure :: is_initialized => holds_required_m_entry_is_initialized
+    end type holds_required_m_entry
+
+    !> pbtest2.HoldsRequired
+    type, extends(pb_message), public :: holds_required
+        type(holds_required_m_entry), allocatable :: m(:)  !! m = 1
+    contains
+        procedure :: serialize_to => holds_required_serialize_to
+        procedure :: parse_from   => holds_required_parse_from
+        procedure :: byte_size    => holds_required_byte_size
+        procedure :: clear        => holds_required_clear
+        procedure :: is_initialized => holds_required_is_initialized
+    end type holds_required
 
 contains
 
@@ -378,6 +485,11 @@ contains
             call pb_write_tag(out, 24_int32, PB_WT_LEN)
             call pb_write_bytes(out, pb_bytes_of(self%raw))
         end if
+        if (allocated(self%kmap)) then
+            do pbl_i = 1, size(self%kmap)
+                call pb_write_message(out, 25_int32, self%kmap(pbl_i))
+            end do
+        end if
         if (allocated(self%unknown_fields)) call out%put_bytes(self%unknown_fields)
     end subroutine defaults_serialize_to
 
@@ -427,6 +539,11 @@ contains
             end do
         end if
         if (self%has_raw) pbl_n = pbl_n + 2 + pb_bytes_size(pb_size(self%raw))
+        if (allocated(self%kmap)) then
+            do pbl_i = 1, size(self%kmap)
+                pbl_n = pbl_n + pb_message_field_size(25_int32, self%kmap(pbl_i))
+            end do
+        end if
         if (allocated(self%unknown_fields)) pbl_n = pbl_n + size(self%unknown_fields)
     end function defaults_byte_size
 
@@ -446,6 +563,8 @@ contains
         type(defaults_imap_entry) :: pbl_e22
         integer :: pbl_c23
         type(defaults_bmap_entry) :: pbl_e23
+        integer :: pbl_c25
+        type(defaults_kmap_entry) :: pbl_e25
         pbl_c15 = 0
         if (allocated(self%kinds)) pbl_c15 = size(self%kinds)
         pbl_c16 = 0
@@ -456,6 +575,8 @@ contains
         if (allocated(self%imap)) pbl_c22 = size(self%imap)
         pbl_c23 = 0
         if (allocated(self%bmap)) pbl_c23 = size(self%bmap)
+        pbl_c25 = 0
+        if (allocated(self%kmap)) pbl_c25 = size(self%kmap)
         stat = PB_OK
         do while (.not. in%at_end())
             pbl_start = in%pos
@@ -690,6 +811,19 @@ contains
                     self%has_raw = .true.
                     call pb_read_bytes(in, self%raw, stat)
                 end if
+            case (25)
+                pbl_known = pbl_wt == PB_WT_LEN
+                if (pbl_known) then
+                    call pbl_e25%clear()
+                    call pb_read_message(in, pbl_e25, stat)
+                    if (stat == PB_OK) then
+                        if (any(pbl_e25%value == [0_int32, 1_int32])) then
+                            call defaults_kmap_put(self%kmap, pbl_c25, pbl_e25)
+                        else
+                            call pb_keep_raw(in, pbl_start, self%unknown_fields)
+                        end if
+                    end if
+                end if
             case default
                 pbl_known = .false.
             end select
@@ -703,6 +837,8 @@ contains
         if (size(self%imap) /= pbl_c22) self%imap = self%imap(1:pbl_c22)
         if (.not. allocated(self%bmap)) allocate(self%bmap(0))
         if (size(self%bmap) /= pbl_c23) self%bmap = self%bmap(1:pbl_c23)
+        if (.not. allocated(self%kmap)) allocate(self%kmap(0))
+        if (size(self%kmap) /= pbl_c25) self%kmap = self%kmap(1:pbl_c25)
     end subroutine defaults_parse_from
 
     recursive subroutine defaults_clear(self)
@@ -744,9 +880,24 @@ contains
         if (allocated(self%bmap)) deallocate(self%bmap)
         if (allocated(self%raw)) deallocate(self%raw)
         self%has_raw = .false.
+        if (allocated(self%kmap)) deallocate(self%kmap)
         call defaults_clear_choice(self)
         if (allocated(self%unknown_fields)) deallocate(self%unknown_fields)
     end subroutine defaults_clear
+
+    !> True when every required field, here and in contained messages, is present;
+    !> otherwise `missing` names the first one that is not.
+    recursive logical function defaults_is_initialized(self, missing) result(pbl_ok)
+        class(defaults), intent(in) :: self
+        character(len=:), allocatable, intent(out), optional :: missing
+        pbl_ok = .false.
+        if (.not. self%has_req) then
+            if (present(missing)) missing = 'req'
+            return
+        end if
+        pbl_ok = .true.
+        if (present(missing)) missing = ''
+    end function defaults_is_initialized
 
     !> Unset oneof choice and release its members.
     subroutine defaults_clear_choice(self)
@@ -787,6 +938,22 @@ contains
         call defaults_bmap_entry_grow(a, n)
         a(n) = e
     end subroutine defaults_bmap_put
+
+    !> Insert a kmap entry, replacing an existing entry with the same key.
+    subroutine defaults_kmap_put(a, n, e)
+        type(defaults_kmap_entry), allocatable, intent(inout) :: a(:)
+        integer, intent(inout) :: n
+        type(defaults_kmap_entry), intent(in) :: e
+        integer :: pbl_i
+        do pbl_i = 1, n
+            if (a(pbl_i)%key == e%key) then
+                a(pbl_i) = e
+                return
+            end if
+        end do
+        call defaults_kmap_entry_grow(a, n)
+        a(n) = e
+    end subroutine defaults_kmap_put
 
     recursive subroutine defaults_imap_entry_serialize_to(self, out)
         class(defaults_imap_entry), intent(in) :: self
@@ -918,6 +1085,67 @@ contains
         if (allocated(self%value)) deallocate(self%value)
         if (allocated(self%unknown_fields)) deallocate(self%unknown_fields)
     end subroutine defaults_bmap_entry_clear
+
+    recursive subroutine defaults_kmap_entry_serialize_to(self, out)
+        class(defaults_kmap_entry), intent(in) :: self
+        type(pb_output), intent(inout) :: out
+        call pb_write_tag(out, 1_int32, PB_WT_VARINT)
+        call pb_write_int32(out, self%key)
+        call pb_write_tag(out, 2_int32, PB_WT_VARINT)
+        call pb_write_int32(out, self%value)
+        if (allocated(self%unknown_fields)) call out%put_bytes(self%unknown_fields)
+    end subroutine defaults_kmap_entry_serialize_to
+
+    recursive integer function defaults_kmap_entry_byte_size(self) result(pbl_n)
+        class(defaults_kmap_entry), intent(in) :: self
+        pbl_n = 0
+        pbl_n = pbl_n + 1 + pb_int32_size(self%key)
+        pbl_n = pbl_n + 1 + pb_int32_size(self%value)
+        if (allocated(self%unknown_fields)) pbl_n = pbl_n + size(self%unknown_fields)
+    end function defaults_kmap_entry_byte_size
+
+    recursive subroutine defaults_kmap_entry_parse_from(self, in, stat)
+        class(defaults_kmap_entry), intent(inout) :: self
+        type(pb_input), intent(inout) :: in
+        integer, intent(out) :: stat
+        integer(int32) :: pbl_field
+        integer :: pbl_wt, pbl_start
+        logical :: pbl_known
+        stat = PB_OK
+        do while (.not. in%at_end())
+            pbl_start = in%pos
+            call pb_read_tag(in, pbl_field, pbl_wt, stat)
+            if (stat /= PB_OK) exit
+            if (pbl_wt == PB_WT_EGROUP) then   ! end of the enclosing group
+                in%end_group = pbl_field
+                exit
+            end if
+            pbl_known = .true.
+            select case (pbl_field)
+            case (1)
+                pbl_known = pbl_wt == PB_WT_VARINT
+                if (pbl_known) then
+                    call pb_read_int32(in, self%key, stat)
+                end if
+            case (2)
+                pbl_known = pbl_wt == PB_WT_VARINT
+                if (pbl_known) then
+                    call pb_read_int32(in, self%value, stat)
+                end if
+            case default
+                pbl_known = .false.
+            end select
+            if (.not. pbl_known) call pb_keep_unknown(in, pbl_start, pbl_field, pbl_wt, self%unknown_fields, stat)
+            if (stat /= PB_OK) exit
+        end do
+    end subroutine defaults_kmap_entry_parse_from
+
+    recursive subroutine defaults_kmap_entry_clear(self)
+        class(defaults_kmap_entry), intent(inout) :: self
+        self%key = 0
+        self%value = 0
+        if (allocated(self%unknown_fields)) deallocate(self%unknown_fields)
+    end subroutine defaults_kmap_entry_clear
 
     recursive subroutine names_serialize_to(self, out)
         class(names), intent(in) :: self
@@ -1574,6 +1802,709 @@ contains
         if (allocated(self%unknown_fields)) deallocate(self%unknown_fields)
     end subroutine with_group_item_clear
 
+    recursive subroutine required_serialize_to(self, out)
+        class(required), intent(in) :: self
+        type(pb_output), intent(inout) :: out
+        integer :: pbl_i
+        if (self%has_a) then
+            call pb_write_tag(out, 1_int32, PB_WT_VARINT)
+            call pb_write_int32(out, self%a)
+        end if
+        if (allocated(self%child)) call pb_write_message(out, 2_int32, self%child)
+        if (allocated(self%items)) then
+            do pbl_i = 1, size(self%items)
+                call pb_write_message(out, 3_int32, self%items(pbl_i))
+            end do
+        end if
+        if (allocated(self%by_name)) then
+            do pbl_i = 1, size(self%by_name)
+                call pb_write_message(out, 4_int32, self%by_name(pbl_i))
+            end do
+        end if
+        if (self%pick_case == 5) then
+            if (allocated(self%one)) then
+                call pb_write_message(out, 5_int32, self%one)
+            else
+                call pb_write_tag(out, 5_int32, PB_WT_LEN)
+                call pb_write_length(out, 0)
+            end if
+        end if
+        if (self%pick_case == 6) then
+            call pb_write_tag(out, 6_int32, PB_WT_VARINT)
+            call pb_write_int32(out, self%none)
+        end if
+        if (allocated(self%leaf)) call pb_write_message(out, 7_int32, self%leaf)
+        if (allocated(self%unknown_fields)) call out%put_bytes(self%unknown_fields)
+    end subroutine required_serialize_to
+
+    recursive integer function required_byte_size(self) result(pbl_n)
+        class(required), intent(in) :: self
+        integer :: pbl_i
+        pbl_n = 0
+        if (self%has_a) pbl_n = pbl_n + 1 + pb_int32_size(self%a)
+        if (allocated(self%child)) pbl_n = pbl_n + pb_message_field_size(2_int32, self%child)
+        if (allocated(self%items)) then
+            do pbl_i = 1, size(self%items)
+                pbl_n = pbl_n + pb_message_field_size(3_int32, self%items(pbl_i))
+            end do
+        end if
+        if (allocated(self%by_name)) then
+            do pbl_i = 1, size(self%by_name)
+                pbl_n = pbl_n + pb_message_field_size(4_int32, self%by_name(pbl_i))
+            end do
+        end if
+        if (self%pick_case == 5) then
+            if (allocated(self%one)) then
+                pbl_n = pbl_n + pb_message_field_size(5_int32, self%one)
+            else
+                pbl_n = pbl_n + 1 + 1
+            end if
+        end if
+        if (self%pick_case == 6) then
+            pbl_n = pbl_n + 1 + pb_int32_size(self%none)
+        end if
+        if (allocated(self%leaf)) pbl_n = pbl_n + pb_message_field_size(7_int32, self%leaf)
+        if (allocated(self%unknown_fields)) pbl_n = pbl_n + size(self%unknown_fields)
+    end function required_byte_size
+
+    recursive subroutine required_parse_from(self, in, stat)
+        class(required), intent(inout) :: self
+        type(pb_input), intent(inout) :: in
+        integer, intent(out) :: stat
+        integer(int32) :: pbl_field
+        integer :: pbl_wt, pbl_start
+        logical :: pbl_known
+        integer :: pbl_c3
+        integer :: pbl_c4
+        type(required_by_name_entry) :: pbl_e4
+        pbl_c3 = 0
+        if (allocated(self%items)) pbl_c3 = size(self%items)
+        pbl_c4 = 0
+        if (allocated(self%by_name)) pbl_c4 = size(self%by_name)
+        stat = PB_OK
+        do while (.not. in%at_end())
+            pbl_start = in%pos
+            call pb_read_tag(in, pbl_field, pbl_wt, stat)
+            if (stat /= PB_OK) exit
+            if (pbl_wt == PB_WT_EGROUP) then   ! end of the enclosing group
+                in%end_group = pbl_field
+                exit
+            end if
+            pbl_known = .true.
+            select case (pbl_field)
+            case (1)
+                pbl_known = pbl_wt == PB_WT_VARINT
+                if (pbl_known) then
+                    self%has_a = .true.
+                    call pb_read_int32(in, self%a, stat)
+                end if
+            case (2)
+                pbl_known = pbl_wt == PB_WT_LEN
+                if (pbl_known) then
+                    if (.not. allocated(self%child)) allocate(self%child)
+                    call pb_read_message(in, self%child, stat)
+                end if
+            case (3)
+                pbl_known = pbl_wt == PB_WT_LEN
+                if (pbl_known) then
+                    call required_grow(self%items, pbl_c3)
+                    call pb_read_message(in, self%items(pbl_c3), stat)
+                end if
+            case (4)
+                pbl_known = pbl_wt == PB_WT_LEN
+                if (pbl_known) then
+                    call pbl_e4%clear()
+                    call pb_read_message(in, pbl_e4, stat)
+                    if (stat == PB_OK) call required_by_name_put(self%by_name, pbl_c4, pbl_e4)
+                end if
+            case (5)
+                pbl_known = pbl_wt == PB_WT_LEN
+                if (pbl_known) then
+                    if (self%pick_case /= 5) then
+                        call required_clear_pick(self)
+                        self%pick_case = 5
+                    end if
+                    if (.not. allocated(self%one)) allocate(self%one)
+                    call pb_read_message(in, self%one, stat)
+                end if
+            case (6)
+                pbl_known = pbl_wt == PB_WT_VARINT
+                if (pbl_known) then
+                    call required_clear_pick(self)
+                    self%pick_case = 6
+                    call pb_read_int32(in, self%none, stat)
+                end if
+            case (7)
+                pbl_known = pbl_wt == PB_WT_LEN
+                if (pbl_known) then
+                    if (.not. allocated(self%leaf)) allocate(self%leaf)
+                    call pb_read_message(in, self%leaf, stat)
+                end if
+            case default
+                pbl_known = .false.
+            end select
+            if (.not. pbl_known) call pb_keep_unknown(in, pbl_start, pbl_field, pbl_wt, self%unknown_fields, stat)
+            if (stat /= PB_OK) exit
+        end do
+        if (.not. allocated(self%items)) allocate(self%items(0))
+        if (size(self%items) /= pbl_c3) self%items = self%items(1:pbl_c3)
+        if (.not. allocated(self%by_name)) allocate(self%by_name(0))
+        if (size(self%by_name) /= pbl_c4) self%by_name = self%by_name(1:pbl_c4)
+    end subroutine required_parse_from
+
+    recursive subroutine required_clear(self)
+        class(required), intent(inout) :: self
+        self%a = 0
+        self%has_a = .false.
+        if (allocated(self%child)) deallocate(self%child)
+        if (allocated(self%items)) deallocate(self%items)
+        if (allocated(self%by_name)) deallocate(self%by_name)
+        if (allocated(self%leaf)) deallocate(self%leaf)
+        call required_clear_pick(self)
+        if (allocated(self%unknown_fields)) deallocate(self%unknown_fields)
+    end subroutine required_clear
+
+    !> True when every required field, here and in contained messages, is present;
+    !> otherwise `missing` names the first one that is not.
+    recursive logical function required_is_initialized(self, missing) result(pbl_ok)
+        class(required), intent(in) :: self
+        character(len=:), allocatable, intent(out), optional :: missing
+        integer :: pbl_i
+        pbl_ok = .false.
+        if (.not. self%has_a) then
+            if (present(missing)) missing = 'a'
+            return
+        end if
+        if (.not. allocated(self%leaf)) then
+            if (present(missing)) missing = 'leaf'
+            return
+        end if
+        if (allocated(self%child)) then
+            if (.not. self%child%is_initialized(missing)) then
+                if (present(missing)) missing = 'child.' // missing
+                return
+            end if
+        end if
+        if (allocated(self%items)) then
+            do pbl_i = 1, size(self%items)
+                if (.not. self%items(pbl_i)%is_initialized(missing)) then
+                    if (present(missing)) missing = 'items.' // missing
+                    return
+                end if
+            end do
+        end if
+        if (allocated(self%by_name)) then
+            do pbl_i = 1, size(self%by_name)
+                if (.not. self%by_name(pbl_i)%is_initialized(missing)) then
+                    if (present(missing)) missing = 'by_name.' // missing
+                    return
+                end if
+            end do
+        end if
+        if (self%pick_case == 5) then
+            if (allocated(self%one)) then
+                if (.not. self%one%is_initialized(missing)) then
+                    if (present(missing)) missing = 'one.' // missing
+                    return
+                end if
+            end if
+        end if
+        if (allocated(self%leaf)) then
+            if (.not. self%leaf%is_initialized(missing)) then
+                if (present(missing)) missing = 'leaf.' // missing
+                return
+            end if
+        end if
+        pbl_ok = .true.
+        if (present(missing)) missing = ''
+    end function required_is_initialized
+
+    !> Unset oneof pick and release its members.
+    subroutine required_clear_pick(self)
+        class(required), intent(inout) :: self
+        self%pick_case = 0
+        if (allocated(self%one)) deallocate(self%one)
+        self%none = 0
+    end subroutine required_clear_pick
+
+    !> Insert a by_name entry, replacing an existing entry with the same key.
+    subroutine required_by_name_put(a, n, e)
+        type(required_by_name_entry), allocatable, intent(inout) :: a(:)
+        integer, intent(inout) :: n
+        type(required_by_name_entry), intent(in) :: e
+        integer :: pbl_i
+        do pbl_i = 1, n
+            if (pb_str(a(pbl_i)%key) == pb_str(e%key) .and. pb_len(a(pbl_i)%key) == pb_len(e%key)) then
+                a(pbl_i) = e
+                return
+            end if
+        end do
+        call required_by_name_entry_grow(a, n)
+        a(n) = e
+    end subroutine required_by_name_put
+
+    recursive subroutine required_by_name_entry_serialize_to(self, out)
+        class(required_by_name_entry), intent(in) :: self
+        type(pb_output), intent(inout) :: out
+        call pb_write_tag(out, 1_int32, PB_WT_LEN)
+        call pb_write_string(out, pb_str(self%key))
+        if (allocated(self%value)) then
+            call pb_write_message(out, 2_int32, self%value)
+        else
+            call pb_write_tag(out, 2_int32, PB_WT_LEN)
+            call pb_write_length(out, 0)
+        end if
+        if (allocated(self%unknown_fields)) call out%put_bytes(self%unknown_fields)
+    end subroutine required_by_name_entry_serialize_to
+
+    recursive integer function required_by_name_entry_byte_size(self) result(pbl_n)
+        class(required_by_name_entry), intent(in) :: self
+        pbl_n = 0
+        pbl_n = pbl_n + 1 + pb_bytes_size(pb_len(self%key))
+        if (allocated(self%value)) then
+            pbl_n = pbl_n + pb_message_field_size(2_int32, self%value)
+        else
+            pbl_n = pbl_n + 1 + 1
+        end if
+        if (allocated(self%unknown_fields)) pbl_n = pbl_n + size(self%unknown_fields)
+    end function required_by_name_entry_byte_size
+
+    recursive subroutine required_by_name_entry_parse_from(self, in, stat)
+        class(required_by_name_entry), intent(inout) :: self
+        type(pb_input), intent(inout) :: in
+        integer, intent(out) :: stat
+        integer(int32) :: pbl_field
+        integer :: pbl_wt, pbl_start
+        logical :: pbl_known
+        stat = PB_OK
+        do while (.not. in%at_end())
+            pbl_start = in%pos
+            call pb_read_tag(in, pbl_field, pbl_wt, stat)
+            if (stat /= PB_OK) exit
+            if (pbl_wt == PB_WT_EGROUP) then   ! end of the enclosing group
+                in%end_group = pbl_field
+                exit
+            end if
+            pbl_known = .true.
+            select case (pbl_field)
+            case (1)
+                pbl_known = pbl_wt == PB_WT_LEN
+                if (pbl_known) then
+                    call pb_read_string(in, self%key, stat)
+                end if
+            case (2)
+                pbl_known = pbl_wt == PB_WT_LEN
+                if (pbl_known) then
+                    if (.not. allocated(self%value)) allocate(self%value)
+                    call pb_read_message(in, self%value, stat)
+                end if
+            case default
+                pbl_known = .false.
+            end select
+            if (.not. pbl_known) call pb_keep_unknown(in, pbl_start, pbl_field, pbl_wt, self%unknown_fields, stat)
+            if (stat /= PB_OK) exit
+        end do
+    end subroutine required_by_name_entry_parse_from
+
+    recursive subroutine required_by_name_entry_clear(self)
+        class(required_by_name_entry), intent(inout) :: self
+        if (allocated(self%key)) deallocate(self%key)
+        if (allocated(self%value)) deallocate(self%value)
+        if (allocated(self%unknown_fields)) deallocate(self%unknown_fields)
+    end subroutine required_by_name_entry_clear
+
+    !> True when every required field, here and in contained messages, is present;
+    !> otherwise `missing` names the first one that is not.
+    recursive logical function required_by_name_entry_is_initialized(self, missing) result(pbl_ok)
+        class(required_by_name_entry), intent(in) :: self
+        character(len=:), allocatable, intent(out), optional :: missing
+        pbl_ok = .false.
+        if (.not. allocated(self%value)) then
+            if (present(missing)) missing = 'value'
+            return
+        end if
+        if (allocated(self%value)) then
+            if (.not. self%value%is_initialized(missing)) then
+                if (present(missing)) missing = 'value.' // missing
+                return
+            end if
+        end if
+        pbl_ok = .true.
+        if (present(missing)) missing = ''
+    end function required_by_name_entry_is_initialized
+
+    recursive subroutine leaf_serialize_to(self, out)
+        class(leaf), intent(in) :: self
+        type(pb_output), intent(inout) :: out
+        if (self%has_name) then
+            call pb_write_tag(out, 1_int32, PB_WT_LEN)
+            call pb_write_string(out, pb_str(self%name))
+        end if
+        if (allocated(self%unknown_fields)) call out%put_bytes(self%unknown_fields)
+    end subroutine leaf_serialize_to
+
+    recursive integer function leaf_byte_size(self) result(pbl_n)
+        class(leaf), intent(in) :: self
+        pbl_n = 0
+        if (self%has_name) pbl_n = pbl_n + 1 + pb_bytes_size(pb_len(self%name))
+        if (allocated(self%unknown_fields)) pbl_n = pbl_n + size(self%unknown_fields)
+    end function leaf_byte_size
+
+    recursive subroutine leaf_parse_from(self, in, stat)
+        class(leaf), intent(inout) :: self
+        type(pb_input), intent(inout) :: in
+        integer, intent(out) :: stat
+        integer(int32) :: pbl_field
+        integer :: pbl_wt, pbl_start
+        logical :: pbl_known
+        stat = PB_OK
+        do while (.not. in%at_end())
+            pbl_start = in%pos
+            call pb_read_tag(in, pbl_field, pbl_wt, stat)
+            if (stat /= PB_OK) exit
+            if (pbl_wt == PB_WT_EGROUP) then   ! end of the enclosing group
+                in%end_group = pbl_field
+                exit
+            end if
+            pbl_known = .true.
+            select case (pbl_field)
+            case (1)
+                pbl_known = pbl_wt == PB_WT_LEN
+                if (pbl_known) then
+                    self%has_name = .true.
+                    call pb_read_string(in, self%name, stat)
+                end if
+            case default
+                pbl_known = .false.
+            end select
+            if (.not. pbl_known) call pb_keep_unknown(in, pbl_start, pbl_field, pbl_wt, self%unknown_fields, stat)
+            if (stat /= PB_OK) exit
+        end do
+    end subroutine leaf_parse_from
+
+    recursive subroutine leaf_clear(self)
+        class(leaf), intent(inout) :: self
+        if (allocated(self%name)) deallocate(self%name)
+        self%has_name = .false.
+        if (allocated(self%unknown_fields)) deallocate(self%unknown_fields)
+    end subroutine leaf_clear
+
+    !> True when every required field, here and in contained messages, is present;
+    !> otherwise `missing` names the first one that is not.
+    recursive logical function leaf_is_initialized(self, missing) result(pbl_ok)
+        class(leaf), intent(in) :: self
+        character(len=:), allocatable, intent(out), optional :: missing
+        pbl_ok = .false.
+        if (.not. self%has_name) then
+            if (present(missing)) missing = 'name'
+            return
+        end if
+        pbl_ok = .true.
+        if (present(missing)) missing = ''
+    end function leaf_is_initialized
+
+    recursive subroutine holds_required_serialize_to(self, out)
+        class(holds_required), intent(in) :: self
+        type(pb_output), intent(inout) :: out
+        integer :: pbl_i
+        if (allocated(self%m)) then
+            do pbl_i = 1, size(self%m)
+                call pb_write_message(out, 1_int32, self%m(pbl_i))
+            end do
+        end if
+        if (allocated(self%unknown_fields)) call out%put_bytes(self%unknown_fields)
+    end subroutine holds_required_serialize_to
+
+    recursive integer function holds_required_byte_size(self) result(pbl_n)
+        class(holds_required), intent(in) :: self
+        integer :: pbl_i
+        pbl_n = 0
+        if (allocated(self%m)) then
+            do pbl_i = 1, size(self%m)
+                pbl_n = pbl_n + pb_message_field_size(1_int32, self%m(pbl_i))
+            end do
+        end if
+        if (allocated(self%unknown_fields)) pbl_n = pbl_n + size(self%unknown_fields)
+    end function holds_required_byte_size
+
+    recursive subroutine holds_required_parse_from(self, in, stat)
+        class(holds_required), intent(inout) :: self
+        type(pb_input), intent(inout) :: in
+        integer, intent(out) :: stat
+        integer(int32) :: pbl_field
+        integer :: pbl_wt, pbl_start
+        logical :: pbl_known
+        integer :: pbl_c1
+        type(holds_required_m_entry) :: pbl_e1
+        pbl_c1 = 0
+        if (allocated(self%m)) pbl_c1 = size(self%m)
+        stat = PB_OK
+        do while (.not. in%at_end())
+            pbl_start = in%pos
+            call pb_read_tag(in, pbl_field, pbl_wt, stat)
+            if (stat /= PB_OK) exit
+            if (pbl_wt == PB_WT_EGROUP) then   ! end of the enclosing group
+                in%end_group = pbl_field
+                exit
+            end if
+            pbl_known = .true.
+            select case (pbl_field)
+            case (1)
+                pbl_known = pbl_wt == PB_WT_LEN
+                if (pbl_known) then
+                    call pbl_e1%clear()
+                    call pb_read_message(in, pbl_e1, stat)
+                    if (stat == PB_OK) call holds_required_m_put(self%m, pbl_c1, pbl_e1)
+                end if
+            case default
+                pbl_known = .false.
+            end select
+            if (.not. pbl_known) call pb_keep_unknown(in, pbl_start, pbl_field, pbl_wt, self%unknown_fields, stat)
+            if (stat /= PB_OK) exit
+        end do
+        if (.not. allocated(self%m)) allocate(self%m(0))
+        if (size(self%m) /= pbl_c1) self%m = self%m(1:pbl_c1)
+    end subroutine holds_required_parse_from
+
+    recursive subroutine holds_required_clear(self)
+        class(holds_required), intent(inout) :: self
+        if (allocated(self%m)) deallocate(self%m)
+        if (allocated(self%unknown_fields)) deallocate(self%unknown_fields)
+    end subroutine holds_required_clear
+
+    !> True when every required field, here and in contained messages, is present;
+    !> otherwise `missing` names the first one that is not.
+    recursive logical function holds_required_is_initialized(self, missing) result(pbl_ok)
+        class(holds_required), intent(in) :: self
+        character(len=:), allocatable, intent(out), optional :: missing
+        integer :: pbl_i
+        pbl_ok = .false.
+        if (allocated(self%m)) then
+            do pbl_i = 1, size(self%m)
+                if (.not. self%m(pbl_i)%is_initialized(missing)) then
+                    if (present(missing)) missing = 'm.' // missing
+                    return
+                end if
+            end do
+        end if
+        pbl_ok = .true.
+        if (present(missing)) missing = ''
+    end function holds_required_is_initialized
+
+    !> Insert a m entry, replacing an existing entry with the same key.
+    subroutine holds_required_m_put(a, n, e)
+        type(holds_required_m_entry), allocatable, intent(inout) :: a(:)
+        integer, intent(inout) :: n
+        type(holds_required_m_entry), intent(in) :: e
+        integer :: pbl_i
+        do pbl_i = 1, n
+            if (a(pbl_i)%key == e%key) then
+                a(pbl_i) = e
+                return
+            end if
+        end do
+        call holds_required_m_entry_grow(a, n)
+        a(n) = e
+    end subroutine holds_required_m_put
+
+    recursive subroutine holds_required_m_entry_serialize_to(self, out)
+        class(holds_required_m_entry), intent(in) :: self
+        type(pb_output), intent(inout) :: out
+        call pb_write_tag(out, 1_int32, PB_WT_VARINT)
+        call pb_write_int32(out, self%key)
+        if (allocated(self%value)) then
+            call pb_write_message(out, 2_int32, self%value)
+        else
+            call pb_write_tag(out, 2_int32, PB_WT_LEN)
+            call pb_write_length(out, 0)
+        end if
+        if (allocated(self%unknown_fields)) call out%put_bytes(self%unknown_fields)
+    end subroutine holds_required_m_entry_serialize_to
+
+    recursive integer function holds_required_m_entry_byte_size(self) result(pbl_n)
+        class(holds_required_m_entry), intent(in) :: self
+        pbl_n = 0
+        pbl_n = pbl_n + 1 + pb_int32_size(self%key)
+        if (allocated(self%value)) then
+            pbl_n = pbl_n + pb_message_field_size(2_int32, self%value)
+        else
+            pbl_n = pbl_n + 1 + 1
+        end if
+        if (allocated(self%unknown_fields)) pbl_n = pbl_n + size(self%unknown_fields)
+    end function holds_required_m_entry_byte_size
+
+    recursive subroutine holds_required_m_entry_parse_from(self, in, stat)
+        class(holds_required_m_entry), intent(inout) :: self
+        type(pb_input), intent(inout) :: in
+        integer, intent(out) :: stat
+        integer(int32) :: pbl_field
+        integer :: pbl_wt, pbl_start
+        logical :: pbl_known
+        stat = PB_OK
+        do while (.not. in%at_end())
+            pbl_start = in%pos
+            call pb_read_tag(in, pbl_field, pbl_wt, stat)
+            if (stat /= PB_OK) exit
+            if (pbl_wt == PB_WT_EGROUP) then   ! end of the enclosing group
+                in%end_group = pbl_field
+                exit
+            end if
+            pbl_known = .true.
+            select case (pbl_field)
+            case (1)
+                pbl_known = pbl_wt == PB_WT_VARINT
+                if (pbl_known) then
+                    call pb_read_int32(in, self%key, stat)
+                end if
+            case (2)
+                pbl_known = pbl_wt == PB_WT_LEN
+                if (pbl_known) then
+                    if (.not. allocated(self%value)) allocate(self%value)
+                    call pb_read_message(in, self%value, stat)
+                end if
+            case default
+                pbl_known = .false.
+            end select
+            if (.not. pbl_known) call pb_keep_unknown(in, pbl_start, pbl_field, pbl_wt, self%unknown_fields, stat)
+            if (stat /= PB_OK) exit
+        end do
+    end subroutine holds_required_m_entry_parse_from
+
+    recursive subroutine holds_required_m_entry_clear(self)
+        class(holds_required_m_entry), intent(inout) :: self
+        self%key = 0
+        if (allocated(self%value)) deallocate(self%value)
+        if (allocated(self%unknown_fields)) deallocate(self%unknown_fields)
+    end subroutine holds_required_m_entry_clear
+
+    !> True when every required field, here and in contained messages, is present;
+    !> otherwise `missing` names the first one that is not.
+    recursive logical function holds_required_m_entry_is_initialized(self, missing) result(pbl_ok)
+        class(holds_required_m_entry), intent(in) :: self
+        character(len=:), allocatable, intent(out), optional :: missing
+        pbl_ok = .false.
+        if (.not. allocated(self%value)) then
+            if (present(missing)) missing = 'value'
+            return
+        end if
+        if (allocated(self%value)) then
+            if (.not. self%value%is_initialized(missing)) then
+                if (present(missing)) missing = 'value.' // missing
+                return
+            end if
+        end if
+        pbl_ok = .true.
+        if (present(missing)) missing = ''
+    end function holds_required_m_entry_is_initialized
+
+    recursive subroutine string_defaults_serialize_to(self, out)
+        class(string_defaults), intent(in) :: self
+        type(pb_output), intent(inout) :: out
+        if (self%has_s) then
+            call pb_write_tag(out, 1_int32, PB_WT_LEN)
+            call pb_write_string(out, pb_str(self%s))
+        end if
+        if (self%has_b) then
+            call pb_write_tag(out, 2_int32, PB_WT_LEN)
+            call pb_write_bytes(out, pb_bytes_of(self%b))
+        end if
+        if (self%has_u) then
+            call pb_write_tag(out, 3_int32, PB_WT_LEN)
+            call pb_write_string(out, pb_str(self%u))
+        end if
+        if (self%has_empty) then
+            call pb_write_tag(out, 4_int32, PB_WT_LEN)
+            call pb_write_string(out, pb_str(self%empty))
+        end if
+        if (self%has_long) then
+            call pb_write_tag(out, 5_int32, PB_WT_LEN)
+            call pb_write_string(out, pb_str(self%long))
+        end if
+        if (allocated(self%unknown_fields)) call out%put_bytes(self%unknown_fields)
+    end subroutine string_defaults_serialize_to
+
+    recursive integer function string_defaults_byte_size(self) result(pbl_n)
+        class(string_defaults), intent(in) :: self
+        pbl_n = 0
+        if (self%has_s) pbl_n = pbl_n + 1 + pb_bytes_size(pb_len(self%s))
+        if (self%has_b) pbl_n = pbl_n + 1 + pb_bytes_size(pb_size(self%b))
+        if (self%has_u) pbl_n = pbl_n + 1 + pb_bytes_size(pb_len(self%u))
+        if (self%has_empty) pbl_n = pbl_n + 1 + pb_bytes_size(pb_len(self%empty))
+        if (self%has_long) pbl_n = pbl_n + 1 + pb_bytes_size(pb_len(self%long))
+        if (allocated(self%unknown_fields)) pbl_n = pbl_n + size(self%unknown_fields)
+    end function string_defaults_byte_size
+
+    recursive subroutine string_defaults_parse_from(self, in, stat)
+        class(string_defaults), intent(inout) :: self
+        type(pb_input), intent(inout) :: in
+        integer, intent(out) :: stat
+        integer(int32) :: pbl_field
+        integer :: pbl_wt, pbl_start
+        logical :: pbl_known
+        stat = PB_OK
+        do while (.not. in%at_end())
+            pbl_start = in%pos
+            call pb_read_tag(in, pbl_field, pbl_wt, stat)
+            if (stat /= PB_OK) exit
+            if (pbl_wt == PB_WT_EGROUP) then   ! end of the enclosing group
+                in%end_group = pbl_field
+                exit
+            end if
+            pbl_known = .true.
+            select case (pbl_field)
+            case (1)
+                pbl_known = pbl_wt == PB_WT_LEN
+                if (pbl_known) then
+                    self%has_s = .true.
+                    call pb_read_string(in, self%s, stat)
+                end if
+            case (2)
+                pbl_known = pbl_wt == PB_WT_LEN
+                if (pbl_known) then
+                    self%has_b = .true.
+                    call pb_read_bytes(in, self%b, stat)
+                end if
+            case (3)
+                pbl_known = pbl_wt == PB_WT_LEN
+                if (pbl_known) then
+                    self%has_u = .true.
+                    call pb_read_string(in, self%u, stat)
+                end if
+            case (4)
+                pbl_known = pbl_wt == PB_WT_LEN
+                if (pbl_known) then
+                    self%has_empty = .true.
+                    call pb_read_string(in, self%empty, stat)
+                end if
+            case (5)
+                pbl_known = pbl_wt == PB_WT_LEN
+                if (pbl_known) then
+                    self%has_long = .true.
+                    call pb_read_string(in, self%long, stat)
+                end if
+            case default
+                pbl_known = .false.
+            end select
+            if (.not. pbl_known) call pb_keep_unknown(in, pbl_start, pbl_field, pbl_wt, self%unknown_fields, stat)
+            if (stat /= PB_OK) exit
+        end do
+    end subroutine string_defaults_parse_from
+
+    recursive subroutine string_defaults_clear(self)
+        class(string_defaults), intent(inout) :: self
+        self%s = 'it''s "quoted"'
+        self%has_s = .false.
+        self%b = [integer(int8) :: 0, 1, -1, 97, 98, 10]
+        self%has_b = .false.
+        self%u = 'h' // char(195) // char(169) // 'llo'
+        self%has_u = .false.
+        self%empty = ''
+        self%has_empty = .false.
+        self%long = 'a fairly long default value that needs m' // 'ore than one piece of the literal to fit'
+        self%has_long = .false.
+        if (allocated(self%unknown_fields)) deallocate(self%unknown_fields)
+    end subroutine string_defaults_clear
+
     !> Make room for one more element of a repeated defaults_imap_entry field; n is the count in use.
     subroutine defaults_imap_entry_grow(a, n)
         type(defaults_imap_entry), allocatable, intent(inout) :: a(:)
@@ -1602,6 +2533,20 @@ contains
         n = n + 1
     end subroutine defaults_bmap_entry_grow
 
+    !> Make room for one more element of a repeated defaults_kmap_entry field; n is the count in use.
+    subroutine defaults_kmap_entry_grow(a, n)
+        type(defaults_kmap_entry), allocatable, intent(inout) :: a(:)
+        integer, intent(inout) :: n
+        type(defaults_kmap_entry), allocatable :: pbl_tmp(:)
+        if (.not. allocated(a)) allocate(a(0))
+        if (n >= size(a)) then
+            allocate(pbl_tmp(max(8, 2*size(a))))
+            pbl_tmp(1:n) = a(1:n)
+            call move_alloc(pbl_tmp, a)
+        end if
+        n = n + 1
+    end subroutine defaults_kmap_entry_grow
+
     !> Make room for one more element of a repeated with_group_item field; n is the count in use.
     subroutine with_group_item_grow(a, n)
         type(with_group_item), allocatable, intent(inout) :: a(:)
@@ -1615,5 +2560,47 @@ contains
         end if
         n = n + 1
     end subroutine with_group_item_grow
+
+    !> Make room for one more element of a repeated required field; n is the count in use.
+    subroutine required_grow(a, n)
+        type(required), allocatable, intent(inout) :: a(:)
+        integer, intent(inout) :: n
+        type(required), allocatable :: pbl_tmp(:)
+        if (.not. allocated(a)) allocate(a(0))
+        if (n >= size(a)) then
+            allocate(pbl_tmp(max(8, 2*size(a))))
+            pbl_tmp(1:n) = a(1:n)
+            call move_alloc(pbl_tmp, a)
+        end if
+        n = n + 1
+    end subroutine required_grow
+
+    !> Make room for one more element of a repeated required_by_name_entry field; n is the count in use.
+    subroutine required_by_name_entry_grow(a, n)
+        type(required_by_name_entry), allocatable, intent(inout) :: a(:)
+        integer, intent(inout) :: n
+        type(required_by_name_entry), allocatable :: pbl_tmp(:)
+        if (.not. allocated(a)) allocate(a(0))
+        if (n >= size(a)) then
+            allocate(pbl_tmp(max(8, 2*size(a))))
+            pbl_tmp(1:n) = a(1:n)
+            call move_alloc(pbl_tmp, a)
+        end if
+        n = n + 1
+    end subroutine required_by_name_entry_grow
+
+    !> Make room for one more element of a repeated holds_required_m_entry field; n is the count in use.
+    subroutine holds_required_m_entry_grow(a, n)
+        type(holds_required_m_entry), allocatable, intent(inout) :: a(:)
+        integer, intent(inout) :: n
+        type(holds_required_m_entry), allocatable :: pbl_tmp(:)
+        if (.not. allocated(a)) allocate(a(0))
+        if (n >= size(a)) then
+            allocate(pbl_tmp(max(8, 2*size(a))))
+            pbl_tmp(1:n) = a(1:n)
+            call move_alloc(pbl_tmp, a)
+        end if
+        n = n + 1
+    end subroutine holds_required_m_entry_grow
 
 end module pbtest2_proto2_test_pb

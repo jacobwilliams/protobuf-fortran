@@ -6,6 +6,8 @@ package pbtest2;
 import "sample.proto";
 
 enum Kind { KIND_A = 1; KIND_B = 2; KIND_NEG = -1; }
+// Map values of enum type must have 0 as their first value.
+enum Level { LEVEL_ZERO = 0; LEVEL_ONE = 1; }
 
 // Same name as pbtest.Sample, which is also used below: the import is renamed.
 message Sample { optional int32 x = 1; }
@@ -34,6 +36,7 @@ message Defaults {
   map<int32, int64> imap = 22;
   map<bool, pbtest.Sample> bmap = 23;
   optional bytes  raw    = 24;
+  map<int32, Level> kmap = 25;
 }
 
 message Names {
@@ -68,4 +71,26 @@ message WithGroup {
   }
   repeated group Item = 4 { optional string s = 5; }
   optional int32 after = 6;
+}
+
+// Required fields, directly and in contained messages.
+message Required {
+  required int32 a = 1;
+  optional Required child = 2;
+  repeated Required items = 3;
+  map<string, Required> by_name = 4;
+  oneof pick { Required one = 5; int32 none = 6; }
+  required Leaf leaf = 7;
+}
+message Leaf { required string name = 1; }
+
+// Contains Required only through a map, so it needs the check too.
+message HoldsRequired { map<int32, Required> m = 1; }
+
+message StringDefaults {
+  optional string s     = 1 [default = "it's \"quoted\""];
+  optional bytes  b     = 2 [default = "\000\001\377ab\n"];
+  optional string u     = 3 [default = "h\303\251llo"];
+  optional string empty = 4 [default = ""];
+  optional string long  = 5 [default = "a fairly long default value that needs more than one piece of the literal to fit"];
 }

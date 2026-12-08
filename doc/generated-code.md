@@ -32,7 +32,7 @@ Options go in `--fortran_opt`:
 Fortran is case-insensitive and limits names to 63 characters, so the generator makes every name unique and valid:
 
 - Names that differ only in case, or that clash with another generated name, get a suffix: `fooBar` and `foobar` become `foobar` and `foobar_2`.
-- A field named after a type-bound procedure (`clear`, `parse`, `serialize`, ...) or `unknown_fields` gets a suffix: `clear_2`.
+- A field named after a type-bound procedure (`clear`, `parse`, `serialize`, `is_initialized`, ...) or `unknown_fields` gets a suffix: `clear_2`.
 - A message named like something every module uses (`Int32`, `Stat`, `In`, `Type`, or an intrinsic the generated code calls, such as `Any`, `Size`, `Sum`) gets a suffix: `int32_2`, and the well-known type `google.protobuf.Any` is `any_2`.
 - Names that don't start with a letter get an `x` prefix: field `_field_name3` becomes `x_field_name3`.
 - Names longer than 63 characters are shortened and end in a hash of the full name.
@@ -49,10 +49,11 @@ Every message type extends `pb_message` and has these type-bound procedures:
 | Procedure | |
 |---|---|
 | `bytes = m%serialize()` | Encode to an `integer(int8)` array. |
-| `call m%parse(bytes, stat [, errmsg])` | Clear, then decode. `stat` is `PB_OK` or a `PB_ERR_*` code; the program never stops on bad input. |
+| `call m%parse(bytes, stat [, errmsg] [, partial])` | Clear, then decode. `stat` is `PB_OK` or a `PB_ERR_*` code; the program never stops on bad input. A missing proto2 `required` field is an error (`PB_ERR_MISSING_REQUIRED`, and `errmsg` names it) unless `partial=.true.`; the fields that were read are kept either way. |
 | `call m%serialize_to(out)` / `call m%parse_from(in, stat)` | Stream versions over `pb_output` / `pb_input`; `parse_from` merges into existing values. |
 | `n = m%byte_size()` | Encoded size. |
 | `call m%clear()` | Reset every field to its default. |
+| `ok = m%is_initialized([missing])` | `.true.` when every proto2 `required` field is present, here and in contained messages; otherwise `missing` is the path of the first one absent, such as `child.name`. Always `.true.` for proto3. |
 
 Fields are plain public components:
 
@@ -66,13 +67,15 @@ Fields are plain public components:
 | `bool` | `logical` |
 | `string` | `character(len=:), allocatable`; unallocated means empty |
 | `bytes` | `integer(int8), allocatable :: x(:)`; unallocated means empty |
-| message | `type(T), allocatable`; allocated means present |
+| message | `type(T), allocatable`; allocated means present. `class(T), allocatable` when T contains the message again (see below) |
 | `repeated` scalar | allocatable rank-1 array |
 | `repeated string` / `bytes` | arrays of `pb_string` (`%s`) / `pb_bytes` (`%b`) |
 | `repeated` message | `type(T), allocatable :: x(:)` |
 | `map<K, V>` | array of the entry type (`%key`, `%value`); parsing a repeated key keeps the last value |
 
 After parsing, every repeated field is allocated with exactly the number of elements read.
+
+**Recursive messages.** A singular message field whose type can contain the enclosing message again (`Sample child = 9;` inside `Sample`, or `Value` ↔ `Struct`) is declared `class(T), allocatable` instead of `type(T), allocatable`. You use it the same way (`allocate(m%child)`, `m%child%x = 1`, pass it where a `type(T)` argument is expected). The reason is a gfortran 16 bug: intrinsic assignment of a type with a scalar `type(T), allocatable` component of its own type copies that component's contents shallowly, so the copy and the original share memory and it is freed twice. Polymorphic components are copied correctly.
 
 ## Presence
 
@@ -87,12 +90,12 @@ When parsing, the last oneof member on the wire wins and the others are dealloca
 
 ## proto2
 
-- `[default = ...]` sets the component's initial value and what `clear()` restores. Numbers, `inf`, `-inf`, `nan`, `bool` and enum defaults are supported; **string and bytes defaults are not yet** (the field starts empty).
+- `[default = ...]` sets the component's initial value and what `clear()` restores. String and bytes components are allocatable, which Fortran can't initialize in the type, so their defaults are assigned by `clear()` (and therefore by `parse`); a variable that was never cleared or parsed starts unallocated.
 - An enum field without a default starts at the enum's first value.
-- Enums from proto2 files are closed: a value the enum doesn't define is kept in `unknown_fields` instead of being stored, as upstream does.
+- Enums from proto2 files are closed: a value the enum doesn't define is kept in `unknown_fields` instead of being stored, as upstream does. For a map with closed-enum values, the whole entry goes to `unknown_fields`.
 - Repeated scalars are unpacked unless `[packed = true]`. Both forms are accepted when parsing.
 - Groups are message components like any other; they are just encoded between start-group and end-group tags.
-- `required` fields are written like `optional` ones; there is no initialization check yet.
+- `required` fields have a `has_` flag like `optional` ones. `parse` checks them (see `is_initialized` above); `serialize` writes whatever is present and does not check.
 
 ## Well-known types
 
@@ -105,6 +108,5 @@ Fields the message doesn't know (including a known field with an unexpected wire
 ## Not supported yet
 
 - Protobuf editions: the plugin reports an error.
-- String and bytes default values.
 - Extensions: they are parsed and kept as unknown fields.
 - Services: ignored.

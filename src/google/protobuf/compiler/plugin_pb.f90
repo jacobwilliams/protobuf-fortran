@@ -40,6 +40,7 @@ module google_protobuf_compiler_plugin_pb
         procedure :: parse_from   => code_generator_request_parse_from
         procedure :: byte_size    => code_generator_request_byte_size
         procedure :: clear        => code_generator_request_clear
+        procedure :: is_initialized => code_generator_request_is_initialized
     end type code_generator_request
 
     !> google.protobuf.compiler.CodeGeneratorResponse.File
@@ -306,6 +307,33 @@ contains
         if (allocated(self%compiler_version)) deallocate(self%compiler_version)
         if (allocated(self%unknown_fields)) deallocate(self%unknown_fields)
     end subroutine code_generator_request_clear
+
+    !> True when every required field, here and in contained messages, is present;
+    !> otherwise `missing` names the first one that is not.
+    recursive logical function code_generator_request_is_initialized(self, missing) result(pbl_ok)
+        class(code_generator_request), intent(in) :: self
+        character(len=:), allocatable, intent(out), optional :: missing
+        integer :: pbl_i
+        pbl_ok = .false.
+        if (allocated(self%proto_file)) then
+            do pbl_i = 1, size(self%proto_file)
+                if (.not. self%proto_file(pbl_i)%is_initialized(missing)) then
+                    if (present(missing)) missing = 'proto_file.' // missing
+                    return
+                end if
+            end do
+        end if
+        if (allocated(self%source_file_descriptors)) then
+            do pbl_i = 1, size(self%source_file_descriptors)
+                if (.not. self%source_file_descriptors(pbl_i)%is_initialized(missing)) then
+                    if (present(missing)) missing = 'source_file_descriptors.' // missing
+                    return
+                end if
+            end do
+        end if
+        pbl_ok = .true.
+        if (present(missing)) missing = ''
+    end function code_generator_request_is_initialized
 
     recursive subroutine code_generator_response_serialize_to(self, out)
         class(code_generator_response), intent(in) :: self

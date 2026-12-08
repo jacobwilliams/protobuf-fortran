@@ -1,4 +1,4 @@
-!> Round-trip tests for the hand-written pbtest.Sample (test/sample_pb.f90)
+!> Round-trip tests for the generated pbtest.Sample (test/generated/sample_pb.f90)
 !> against bytes produced by protoc (test/data/sample_*.bin).
 program test_sample
     use pb_runtime
@@ -20,6 +20,7 @@ program test_sample
     call test_wrong_wire_type()
     call test_errors()
     call test_recursion_limit()
+    call test_copy()
     call assert_summary()
 
 contains
@@ -332,5 +333,28 @@ contains
         call m%parse(nested(101), stat)
         call assert_equal(stat, PB_ERR_RECURSION, 'nesting 101 rejected')
     end subroutine test_recursion_limit
+
+    !> Copies of a recursive message are independent. (gfortran 16 shares the
+    !> contents of a scalar recursive `type(T)` component between copies; the
+    !> generator declares such components `class(T)` to avoid it.)
+    subroutine test_copy()
+        type(sample) :: a, b
+        type(sample), allocatable :: arr(:)
+        a = full_sample()
+        allocate(a%child%child)
+        a%child%child%nums = [9]
+        b = a
+        b%child%s = 'CHILD'                 ! same length: no reallocation
+        b%child%child%nums(1) = 0
+        call assert_equal(a%child%s, 'child', 'copy: child contents not shared')
+        call assert_equal(a%child%child%nums(1), 9_int32, 'copy: grandchild contents not shared')
+        arr = [a, b, a]
+        arr(2)%child%nums(1) = -5
+        call assert_equal(b%child%nums(1), 1_int32, 'copy: array element not shared')
+        deallocate(arr)
+        call b%clear()
+        call assert_equal(a%serialize(), a%serialize(), 'copy: original intact after freeing copies')
+        call assert_equal(a%child%child%nums(1), 9_int32, 'copy: grandchild intact after freeing copies')
+    end subroutine test_copy
 
 end program test_sample

@@ -19,7 +19,7 @@ module pbgen_generator
         T_BYTES = 12, T_UINT32 = 13, T_ENUM = 14, T_SFIXED32 = 15, T_SFIXED64 = 16, &
         T_SINT32 = 17, T_SINT64 = 18
     ! google.protobuf.FieldDescriptorProto.Label
-    integer, parameter :: L_REPEATED = 3
+    integer, parameter :: L_REQUIRED = 2, L_REPEATED = 3
 
     ! How a field records presence in the generated type
     integer, parameter :: P_IMPLICIT = 1  !! proto3 scalar: written when not the default
@@ -36,6 +36,8 @@ module pbgen_generator
         character(len=:), allocatable :: fqn, fname
         integer :: file = 0
         logical :: map_entry = .false.
+        logical :: needs_init = .false.   !! has required fields, directly or in contained messages
+        integer, allocatable :: subs(:)   !! messages used by its fields (indices into msgs)
         type(descriptor_proto) :: d
     end type msg_t
 
@@ -57,7 +59,8 @@ module pbgen_generator
         character(len=:), allocatable :: proto_name, comp, has_comp, tname, default_expr, put_proc
         integer(int32) :: num = 0
         integer :: type = 0, presence = 0, oneof = 0, msg = 0, enum = 0
-        logical :: packed = .false., closed_enum = .false., check_utf8 = .false.
+        logical :: packed = .false., closed_enum = .false., check_utf8 = .false., required = .false.
+        logical :: poly = .false.   !! scalar message field in a recursion cycle: declared class(T)
     end type field_t
 
     type :: oneof_t
@@ -71,7 +74,7 @@ module pbgen_generator
         type(field_t), allocatable :: fields(:)
         type(oneof_t), allocatable :: oneofs(:)
         integer, allocatable :: by_number(:)
-        character(len=:), allocatable :: p_ser, p_parse, p_size, p_clear
+        character(len=:), allocatable :: p_ser, p_parse, p_size, p_clear, p_init
     end type minfo_t
 
     ! Generator state: one generation per process.
@@ -121,6 +124,9 @@ contains
             end if
         end do
 
+        call link_messages()
+        call mark_needs_init()
+
         allocate(out_files(size(req%file_to_generate)))
         n_out = 0
         do k = 1, size(req%file_to_generate)
@@ -148,6 +154,75 @@ contains
         end if
         resp%file = out_files(1:n_out)
     end subroutine generate
+
+    !> Mark the messages that need an is_initialized check: those with required
+    !> fields, and those containing (at any depth) a message that has them.
+    subroutine mark_needs_init()
+        integer :: m
+        logical :: changed
+        do m = 1, n_msgs
+            if (allocated(msgs(m)%d%field)) msgs(m)%needs_init = any(msgs(m)%d%field%label == L_REQUIRED)
+        end do
+        changed = .true.
+        do while (changed)
+            changed = .false.
+            do m = 1, n_msgs
+                if (msgs(m)%needs_init) cycle
+                if (any(msgs(msgs(m)%subs)%needs_init)) then
+                    msgs(m)%needs_init = .true.
+                    changed = .true.
+                end if
+            end do
+        end do
+    end subroutine mark_needs_init
+
+    !> Record, for each message, the messages its fields use.
+    subroutine link_messages()
+        integer :: m, j, n, sub
+        integer, allocatable :: subs(:)
+        do m = 1, n_msgs
+            n = 0
+            allocate(subs(size_of_fields(msgs(m)%d%field)))
+            do j = 1, size(subs)
+                if (.not. is_msg(msgs(m)%d%field(j)%type)) cycle
+                sub = find_msg(pb_str(msgs(m)%d%field(j)%type_name))
+                if (sub == 0) cycle
+                n = n + 1
+                subs(n) = sub
+            end do
+            msgs(m)%subs = subs(1:n)
+            deallocate(subs)
+        end do
+    end subroutine link_messages
+
+    !> True when message `target` can be reached from message `from` through
+    !> message fields (including `from == target`).
+    logical function reaches(from, target)
+        integer, intent(in) :: from, target
+        logical, allocatable :: seen(:)
+        integer, allocatable :: stack(:)
+        integer :: top, m, k
+        allocate(seen(n_msgs), stack(n_msgs))
+        seen = .false.
+        top = 1
+        stack(1) = from
+        seen(from) = .true.
+        reaches = .false.
+        do while (top > 0)
+            m = stack(top)
+            top = top - 1
+            if (m == target) then
+                reaches = .true.
+                return
+            end if
+            do k = 1, size(msgs(m)%subs)
+                if (seen(msgs(m)%subs(k))) cycle
+                seen(msgs(m)%subs(k)) = .true.
+                top = top + 1
+                stack(top) = msgs(m)%subs(k)
+            end do
+        end do
+    end function reaches
 
     subroutine fail(resp)
         type(code_generator_response), intent(inout) :: resp
@@ -635,7 +710,7 @@ contains
             call cs%reserve('serialize_to'); call cs%reserve('parse_from')
             call cs%reserve('byte_size');    call cs%reserve('clear')
             call cs%reserve('serialize');    call cs%reserve('parse')
-            call cs%reserve('unknown_fields')
+            call cs%reserve('unknown_fields'); call cs%reserve('is_initialized')
 
             do j = 1, nf
                 associate (fd => d%field(j))
@@ -643,6 +718,7 @@ contains
                     f%proto_name = pb_str(fd%name)
                     f%num = fd%number
                     f%type = fd%type
+                    f%required = fd%label == L_REQUIRED
                     f%comp = cs%claim(lower(letter_first(f%proto_name)))
                     real_oneof = fd%has_oneof_index .and. .not. fd%proto3_optional
 
@@ -659,8 +735,14 @@ contains
                             err = 'unknown enum type ' // pb_str(fd%type_name)
                             return
                         end if
-                        f%closed_enum = enums(f%enum)%closed
+                        ! A map entry keeps any value; the map field checks it (see emit_parse).
+                        f%closed_enum = enums(f%enum)%closed .and. .not. msgs(m)%map_entry
                     end if
+
+                    ! gfortran 16 copies a scalar allocatable component of a recursive
+                    ! type shallowly (its contents end up shared, then freed twice);
+                    ! polymorphic components are copied correctly.
+                    if (f%msg > 0 .and. fd%label /= L_REPEATED) f%poly = reaches(f%msg, m)
 
                     if (fd%label == L_REPEATED) then
                         f%presence = P_REPEATED
@@ -721,6 +803,7 @@ contains
         info%p_parse = files(i)%ns%claim(msgs(m)%fname // '_parse_from')
         info%p_size  = files(i)%ns%claim(msgs(m)%fname // '_byte_size')
         info%p_clear = files(i)%ns%claim(msgs(m)%fname // '_clear')
+        if (msgs(m)%needs_init) info%p_init = files(i)%ns%claim(msgs(m)%fname // '_is_initialized')
     end subroutine layout
 
     logical function is_msg(t)
@@ -1019,8 +1102,12 @@ contains
                 s = real_literal(v, 'real32')
             case (T_DOUBLE)
                 s = real_literal(v, 'real64')
+            case (T_STRING)
+                s = string_literal(v)
+            case (T_BYTES)
+                s = bytes_literal(c_unescape(v))
             case default
-                s = ''    ! string and bytes defaults are not supported yet
+                s = ''
             end select
             return
         end if
@@ -1095,6 +1182,116 @@ contains
         end select
     end function real_literal
 
+    !> Fortran expression for a string default: quoted printable ASCII in
+    !> short pieces joined with //, other bytes as char(n).
+    function string_literal(v) result(s)
+        character(len=*), intent(in) :: v
+        character(len=:), allocatable :: s, piece
+        integer :: k, c
+        logical :: first
+        s = ''
+        piece = ''
+        first = .true.
+        do k = 1, len(v)
+            c = iachar(v(k:k))
+            if (c >= 32 .and. c <= 126) then
+                piece = piece // v(k:k)
+                if (v(k:k) == "'") piece = piece // "'"
+                if (len(piece) >= 40) call end_piece()
+            else
+                call end_piece()
+                call append('char(' // itoa(c) // ')')
+            end if
+        end do
+        call end_piece()
+        if (first) s = "''"
+    contains
+        subroutine end_piece()
+            if (len(piece) == 0) return
+            call append("'" // piece // "'")
+            piece = ''
+        end subroutine end_piece
+        subroutine append(p)
+            character(len=*), intent(in) :: p
+            if (first) then
+                s = p
+            else
+                s = s // ' // ' // p
+            end if
+            first = .false.
+        end subroutine append
+    end function string_literal
+
+    !> int8 array constructor for a bytes default.
+    function bytes_literal(v) result(s)
+        character(len=*), intent(in) :: v
+        character(len=:), allocatable :: s
+        integer :: k, c
+        s = '[integer(int8) ::'
+        do k = 1, len(v)
+            c = iachar(v(k:k))
+            if (c > 127) c = c - 256
+            if (k > 1) s = s // ','
+            s = s // ' ' // itoa(c)
+        end do
+        s = s // ']'
+    end function bytes_literal
+
+    !> Undo the C escaping protoc applies to bytes defaults
+    !> (\n, \', \NNN octal, \xHH, ...).
+    function c_unescape(v) result(r)
+        character(len=*), intent(in) :: v
+        character(len=:), allocatable :: r
+        integer :: k, n, d, c
+        r = ''
+        k = 1
+        do while (k <= len(v))
+            if (v(k:k) /= '\' .or. k == len(v)) then
+                r = r // v(k:k)
+                k = k + 1
+                cycle
+            end if
+            k = k + 1
+            select case (v(k:k))
+            case ('n'); r = r // achar(10)
+            case ('r'); r = r // achar(13)
+            case ('t'); r = r // achar(9)
+            case ('a'); r = r // achar(7)
+            case ('b'); r = r // achar(8)
+            case ('f'); r = r // achar(12)
+            case ('v'); r = r // achar(11)
+            case ('0':'7')
+                c = 0
+                n = 0
+                do while (k <= len(v) .and. n < 3)
+                    d = index('01234567', v(k:k)) - 1
+                    if (d < 0) exit
+                    c = 8*c + d
+                    k = k + 1
+                    n = n + 1
+                end do
+                r = r // achar(iand(c, 255))
+                cycle
+            case ('x', 'X')
+                c = 0
+                k = k + 1
+                n = 0
+                do while (k <= len(v) .and. n < 2)
+                    d = index('0123456789abcdef', lower(v(k:k))) - 1
+                    if (d < 0) exit
+                    c = 16*c + d
+                    k = k + 1
+                    n = n + 1
+                end do
+                r = r // achar(c)
+                cycle
+            case default            ! \\, \', \", \?
+                r = r // v(k:k)
+            end select
+            k = k + 1
+        end do
+    end function c_unescape
+
     ! =======================================================================
     !  Emission: constants and types
     ! =======================================================================
@@ -1147,6 +1344,7 @@ contains
         call t%add('        procedure :: parse_from   => ' // info%p_parse)
         call t%add('        procedure :: byte_size    => ' // info%p_size)
         call t%add('        procedure :: clear        => ' // info%p_clear)
+        if (msgs(info%m)%needs_init) call t%add('        procedure :: is_initialized => ' // info%p_init)
         call t%add('    end type ' // fname)
     end subroutine emit_type
 
@@ -1161,6 +1359,8 @@ contains
             case (T_BYTES);  s = 'type(pb_bytes), allocatable :: ' // f%comp // '(:)'
             case default;    s = decl_of(f) // ', allocatable :: ' // f%comp // '(:)'
             end select
+        else if (f%poly) then
+            s = 'class(' // f%tname // '), allocatable :: ' // f%comp
         else if (is_msg(f%type) .or. f%type == T_STRING) then
             s = decl_of(f) // ', allocatable :: ' // f%comp
         else if (f%type == T_BYTES) then
@@ -1188,6 +1388,10 @@ contains
         call emit_parse(t, info)
         call t%add('')
         call emit_clear(t, info)
+        if (msgs(info%m)%needs_init) then
+            call t%add('')
+            call emit_is_initialized(t, info)
+        end if
         do k = 1, size(info%oneofs)
             if (.not. info%oneofs(k)%real) cycle
             call t%add('')
@@ -1385,6 +1589,7 @@ contains
         type(text_t), intent(inout) :: t
         type(minfo_t), intent(in) :: info
         type(text_t) :: b
+        type(field_t) :: val
         integer :: j
         logical :: uses_limit
         character(len=:), allocatable :: x, ind, cnt, tmp, wt, entry
@@ -1440,8 +1645,20 @@ contains
                     call b%add(ind // 'if (pbl_known) then')
                     call b%add(ind // '    call ' // entry // '%clear()')
                     call b%add(ind // '    call pb_read_message(in, ' // entry // ', stat)')
-                    call b%add(ind // '    if (stat == PB_OK) call ' // f%put_proc // '(' // x // ', ' // &
-                        cnt // ', ' // entry // ')')
+                    val = map_value(f)
+                    if (val%type == T_ENUM .and. enums(val%enum)%closed) then
+                        ! unknown closed-enum value: keep the whole entry as an unknown field
+                        call b%add(ind // '    if (stat == PB_OK) then')
+                        call b%add(ind // '        if (' // enum_check(val, entry // '%' // val%comp) // ') then')
+                        call b%add(ind // '            call ' // f%put_proc // '(' // x // ', ' // cnt // ', ' // entry // ')')
+                        call b%add(ind // '        else')
+                        call b%add(ind // '            call pb_keep_raw(in, pbl_start, self%unknown_fields)')
+                        call b%add(ind // '        end if')
+                        call b%add(ind // '    end if')
+                    else
+                        call b%add(ind // '    if (stat == PB_OK) call ' // f%put_proc // '(' // x // ', ' // &
+                            cnt // ', ' // entry // ')')
+                    end if
                     call b%add(ind // 'end if')
                 case default
                     call b%add(ind // 'pbl_known = pbl_wt == ' // wt)
@@ -1597,7 +1814,10 @@ contains
     subroutine clear_field(t, f)
         type(text_t), intent(inout) :: t
         type(field_t), intent(in) :: f
-        if (f%presence == P_REPEATED .or. f%presence == P_MAP .or. is_msg(f%type) .or. &
+        if (f%presence == P_HAS .and. (f%type == T_STRING .or. f%type == T_BYTES) .and. &
+            len(f%default_expr) > 0) then
+            call t%add('        self%' // f%comp // ' = ' // f%default_expr)
+        else if (f%presence == P_REPEATED .or. f%presence == P_MAP .or. is_msg(f%type) .or. &
             f%type == T_STRING .or. f%type == T_BYTES) then
             call t%add('        if (allocated(self%' // f%comp // ')) deallocate(self%' // f%comp // ')')
         else
@@ -1627,19 +1847,11 @@ contains
         integer, intent(in) :: j
         type(field_t) :: key
         character(len=:), allocatable :: name, et, cmp
-        integer :: k, e
 
         associate (f => info%fields(j))
             et = f%tname
             name = f%put_proc
-            ! key component of the entry type: field number 1
-            e = 0
-            do k = 1, size(infos)
-                if (infos(k)%m == f%msg) e = k
-            end do
-            do k = 1, size(infos(e)%fields)
-                if (infos(e)%fields(k)%num == 1) key = infos(e)%fields(k)
-            end do
+            key = entry_field(f, 1_int32)
             select case (key%type)
             case (T_STRING)
                 cmp = 'pb_str(a(pbl_i)%' // key%comp // ') == pb_str(e%' // key%comp // ') .and. pb_len(a(pbl_i)%' // &
@@ -1666,6 +1878,105 @@ contains
             call t%add('    end subroutine ' // name)
         end associate
     end subroutine emit_map_put
+
+    !> Field `num` (1: key, 2: value) of the entry type of map field `f`.
+    !> Map entry types are nested in the message, so they are in this file.
+    function entry_field(f, num) result(r)
+        type(field_t), intent(in) :: f
+        integer(int32), intent(in) :: num
+        type(field_t) :: r
+        integer :: k, e
+        e = 0
+        do k = 1, size(infos)
+            if (infos(k)%m == f%msg) e = k
+        end do
+        do k = 1, size(infos(e)%fields)
+            if (infos(e)%fields(k)%num == num) r = infos(e)%fields(k)
+        end do
+    end function entry_field
+
+    function map_value(f) result(r)
+        type(field_t), intent(in) :: f
+        type(field_t) :: r
+        r = entry_field(f, 2_int32)
+    end function map_value
+
+    !> is_initialized for a message that has required fields, directly or in
+    !> the messages it contains.
+    subroutine emit_is_initialized(t, info)
+        type(text_t), intent(inout) :: t
+        type(minfo_t), intent(in) :: info
+        type(text_t) :: b
+        integer :: j
+        logical :: uses_i
+        character(len=:), allocatable :: x, ind, sub
+
+        uses_i = .false.
+        ! required fields first, in field-number order, then contained messages
+        do j = 1, size(info%by_number)
+            associate (f => info%fields(info%by_number(j)))
+                if (.not. f%required) cycle
+                if (is_msg(f%type)) then
+                    call b%add('        if (.not. allocated(self%' // f%comp // ')) then')
+                else
+                    call b%add('        if (.not. self%' // f%has_comp // ') then')
+                end if
+                call b%add("            if (present(missing)) missing = '" // f%proto_name // "'")
+                call b%add('            return')
+                call b%add('        end if')
+            end associate
+        end do
+        do j = 1, size(info%by_number)
+            associate (f => info%fields(info%by_number(j)))
+                if (.not. is_msg(f%type)) cycle
+                if (.not. msgs(f%msg)%needs_init) cycle
+                x = 'self%' // f%comp
+                ind = '        '
+                if (f%presence == P_ONEOF) then
+                    call b%add(ind // 'if (self%' // info%oneofs(f%oneof)%case_comp // ' == ' // itoa(f%num) // ') then')
+                    ind = ind // '    '
+                end if
+                if (f%presence == P_ALWAYS) then
+                    ! map value: absent means an empty message, which lacks its required fields
+                    call b%add(ind // 'if (.not. allocated(' // x // ')) then')
+                    call b%add(ind // "    if (present(missing)) missing = '" // f%proto_name // "'")
+                    call b%add(ind // '    return')
+                    call b%add(ind // 'end if')
+                end if
+                call b%add(ind // 'if (allocated(' // x // ')) then')
+                if (f%presence == P_REPEATED .or. f%presence == P_MAP) then
+                    uses_i = .true.
+                    call b%add(ind // '    do pbl_i = 1, size(' // x // ')')
+                    sub = x // '(pbl_i)'
+                    ind = ind // '    '
+                else
+                    sub = x
+                end if
+                call b%add(ind // '    if (.not. ' // sub // '%is_initialized(missing)) then')
+                call b%add(ind // "        if (present(missing)) missing = '" // f%proto_name // ".' // missing")
+                call b%add(ind // '        return')
+                call b%add(ind // '    end if')
+                if (f%presence == P_REPEATED .or. f%presence == P_MAP) then
+                    ind = ind(5:)
+                    call b%add(ind // '    end do')
+                end if
+                call b%add(ind // 'end if')
+                if (f%presence == P_ONEOF) call b%add('        end if')
+            end associate
+        end do
+
+        call t%add('    !> True when every required field, here and in contained messages, is present;')
+        call t%add('    !> otherwise `missing` names the first one that is not.')
+        call t%add('    recursive logical function ' // info%p_init // '(self, missing) result(pbl_ok)')
+        call t%add('        class(' // msgs(info%m)%fname // '), intent(in) :: self')
+        call t%add('        character(len=:), allocatable, intent(out), optional :: missing')
+        if (uses_i) call t%add('        integer :: pbl_i')
+        call t%add('        pbl_ok = .false.')
+        call t%add_text(b)
+        call t%add('        pbl_ok = .true.')
+        call t%add('        if (present(missing)) missing = ''''')
+        call t%add('    end function ' // info%p_init)
+    end subroutine emit_is_initialized
 
     subroutine emit_grow(t, tname, proc)
         type(text_t), intent(inout) :: t

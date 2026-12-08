@@ -18,6 +18,7 @@ module pb_message_mod
         procedure(clear_iface),        deferred :: clear
         procedure :: serialize => message_serialize
         procedure :: parse     => message_parse
+        procedure :: is_initialized => message_is_initialized
     end type pb_message
 
     abstract interface
@@ -51,7 +52,7 @@ module pb_message_mod
 
     public :: pb_write_message, pb_message_field_size, pb_read_message
     public :: pb_write_group, pb_group_field_size, pb_read_group
-    public :: pb_keep_unknown, pb_add_unknown_varint
+    public :: pb_keep_unknown, pb_keep_raw, pb_add_unknown_varint
 
 contains
 
@@ -65,19 +66,44 @@ contains
         bytes = out%bytes()
     end function message_serialize
 
-    !> Clear `self` and parse it from `bytes`.
-    subroutine message_parse(self, bytes, stat, errmsg)
+    !> Clear `self` and parse it from `bytes`. Unless `partial` is true, a
+    !> missing `required` field (proto2) is an error, PB_ERR_MISSING_REQUIRED,
+    !> and `errmsg` names it; the parsed fields are kept either way.
+    subroutine message_parse(self, bytes, stat, errmsg, partial)
         class(pb_message), intent(inout) :: self
         integer(int8), intent(in) :: bytes(:)
         integer, intent(out) :: stat
         character(len=:), allocatable, intent(out), optional :: errmsg
+        logical, intent(in), optional :: partial
         type(pb_input) :: in
+        character(len=:), allocatable :: missing
+        logical :: check
         call self%clear()
         call in%init(bytes)
         call self%parse_from(in, stat)
         if (stat == PB_OK .and. in%end_group /= 0) stat = PB_ERR_GROUP   ! stray end-group tag
+        check = .true.
+        if (present(partial)) check = .not. partial
+        if (stat == PB_OK .and. check) then
+            if (.not. self%is_initialized(missing)) then
+                stat = PB_ERR_MISSING_REQUIRED
+                if (present(errmsg)) errmsg = pb_error_message(stat) // ': ' // missing
+                return
+            end if
+        end if
         if (present(errmsg)) errmsg = pb_error_message(stat)
     end subroutine message_parse
+
+    !> True when every `required` field (proto2), in this message and in the
+    !> messages it contains, is present. Otherwise `missing` is the path of the
+    !> first missing field, such as `child.name`. Messages that can't have
+    !> missing fields don't override this.
+    recursive logical function message_is_initialized(self, missing) result(ok)
+        class(pb_message), intent(in) :: self
+        character(len=:), allocatable, intent(out), optional :: missing
+        ok = .true.
+        if (present(missing)) missing = ''
+    end function message_is_initialized
 
     !> Write an embedded message field: tag, length, body.
     recursive subroutine pb_write_message(out, field, msg)
@@ -177,6 +203,20 @@ contains
             unknown = in%data(tag_start:in%pos - 1)
         end if
     end subroutine pb_keep_unknown
+
+    !> Append the bytes from index `start` up to the current position to
+    !> `unknown`. Used for map entries whose closed-enum value is unknown: the
+    !> whole entry is kept, as upstream does.
+    pure subroutine pb_keep_raw(in, start, unknown)
+        type(pb_input), intent(in) :: in
+        integer, intent(in) :: start
+        integer(int8), allocatable, intent(inout) :: unknown(:)
+        if (allocated(unknown)) then
+            unknown = [unknown, in%data(start:in%pos - 1)]
+        else
+            unknown = in%data(start:in%pos - 1)
+        end if
+    end subroutine pb_keep_raw
 
     !> Append a varint field to `unknown`. Used for proto2 closed enums, whose
     !> unrecognised values are kept as unknown fields.
