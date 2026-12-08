@@ -1,0 +1,16 @@
+i32: 5
+u64: 18446744073709551615
+d_inf: 2.5
+b: false
+kind: KIND_NEG
+s: ""
+req: 7
+kinds: [KIND_A, KIND_B]
+packed_kinds: [KIND_B, KIND_NEG]
+other { i32: 3 }
+local { x: 4 }
+nums: [1, 2, 3]
+cs: "c"
+imap { key: -1 value: 9 }
+bmap { key: true value { s: "v" } }
+raw: ""

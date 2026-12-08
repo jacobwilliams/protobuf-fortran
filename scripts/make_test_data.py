@@ -8,6 +8,7 @@ import subprocess
 MESSAGES = {
     "scalars": ("wire_test.proto", "pbtest.Scalars"),
     "sample": ("sample.proto", "pbtest.Sample"),
+    "proto2": ("proto2_test.proto", "pbtest2.Defaults"),
 }
 
 root = pathlib.Path(__file__).resolve().parent.parent

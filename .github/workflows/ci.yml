@@ -47,8 +47,8 @@ jobs:
         if: matrix.env == 'default'
         run: pixi run test-checked
 
-  golden-data:
-    name: golden test data is up to date
+  generated:
+    name: generated files are up to date
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
@@ -57,5 +57,9 @@ jobs:
           pixi-version: v0.80.0
           locked: true
           cache: true
-      - run: pixi run test-data
-      - run: git diff --exit-code -- test/data
+      - name: Golden test data (protoc --encode)
+        run: pixi run test-data
+      - name: Generated Fortran (protoc-gen-fortran, self-hosted)
+        run: pixi run regen
+      - name: Nothing changed
+        run: git diff --exit-code

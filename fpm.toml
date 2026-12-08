@@ -18,3 +18,8 @@ source-form = "free"
 
 [install]
 library = true
+
+[[executable]]
+name = "protoc-gen-fortran"
+source-dir = "app"
+main = "protoc_gen_fortran.f90"

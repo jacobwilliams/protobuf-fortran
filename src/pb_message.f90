@@ -50,7 +50,7 @@ module pb_message_mod
     end interface
 
     public :: pb_write_message, pb_message_field_size, pb_read_message
-    public :: pb_keep_unknown
+    public :: pb_keep_unknown, pb_add_unknown_varint
 
 contains
 
@@ -132,5 +132,21 @@ contains
             unknown = in%data(tag_start:in%pos - 1)
         end if
     end subroutine pb_keep_unknown
+
+    !> Append a varint field to `unknown`. Used for proto2 closed enums, whose
+    !> unrecognised values are kept as unknown fields.
+    pure subroutine pb_add_unknown_varint(unknown, field, v)
+        integer(int8), allocatable, intent(inout) :: unknown(:)
+        integer(int32), intent(in) :: field
+        integer(int64), intent(in) :: v
+        type(pb_output) :: out
+        call pb_write_tag(out, field, PB_WT_VARINT)
+        call pb_write_varint(out, v)
+        if (allocated(unknown)) then
+            unknown = [unknown, out%bytes()]
+        else
+            unknown = out%bytes()
+        end if
+    end subroutine pb_add_unknown_varint
 
 end module pb_message_mod

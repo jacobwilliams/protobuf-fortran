@@ -5,6 +5,7 @@ module pb_runtime
     use pb_wire
     use pb_repeated
     use pb_message_mod
+    use pb_stdio
     implicit none
     public
 end module pb_runtime

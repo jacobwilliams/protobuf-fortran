@@ -1,0 +1,62 @@
+// Generator fixture: proto2 semantics, defaults, closed enums, imports, and
+// names that are awkward in Fortran.
+syntax = "proto2";
+package pbtest2;
+
+import "sample.proto";
+
+enum Kind { KIND_A = 1; KIND_B = 2; KIND_NEG = -1; }
+
+// Same name as pbtest.Sample, which is also used below: the import is renamed.
+message Sample { optional int32 x = 1; }
+
+message Defaults {
+  optional int32  i32    = 1 [default = -2147483648];
+  optional int64  i64    = 2 [default = -9223372036854775808];
+  optional uint64 u64    = 3 [default = 18446744073709551615];
+  optional uint32 u32    = 4 [default = 4294967295];
+  optional double d_inf  = 5 [default = inf];
+  optional float  f_ninf = 6 [default = -inf];
+  optional double d_nan  = 7 [default = nan];
+  optional float  f      = 8 [default = 1.5];
+  optional double d_int  = 9 [default = 3];
+  optional bool   b      = 10 [default = true];
+  optional Kind   kind   = 11 [default = KIND_B];
+  optional Kind   kind_first = 12;
+  optional string s      = 13;
+  required int32  req    = 14;
+  repeated Kind   kinds  = 15;
+  repeated Kind   packed_kinds = 16 [packed = true];
+  optional pbtest.Sample other = 17;
+  optional Sample local  = 18;
+  repeated int32  nums   = 19;
+  oneof choice { Kind ck = 20; string cs = 21; }
+  map<int32, int64> imap = 22;
+  map<bool, pbtest.Sample> bmap = 23;
+  optional bytes  raw    = 24;
+}
+
+message Names {
+  optional int32 type   = 1;
+  optional int32 self   = 2;
+  optional int32 clear  = 3;
+  optional int32 has_x  = 4;
+  optional int32 x      = 5;
+  optional int32 fooBar = 6;
+  optional int32 foobar = 7;
+  optional int32 parse  = 8;
+  optional int32 in     = 9;
+  optional int32 stat   = 10;
+  message In { optional int32 v = 1; }
+  optional In nested_in = 11;
+  message AVeryLongNestedMessageNameThatWillCertainlyExceedTheFortranLimitOfSixtyThreeCharacters {
+    optional int32 v = 1;
+  }
+  optional AVeryLongNestedMessageNameThatWillCertainlyExceedTheFortranLimitOfSixtyThreeCharacters long = 12;
+  enum Mode { MODE_X = 0; MODE_Y = 1; }
+  optional Mode mode = 13;
+  optional int32 unknown_fields = 14;
+}
+
+message Stat { optional int32 v = 1; }
+message Int32 { optional Stat s = 1; }

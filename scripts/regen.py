@@ -1,0 +1,44 @@
+"""Regenerate every checked-in generated Fortran file with protoc-gen-fortran.
+
+- src/google/protobuf/{descriptor,compiler/plugin}_pb.f90: the plugin's own
+  input types (self-hosting: the plugin is built from this output).
+- test/generated/*_pb.f90: fixtures from test/protos/*.proto.
+
+Run through `pixi run regen`, which installs the plugin into build/install first.
+CI runs this and fails if the result differs from what is committed.
+"""
+import os
+import pathlib
+import shutil
+import subprocess
+import sys
+import tempfile
+
+root = pathlib.Path(__file__).resolve().parent.parent
+exe = "protoc-gen-fortran" + (".exe" if os.name == "nt" else "")
+plugin = root / "build" / "install" / "bin" / exe
+include = pathlib.Path(os.environ["CONDA_PREFIX"]) / ("Library/include" if os.name == "nt" else "include")
+
+JOBS = [
+    # (include dir, proto files, output dir)
+    (include, ["google/protobuf/descriptor.proto", "google/protobuf/compiler/plugin.proto"], root / "src"),
+    (root / "test" / "protos", ["sample.proto", "proto2_test.proto"], root / "test" / "generated"),
+]
+
+for inc, protos, dest in JOBS:
+    # Generate into a scratch directory first, so a failed run leaves the tree untouched.
+    with tempfile.TemporaryDirectory() as tmp:
+        subprocess.run(
+            ["protoc", f"--plugin=protoc-gen-fortran={plugin}", f"--fortran_out={tmp}", f"-I{inc}", *protos],
+            check=True,
+        )
+        for f in pathlib.Path(tmp).rglob("*.f90"):
+            rel = f.relative_to(tmp)
+            target = dest / rel
+            # test fixtures are flattened; library files keep their package path
+            if dest.name == "generated":
+                target = dest / rel.name
+            target.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(f, target)
+            print(f"{target.relative_to(root)}")
+sys.exit(0)

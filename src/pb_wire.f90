@@ -29,7 +29,7 @@ module pb_wire
 
     ! sizes
     public :: pb_varint_size, pb_tag_size
-    public :: pb_int32_size, pb_sint32_size, pb_sint64_size
+    public :: pb_int32_size, pb_uint32_size, pb_sint32_size, pb_sint64_size
     public :: pb_bytes_size, pb_string_size
 
     ! readers
@@ -316,6 +316,12 @@ contains
         integer(int32), intent(in) :: v
         n = pb_varint_size(int(v, int64))
     end function pb_int32_size
+
+    !> Size of a uint32 held in an int64 (only the low 32 bits are written).
+    elemental integer function pb_uint32_size(v) result(n)
+        integer(int64), intent(in) :: v
+        n = pb_varint_size(iand(v, MASK32))
+    end function pb_uint32_size
 
     elemental integer function pb_sint32_size(v) result(n)
         integer(int32), intent(in) :: v

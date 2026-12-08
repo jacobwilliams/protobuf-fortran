@@ -8,7 +8,8 @@ a runtime library for the binary wire format, plus a `protoc` plugin that genera
 - **Phase 0: mostly done.** `pixi.toml` and the lock cover every environment; fpm skeleton, README and the CI workflow are in place. CI has not run yet (no remote). flang is deferred for now: its environment is defined but it is not in the CI matrix.
 - **Phase 1: done locally.** The runtime is in `src/`. 224 checks pass on gfortran 16 and 14, in debug and release builds, including byte-for-byte matches with `protoc --encode`. Still needs a CI run with ifx.
 - **Phase 2: done locally.** `test/sample_pb.f90` is the hand-written `Sample` and the frozen style for the generator (conventions are in its header comment). 313 checks pass on gfortran 16 and 14 (debug, release, and `pixi run test-checked` with `-fcheck=all -Werror`). The recursive `child` component works on gfortran without a pointer fallback. Still needs ifx in CI; flang deferred.
-- **Next:** Phase 3 (the Python `protoc-gen-fortran`).
+- **Phase 3: done locally (2026-12-07), as a Fortran plugin.** Python was dropped as a dependency: the plugin is written in Fortran and self-hosted (it reads requests with types it generated from `descriptor.proto` and `plugin.proto`; regenerating them reproduces them exactly). It generates `Sample` equivalently to the Phase 2 hand-written version (the 89 Phase 2 checks pass on the generated module) plus a proto2 fixture. 387 checks pass on gfortran 16 and 14, debug, release and checked. Old Phase 6 is folded into this phase.
+- **Next:** Phase 4 (conformance).
 
 ## Goals
 
@@ -17,7 +18,8 @@ a runtime library for the binary wire format, plus a `protoc` plugin that genera
 - Support proto3 fully, then proto2 (required fields, defaults, closed enums).
 - Measure correctness with the official protobuf conformance suite.
 - Build with `fpm`. Support gfortran, Intel ifx and LLVM flang.
-- One reproducible toolchain: every compiler, `protoc`, Python and build tool comes from the [pixi](https://pixi.sh) environment (conda-forge), locally and in CI. Nothing is installed system-wide.
+- No runtime dependency beyond a Fortran compiler; code generation needs only `protoc`.
+- One reproducible toolchain: every compiler, `protoc`, (development-only) Python and build tool comes from the [pixi](https://pixi.sh) environment (conda-forge), locally and in CI. Nothing is installed system-wide.
 
 ## Non-goals (for now)
 
@@ -50,7 +52,7 @@ a runtime library for the binary wire format, plus a `protoc` plugin that genera
 ```
 protobuf-fortran/
 ├── fpm.toml
-├── pixi.toml                 ! toolchain: compilers, protoc, python, tasks
+├── pixi.toml                 ! toolchain: compilers, protoc, python (dev scripts), tasks
 ├── pixi.lock                 ! committed, so CI and every developer resolve the same versions
 ├── src/
 │   ├── pb_kinds.f90          ! kind parameters, error codes
@@ -59,7 +61,9 @@ protobuf-fortran/
 │   ├── pb_message.f90        ! abstract base type pb_message
 │   └── pb_runtime.f90        ! single umbrella module re-exporting the above
 ├── plugin/
-│   └── protoc_gen_fortran/   ! code generator (Python first, Fortran later)
+│   ├── protoc_gen/           ! code generator modules (Fortran)
+│   └── google/protobuf/      ! generated descriptor.proto / plugin.proto types (self-hosted)
+├── app/                      ! protoc-gen-fortran main program
 ├── test/
 │   ├── test_wire.f90         ! unit tests for primitives
 │   ├── test_handwritten.f90  ! round-trip tests on hand-written message
@@ -73,7 +77,7 @@ protobuf-fortran/
 
 ## Development environment (pixi)
 
-All tools come from conda-forge through `pixi.toml`. The workspace currently lists `gfortran`, `fpm` and `libprotobuf` (which provides `protoc`). Every environment shares fpm, libprotobuf, Python and the Python `protobuf` package; each adds exactly one Fortran compiler plus whatever else it needs:
+All tools come from conda-forge through `pixi.toml`. The workspace currently lists `gfortran`, `fpm` and `libprotobuf` (which provides `protoc`). Every environment shares fpm, libprotobuf and Python (for development scripts only); each adds exactly one Fortran compiler plus whatever else it needs:
 
 | Environment | Adds | Used for |
 |---|---|---|
@@ -90,8 +94,7 @@ Sketch of `pixi.toml` (gfortran moves out of the base dependencies into its own 
 [dependencies]                 # shared by every environment
 fpm = ">=0.14.0,<0.15"
 libprotobuf = ">=7.36.2,<8"    # provides protoc and the C++ library
-python = "3.13.*"
-protobuf = "*"                 # Python runtime for protoc-gen-fortran; same release line as libprotobuf
+python = "3.13.*"              # development scripts only
 
 [feature.gfortran.dependencies]
 gfortran = ">=16.2.0,<16.3"
@@ -142,7 +145,7 @@ Notes:
 
 - fpm picks the compiler from `FPM_FC`, which each compiler feature sets on activation. Each feature also sets `FPM_BUILD_DIR=build/<feature>`: fpm keys its build cache on the compiler *name*, so without this, gfortran 14 and 16 would silently reuse each other's objects. Compiler flags go in `FPM_FFLAGS` the same way if a compiler needs extra ones.
 - Check that every compiler resolves on every listed platform (`pixi lock` fails if not). gfortran on `win-64` and flang on `osx-64` may not be available. Restrict per feature with `platforms = [...]` instead of dropping the platform from the workspace.
-- `protoc` from `libprotobuf` and the Python `protobuf` package must agree on the protobuf release, so the plugin parses what `protoc` sends. Pin both together when upgrading.
+- After upgrading `libprotobuf`, run `pixi run regen`: `descriptor.proto` may have changed, and the regenerated descriptor modules must be committed (CI fails otherwise).
 - Tasks use `protoc`, `fpm` and the compilers from the environment, so `pixi run test` and `pixi run -e flang test` are the only commands a developer or CI job needs.
 
 ---
@@ -235,22 +238,22 @@ enum Color { COLOR_UNSPECIFIED = 0; RED = 1; }
 
 **Done when:** the round-trip tests pass on all CI compilers and the code style is reviewed and frozen as the generator's target.
 
-### Phase 3: Code generator (`protoc-gen-fortran`, Python)
+### Phase 3: Code generator (`protoc-gen-fortran`, Fortran, self-hosted)
 
-- Read `CodeGeneratorRequest` from stdin using the Python `protobuf` package's `descriptor_pb2` and `plugin_pb2`. Python and `protobuf` come from the pixi environment, so the plugin needs no `pip install` and matches the `protoc` version.
-- `plugin/protoc-gen-fortran` is a small launcher script; the `gen` task passes it to `protoc` with `--plugin`, so it works without being on `PATH`.
-- Generate one Fortran module per `.proto` file (`<package>_<file>_pb`). Imports become `use` statements.
-- Name mangling:
-  - Flatten nested names: `Outer.Inner` → `outer_inner`.
-  - Detect collisions that only differ in case, and add a disambiguating suffix.
-  - Names over 63 characters are shortened with a stable hash suffix.
-  - Escape names that clash with Fortran intrinsics or keywords used in generated code.
-- Order type definitions so that types are defined before use. For mutually recursive messages, use allocatable or pointer components and test against the forward-reference rules.
-- Support plugin parameters: `--fortran_opt=module_prefix=...,real_kind=...`.
-- Snapshot tests: generate code from fixture `.proto` files, compare against checked-in expected output, and compile it. Add a `test-gen` pixi task that runs the generator and then `fpm test`.
-- The well-known types are read from the `include/google/protobuf/` directory that `libprotobuf` installs into the environment (`$CONDA_PREFIX/include`), not from a separate checkout.
+Originally planned in Python (with a Fortran rewrite as Phase 6). Changed on 2026-12-07 to write it in Fortran directly: Python would have been a user dependency, the generator would have been written twice, and a Fortran plugin exercises the runtime on a real workload.
 
-**Done when:** the generated `Sample` is equivalent to the hand-written one from Phase 2 and passes the same tests, and the plugin handles the well-known types (`google/protobuf/*.proto`).
+- **Bootstrap:** `protoc` sends the plugin a binary `CodeGeneratorRequest`, defined in `descriptor.proto` and `plugin.proto`. A throwaway hand-written subset of those types got the first plugin running; it generated the full modules, the plugin was rebuilt on them, and regenerating then reproduced them byte for byte. The bootstrap is gone; `src/google/protobuf/*_pb.f90` are generated and kept current by `pixi run regen` (checked in CI).
+- **Binary stdin/stdout:** standard Fortran can't read stdin as bytes, so `pb_stdio` binds to the C library's `read`/`write` (`_read`/`_write`/`_setmode` on Windows) with `bind(C)`. No C source. The conformance testee (Phase 4) will use it too.
+- One module per `.proto` file (`<package>_<file>_pb`); imports become `use ..., only:` with renaming when names clash.
+- Name mangling: snake_case, nested names joined with `_`, case-insensitive collision suffixes, 63-character limit with a hash suffix, reserved names (type-bound procedures, `unknown_fields`, dummy argument names, kind names, `pb_`/`pbl_` prefixes). Details in [doc/generated-code.md](doc/generated-code.md).
+- Types are emitted in dependency order: gfortran 14 crashes (ICE) on mutually recursive allocatable components, gfortran 16 doesn't. Self-recursion works on both.
+- proto2 support pulled forward from Phase 5, because `descriptor.proto` is proto2: `has_` presence, `required` (no initialization check yet), numeric/bool/enum defaults including `inf`/`nan`/max `uint64`, closed enums (unknown values go to unknown fields), unpacked-by-default repeated fields.
+- Plugin parameter `module_prefix=...`.
+- Tests: the Phase 2 `Sample` tests run against the generated module; `test/protos/proto2_test.proto` covers proto2, imports with a same-named message, and Fortran-hostile names. All generated code compiles with `-Wall -Wextra -Werror`.
+
+**Not yet:** groups and editions (the plugin reports an error), string/bytes defaults, `required` checking, `real_kind` option, well-known types other than `descriptor.proto` (they should just work; to be added to the library with a test).
+
+**Done when:** ~~the generated `Sample` is equivalent to the hand-written one from Phase 2 and passes the same tests, and the plugin handles the well-known types~~ Done except shipping the other well-known types.
 
 ### Phase 4: Conformance testing
 
@@ -265,17 +268,15 @@ enum Color { COLOR_UNSPECIFIED = 0; RED = 1; }
 
 ### Phase 5: proto2 and polish
 
-- proto2: `required` fields (with an `is_initialized` check), explicit `[default = ...]`, closed enums (unknown values go to the unknown fields), and groups.
+- proto2: `is_initialized` check for `required` fields, string/bytes defaults, and groups. (Presence, numeric defaults and closed enums were done in Phase 3.)
 - Performance: avoid reallocating buffers, precompute sizes (`byte_size`) so each message is written in a single pass, and add benchmarks against the C++ implementation, linking the C++ side against the environment's `libprotobuf`.
 - Documentation: user guide, API reference (FORD, from the `docs` environment: `pixi run -e docs docs`), and examples.
-- Users of the library need only fpm and a Fortran compiler; pixi is the development toolchain, not a dependency of the published package. Generating code does need `protoc` and Python, so document how to get them (pixi, or any other install).
+- Users of the library need only fpm and a Fortran compiler; pixi is the development toolchain, not a dependency of the published package. Generating code needs `protoc` (from pixi, conda-forge or any other install).
 - Publish to the fpm registry.
 
-### Phase 6 (optional): Self-hosted plugin
+### ~~Phase 6: Self-hosted plugin~~
 
-- Generate Fortran code for `descriptor.proto` and `plugin.proto` with the Python plugin.
-- Rewrite `protoc-gen-fortran` in Fortran on top of that code, so users don't need Python. Python and `protobuf` then move out of the base dependencies into a `py-plugin` feature that is only used to compare the two plugins.
-- Check that the Fortran plugin produces the same output as the Python one on all fixtures.
+Done as part of Phase 3.
 
 ---
 
@@ -290,21 +291,21 @@ enum Color { COLOR_UNSPECIFIED = 0; RED = 1; }
 | Large or deeply nested inputs | Stack overflow or excessive allocation | Recursion depth limit (default 100, same as upstream) and length checks before allocating. |
 | Scope creep (JSON, reflection, gRPC) | Delays a usable v1 | Listed as non-goals and kept out until Phase 5 is done. |
 | A compiler is missing from conda-forge on some platform (for example gfortran on `win-64`, flang on `osx-64`, ifx outside Linux) | That platform is not tested with that compiler | Restrict the feature's `platforms` and note the gap in the README. Do not install compilers outside pixi in CI. |
-| `protoc` and Python `protobuf` drift apart, or upstream changes after an upgrade | Plugin or conformance results change unexpectedly | Upgrades happen only through `pixi update` in a dedicated PR; `pixi.lock` is committed and CI runs with `--locked`. |
+| `descriptor.proto` changes in a new protobuf release | Generated descriptor modules go stale; the plugin may miss new fields | Upgrades happen only through `pixi update` in a dedicated PR followed by `pixi run regen`; `pixi.lock` is committed, CI runs with `--locked` and fails if generated files are stale. |
 
 ## Milestones
 
 | Milestone | Contents |
 |---|---|
 | **v0.1** | Phases 0–2: wire runtime and a working hand-written message |
-| **v0.2** | Phase 3: Python plugin generates working code for proto3 |
+| **v0.2** | Phase 3: self-hosted Fortran plugin generates working code for proto3 and most of proto2 |
 | **v0.5** | Phase 4: proto3 binary conformance passes |
 | **v1.0** | Phase 5: proto2, docs, published to the fpm registry |
-| **v1.x** | Phase 6: self-hosted Fortran plugin |
 
 ## Open questions
 
 - ~~Components: plain public components (simplest) or accessor methods?~~ Plain public components (decided in Phase 2).
 - Minimum compiler versions? This determines which F2018 features can be used, and the pin in the `gfortran-min` environment (and whether flang and ifx need minimum pins too).
 - License: BSD-3-Clause to match upstream protobuf?
-- Make Python a hard requirement for code generation in v1, or prioritize Phase 6?
+- ~~Make Python a hard requirement for code generation in v1, or prioritize Phase 6?~~ Neither: the plugin is in Fortran (Phase 3).
+- Minimum gfortran: 14 works except for mutually recursive messages (needed by the conformance protos in Phase 4). Raise the minimum to 15 or 16?

@@ -9,13 +9,14 @@ version = "0.1.0"
 [dependencies]
 fpm = ">=0.14.0,<0.15"
 libprotobuf = ">=7.36.2,<8"   # provides protoc
-python = "3.13.*"
-protobuf = ">=7.36.2,<8"      # Python runtime for protoc-gen-fortran; keep in step with libprotobuf
+python = "3.13.*"             # development scripts only (scripts/*.py)
 
 [tasks]
 build = { cmd = "fpm build", description = "Build the library" }
 test = { cmd = "fpm test", description = "Build and run the test suite" }
 test-data = { cmd = "python scripts/make_test_data.py", description = "Regenerate golden .bin files from .txtpb with protoc" }
+plugin = { cmd = "fpm install --prefix build/install", description = "Build protoc-gen-fortran into build/install/bin" }
+regen = { cmd = "python scripts/regen.py", depends-on = ["plugin"], description = "Regenerate all checked-in generated Fortran (self-hosted descriptor modules and test fixtures)" }
 
 # ---- compilers: each environment gets exactly one -------------------------
 
