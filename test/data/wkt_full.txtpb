@@ -1,0 +1,59 @@
+any { type_url: "type.googleapis.com/google.protobuf.Duration" value: "\x08\x01" }
+duration { seconds: -315576000000 nanos: -999999999 }
+empty {}
+mask { paths: "a.b" paths: "c" }
+st {
+  fields {
+    key: "a"
+    value {
+      list_value {
+        values { number_value: 1.5 }
+        values { string_value: "x" }
+        values { bool_value: true }
+        values { null_value: NULL_VALUE }
+        values { struct_value { fields { key: "d" value { number_value: -2 } } } }
+        values { list_value {} }
+      }
+    }
+  }
+}
+val { struct_value { fields { key: "k" value { string_value: "v" } } } }
+list { values { number_value: 0 } values { bool_value: false } }
+time { seconds: 253402300799 nanos: 999999999 }
+d { value: -1e300 }
+f { value: 0.5 }
+i64 { value: -9223372036854775808 }
+u64 { value: 18446744073709551615 }
+i32 { value: -2147483648 }
+u32 { value: 4294967295 }
+b { value: true }
+s { value: "h\303\251llo" }
+raw { value: "\000\001\377" }
+api {
+  name: "pkg.Svc"
+  methods { name: "Get" request_type_url: "type.googleapis.com/pkg.Req" request_streaming: true response_type_url: "type.googleapis.com/pkg.Resp" options { name: "deprecated" value { type_url: "type.googleapis.com/google.protobuf.BoolValue" value: "\x08\x01" } } syntax: SYNTAX_PROTO3 }
+  version: "v2"
+  source_context { file_name: "pkg/svc.proto" }
+  mixins { name: "pkg.Base" root: "base" }
+  syntax: SYNTAX_EDITIONS
+  edition: "2023"
+}
+ty {
+  name: "pkg.T"
+  fields { kind: TYPE_INT32 cardinality: CARDINALITY_OPTIONAL number: 1 name: "f" json_name: "f" packed: true default_value: "7" }
+  fields { kind: TYPE_MESSAGE cardinality: CARDINALITY_REPEATED number: 2 name: "m" type_url: "type.googleapis.com/pkg.M" oneof_index: 1 }
+  oneofs: "choice"
+  options { name: "o" }
+  source_context { file_name: "pkg/t.proto" }
+  syntax: SYNTAX_PROTO2
+}
+en {
+  name: "pkg.E"
+  enumvalue { name: "E_ZERO" number: 0 }
+  enumvalue { name: "E_NEG" number: -1 options { name: "x" } }
+  source_context { file_name: "pkg/e.proto" }
+  syntax: SYNTAX_PROTO3
+}
+ctx { file_name: "a.proto" }
+values { null_value: NULL_VALUE }
+values { number_value: 3 }

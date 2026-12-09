@@ -1591,7 +1591,7 @@ contains
         type(text_t) :: b
         type(field_t) :: val
         integer :: j, n_count
-        logical :: uses_limit
+        logical :: uses_limit, closed_value
         character(len=:), allocatable :: x, ind, cnt, tmp, wt, entry, nums, wts
 
         used_i32 = .false.; used_i64 = .false.; used_r32 = .false.; used_r64 = .false.
@@ -1654,7 +1654,10 @@ contains
                     call next_element(b, ind // '    ', f, x, cnt)
                     call b%add(ind // '    call pb_read_message(in, ' // entry // ', stat)')
                     val = map_value(f)
-                    if (val%type == T_ENUM .and. enums(val%enum)%closed) then
+                    ! (nested: Fortran's .and. doesn't short-circuit, and val%enum is 0 for non-enums)
+                    closed_value = .false.
+                    if (val%type == T_ENUM) closed_value = enums(val%enum)%closed
+                    if (closed_value) then
                         ! unknown closed-enum value: keep the whole entry as an unknown field
                         call b%add(ind // '    if (stat == PB_OK) then')
                         call b%add(ind // '        if (.not. ' // enum_check(val, entry // '%' // val%comp) // ') then')

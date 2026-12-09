@@ -40,10 +40,30 @@ jobs:
         if: ${{ !matrix.coverage }}
         run: pixi run -e ${{ matrix.env }} test
 
-      # Same debug build, instrumented; only src/ is reported.
+      # Same debug build, instrumented; only src/ is reported. Coverage adds up
+      # over three runs: the tests, the plugin regenerating every checked-in
+      # module (must reproduce them), and the conformance suite.
       - name: Test (debug, coverage)
         if: matrix.coverage
         run: pixi run -e coverage coverage-test
+
+      - name: Plugin on every checked-in .proto (coverage)
+        if: matrix.coverage
+        run: pixi run -e coverage coverage-plugin
+
+      - name: Cache conformance_test_runner build
+        if: matrix.coverage
+        uses: actions/cache@v4
+        with:
+          path: |
+            build/conformance/protobuf
+            build/conformance/cmake-build
+            build/conformance/bin
+          key: conformance-${{ runner.os }}-${{ hashFiles('pixi.lock', 'scripts/build_conformance.py') }}
+
+      - name: Conformance suite, binary proto2 + proto3 (coverage)
+        if: matrix.coverage
+        run: pixi run -e coverage coverage-conformance
 
       - name: Coverage report
         if: matrix.coverage
@@ -84,28 +104,6 @@ jobs:
         run: pixi run regen
       - name: Nothing changed
         run: git diff --exit-code
-
-  conformance:
-    name: conformance (binary, proto2 + proto3)
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v7
-      - uses: prefix-dev/setup-pixi@v0.11.3
-        with:
-          pixi-version: v0.80.0
-          environments: conformance
-          locked: true
-          cache: true
-      - name: Cache conformance_test_runner build
-        uses: actions/cache@v4
-        with:
-          path: |
-            build/conformance/protobuf
-            build/conformance/cmake-build
-            build/conformance/bin
-          key: conformance-${{ runner.os }}-${{ hashFiles('pixi.lock', 'scripts/build_conformance.py') }}
-      - name: Run conformance suite
-        run: pixi run -e conformance conformance --enforce_recommended
 
   docs:
     name: API reference (FORD)

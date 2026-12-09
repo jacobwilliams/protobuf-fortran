@@ -1,0 +1,53 @@
+// Fixture for repeated scalar fields of every type, packed and unpacked, and
+// for maps large enough to take the sorting path when removing repeated keys.
+// test/data/{packed,unpacked}_full.bin come from the .txtpb files (protoc --encode).
+syntax = "proto3";
+package pbrep;
+
+enum E {
+  E_ZERO = 0;
+  E_ONE = 1;
+  E_BIG = 1000;
+}
+
+message Packed {
+  repeated int32    i32  = 1;
+  repeated int64    i64  = 2;
+  repeated uint32   u32  = 3;
+  repeated uint64   u64  = 4;
+  repeated sint32   s32  = 5;
+  repeated sint64   s64  = 6;
+  repeated fixed32  f32  = 7;
+  repeated fixed64  f64  = 8;
+  repeated sfixed32 sf32 = 9;
+  repeated sfixed64 sf64 = 10;
+  repeated float    flt  = 11;
+  repeated double   dbl  = 12;
+  repeated bool     b    = 13;
+  repeated E        e    = 14;
+}
+
+// Same field numbers and types as Packed, so each can parse the other's bytes.
+message Unpacked {
+  repeated int32    i32  = 1  [packed = false];
+  repeated int64    i64  = 2  [packed = false];
+  repeated uint32   u32  = 3  [packed = false];
+  repeated uint64   u64  = 4  [packed = false];
+  repeated sint32   s32  = 5  [packed = false];
+  repeated sint64   s64  = 6  [packed = false];
+  repeated fixed32  f32  = 7  [packed = false];
+  repeated fixed64  f64  = 8  [packed = false];
+  repeated sfixed32 sf32 = 9  [packed = false];
+  repeated sfixed64 sf64 = 10 [packed = false];
+  repeated float    flt  = 11 [packed = false];
+  repeated double   dbl  = 12 [packed = false];
+  repeated bool     b    = 13 [packed = false];
+  repeated E        e    = 14 [packed = false];
+}
+
+message Maps {
+  map<int32, string> by_id   = 1;
+  map<string, int32> by_name = 2;
+  map<int64, bytes>  blobs   = 3;
+  map<bool, double>  flags   = 4;
+}

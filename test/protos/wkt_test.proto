@@ -1,0 +1,42 @@
+// Fixture holding every well-known type, so their generated modules
+// (src/google/protobuf/*_pb.f90) are tested against protoc --encode.
+// Maps have at most one entry per level, so protoc's byte order is fixed.
+syntax = "proto3";
+package pbwkt;
+
+import "google/protobuf/any.proto";
+import "google/protobuf/api.proto";
+import "google/protobuf/duration.proto";
+import "google/protobuf/empty.proto";
+import "google/protobuf/field_mask.proto";
+import "google/protobuf/source_context.proto";
+import "google/protobuf/struct.proto";
+import "google/protobuf/timestamp.proto";
+import "google/protobuf/type.proto";
+import "google/protobuf/wrappers.proto";
+
+message AllWkt {
+  google.protobuf.Any any = 1;
+  google.protobuf.Duration duration = 2;
+  google.protobuf.Empty empty = 3;
+  google.protobuf.FieldMask mask = 4;
+  google.protobuf.Struct st = 5;
+  google.protobuf.Value val = 6;
+  google.protobuf.ListValue list = 7;
+  google.protobuf.Timestamp time = 8;
+  google.protobuf.DoubleValue d = 9;
+  google.protobuf.FloatValue f = 10;
+  google.protobuf.Int64Value i64 = 11;
+  google.protobuf.UInt64Value u64 = 12;
+  google.protobuf.Int32Value i32 = 13;
+  google.protobuf.UInt32Value u32 = 14;
+  google.protobuf.BoolValue b = 15;
+  google.protobuf.StringValue s = 16;
+  google.protobuf.BytesValue raw = 17;
+  google.protobuf.Api api = 18;
+  google.protobuf.Type ty = 19;
+  google.protobuf.Enum en = 20;
+  google.protobuf.SourceContext ctx = 21;
+  google.protobuf.NullValue null = 22;
+  repeated google.protobuf.Value values = 23;
+}

@@ -8,7 +8,14 @@
 
 Run through `pixi run regen`, which installs the plugin into build/install first.
 CI runs this and fails if the result differs from what is committed.
+
+Options:
+  --plugin PATH  use this protoc-gen-fortran (default build/install/bin/...)
+  --check        don't write anything; exit 1 if the output differs from the
+                 committed files (used by the coverage run)
 """
+import argparse
+import filecmp
 import os
 import pathlib
 import shutil
@@ -18,7 +25,11 @@ import tempfile
 
 root = pathlib.Path(__file__).resolve().parent.parent
 exe = "protoc-gen-fortran" + (".exe" if os.name == "nt" else "")
-plugin = root / "build" / "install" / "bin" / exe
+args = argparse.ArgumentParser()
+args.add_argument("--plugin", type=pathlib.Path, default=root / "build" / "install" / "bin" / exe)
+args.add_argument("--check", action="store_true")
+args = args.parse_args()
+plugin = args.plugin.resolve()
 include = pathlib.Path(os.environ["CONDA_PREFIX"]) / ("Library/include" if os.name == "nt" else "include")
 
 JOBS = [
@@ -28,10 +39,11 @@ JOBS = [
     (include, [f"google/protobuf/{name}.proto" for name in (
         "any", "api", "duration", "empty", "field_mask", "source_context",
         "struct", "timestamp", "type", "wrappers")], root / "src"),
-    (root / "test" / "protos", ["sample.proto", "proto2_test.proto"], root / "test" / "generated"),
+    (root / "test" / "protos", ["sample.proto", "proto2_test.proto", "repeated_test.proto", "wkt_test.proto"], root / "test" / "generated"),
     (root / "example" / "protos", ["weather.proto"], root / "example" / "generated"),
 ]
 
+stale = []
 for inc, protos, dest in JOBS:
     # Generate into a scratch directory first, so a failed run leaves the tree untouched.
     with tempfile.TemporaryDirectory() as tmp:
@@ -45,7 +57,13 @@ for inc, protos, dest in JOBS:
             # test and example output is flattened; library files keep their package path
             if dest.name == "generated":
                 target = dest / rel.name
+            if args.check:
+                if not (target.exists() and filecmp.cmp(f, target, shallow=False)):
+                    stale.append(target)
+                continue
             target.parent.mkdir(parents=True, exist_ok=True)
             shutil.copyfile(f, target)
             print(f"{target.relative_to(root)}")
-sys.exit(0)
+for t in stale:
+    print(f"differs: {t.relative_to(root)}")
+sys.exit(1 if stale else 0)

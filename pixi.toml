@@ -80,9 +80,13 @@ gcovr = "*"
 
 [feature.coverage.tasks]
 # Line coverage of the library (src/ only, not tests) as Cobertura XML for Codecov.
+# Three instrumented runs add up: the tests, the plugin regenerating every
+# checked-in module (its output must match), and the conformance suite.
 coverage-test = { cmd = "fpm test --profile debug --flag --coverage", description = "Run the tests (debug) with gcov instrumentation" }
-coverage-report = { cmd = "gcovr --root . --filter src/ --gcov-executable gcov --xml build/coverage.xml --print-summary", description = "Line coverage of src/ from the last coverage-test into build/coverage.xml" }
-coverage = { depends-on = ["coverage-test", "coverage-report"], description = "Run the tests with coverage and write build/coverage.xml" }
+coverage-plugin = { cmd = "fpm install --profile debug --flag --coverage --prefix build/coverage && python scripts/regen.py --plugin build/coverage/bin/protoc-gen-fortran --check", description = "Run the instrumented plugin on every checked-in .proto; fail if its output differs" }
+coverage-conformance = { cmd = "python scripts/run_conformance.py --coverage --enforce_recommended", depends-on = ["build-conformance", "coverage-plugin"], description = "Conformance suite against an instrumented testee" }
+coverage-report = { cmd = "gcovr --root . --filter src/ --gcov-executable gcov --xml build/coverage.xml --print-summary", description = "Line coverage of src/ from the instrumented runs into build/coverage.xml" }
+coverage = { depends-on = ["coverage-test", "coverage-plugin", "coverage-conformance", "coverage-report"], description = "All instrumented runs, then build/coverage.xml" }
 
 [environments]
 default = ["gfortran"]
@@ -91,4 +95,4 @@ ifx = ["ifx"]
 conformance = ["gfortran", "conformance"]
 bench = ["gfortran", "bench"]
 docs = ["gfortran", "docs"]
-coverage = ["gfortran", "coverage"]
+coverage = ["gfortran", "conformance", "coverage"]
