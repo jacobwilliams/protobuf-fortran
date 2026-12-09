@@ -51,6 +51,7 @@ module pb_message_mod
     end interface
 
     public :: pb_write_message, pb_message_field_size, pb_read_message
+    public :: pb_begin_message, pb_end_message, pb_enter_message, pb_leave_message
     public :: pb_write_group, pb_group_field_size, pb_read_group
     public :: pb_keep_unknown, pb_keep_raw, pb_add_unknown_varint
     public :: pb_count_fields
@@ -62,9 +63,14 @@ contains
         class(pb_message), intent(in) :: self
         integer(int8), allocatable :: bytes(:)
         type(pb_output) :: out
+        ! Sizing first lets the result be returned without copying. Growing the
+        ! buffer instead is faster for trees but slower for large flat messages
+        ! (doc/performance.md).
         call out%reserve(self%byte_size())
         call self%serialize_to(out)
-        if (out%n == size(out%data)) then
+        if (.not. allocated(out%data)) then      ! empty message
+            allocate(bytes(0))
+        else if (out%n == size(out%data)) then
             call move_alloc(out%data, bytes)     ! exactly sized: no copy
         else
             bytes = out%data(1:out%n)
@@ -149,6 +155,76 @@ contains
     end subroutine pb_write_message
 
     !> Size of an embedded message field, including its tag and length.
+    !> Start an embedded message field: write its key (`field*8 + 2`) and a
+    !> one-byte length placeholder at `at`. Write the body, then call
+    !> `pb_end_message(out, at)`. Generated code uses these around a direct call
+    !> to the field type's serialize procedure.
+    pure subroutine pb_begin_message(out, key, at)
+        type(pb_output), intent(inout) :: out
+        integer(int64), intent(in) :: key
+        integer, intent(out) :: at
+        call pb_write_key(out, key)
+        call out%put_byte(0_int8)
+        at = out%n
+    end subroutine pb_begin_message
+
+    !> Finish an embedded message started by `pb_begin_message`: store the
+    !> body's length at `at`, moving the body right if it needs more bytes.
+    pure subroutine pb_end_message(out, at)
+        type(pb_output), intent(inout) :: out
+        integer, intent(in) :: at
+        integer :: n, k, i
+        integer(int64) :: u
+        n = out%n - at
+        if (n < 128) then
+            out%data(at) = int(n, int8)
+            return
+        end if
+        k = pb_varint_size(int(n, int64))
+        call out%reserve(k - 1)
+        do i = out%n, at + 1, -1             ! move the body right by k - 1
+            out%data(i + k - 1) = out%data(i)
+        end do
+        out%n = out%n + k - 1
+        u = n
+        do i = at, at + k - 2
+            out%data(i) = pb_to_byte(ior(iand(u, 127_int64), 128_int64))
+            u = ishft(u, -7)
+        end do
+        out%data(at + k - 1) = pb_to_byte(u)
+    end subroutine pb_end_message
+
+    !> Enter an embedded message whose tag was just read: read its length and
+    !> limit `in` to it. Parse the body, then call `pb_leave_message` with the
+    !> returned `old_limit` (only if `stat` is `PB_OK` here).
+    pure subroutine pb_enter_message(in, old_limit, stat)
+        type(pb_input), intent(inout) :: in
+        integer, intent(out) :: old_limit
+        integer, intent(out) :: stat
+        integer :: n
+        old_limit = in%limit
+        if (in%depth >= in%recursion_limit) then
+            stat = PB_ERR_RECURSION
+            return
+        end if
+        call pb_read_length(in, n, stat)      ! checks n against the input left
+        if (stat /= PB_OK) return
+        in%limit = in%pos + n - 1
+        in%depth = in%depth + 1
+    end subroutine pb_enter_message
+
+    !> Leave an embedded message entered with `pb_enter_message`. The body
+    !> must have been read to its end.
+    pure subroutine pb_leave_message(in, old_limit, stat)
+        type(pb_input), intent(inout) :: in
+        integer, intent(in) :: old_limit
+        integer, intent(inout) :: stat
+        in%depth = in%depth - 1
+        if (stat == PB_OK .and. in%end_group /= 0) stat = PB_ERR_GROUP   ! stray end-group tag
+        if (stat == PB_OK .and. in%pos <= in%limit) stat = PB_ERR_LENGTH
+        in%limit = old_limit
+    end subroutine pb_leave_message
+
     recursive integer function pb_message_field_size(field, msg) result(n)
         integer(int32), intent(in) :: field
         class(pb_message), intent(in) :: msg

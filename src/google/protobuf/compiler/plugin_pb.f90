@@ -82,22 +82,10 @@ contains
     recursive subroutine version_serialize_to(self, out)
         class(version), intent(in) :: self
         type(pb_output), intent(inout) :: out
-        if (self%has_major) then
-            call pb_write_tag(out, 1_int32, PB_WT_VARINT)
-            call pb_write_int32(out, self%major)
-        end if
-        if (self%has_minor) then
-            call pb_write_tag(out, 2_int32, PB_WT_VARINT)
-            call pb_write_int32(out, self%minor)
-        end if
-        if (self%has_patch) then
-            call pb_write_tag(out, 3_int32, PB_WT_VARINT)
-            call pb_write_int32(out, self%patch)
-        end if
-        if (self%has_suffix) then
-            call pb_write_tag(out, 4_int32, PB_WT_LEN)
-            call pb_write_astring(out, self%suffix)
-        end if
+        if (self%has_major) call pb_write_int32_field(out, 8_int64, self%major)
+        if (self%has_minor) call pb_write_int32_field(out, 16_int64, self%minor)
+        if (self%has_patch) call pb_write_int32_field(out, 24_int64, self%patch)
+        if (self%has_suffix) call pb_write_string_field(out, 34_int64, self%suffix)
         if (allocated(self%unknown_fields)) call out%put_bytes(self%unknown_fields)
     end subroutine version_serialize_to
 
@@ -178,25 +166,30 @@ contains
         class(code_generator_request), intent(in) :: self
         type(pb_output), intent(inout) :: out
         integer :: pbl_i
+        integer :: pbl_at
         if (allocated(self%file_to_generate)) then
             do pbl_i = 1, size(self%file_to_generate)
-                call pb_write_tag(out, 1_int32, PB_WT_LEN)
-                call pb_write_astring(out, self%file_to_generate(pbl_i)%s)
+                call pb_write_string_field(out, 10_int64, self%file_to_generate(pbl_i)%s)
             end do
         end if
-        if (self%has_parameter) then
-            call pb_write_tag(out, 2_int32, PB_WT_LEN)
-            call pb_write_astring(out, self%parameter)
+        if (self%has_parameter) call pb_write_string_field(out, 18_int64, self%parameter)
+        if (allocated(self%compiler_version)) then
+            call pb_begin_message(out, 26_int64, pbl_at)
+            call version_serialize_to(self%compiler_version, out)
+            call pb_end_message(out, pbl_at)
         end if
-        if (allocated(self%compiler_version)) call pb_write_message(out, 3_int32, self%compiler_version)
         if (allocated(self%proto_file)) then
             do pbl_i = 1, size(self%proto_file)
-                call pb_write_message(out, 15_int32, self%proto_file(pbl_i))
+                call pb_begin_message(out, 122_int64, pbl_at)
+                call self%proto_file(pbl_i)%serialize_to(out)
+                call pb_end_message(out, pbl_at)
             end do
         end if
         if (allocated(self%source_file_descriptors)) then
             do pbl_i = 1, size(self%source_file_descriptors)
-                call pb_write_message(out, 17_int32, self%source_file_descriptors(pbl_i))
+                call pb_begin_message(out, 138_int64, pbl_at)
+                call self%source_file_descriptors(pbl_i)%serialize_to(out)
+                call pb_end_message(out, pbl_at)
             end do
         end if
         if (allocated(self%unknown_fields)) call out%put_bytes(self%unknown_fields)
@@ -212,15 +205,15 @@ contains
             end do
         end if
         if (self%has_parameter) pbl_n = pbl_n + 1 + pb_bytes_size(pb_len(self%parameter))
-        if (allocated(self%compiler_version)) pbl_n = pbl_n + pb_message_field_size(3_int32, self%compiler_version)
+        if (allocated(self%compiler_version)) pbl_n = pbl_n + 1 + pb_bytes_size(version_byte_size(self%compiler_version))
         if (allocated(self%proto_file)) then
             do pbl_i = 1, size(self%proto_file)
-                pbl_n = pbl_n + pb_message_field_size(15_int32, self%proto_file(pbl_i))
+                pbl_n = pbl_n + 1 + pb_bytes_size(self%proto_file(pbl_i)%byte_size())
             end do
         end if
         if (allocated(self%source_file_descriptors)) then
             do pbl_i = 1, size(self%source_file_descriptors)
-                pbl_n = pbl_n + pb_message_field_size(17_int32, self%source_file_descriptors(pbl_i))
+                pbl_n = pbl_n + 2 + pb_bytes_size(self%source_file_descriptors(pbl_i)%byte_size())
             end do
         end if
         if (allocated(self%unknown_fields)) pbl_n = pbl_n + size(self%unknown_fields)
@@ -233,6 +226,7 @@ contains
         integer(int32) :: pbl_field
         integer :: pbl_wt, pbl_start
         logical :: pbl_known
+        integer :: pbl_sub
         integer :: pbl_cnt(3)
         integer :: pbl_c1
         integer :: pbl_c3
@@ -276,7 +270,11 @@ contains
                 if (pbl_known) then
                     pbl_c3 = pbl_c3 + 1
                     if (pbl_c3 > size(self%proto_file)) call file_descriptor_proto_grow(self%proto_file, pbl_c3 - 1, max(8, pbl_c3))
-                    call pb_read_message(in, self%proto_file(pbl_c3), stat)
+                    call pb_enter_message(in, pbl_sub, stat)
+                    if (stat == PB_OK) then
+                        call self%proto_file(pbl_c3)%parse_from(in, stat)
+                        call pb_leave_message(in, pbl_sub, stat)
+                    end if
                 end if
             case (17)
                 pbl_known = pbl_wt == PB_WT_LEN
@@ -284,13 +282,21 @@ contains
                     pbl_c4 = pbl_c4 + 1
                     if (pbl_c4 > size(self%source_file_descriptors)) call  &
                         file_descriptor_proto_grow(self%source_file_descriptors, pbl_c4 - 1, max(8, pbl_c4))
-                    call pb_read_message(in, self%source_file_descriptors(pbl_c4), stat)
+                    call pb_enter_message(in, pbl_sub, stat)
+                    if (stat == PB_OK) then
+                        call self%source_file_descriptors(pbl_c4)%parse_from(in, stat)
+                        call pb_leave_message(in, pbl_sub, stat)
+                    end if
                 end if
             case (3)
                 pbl_known = pbl_wt == PB_WT_LEN
                 if (pbl_known) then
                     if (.not. allocated(self%compiler_version)) allocate(self%compiler_version)
-                    call pb_read_message(in, self%compiler_version, stat)
+                    call pb_enter_message(in, pbl_sub, stat)
+                    if (stat == PB_OK) then
+                        call version_parse_from(self%compiler_version, in, stat)
+                        call pb_leave_message(in, pbl_sub, stat)
+                    end if
                 end if
             case default
                 pbl_known = .false.
@@ -347,25 +353,16 @@ contains
         class(code_generator_response), intent(in) :: self
         type(pb_output), intent(inout) :: out
         integer :: pbl_i
-        if (self%has_error) then
-            call pb_write_tag(out, 1_int32, PB_WT_LEN)
-            call pb_write_astring(out, self%error)
-        end if
-        if (self%has_supported_features) then
-            call pb_write_tag(out, 2_int32, PB_WT_VARINT)
-            call pb_write_uint64(out, self%supported_features)
-        end if
-        if (self%has_minimum_edition) then
-            call pb_write_tag(out, 3_int32, PB_WT_VARINT)
-            call pb_write_int32(out, self%minimum_edition)
-        end if
-        if (self%has_maximum_edition) then
-            call pb_write_tag(out, 4_int32, PB_WT_VARINT)
-            call pb_write_int32(out, self%maximum_edition)
-        end if
+        integer :: pbl_at
+        if (self%has_error) call pb_write_string_field(out, 10_int64, self%error)
+        if (self%has_supported_features) call pb_write_uint64_field(out, 16_int64, self%supported_features)
+        if (self%has_minimum_edition) call pb_write_int32_field(out, 24_int64, self%minimum_edition)
+        if (self%has_maximum_edition) call pb_write_int32_field(out, 32_int64, self%maximum_edition)
         if (allocated(self%file)) then
             do pbl_i = 1, size(self%file)
-                call pb_write_message(out, 15_int32, self%file(pbl_i))
+                call pb_begin_message(out, 122_int64, pbl_at)
+                call code_generator_response_file_serialize_to(self%file(pbl_i), out)
+                call pb_end_message(out, pbl_at)
             end do
         end if
         if (allocated(self%unknown_fields)) call out%put_bytes(self%unknown_fields)
@@ -381,7 +378,7 @@ contains
         if (self%has_maximum_edition) pbl_n = pbl_n + 1 + pb_int32_size(self%maximum_edition)
         if (allocated(self%file)) then
             do pbl_i = 1, size(self%file)
-                pbl_n = pbl_n + pb_message_field_size(15_int32, self%file(pbl_i))
+                pbl_n = pbl_n + 1 + pb_bytes_size(code_generator_response_file_byte_size(self%file(pbl_i)))
             end do
         end if
         if (allocated(self%unknown_fields)) pbl_n = pbl_n + size(self%unknown_fields)
@@ -394,6 +391,7 @@ contains
         integer(int32) :: pbl_field
         integer :: pbl_wt, pbl_start
         logical :: pbl_known
+        integer :: pbl_sub
         integer :: pbl_cnt(1)
         integer :: pbl_c5
         pbl_c5 = 0
@@ -440,7 +438,11 @@ contains
                 if (pbl_known) then
                     pbl_c5 = pbl_c5 + 1
                     if (pbl_c5 > size(self%file)) call code_generator_response_file_grow(self%file, pbl_c5 - 1, max(8, pbl_c5))
-                    call pb_read_message(in, self%file(pbl_c5), stat)
+                    call pb_enter_message(in, pbl_sub, stat)
+                    if (stat == PB_OK) then
+                        call code_generator_response_file_parse_from(self%file(pbl_c5), in, stat)
+                        call pb_leave_message(in, pbl_sub, stat)
+                    end if
                 end if
             case default
                 pbl_known = .false.
@@ -469,19 +471,15 @@ contains
     recursive subroutine code_generator_response_file_serialize_to(self, out)
         class(code_generator_response_file), intent(in) :: self
         type(pb_output), intent(inout) :: out
-        if (self%has_name) then
-            call pb_write_tag(out, 1_int32, PB_WT_LEN)
-            call pb_write_astring(out, self%name)
+        integer :: pbl_at
+        if (self%has_name) call pb_write_string_field(out, 10_int64, self%name)
+        if (self%has_insertion_point) call pb_write_string_field(out, 18_int64, self%insertion_point)
+        if (self%has_content) call pb_write_string_field(out, 122_int64, self%content)
+        if (allocated(self%generated_code_info)) then
+            call pb_begin_message(out, 130_int64, pbl_at)
+            call self%generated_code_info%serialize_to(out)
+            call pb_end_message(out, pbl_at)
         end if
-        if (self%has_insertion_point) then
-            call pb_write_tag(out, 2_int32, PB_WT_LEN)
-            call pb_write_astring(out, self%insertion_point)
-        end if
-        if (self%has_content) then
-            call pb_write_tag(out, 15_int32, PB_WT_LEN)
-            call pb_write_astring(out, self%content)
-        end if
-        if (allocated(self%generated_code_info)) call pb_write_message(out, 16_int32, self%generated_code_info)
         if (allocated(self%unknown_fields)) call out%put_bytes(self%unknown_fields)
     end subroutine code_generator_response_file_serialize_to
 
@@ -491,7 +489,7 @@ contains
         if (self%has_name) pbl_n = pbl_n + 1 + pb_bytes_size(pb_len(self%name))
         if (self%has_insertion_point) pbl_n = pbl_n + 1 + pb_bytes_size(pb_len(self%insertion_point))
         if (self%has_content) pbl_n = pbl_n + 1 + pb_bytes_size(pb_len(self%content))
-        if (allocated(self%generated_code_info)) pbl_n = pbl_n + pb_message_field_size(16_int32, self%generated_code_info)
+        if (allocated(self%generated_code_info)) pbl_n = pbl_n + 2 + pb_bytes_size(self%generated_code_info%byte_size())
         if (allocated(self%unknown_fields)) pbl_n = pbl_n + size(self%unknown_fields)
     end function code_generator_response_file_byte_size
 
@@ -502,6 +500,7 @@ contains
         integer(int32) :: pbl_field
         integer :: pbl_wt, pbl_start
         logical :: pbl_known
+        integer :: pbl_sub
         stat = PB_OK
         do while (in%pos <= in%limit)
             pbl_start = in%pos
@@ -535,7 +534,11 @@ contains
                 pbl_known = pbl_wt == PB_WT_LEN
                 if (pbl_known) then
                     if (.not. allocated(self%generated_code_info)) allocate(self%generated_code_info)
-                    call pb_read_message(in, self%generated_code_info, stat)
+                    call pb_enter_message(in, pbl_sub, stat)
+                    if (stat == PB_OK) then
+                        call self%generated_code_info%parse_from(in, stat)
+                        call pb_leave_message(in, pbl_sub, stat)
+                    end if
                 end if
             case default
                 pbl_known = .false.

@@ -30,6 +30,12 @@ module pb_wire
     public :: pb_write_sint32, pb_write_sint64, pb_write_bool
     public :: pb_write_fixed32, pb_write_fixed64, pb_write_float, pb_write_double
     public :: pb_write_length, pb_write_bytes, pb_write_string, pb_write_astring, pb_write_abytes
+    ! a whole field: tag (as a precomputed key, field*8 + wire type) and value
+    public :: pb_write_key
+    public :: pb_write_int32_field, pb_write_int64_field, pb_write_uint32_field, pb_write_uint64_field
+    public :: pb_write_sint32_field, pb_write_sint64_field, pb_write_bool_field, pb_write_fixed32_field
+    public :: pb_write_sfixed32_field, pb_write_fixed64_field, pb_write_float_field, pb_write_double_field
+    public :: pb_write_string_field, pb_write_bytes_field
 
     ! sizes
     public :: pb_varint_size, pb_tag_size
@@ -351,6 +357,150 @@ contains
         end if
         call out%reserve(extra)
     end subroutine room
+
+    ! =======================================================================
+    !  Whole fields: tag and value in one call
+    ! =======================================================================
+
+    !> Tag given as its key, `field*8 + wire type`, which generated code
+    !> computes in advance. Keys below 128 (fields 1 to 15) are one byte.
+    pure subroutine pb_write_key(out, key)
+        type(pb_output), intent(inout) :: out
+        integer(int64), intent(in) :: key
+        if (key < 128) then
+            call room(out, 1)
+            out%n = out%n + 1
+            out%data(out%n) = int(key, int8)
+        else
+            call pb_write_varint(out, key)
+        end if
+    end subroutine pb_write_key
+
+    !> `key` then a int32 value.
+    pure subroutine pb_write_int32_field(out, key, v)
+        type(pb_output), intent(inout) :: out
+        integer(int64), intent(in) :: key
+        integer(int32), intent(in) :: v
+        call pb_write_key(out, key)
+        call pb_write_int32(out, v)
+    end subroutine pb_write_int32_field
+
+    !> `key` then a int64 value.
+    pure subroutine pb_write_int64_field(out, key, v)
+        type(pb_output), intent(inout) :: out
+        integer(int64), intent(in) :: key
+        integer(int64), intent(in) :: v
+        call pb_write_key(out, key)
+        call pb_write_int64(out, v)
+    end subroutine pb_write_int64_field
+
+    !> `key` then a uint32 value.
+    pure subroutine pb_write_uint32_field(out, key, v)
+        type(pb_output), intent(inout) :: out
+        integer(int64), intent(in) :: key
+        integer(int64), intent(in) :: v
+        call pb_write_key(out, key)
+        call pb_write_uint32(out, v)
+    end subroutine pb_write_uint32_field
+
+    !> `key` then a uint64 value.
+    pure subroutine pb_write_uint64_field(out, key, v)
+        type(pb_output), intent(inout) :: out
+        integer(int64), intent(in) :: key
+        integer(int64), intent(in) :: v
+        call pb_write_key(out, key)
+        call pb_write_uint64(out, v)
+    end subroutine pb_write_uint64_field
+
+    !> `key` then a sint32 value.
+    pure subroutine pb_write_sint32_field(out, key, v)
+        type(pb_output), intent(inout) :: out
+        integer(int64), intent(in) :: key
+        integer(int32), intent(in) :: v
+        call pb_write_key(out, key)
+        call pb_write_sint32(out, v)
+    end subroutine pb_write_sint32_field
+
+    !> `key` then a sint64 value.
+    pure subroutine pb_write_sint64_field(out, key, v)
+        type(pb_output), intent(inout) :: out
+        integer(int64), intent(in) :: key
+        integer(int64), intent(in) :: v
+        call pb_write_key(out, key)
+        call pb_write_sint64(out, v)
+    end subroutine pb_write_sint64_field
+
+    !> `key` then a bool value.
+    pure subroutine pb_write_bool_field(out, key, v)
+        type(pb_output), intent(inout) :: out
+        integer(int64), intent(in) :: key
+        logical, intent(in) :: v
+        call pb_write_key(out, key)
+        call pb_write_bool(out, v)
+    end subroutine pb_write_bool_field
+
+    !> `key` then a fixed32 value.
+    pure subroutine pb_write_fixed32_field(out, key, v)
+        type(pb_output), intent(inout) :: out
+        integer(int64), intent(in) :: key
+        integer(int64), intent(in) :: v
+        call pb_write_key(out, key)
+        call pb_write_fixed32(out, pb_low32(v))
+    end subroutine pb_write_fixed32_field
+
+    !> `key` then a sfixed32 value.
+    pure subroutine pb_write_sfixed32_field(out, key, v)
+        type(pb_output), intent(inout) :: out
+        integer(int64), intent(in) :: key
+        integer(int32), intent(in) :: v
+        call pb_write_key(out, key)
+        call pb_write_fixed32(out, v)
+    end subroutine pb_write_sfixed32_field
+
+    !> `key` then a fixed64 value.
+    pure subroutine pb_write_fixed64_field(out, key, v)
+        type(pb_output), intent(inout) :: out
+        integer(int64), intent(in) :: key
+        integer(int64), intent(in) :: v
+        call pb_write_key(out, key)
+        call pb_write_fixed64(out, v)
+    end subroutine pb_write_fixed64_field
+
+    !> `key` then a float value.
+    pure subroutine pb_write_float_field(out, key, v)
+        type(pb_output), intent(inout) :: out
+        integer(int64), intent(in) :: key
+        real(real32), intent(in) :: v
+        call pb_write_key(out, key)
+        call pb_write_float(out, v)
+    end subroutine pb_write_float_field
+
+    !> `key` then a double value.
+    pure subroutine pb_write_double_field(out, key, v)
+        type(pb_output), intent(inout) :: out
+        integer(int64), intent(in) :: key
+        real(real64), intent(in) :: v
+        call pb_write_key(out, key)
+        call pb_write_double(out, v)
+    end subroutine pb_write_double_field
+
+    !> `key` then a string field value (unallocated is written as empty).
+    pure subroutine pb_write_string_field(out, key, s)
+        type(pb_output), intent(inout) :: out
+        integer(int64), intent(in) :: key
+        character(len=:), allocatable, intent(in) :: s
+        call pb_write_key(out, key)
+        call pb_write_astring(out, s)
+    end subroutine pb_write_string_field
+
+    !> `key` then a bytes field value (unallocated is written as empty).
+    pure subroutine pb_write_bytes_field(out, key, b)
+        type(pb_output), intent(inout) :: out
+        integer(int64), intent(in) :: key
+        integer(int8), allocatable, intent(in) :: b(:)
+        call pb_write_key(out, key)
+        call pb_write_abytes(out, b)
+    end subroutine pb_write_bytes_field
 
     ! =======================================================================
     !  Sizes

@@ -22,8 +22,7 @@ contains
         integer :: pbl_i
         if (allocated(self%paths)) then
             do pbl_i = 1, size(self%paths)
-                call pb_write_tag(out, 1_int32, PB_WT_LEN)
-                call pb_write_astring(out, self%paths(pbl_i)%s)
+                call pb_write_string_field(out, 10_int64, self%paths(pbl_i)%s)
             end do
         end if
         if (allocated(self%unknown_fields)) call out%put_bytes(self%unknown_fields)

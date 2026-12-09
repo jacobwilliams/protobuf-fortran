@@ -89,6 +89,7 @@ module pbgen_generator
     type(pb_string), allocatable :: imp_fqn(:), imp_alias(:), imp_name(:), imp_module(:)
     type(pb_string), allocatable :: grow_type(:), grow_proc(:)
     logical :: used_i32, used_i64, used_r32, used_r64, used_l, used_s, used_b, used_t32
+    logical :: used_at, used_sub   ! locals for embedded messages (serialize / parse)
 
 contains
 
@@ -811,17 +812,63 @@ contains
         is_msg = t == T_MESSAGE .or. t == T_GROUP
     end function is_msg
 
-    !> Statement writing message or group field `f` with value `x`.
-    function msg_write(f, x) result(s)
-        type(field_t), intent(in) :: f
-        character(len=*), intent(in) :: x
+    !> Index in `infos` of message `msg` if it is generated in this module, else 0.
+    integer function local_info(msg) result(k)
+        integer, intent(in) :: msg
+        do k = 1, size(infos)
+            if (infos(k)%m == msg) return
+        end do
+        k = 0
+    end function local_info
+
+    !> Call of procedure `which` ('ser', 'parse' or 'size') of message `msg` on
+    !> `x` with arguments `args`: the specific procedure when the type is
+    !> generated in this module (a direct call), else the type-bound one.
+    function msg_call(msg, which, x, args) result(s)
+        integer, intent(in) :: msg
+        character(len=*), intent(in) :: which, x, args
         character(len=:), allocatable :: s
-        if (f%type == T_GROUP) then
-            s = 'call pb_write_group(out, ' // itoa(f%num) // '_int32, ' // x // ')'
+        integer :: k
+        k = local_info(msg)
+        if (k > 0) then
+            select case (which)
+            case ('ser');   s = infos(k)%p_ser
+            case ('parse'); s = infos(k)%p_parse
+            case default;   s = infos(k)%p_size
+            end select
+            s = s // '(' // x // merge(', ', '  ', len(args) > 0) // args
+            s = trim(s) // ')'
         else
-            s = 'call pb_write_message(out, ' // itoa(f%num) // '_int32, ' // x // ')'
+            select case (which)
+            case ('ser');   s = x // '%serialize_to(' // args // ')'
+            case ('parse'); s = x // '%parse_from(' // args // ')'
+            case default;   s = x // '%byte_size()'
+            end select
         end if
-    end function msg_write
+    end function msg_call
+
+    !> Key literal (field*8 + wire type) of field `num`.
+    function key_lit(num, wt) result(s)
+        integer(int32), intent(in) :: num
+        integer, intent(in) :: wt
+        character(len=:), allocatable :: s
+        s = itoa(int(num, int64) * 8 + wt) // '_int64'
+    end function key_lit
+
+    !> Statements writing message or group field `f` with value `x`.
+    subroutine add_msg_write(b, ind, f, x)
+        type(text_t), intent(inout) :: b
+        character(len=*), intent(in) :: ind, x
+        type(field_t), intent(in) :: f
+        if (f%type == T_GROUP) then
+            call b%add(ind // 'call pb_write_group(out, ' // itoa(f%num) // '_int32, ' // x // ')')
+        else
+            used_at = .true.
+            call b%add(ind // 'call pb_begin_message(out, ' // key_lit(f%num, PB_WT_LEN) // ', pbl_at)')
+            call b%add(ind // 'call ' // msg_call(f%msg, 'ser', x, 'out'))
+            call b%add(ind // 'call pb_end_message(out, pbl_at)')
+        end if
+    end subroutine add_msg_write
 
     !> Size of message or group field `f` with value `x`, tags included.
     function msg_size(f, x) result(s)
@@ -831,21 +878,26 @@ contains
         if (f%type == T_GROUP) then
             s = 'pb_group_field_size(' // itoa(f%num) // '_int32, ' // x // ')'
         else
-            s = 'pb_message_field_size(' // itoa(f%num) // '_int32, ' // x // ')'
+            s = itoa(tag_size(f%num)) // ' + pb_bytes_size(' // msg_call(f%msg, 'size', x, '') // ')'
         end if
     end function msg_size
 
-    !> Statement reading message or group field `f` into `x` (tag already read).
-    function msg_read(f, x) result(s)
+    !> Statements reading message or group field `f` into `x` (tag already read).
+    subroutine add_msg_read(b, ind, f, x)
+        type(text_t), intent(inout) :: b
+        character(len=*), intent(in) :: ind, x
         type(field_t), intent(in) :: f
-        character(len=*), intent(in) :: x
-        character(len=:), allocatable :: s
         if (f%type == T_GROUP) then
-            s = 'call pb_read_group(in, ' // itoa(f%num) // '_int32, ' // x // ', stat)'
+            call b%add(ind // 'call pb_read_group(in, ' // itoa(f%num) // '_int32, ' // x // ', stat)')
         else
-            s = 'call pb_read_message(in, ' // x // ', stat)'
+            used_sub = .true.
+            call b%add(ind // 'call pb_enter_message(in, pbl_sub, stat)')
+            call b%add(ind // 'if (stat == PB_OK) then')
+            call b%add(ind // '    call ' // msg_call(f%msg, 'parse', x, 'in, stat'))
+            call b%add(ind // '    call pb_leave_message(in, pbl_sub, stat)')
+            call b%add(ind // 'end if')
         end if
-    end function msg_read
+    end subroutine add_msg_read
 
     logical function packable(t)
         integer, intent(in) :: t
@@ -936,29 +988,37 @@ contains
         end if
     end function size_expr
 
-    !> Statement writing value `x` (without tag).
-    function write_stmt(t, x) result(s)
+    !> Runtime name of type `t` in pb_write_<name>_field / pb_write_packed_<name>.
+    function wire_name(t) result(s)
         integer, intent(in) :: t
-        character(len=*), intent(in) :: x
         character(len=:), allocatable :: s
         select case (t)
-        case (T_DOUBLE);   s = 'call pb_write_double(out, ' // x // ')'
-        case (T_FLOAT);    s = 'call pb_write_float(out, ' // x // ')'
-        case (T_INT64);    s = 'call pb_write_int64(out, ' // x // ')'
-        case (T_UINT64);   s = 'call pb_write_uint64(out, ' // x // ')'
-        case (T_INT32, T_ENUM); s = 'call pb_write_int32(out, ' // x // ')'
-        case (T_FIXED64, T_SFIXED64); s = 'call pb_write_fixed64(out, ' // x // ')'
-        case (T_FIXED32);  s = 'call pb_write_fixed32(out, pb_low32(' // x // '))'
-        case (T_SFIXED32); s = 'call pb_write_fixed32(out, ' // x // ')'
-        case (T_BOOL);     s = 'call pb_write_bool(out, ' // x // ')'
-        case (T_STRING);   s = 'call pb_write_astring(out, ' // x // ')'
-        case (T_BYTES);    s = 'call pb_write_abytes(out, ' // x // ')'
-        case (T_UINT32);   s = 'call pb_write_uint32(out, ' // x // ')'
-        case (T_SINT32);   s = 'call pb_write_sint32(out, ' // x // ')'
-        case (T_SINT64);   s = 'call pb_write_sint64(out, ' // x // ')'
-        case default;      s = '! unsupported type'
+        case (T_DOUBLE);   s = 'double'
+        case (T_FLOAT);    s = 'float'
+        case (T_INT64);    s = 'int64'
+        case (T_UINT64);   s = 'uint64'
+        case (T_INT32, T_ENUM); s = 'int32'
+        case (T_FIXED64, T_SFIXED64); s = 'fixed64'
+        case (T_FIXED32);  s = 'fixed32'
+        case (T_SFIXED32); s = 'sfixed32'
+        case (T_BOOL);     s = 'bool'
+        case (T_STRING);   s = 'string'
+        case (T_BYTES);    s = 'bytes'
+        case (T_UINT32);   s = 'uint32'
+        case (T_SINT32);   s = 'sint32'
+        case (T_SINT64);   s = 'sint64'
+        case default;      s = '?'
         end select
-    end function write_stmt
+    end function wire_name
+
+    !> Statement writing scalar, string or bytes field `f` (tag and value) with value `x`.
+    function field_write(f, x) result(s)
+        type(field_t), intent(in) :: f
+        character(len=*), intent(in) :: x
+        character(len=:), allocatable :: s
+        s = 'call pb_write_' // wire_name(f%type) // '_field(out, ' // key_lit(f%num, wire_type(f%type)) // &
+            ', ' // x // ')'
+    end function field_write
 
     !> Statements reading one value into `x`.
     subroutine read_stmts(b, ind, f, x)
@@ -1026,12 +1086,6 @@ contains
         character(len=:), allocatable :: s
         s = 'call pb_write_tag(out, ' // itoa(f%num) // '_int32, ' // wt_name(f%type) // ')'
     end function tag_stmt
-
-    function tag_stmt_len(f) result(s)
-        type(field_t), intent(in) :: f
-        character(len=:), allocatable :: s
-        s = 'call pb_write_tag(out, ' // itoa(f%num) // '_int32, PB_WT_LEN)'
-    end function tag_stmt_len
 
     integer function tag_size(num)
         integer(int32), intent(in) :: num
@@ -1413,23 +1467,28 @@ contains
         character(len=:), allocatable :: x, ind
 
         uses_i = .false.
+        used_at = .false.
         do j = 1, size(info%by_number)
             associate (f => info%fields(info%by_number(j)))
                 x = 'self%' // f%comp
                 ind = '        '
                 select case (f%presence)
                 case (P_IMPLICIT)
-                    call b%add(ind // 'if (' // nondefault(f%type, x) // ') then')
-                    call b%add(ind // '    ' // tag_stmt(f))
-                    call b%add(ind // '    ' // write_stmt(f%type, x))
-                    call b%add(ind // 'end if')
+                    ! (nested ifs for strings and bytes: Fortran's .and. doesn't short-circuit)
+                    if (f%type == T_STRING .or. f%type == T_BYTES) then
+                        call b%add(ind // 'if (allocated(' // x // ')) then')
+                        call b%add(ind // '    if (' // merge('len ', 'size', f%type == T_STRING) // '(' // x // &
+                            ') > 0) ' // field_write(f, x))
+                        call b%add(ind // 'end if')
+                    else
+                        call b%add(ind // 'if (' // nondefault(f%type, x) // ') ' // field_write(f, x))
+                    end if
                 case (P_HAS)
-                    call b%add(ind // 'if (self%' // f%has_comp // ') then')
-                    call b%add(ind // '    ' // tag_stmt(f))
-                    call b%add(ind // '    ' // write_stmt(f%type, x))
-                    call b%add(ind // 'end if')
+                    call b%add(ind // 'if (self%' // f%has_comp // ') ' // field_write(f, x))
                 case (P_MESSAGE)
-                    call b%add(ind // 'if (allocated(' // x // ')) ' // msg_write(f, x))
+                    call b%add(ind // 'if (allocated(' // x // ')) then')
+                    call add_msg_write(b, ind // '    ', f, x)
+                    call b%add(ind // 'end if')
                 case (P_ALWAYS, P_ONEOF)
                     if (f%presence == P_ONEOF) then
                         call b%add(ind // 'if (self%' // info%oneofs(f%oneof)%case_comp // ' == ' // itoa(f%num) // ') then')
@@ -1437,46 +1496,37 @@ contains
                     end if
                     if (is_msg(f%type)) then
                         call b%add(ind // 'if (allocated(' // x // ')) then')
-                        call b%add(ind // '    ' // msg_write(f, x))
+                        call add_msg_write(b, ind // '    ', f, x)
                         call b%add(ind // 'else')
                         if (f%type == T_GROUP) then
                             call b%add(ind // '    ' // tag_stmt(f))
                             call b%add(ind // '    call pb_write_tag(out, ' // itoa(f%num) // '_int32, PB_WT_EGROUP)')
                         else
-                            call b%add(ind // '    ' // tag_stmt_len(f))
+                            call b%add(ind // '    call pb_write_key(out, ' // key_lit(f%num, PB_WT_LEN) // ')')
                             call b%add(ind // '    call pb_write_length(out, 0)')
                         end if
                         call b%add(ind // 'end if')
                     else
-                        call b%add(ind // tag_stmt(f))
-                        call b%add(ind // write_stmt(f%type, x))
+                        call b%add(ind // field_write(f, x))
                     end if
                     if (f%presence == P_ONEOF) call b%add('        end if')
                 case (P_REPEATED, P_MAP)
-                    uses_i = .true.
                     call b%add(ind // 'if (allocated(' // x // ')) then')
                     if (f%packed) then
-                        call b%add(ind // '    if (size(' // x // ') > 0) then')
-                        call b%add(ind // '        ' // tag_stmt_len(f))
-                        call b%add(ind // '        call pb_write_length(out, ' // packed_len(f%type, x) // ')')
-                        call b%add(ind // '        do pbl_i = 1, size(' // x // ')')
-                        call b%add(ind // '            ' // write_stmt(f%type, x // '(pbl_i)'))
-                        call b%add(ind // '        end do')
-                        call b%add(ind // '    end if')
+                        call b%add(ind // '    call pb_write_packed_' // wire_name(f%type) // '(out, ' // &
+                            key_lit(f%num, PB_WT_LEN) // ', ' // x // ')')
                     else
+                        uses_i = .true.
                         call b%add(ind // '    do pbl_i = 1, size(' // x // ')')
                         select case (f%type)
                         case (T_MESSAGE, T_GROUP)
-                            call b%add(ind // '        ' // msg_write(f, x // '(pbl_i)'))
+                            call add_msg_write(b, ind // '        ', f, x // '(pbl_i)')
                         case (T_STRING)
-                            call b%add(ind // '        ' // tag_stmt(f))
-                            call b%add(ind // '        ' // write_stmt(f%type, x // '(pbl_i)%s'))
+                            call b%add(ind // '        ' // field_write(f, x // '(pbl_i)%s'))
                         case (T_BYTES)
-                            call b%add(ind // '        ' // tag_stmt(f))
-                            call b%add(ind // '        ' // write_stmt(f%type, x // '(pbl_i)%b'))
+                            call b%add(ind // '        ' // field_write(f, x // '(pbl_i)%b'))
                         case default
-                            call b%add(ind // '        ' // tag_stmt(f))
-                            call b%add(ind // '        ' // write_stmt(f%type, x // '(pbl_i)'))
+                            call b%add(ind // '        ' // field_write(f, x // '(pbl_i)'))
                         end select
                         call b%add(ind // '    end do')
                     end if
@@ -1489,6 +1539,7 @@ contains
         call t%add('        class(' // msgs(info%m)%fname // '), intent(in) :: self')
         call t%add('        type(pb_output), intent(inout) :: out')
         if (uses_i) call t%add('        integer :: pbl_i')
+        if (used_at) call t%add('        integer :: pbl_at')
         call t%add_text(b)
         call t%add('        if (allocated(self%unknown_fields)) call out%put_bytes(self%unknown_fields)')
         call t%add('    end subroutine ' // info%p_ser)
@@ -1597,6 +1648,7 @@ contains
         used_i32 = .false.; used_i64 = .false.; used_r32 = .false.; used_r64 = .false.
         used_l = .false.; used_s = .false.; used_b = .false.; used_t32 = .false.
         uses_limit = .false.
+        used_sub = .false.
 
         do j = 1, size(info%fields)
             associate (f => info%fields(j))
@@ -1611,7 +1663,7 @@ contains
                         call b%add(ind // 'pbl_known = pbl_wt == ' // wt)
                         call b%add(ind // 'if (pbl_known) then')
                         call next_element(b, ind // '    ', f, x, cnt)
-                        call b%add(ind // '    ' // msg_read(f, x // '(' // cnt // ')'))
+                        call add_msg_read(b, ind // '    ', f, x // '(' // cnt // ')')
                         call b%add(ind // 'end if')
                     else if (f%type == T_STRING .or. f%type == T_BYTES) then
                         call b%add(ind // 'pbl_known = pbl_wt == PB_WT_LEN')
@@ -1652,7 +1704,7 @@ contains
                     call b%add(ind // 'pbl_known = pbl_wt == PB_WT_LEN')
                     call b%add(ind // 'if (pbl_known) then')
                     call next_element(b, ind // '    ', f, x, cnt)
-                    call b%add(ind // '    call pb_read_message(in, ' // entry // ', stat)')
+                    call add_msg_read(b, ind // '    ', f, entry)
                     val = map_value(f)
                     ! (nested: Fortran's .and. doesn't short-circuit, and val%enum is 0 for non-enums)
                     closed_value = .false.
@@ -1680,7 +1732,7 @@ contains
                             call b%add(ind // '    end if')
                         end if
                         call b%add(ind // '    if (.not. allocated(' // x // ')) allocate(' // x // ')')
-                        call b%add(ind // '    ' // msg_read(f, x))
+                        call add_msg_read(b, ind // '    ', f, x)
                     else if (f%type == T_ENUM .and. f%closed_enum) then
                         tmp = temp_of(f%type)
                         call read_stmts(b, ind // '    ', f, tmp)
@@ -1710,6 +1762,7 @@ contains
         call t%add('        integer :: pbl_wt, pbl_start')
         call t%add('        logical :: pbl_known')
         if (uses_limit) call t%add('        integer :: pbl_n, pbl_old')
+        if (used_sub) call t%add('        integer :: pbl_sub')
         n_count = 0
         do j = 1, size(info%fields)
             if (counted(info%fields(j))) n_count = n_count + 1

@@ -53,34 +53,118 @@ contains
         class(all_wkt), intent(in) :: self
         type(pb_output), intent(inout) :: out
         integer :: pbl_i
-        if (allocated(self%any)) call pb_write_message(out, 1_int32, self%any)
-        if (allocated(self%duration)) call pb_write_message(out, 2_int32, self%duration)
-        if (allocated(self%empty)) call pb_write_message(out, 3_int32, self%empty)
-        if (allocated(self%mask)) call pb_write_message(out, 4_int32, self%mask)
-        if (allocated(self%st)) call pb_write_message(out, 5_int32, self%st)
-        if (allocated(self%val)) call pb_write_message(out, 6_int32, self%val)
-        if (allocated(self%list)) call pb_write_message(out, 7_int32, self%list)
-        if (allocated(self%time)) call pb_write_message(out, 8_int32, self%time)
-        if (allocated(self%d)) call pb_write_message(out, 9_int32, self%d)
-        if (allocated(self%f)) call pb_write_message(out, 10_int32, self%f)
-        if (allocated(self%i64)) call pb_write_message(out, 11_int32, self%i64)
-        if (allocated(self%u64)) call pb_write_message(out, 12_int32, self%u64)
-        if (allocated(self%i32)) call pb_write_message(out, 13_int32, self%i32)
-        if (allocated(self%u32)) call pb_write_message(out, 14_int32, self%u32)
-        if (allocated(self%b)) call pb_write_message(out, 15_int32, self%b)
-        if (allocated(self%s)) call pb_write_message(out, 16_int32, self%s)
-        if (allocated(self%raw)) call pb_write_message(out, 17_int32, self%raw)
-        if (allocated(self%api)) call pb_write_message(out, 18_int32, self%api)
-        if (allocated(self%ty)) call pb_write_message(out, 19_int32, self%ty)
-        if (allocated(self%en)) call pb_write_message(out, 20_int32, self%en)
-        if (allocated(self%ctx)) call pb_write_message(out, 21_int32, self%ctx)
-        if (self%null /= 0) then
-            call pb_write_tag(out, 22_int32, PB_WT_VARINT)
-            call pb_write_int32(out, self%null)
+        integer :: pbl_at
+        if (allocated(self%any)) then
+            call pb_begin_message(out, 10_int64, pbl_at)
+            call self%any%serialize_to(out)
+            call pb_end_message(out, pbl_at)
         end if
+        if (allocated(self%duration)) then
+            call pb_begin_message(out, 18_int64, pbl_at)
+            call self%duration%serialize_to(out)
+            call pb_end_message(out, pbl_at)
+        end if
+        if (allocated(self%empty)) then
+            call pb_begin_message(out, 26_int64, pbl_at)
+            call self%empty%serialize_to(out)
+            call pb_end_message(out, pbl_at)
+        end if
+        if (allocated(self%mask)) then
+            call pb_begin_message(out, 34_int64, pbl_at)
+            call self%mask%serialize_to(out)
+            call pb_end_message(out, pbl_at)
+        end if
+        if (allocated(self%st)) then
+            call pb_begin_message(out, 42_int64, pbl_at)
+            call self%st%serialize_to(out)
+            call pb_end_message(out, pbl_at)
+        end if
+        if (allocated(self%val)) then
+            call pb_begin_message(out, 50_int64, pbl_at)
+            call self%val%serialize_to(out)
+            call pb_end_message(out, pbl_at)
+        end if
+        if (allocated(self%list)) then
+            call pb_begin_message(out, 58_int64, pbl_at)
+            call self%list%serialize_to(out)
+            call pb_end_message(out, pbl_at)
+        end if
+        if (allocated(self%time)) then
+            call pb_begin_message(out, 66_int64, pbl_at)
+            call self%time%serialize_to(out)
+            call pb_end_message(out, pbl_at)
+        end if
+        if (allocated(self%d)) then
+            call pb_begin_message(out, 74_int64, pbl_at)
+            call self%d%serialize_to(out)
+            call pb_end_message(out, pbl_at)
+        end if
+        if (allocated(self%f)) then
+            call pb_begin_message(out, 82_int64, pbl_at)
+            call self%f%serialize_to(out)
+            call pb_end_message(out, pbl_at)
+        end if
+        if (allocated(self%i64)) then
+            call pb_begin_message(out, 90_int64, pbl_at)
+            call self%i64%serialize_to(out)
+            call pb_end_message(out, pbl_at)
+        end if
+        if (allocated(self%u64)) then
+            call pb_begin_message(out, 98_int64, pbl_at)
+            call self%u64%serialize_to(out)
+            call pb_end_message(out, pbl_at)
+        end if
+        if (allocated(self%i32)) then
+            call pb_begin_message(out, 106_int64, pbl_at)
+            call self%i32%serialize_to(out)
+            call pb_end_message(out, pbl_at)
+        end if
+        if (allocated(self%u32)) then
+            call pb_begin_message(out, 114_int64, pbl_at)
+            call self%u32%serialize_to(out)
+            call pb_end_message(out, pbl_at)
+        end if
+        if (allocated(self%b)) then
+            call pb_begin_message(out, 122_int64, pbl_at)
+            call self%b%serialize_to(out)
+            call pb_end_message(out, pbl_at)
+        end if
+        if (allocated(self%s)) then
+            call pb_begin_message(out, 130_int64, pbl_at)
+            call self%s%serialize_to(out)
+            call pb_end_message(out, pbl_at)
+        end if
+        if (allocated(self%raw)) then
+            call pb_begin_message(out, 138_int64, pbl_at)
+            call self%raw%serialize_to(out)
+            call pb_end_message(out, pbl_at)
+        end if
+        if (allocated(self%api)) then
+            call pb_begin_message(out, 146_int64, pbl_at)
+            call self%api%serialize_to(out)
+            call pb_end_message(out, pbl_at)
+        end if
+        if (allocated(self%ty)) then
+            call pb_begin_message(out, 154_int64, pbl_at)
+            call self%ty%serialize_to(out)
+            call pb_end_message(out, pbl_at)
+        end if
+        if (allocated(self%en)) then
+            call pb_begin_message(out, 162_int64, pbl_at)
+            call self%en%serialize_to(out)
+            call pb_end_message(out, pbl_at)
+        end if
+        if (allocated(self%ctx)) then
+            call pb_begin_message(out, 170_int64, pbl_at)
+            call self%ctx%serialize_to(out)
+            call pb_end_message(out, pbl_at)
+        end if
+        if (self%null /= 0) call pb_write_int32_field(out, 176_int64, self%null)
         if (allocated(self%values)) then
             do pbl_i = 1, size(self%values)
-                call pb_write_message(out, 23_int32, self%values(pbl_i))
+                call pb_begin_message(out, 186_int64, pbl_at)
+                call self%values(pbl_i)%serialize_to(out)
+                call pb_end_message(out, pbl_at)
             end do
         end if
         if (allocated(self%unknown_fields)) call out%put_bytes(self%unknown_fields)
@@ -90,31 +174,31 @@ contains
         class(all_wkt), intent(in) :: self
         integer :: pbl_i
         pbl_n = 0
-        if (allocated(self%any)) pbl_n = pbl_n + pb_message_field_size(1_int32, self%any)
-        if (allocated(self%duration)) pbl_n = pbl_n + pb_message_field_size(2_int32, self%duration)
-        if (allocated(self%empty)) pbl_n = pbl_n + pb_message_field_size(3_int32, self%empty)
-        if (allocated(self%mask)) pbl_n = pbl_n + pb_message_field_size(4_int32, self%mask)
-        if (allocated(self%st)) pbl_n = pbl_n + pb_message_field_size(5_int32, self%st)
-        if (allocated(self%val)) pbl_n = pbl_n + pb_message_field_size(6_int32, self%val)
-        if (allocated(self%list)) pbl_n = pbl_n + pb_message_field_size(7_int32, self%list)
-        if (allocated(self%time)) pbl_n = pbl_n + pb_message_field_size(8_int32, self%time)
-        if (allocated(self%d)) pbl_n = pbl_n + pb_message_field_size(9_int32, self%d)
-        if (allocated(self%f)) pbl_n = pbl_n + pb_message_field_size(10_int32, self%f)
-        if (allocated(self%i64)) pbl_n = pbl_n + pb_message_field_size(11_int32, self%i64)
-        if (allocated(self%u64)) pbl_n = pbl_n + pb_message_field_size(12_int32, self%u64)
-        if (allocated(self%i32)) pbl_n = pbl_n + pb_message_field_size(13_int32, self%i32)
-        if (allocated(self%u32)) pbl_n = pbl_n + pb_message_field_size(14_int32, self%u32)
-        if (allocated(self%b)) pbl_n = pbl_n + pb_message_field_size(15_int32, self%b)
-        if (allocated(self%s)) pbl_n = pbl_n + pb_message_field_size(16_int32, self%s)
-        if (allocated(self%raw)) pbl_n = pbl_n + pb_message_field_size(17_int32, self%raw)
-        if (allocated(self%api)) pbl_n = pbl_n + pb_message_field_size(18_int32, self%api)
-        if (allocated(self%ty)) pbl_n = pbl_n + pb_message_field_size(19_int32, self%ty)
-        if (allocated(self%en)) pbl_n = pbl_n + pb_message_field_size(20_int32, self%en)
-        if (allocated(self%ctx)) pbl_n = pbl_n + pb_message_field_size(21_int32, self%ctx)
+        if (allocated(self%any)) pbl_n = pbl_n + 1 + pb_bytes_size(self%any%byte_size())
+        if (allocated(self%duration)) pbl_n = pbl_n + 1 + pb_bytes_size(self%duration%byte_size())
+        if (allocated(self%empty)) pbl_n = pbl_n + 1 + pb_bytes_size(self%empty%byte_size())
+        if (allocated(self%mask)) pbl_n = pbl_n + 1 + pb_bytes_size(self%mask%byte_size())
+        if (allocated(self%st)) pbl_n = pbl_n + 1 + pb_bytes_size(self%st%byte_size())
+        if (allocated(self%val)) pbl_n = pbl_n + 1 + pb_bytes_size(self%val%byte_size())
+        if (allocated(self%list)) pbl_n = pbl_n + 1 + pb_bytes_size(self%list%byte_size())
+        if (allocated(self%time)) pbl_n = pbl_n + 1 + pb_bytes_size(self%time%byte_size())
+        if (allocated(self%d)) pbl_n = pbl_n + 1 + pb_bytes_size(self%d%byte_size())
+        if (allocated(self%f)) pbl_n = pbl_n + 1 + pb_bytes_size(self%f%byte_size())
+        if (allocated(self%i64)) pbl_n = pbl_n + 1 + pb_bytes_size(self%i64%byte_size())
+        if (allocated(self%u64)) pbl_n = pbl_n + 1 + pb_bytes_size(self%u64%byte_size())
+        if (allocated(self%i32)) pbl_n = pbl_n + 1 + pb_bytes_size(self%i32%byte_size())
+        if (allocated(self%u32)) pbl_n = pbl_n + 1 + pb_bytes_size(self%u32%byte_size())
+        if (allocated(self%b)) pbl_n = pbl_n + 1 + pb_bytes_size(self%b%byte_size())
+        if (allocated(self%s)) pbl_n = pbl_n + 2 + pb_bytes_size(self%s%byte_size())
+        if (allocated(self%raw)) pbl_n = pbl_n + 2 + pb_bytes_size(self%raw%byte_size())
+        if (allocated(self%api)) pbl_n = pbl_n + 2 + pb_bytes_size(self%api%byte_size())
+        if (allocated(self%ty)) pbl_n = pbl_n + 2 + pb_bytes_size(self%ty%byte_size())
+        if (allocated(self%en)) pbl_n = pbl_n + 2 + pb_bytes_size(self%en%byte_size())
+        if (allocated(self%ctx)) pbl_n = pbl_n + 2 + pb_bytes_size(self%ctx%byte_size())
         if (self%null /= 0) pbl_n = pbl_n + 2 + pb_int32_size(self%null)
         if (allocated(self%values)) then
             do pbl_i = 1, size(self%values)
-                pbl_n = pbl_n + pb_message_field_size(23_int32, self%values(pbl_i))
+                pbl_n = pbl_n + 2 + pb_bytes_size(self%values(pbl_i)%byte_size())
             end do
         end if
         if (allocated(self%unknown_fields)) pbl_n = pbl_n + size(self%unknown_fields)
@@ -127,6 +211,7 @@ contains
         integer(int32) :: pbl_field
         integer :: pbl_wt, pbl_start
         logical :: pbl_known
+        integer :: pbl_sub
         integer :: pbl_cnt(1)
         integer :: pbl_c23
         pbl_c23 = 0
@@ -148,127 +233,211 @@ contains
                 pbl_known = pbl_wt == PB_WT_LEN
                 if (pbl_known) then
                     if (.not. allocated(self%any)) allocate(self%any)
-                    call pb_read_message(in, self%any, stat)
+                    call pb_enter_message(in, pbl_sub, stat)
+                    if (stat == PB_OK) then
+                        call self%any%parse_from(in, stat)
+                        call pb_leave_message(in, pbl_sub, stat)
+                    end if
                 end if
             case (2)
                 pbl_known = pbl_wt == PB_WT_LEN
                 if (pbl_known) then
                     if (.not. allocated(self%duration)) allocate(self%duration)
-                    call pb_read_message(in, self%duration, stat)
+                    call pb_enter_message(in, pbl_sub, stat)
+                    if (stat == PB_OK) then
+                        call self%duration%parse_from(in, stat)
+                        call pb_leave_message(in, pbl_sub, stat)
+                    end if
                 end if
             case (3)
                 pbl_known = pbl_wt == PB_WT_LEN
                 if (pbl_known) then
                     if (.not. allocated(self%empty)) allocate(self%empty)
-                    call pb_read_message(in, self%empty, stat)
+                    call pb_enter_message(in, pbl_sub, stat)
+                    if (stat == PB_OK) then
+                        call self%empty%parse_from(in, stat)
+                        call pb_leave_message(in, pbl_sub, stat)
+                    end if
                 end if
             case (4)
                 pbl_known = pbl_wt == PB_WT_LEN
                 if (pbl_known) then
                     if (.not. allocated(self%mask)) allocate(self%mask)
-                    call pb_read_message(in, self%mask, stat)
+                    call pb_enter_message(in, pbl_sub, stat)
+                    if (stat == PB_OK) then
+                        call self%mask%parse_from(in, stat)
+                        call pb_leave_message(in, pbl_sub, stat)
+                    end if
                 end if
             case (5)
                 pbl_known = pbl_wt == PB_WT_LEN
                 if (pbl_known) then
                     if (.not. allocated(self%st)) allocate(self%st)
-                    call pb_read_message(in, self%st, stat)
+                    call pb_enter_message(in, pbl_sub, stat)
+                    if (stat == PB_OK) then
+                        call self%st%parse_from(in, stat)
+                        call pb_leave_message(in, pbl_sub, stat)
+                    end if
                 end if
             case (6)
                 pbl_known = pbl_wt == PB_WT_LEN
                 if (pbl_known) then
                     if (.not. allocated(self%val)) allocate(self%val)
-                    call pb_read_message(in, self%val, stat)
+                    call pb_enter_message(in, pbl_sub, stat)
+                    if (stat == PB_OK) then
+                        call self%val%parse_from(in, stat)
+                        call pb_leave_message(in, pbl_sub, stat)
+                    end if
                 end if
             case (7)
                 pbl_known = pbl_wt == PB_WT_LEN
                 if (pbl_known) then
                     if (.not. allocated(self%list)) allocate(self%list)
-                    call pb_read_message(in, self%list, stat)
+                    call pb_enter_message(in, pbl_sub, stat)
+                    if (stat == PB_OK) then
+                        call self%list%parse_from(in, stat)
+                        call pb_leave_message(in, pbl_sub, stat)
+                    end if
                 end if
             case (8)
                 pbl_known = pbl_wt == PB_WT_LEN
                 if (pbl_known) then
                     if (.not. allocated(self%time)) allocate(self%time)
-                    call pb_read_message(in, self%time, stat)
+                    call pb_enter_message(in, pbl_sub, stat)
+                    if (stat == PB_OK) then
+                        call self%time%parse_from(in, stat)
+                        call pb_leave_message(in, pbl_sub, stat)
+                    end if
                 end if
             case (9)
                 pbl_known = pbl_wt == PB_WT_LEN
                 if (pbl_known) then
                     if (.not. allocated(self%d)) allocate(self%d)
-                    call pb_read_message(in, self%d, stat)
+                    call pb_enter_message(in, pbl_sub, stat)
+                    if (stat == PB_OK) then
+                        call self%d%parse_from(in, stat)
+                        call pb_leave_message(in, pbl_sub, stat)
+                    end if
                 end if
             case (10)
                 pbl_known = pbl_wt == PB_WT_LEN
                 if (pbl_known) then
                     if (.not. allocated(self%f)) allocate(self%f)
-                    call pb_read_message(in, self%f, stat)
+                    call pb_enter_message(in, pbl_sub, stat)
+                    if (stat == PB_OK) then
+                        call self%f%parse_from(in, stat)
+                        call pb_leave_message(in, pbl_sub, stat)
+                    end if
                 end if
             case (11)
                 pbl_known = pbl_wt == PB_WT_LEN
                 if (pbl_known) then
                     if (.not. allocated(self%i64)) allocate(self%i64)
-                    call pb_read_message(in, self%i64, stat)
+                    call pb_enter_message(in, pbl_sub, stat)
+                    if (stat == PB_OK) then
+                        call self%i64%parse_from(in, stat)
+                        call pb_leave_message(in, pbl_sub, stat)
+                    end if
                 end if
             case (12)
                 pbl_known = pbl_wt == PB_WT_LEN
                 if (pbl_known) then
                     if (.not. allocated(self%u64)) allocate(self%u64)
-                    call pb_read_message(in, self%u64, stat)
+                    call pb_enter_message(in, pbl_sub, stat)
+                    if (stat == PB_OK) then
+                        call self%u64%parse_from(in, stat)
+                        call pb_leave_message(in, pbl_sub, stat)
+                    end if
                 end if
             case (13)
                 pbl_known = pbl_wt == PB_WT_LEN
                 if (pbl_known) then
                     if (.not. allocated(self%i32)) allocate(self%i32)
-                    call pb_read_message(in, self%i32, stat)
+                    call pb_enter_message(in, pbl_sub, stat)
+                    if (stat == PB_OK) then
+                        call self%i32%parse_from(in, stat)
+                        call pb_leave_message(in, pbl_sub, stat)
+                    end if
                 end if
             case (14)
                 pbl_known = pbl_wt == PB_WT_LEN
                 if (pbl_known) then
                     if (.not. allocated(self%u32)) allocate(self%u32)
-                    call pb_read_message(in, self%u32, stat)
+                    call pb_enter_message(in, pbl_sub, stat)
+                    if (stat == PB_OK) then
+                        call self%u32%parse_from(in, stat)
+                        call pb_leave_message(in, pbl_sub, stat)
+                    end if
                 end if
             case (15)
                 pbl_known = pbl_wt == PB_WT_LEN
                 if (pbl_known) then
                     if (.not. allocated(self%b)) allocate(self%b)
-                    call pb_read_message(in, self%b, stat)
+                    call pb_enter_message(in, pbl_sub, stat)
+                    if (stat == PB_OK) then
+                        call self%b%parse_from(in, stat)
+                        call pb_leave_message(in, pbl_sub, stat)
+                    end if
                 end if
             case (16)
                 pbl_known = pbl_wt == PB_WT_LEN
                 if (pbl_known) then
                     if (.not. allocated(self%s)) allocate(self%s)
-                    call pb_read_message(in, self%s, stat)
+                    call pb_enter_message(in, pbl_sub, stat)
+                    if (stat == PB_OK) then
+                        call self%s%parse_from(in, stat)
+                        call pb_leave_message(in, pbl_sub, stat)
+                    end if
                 end if
             case (17)
                 pbl_known = pbl_wt == PB_WT_LEN
                 if (pbl_known) then
                     if (.not. allocated(self%raw)) allocate(self%raw)
-                    call pb_read_message(in, self%raw, stat)
+                    call pb_enter_message(in, pbl_sub, stat)
+                    if (stat == PB_OK) then
+                        call self%raw%parse_from(in, stat)
+                        call pb_leave_message(in, pbl_sub, stat)
+                    end if
                 end if
             case (18)
                 pbl_known = pbl_wt == PB_WT_LEN
                 if (pbl_known) then
                     if (.not. allocated(self%api)) allocate(self%api)
-                    call pb_read_message(in, self%api, stat)
+                    call pb_enter_message(in, pbl_sub, stat)
+                    if (stat == PB_OK) then
+                        call self%api%parse_from(in, stat)
+                        call pb_leave_message(in, pbl_sub, stat)
+                    end if
                 end if
             case (19)
                 pbl_known = pbl_wt == PB_WT_LEN
                 if (pbl_known) then
                     if (.not. allocated(self%ty)) allocate(self%ty)
-                    call pb_read_message(in, self%ty, stat)
+                    call pb_enter_message(in, pbl_sub, stat)
+                    if (stat == PB_OK) then
+                        call self%ty%parse_from(in, stat)
+                        call pb_leave_message(in, pbl_sub, stat)
+                    end if
                 end if
             case (20)
                 pbl_known = pbl_wt == PB_WT_LEN
                 if (pbl_known) then
                     if (.not. allocated(self%en)) allocate(self%en)
-                    call pb_read_message(in, self%en, stat)
+                    call pb_enter_message(in, pbl_sub, stat)
+                    if (stat == PB_OK) then
+                        call self%en%parse_from(in, stat)
+                        call pb_leave_message(in, pbl_sub, stat)
+                    end if
                 end if
             case (21)
                 pbl_known = pbl_wt == PB_WT_LEN
                 if (pbl_known) then
                     if (.not. allocated(self%ctx)) allocate(self%ctx)
-                    call pb_read_message(in, self%ctx, stat)
+                    call pb_enter_message(in, pbl_sub, stat)
+                    if (stat == PB_OK) then
+                        call self%ctx%parse_from(in, stat)
+                        call pb_leave_message(in, pbl_sub, stat)
+                    end if
                 end if
             case (22)
                 pbl_known = pbl_wt == PB_WT_VARINT
@@ -280,7 +449,11 @@ contains
                 if (pbl_known) then
                     pbl_c23 = pbl_c23 + 1
                     if (pbl_c23 > size(self%values)) call value_grow(self%values, pbl_c23 - 1, max(8, pbl_c23))
-                    call pb_read_message(in, self%values(pbl_c23), stat)
+                    call pb_enter_message(in, pbl_sub, stat)
+                    if (stat == PB_OK) then
+                        call self%values(pbl_c23)%parse_from(in, stat)
+                        call pb_leave_message(in, pbl_sub, stat)
+                    end if
                 end if
             case default
                 pbl_known = .false.

@@ -57,37 +57,42 @@ contains
         class(api), intent(in) :: self
         type(pb_output), intent(inout) :: out
         integer :: pbl_i
-        if (pb_len(self%name) > 0) then
-            call pb_write_tag(out, 1_int32, PB_WT_LEN)
-            call pb_write_astring(out, self%name)
+        integer :: pbl_at
+        if (allocated(self%name)) then
+            if (len (self%name) > 0) call pb_write_string_field(out, 10_int64, self%name)
         end if
         if (allocated(self%methods)) then
             do pbl_i = 1, size(self%methods)
-                call pb_write_message(out, 2_int32, self%methods(pbl_i))
+                call pb_begin_message(out, 18_int64, pbl_at)
+                call method_serialize_to(self%methods(pbl_i), out)
+                call pb_end_message(out, pbl_at)
             end do
         end if
         if (allocated(self%options)) then
             do pbl_i = 1, size(self%options)
-                call pb_write_message(out, 3_int32, self%options(pbl_i))
+                call pb_begin_message(out, 26_int64, pbl_at)
+                call self%options(pbl_i)%serialize_to(out)
+                call pb_end_message(out, pbl_at)
             end do
         end if
-        if (pb_len(self%version) > 0) then
-            call pb_write_tag(out, 4_int32, PB_WT_LEN)
-            call pb_write_astring(out, self%version)
+        if (allocated(self%version)) then
+            if (len (self%version) > 0) call pb_write_string_field(out, 34_int64, self%version)
         end if
-        if (allocated(self%source_context)) call pb_write_message(out, 5_int32, self%source_context)
+        if (allocated(self%source_context)) then
+            call pb_begin_message(out, 42_int64, pbl_at)
+            call self%source_context%serialize_to(out)
+            call pb_end_message(out, pbl_at)
+        end if
         if (allocated(self%mixins)) then
             do pbl_i = 1, size(self%mixins)
-                call pb_write_message(out, 6_int32, self%mixins(pbl_i))
+                call pb_begin_message(out, 50_int64, pbl_at)
+                call mixin_serialize_to(self%mixins(pbl_i), out)
+                call pb_end_message(out, pbl_at)
             end do
         end if
-        if (self%syntax /= 0) then
-            call pb_write_tag(out, 7_int32, PB_WT_VARINT)
-            call pb_write_int32(out, self%syntax)
-        end if
-        if (pb_len(self%edition) > 0) then
-            call pb_write_tag(out, 8_int32, PB_WT_LEN)
-            call pb_write_astring(out, self%edition)
+        if (self%syntax /= 0) call pb_write_int32_field(out, 56_int64, self%syntax)
+        if (allocated(self%edition)) then
+            if (len (self%edition) > 0) call pb_write_string_field(out, 66_int64, self%edition)
         end if
         if (allocated(self%unknown_fields)) call out%put_bytes(self%unknown_fields)
     end subroutine api_serialize_to
@@ -99,19 +104,19 @@ contains
         if (pb_len(self%name) > 0) pbl_n = pbl_n + 1 + pb_bytes_size(pb_len(self%name))
         if (allocated(self%methods)) then
             do pbl_i = 1, size(self%methods)
-                pbl_n = pbl_n + pb_message_field_size(2_int32, self%methods(pbl_i))
+                pbl_n = pbl_n + 1 + pb_bytes_size(method_byte_size(self%methods(pbl_i)))
             end do
         end if
         if (allocated(self%options)) then
             do pbl_i = 1, size(self%options)
-                pbl_n = pbl_n + pb_message_field_size(3_int32, self%options(pbl_i))
+                pbl_n = pbl_n + 1 + pb_bytes_size(self%options(pbl_i)%byte_size())
             end do
         end if
         if (pb_len(self%version) > 0) pbl_n = pbl_n + 1 + pb_bytes_size(pb_len(self%version))
-        if (allocated(self%source_context)) pbl_n = pbl_n + pb_message_field_size(5_int32, self%source_context)
+        if (allocated(self%source_context)) pbl_n = pbl_n + 1 + pb_bytes_size(self%source_context%byte_size())
         if (allocated(self%mixins)) then
             do pbl_i = 1, size(self%mixins)
-                pbl_n = pbl_n + pb_message_field_size(6_int32, self%mixins(pbl_i))
+                pbl_n = pbl_n + 1 + pb_bytes_size(mixin_byte_size(self%mixins(pbl_i)))
             end do
         end if
         if (self%syntax /= 0) pbl_n = pbl_n + 1 + pb_int32_size(self%syntax)
@@ -126,6 +131,7 @@ contains
         integer(int32) :: pbl_field
         integer :: pbl_wt, pbl_start
         logical :: pbl_known
+        integer :: pbl_sub
         integer :: pbl_cnt(3)
         integer :: pbl_c2
         integer :: pbl_c3
@@ -161,14 +167,22 @@ contains
                 if (pbl_known) then
                     pbl_c2 = pbl_c2 + 1
                     if (pbl_c2 > size(self%methods)) call method_grow(self%methods, pbl_c2 - 1, max(8, pbl_c2))
-                    call pb_read_message(in, self%methods(pbl_c2), stat)
+                    call pb_enter_message(in, pbl_sub, stat)
+                    if (stat == PB_OK) then
+                        call method_parse_from(self%methods(pbl_c2), in, stat)
+                        call pb_leave_message(in, pbl_sub, stat)
+                    end if
                 end if
             case (3)
                 pbl_known = pbl_wt == PB_WT_LEN
                 if (pbl_known) then
                     pbl_c3 = pbl_c3 + 1
                     if (pbl_c3 > size(self%options)) call option_grow(self%options, pbl_c3 - 1, max(8, pbl_c3))
-                    call pb_read_message(in, self%options(pbl_c3), stat)
+                    call pb_enter_message(in, pbl_sub, stat)
+                    if (stat == PB_OK) then
+                        call self%options(pbl_c3)%parse_from(in, stat)
+                        call pb_leave_message(in, pbl_sub, stat)
+                    end if
                 end if
             case (4)
                 pbl_known = pbl_wt == PB_WT_LEN
@@ -179,14 +193,22 @@ contains
                 pbl_known = pbl_wt == PB_WT_LEN
                 if (pbl_known) then
                     if (.not. allocated(self%source_context)) allocate(self%source_context)
-                    call pb_read_message(in, self%source_context, stat)
+                    call pb_enter_message(in, pbl_sub, stat)
+                    if (stat == PB_OK) then
+                        call self%source_context%parse_from(in, stat)
+                        call pb_leave_message(in, pbl_sub, stat)
+                    end if
                 end if
             case (6)
                 pbl_known = pbl_wt == PB_WT_LEN
                 if (pbl_known) then
                     pbl_c6 = pbl_c6 + 1
                     if (pbl_c6 > size(self%mixins)) call mixin_grow(self%mixins, pbl_c6 - 1, max(8, pbl_c6))
-                    call pb_read_message(in, self%mixins(pbl_c6), stat)
+                    call pb_enter_message(in, pbl_sub, stat)
+                    if (stat == PB_OK) then
+                        call mixin_parse_from(self%mixins(pbl_c6), in, stat)
+                        call pb_leave_message(in, pbl_sub, stat)
+                    end if
                 end if
             case (7)
                 pbl_known = pbl_wt == PB_WT_VARINT
@@ -229,38 +251,28 @@ contains
         class(method), intent(in) :: self
         type(pb_output), intent(inout) :: out
         integer :: pbl_i
-        if (pb_len(self%name) > 0) then
-            call pb_write_tag(out, 1_int32, PB_WT_LEN)
-            call pb_write_astring(out, self%name)
+        integer :: pbl_at
+        if (allocated(self%name)) then
+            if (len (self%name) > 0) call pb_write_string_field(out, 10_int64, self%name)
         end if
-        if (pb_len(self%request_type_url) > 0) then
-            call pb_write_tag(out, 2_int32, PB_WT_LEN)
-            call pb_write_astring(out, self%request_type_url)
+        if (allocated(self%request_type_url)) then
+            if (len (self%request_type_url) > 0) call pb_write_string_field(out, 18_int64, self%request_type_url)
         end if
-        if (self%request_streaming) then
-            call pb_write_tag(out, 3_int32, PB_WT_VARINT)
-            call pb_write_bool(out, self%request_streaming)
+        if (self%request_streaming) call pb_write_bool_field(out, 24_int64, self%request_streaming)
+        if (allocated(self%response_type_url)) then
+            if (len (self%response_type_url) > 0) call pb_write_string_field(out, 34_int64, self%response_type_url)
         end if
-        if (pb_len(self%response_type_url) > 0) then
-            call pb_write_tag(out, 4_int32, PB_WT_LEN)
-            call pb_write_astring(out, self%response_type_url)
-        end if
-        if (self%response_streaming) then
-            call pb_write_tag(out, 5_int32, PB_WT_VARINT)
-            call pb_write_bool(out, self%response_streaming)
-        end if
+        if (self%response_streaming) call pb_write_bool_field(out, 40_int64, self%response_streaming)
         if (allocated(self%options)) then
             do pbl_i = 1, size(self%options)
-                call pb_write_message(out, 6_int32, self%options(pbl_i))
+                call pb_begin_message(out, 50_int64, pbl_at)
+                call self%options(pbl_i)%serialize_to(out)
+                call pb_end_message(out, pbl_at)
             end do
         end if
-        if (self%syntax /= 0) then
-            call pb_write_tag(out, 7_int32, PB_WT_VARINT)
-            call pb_write_int32(out, self%syntax)
-        end if
-        if (pb_len(self%edition) > 0) then
-            call pb_write_tag(out, 8_int32, PB_WT_LEN)
-            call pb_write_astring(out, self%edition)
+        if (self%syntax /= 0) call pb_write_int32_field(out, 56_int64, self%syntax)
+        if (allocated(self%edition)) then
+            if (len (self%edition) > 0) call pb_write_string_field(out, 66_int64, self%edition)
         end if
         if (allocated(self%unknown_fields)) call out%put_bytes(self%unknown_fields)
     end subroutine method_serialize_to
@@ -276,7 +288,7 @@ contains
         if (self%response_streaming) pbl_n = pbl_n + 1 + 1
         if (allocated(self%options)) then
             do pbl_i = 1, size(self%options)
-                pbl_n = pbl_n + pb_message_field_size(6_int32, self%options(pbl_i))
+                pbl_n = pbl_n + 1 + pb_bytes_size(self%options(pbl_i)%byte_size())
             end do
         end if
         if (self%syntax /= 0) pbl_n = pbl_n + 1 + pb_int32_size(self%syntax)
@@ -291,6 +303,7 @@ contains
         integer(int32) :: pbl_field
         integer :: pbl_wt, pbl_start
         logical :: pbl_known
+        integer :: pbl_sub
         integer :: pbl_cnt(1)
         integer :: pbl_c6
         pbl_c6 = 0
@@ -338,7 +351,11 @@ contains
                 if (pbl_known) then
                     pbl_c6 = pbl_c6 + 1
                     if (pbl_c6 > size(self%options)) call option_grow(self%options, pbl_c6 - 1, max(8, pbl_c6))
-                    call pb_read_message(in, self%options(pbl_c6), stat)
+                    call pb_enter_message(in, pbl_sub, stat)
+                    if (stat == PB_OK) then
+                        call self%options(pbl_c6)%parse_from(in, stat)
+                        call pb_leave_message(in, pbl_sub, stat)
+                    end if
                 end if
             case (7)
                 pbl_known = pbl_wt == PB_WT_VARINT
@@ -376,13 +393,11 @@ contains
     recursive subroutine mixin_serialize_to(self, out)
         class(mixin), intent(in) :: self
         type(pb_output), intent(inout) :: out
-        if (pb_len(self%name) > 0) then
-            call pb_write_tag(out, 1_int32, PB_WT_LEN)
-            call pb_write_astring(out, self%name)
+        if (allocated(self%name)) then
+            if (len (self%name) > 0) call pb_write_string_field(out, 10_int64, self%name)
         end if
-        if (pb_len(self%root) > 0) then
-            call pb_write_tag(out, 2_int32, PB_WT_LEN)
-            call pb_write_astring(out, self%root)
+        if (allocated(self%root)) then
+            if (len (self%root) > 0) call pb_write_string_field(out, 18_int64, self%root)
         end if
         if (allocated(self%unknown_fields)) call out%put_bytes(self%unknown_fields)
     end subroutine mixin_serialize_to

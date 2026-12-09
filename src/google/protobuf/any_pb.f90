@@ -20,13 +20,11 @@ contains
     recursive subroutine any_2_serialize_to(self, out)
         class(any_2), intent(in) :: self
         type(pb_output), intent(inout) :: out
-        if (pb_len(self%type_url) > 0) then
-            call pb_write_tag(out, 1_int32, PB_WT_LEN)
-            call pb_write_astring(out, self%type_url)
+        if (allocated(self%type_url)) then
+            if (len (self%type_url) > 0) call pb_write_string_field(out, 10_int64, self%type_url)
         end if
-        if (pb_size(self%value) > 0) then
-            call pb_write_tag(out, 2_int32, PB_WT_LEN)
-            call pb_write_abytes(out, self%value)
+        if (allocated(self%value)) then
+            if (size(self%value) > 0) call pb_write_bytes_field(out, 18_int64, self%value)
         end if
         if (allocated(self%unknown_fields)) call out%put_bytes(self%unknown_fields)
     end subroutine any_2_serialize_to

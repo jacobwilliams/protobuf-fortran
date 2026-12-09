@@ -19,9 +19,8 @@ contains
     recursive subroutine source_context_serialize_to(self, out)
         class(source_context), intent(in) :: self
         type(pb_output), intent(inout) :: out
-        if (pb_len(self%file_name) > 0) then
-            call pb_write_tag(out, 1_int32, PB_WT_LEN)
-            call pb_write_astring(out, self%file_name)
+        if (allocated(self%file_name)) then
+            if (len (self%file_name) > 0) call pb_write_string_field(out, 10_int64, self%file_name)
         end if
         if (allocated(self%unknown_fields)) call out%put_bytes(self%unknown_fields)
     end subroutine source_context_serialize_to

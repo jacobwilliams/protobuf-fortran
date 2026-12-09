@@ -56,73 +56,51 @@ contains
         class(sample), intent(in) :: self
         type(pb_output), intent(inout) :: out
         integer :: pbl_i
-        if (self%i32 /= 0) then
-            call pb_write_tag(out, 1_int32, PB_WT_VARINT)
-            call pb_write_int32(out, self%i32)
+        integer :: pbl_at
+        if (self%i32 /= 0) call pb_write_int32_field(out, 8_int64, self%i32)
+        if (self%s64 /= 0) call pb_write_sint64_field(out, 16_int64, self%s64)
+        if (self%f32 /= 0) call pb_write_fixed32_field(out, 29_int64, self%f32)
+        if (transfer(self%d, 0_int64) /= 0) call pb_write_double_field(out, 33_int64, self%d)
+        if (self%b) call pb_write_bool_field(out, 40_int64, self%b)
+        if (allocated(self%s)) then
+            if (len (self%s) > 0) call pb_write_string_field(out, 50_int64, self%s)
         end if
-        if (self%s64 /= 0) then
-            call pb_write_tag(out, 2_int32, PB_WT_VARINT)
-            call pb_write_sint64(out, self%s64)
+        if (allocated(self%raw)) then
+            if (size(self%raw) > 0) call pb_write_bytes_field(out, 58_int64, self%raw)
         end if
-        if (self%f32 /= 0) then
-            call pb_write_tag(out, 3_int32, PB_WT_I32)
-            call pb_write_fixed32(out, pb_low32(self%f32))
+        if (self%color /= 0) call pb_write_int32_field(out, 64_int64, self%color)
+        if (allocated(self%child)) then
+            call pb_begin_message(out, 74_int64, pbl_at)
+            call sample_serialize_to(self%child, out)
+            call pb_end_message(out, pbl_at)
         end if
-        if (transfer(self%d, 0_int64) /= 0) then
-            call pb_write_tag(out, 4_int32, PB_WT_I64)
-            call pb_write_double(out, self%d)
-        end if
-        if (self%b) then
-            call pb_write_tag(out, 5_int32, PB_WT_VARINT)
-            call pb_write_bool(out, self%b)
-        end if
-        if (pb_len(self%s) > 0) then
-            call pb_write_tag(out, 6_int32, PB_WT_LEN)
-            call pb_write_astring(out, self%s)
-        end if
-        if (pb_size(self%raw) > 0) then
-            call pb_write_tag(out, 7_int32, PB_WT_LEN)
-            call pb_write_abytes(out, self%raw)
-        end if
-        if (self%color /= 0) then
-            call pb_write_tag(out, 8_int32, PB_WT_VARINT)
-            call pb_write_int32(out, self%color)
-        end if
-        if (allocated(self%child)) call pb_write_message(out, 9_int32, self%child)
         if (allocated(self%nums)) then
-            if (size(self%nums) > 0) then
-                call pb_write_tag(out, 10_int32, PB_WT_LEN)
-                call pb_write_length(out, sum(pb_int32_size(self%nums)))
-                do pbl_i = 1, size(self%nums)
-                    call pb_write_int32(out, self%nums(pbl_i))
-                end do
-            end if
+            call pb_write_packed_int32(out, 82_int64, self%nums)
         end if
         if (allocated(self%tags)) then
             do pbl_i = 1, size(self%tags)
-                call pb_write_tag(out, 11_int32, PB_WT_LEN)
-                call pb_write_astring(out, self%tags(pbl_i)%s)
+                call pb_write_string_field(out, 90_int64, self%tags(pbl_i)%s)
             end do
         end if
-        if (self%has_maybe) then
-            call pb_write_tag(out, 12_int32, PB_WT_VARINT)
-            call pb_write_int64(out, self%maybe)
-        end if
+        if (self%has_maybe) call pb_write_int64_field(out, 96_int64, self%maybe)
         if (self%pick_case == 13) then
-            call pb_write_tag(out, 13_int32, PB_WT_LEN)
-            call pb_write_astring(out, self%a)
+            call pb_write_string_field(out, 106_int64, self%a)
         end if
         if (self%pick_case == 14) then
             if (allocated(self%b_msg)) then
-                call pb_write_message(out, 14_int32, self%b_msg)
+                call pb_begin_message(out, 114_int64, pbl_at)
+                call sample_serialize_to(self%b_msg, out)
+                call pb_end_message(out, pbl_at)
             else
-                call pb_write_tag(out, 14_int32, PB_WT_LEN)
+                call pb_write_key(out, 114_int64)
                 call pb_write_length(out, 0)
             end if
         end if
         if (allocated(self%counts)) then
             do pbl_i = 1, size(self%counts)
-                call pb_write_message(out, 15_int32, self%counts(pbl_i))
+                call pb_begin_message(out, 122_int64, pbl_at)
+                call sample_counts_entry_serialize_to(self%counts(pbl_i), out)
+                call pb_end_message(out, pbl_at)
             end do
         end if
         if (allocated(self%unknown_fields)) call out%put_bytes(self%unknown_fields)
@@ -140,7 +118,7 @@ contains
         if (pb_len(self%s) > 0) pbl_n = pbl_n + 1 + pb_bytes_size(pb_len(self%s))
         if (pb_size(self%raw) > 0) pbl_n = pbl_n + 1 + pb_bytes_size(pb_size(self%raw))
         if (self%color /= 0) pbl_n = pbl_n + 1 + pb_int32_size(self%color)
-        if (allocated(self%child)) pbl_n = pbl_n + pb_message_field_size(9_int32, self%child)
+        if (allocated(self%child)) pbl_n = pbl_n + 1 + pb_bytes_size(sample_byte_size(self%child))
         if (allocated(self%nums)) then
             if (size(self%nums) > 0) pbl_n = pbl_n + 1 + pb_bytes_size(sum(pb_int32_size(self%nums)))
         end if
@@ -155,14 +133,14 @@ contains
         end if
         if (self%pick_case == 14) then
             if (allocated(self%b_msg)) then
-                pbl_n = pbl_n + pb_message_field_size(14_int32, self%b_msg)
+                pbl_n = pbl_n + 1 + pb_bytes_size(sample_byte_size(self%b_msg))
             else
                 pbl_n = pbl_n + 1 + 1
             end if
         end if
         if (allocated(self%counts)) then
             do pbl_i = 1, size(self%counts)
-                pbl_n = pbl_n + pb_message_field_size(15_int32, self%counts(pbl_i))
+                pbl_n = pbl_n + 1 + pb_bytes_size(sample_counts_entry_byte_size(self%counts(pbl_i)))
             end do
         end if
         if (allocated(self%unknown_fields)) pbl_n = pbl_n + size(self%unknown_fields)
@@ -175,6 +153,7 @@ contains
         integer(int32) :: pbl_field
         integer :: pbl_wt, pbl_start
         logical :: pbl_known
+        integer :: pbl_sub
         integer :: pbl_cnt(2)
         integer(int32) :: pbl_i32
         integer(int32) :: pbl_t32
@@ -246,7 +225,11 @@ contains
                 pbl_known = pbl_wt == PB_WT_LEN
                 if (pbl_known) then
                     if (.not. allocated(self%child)) allocate(self%child)
-                    call pb_read_message(in, self%child, stat)
+                    call pb_enter_message(in, pbl_sub, stat)
+                    if (stat == PB_OK) then
+                        call sample_parse_from(self%child, in, stat)
+                        call pb_leave_message(in, pbl_sub, stat)
+                    end if
                 end if
             case (10)
                 if (pbl_wt == PB_WT_LEN) then
@@ -285,14 +268,22 @@ contains
                         self%pick_case = 14
                     end if
                     if (.not. allocated(self%b_msg)) allocate(self%b_msg)
-                    call pb_read_message(in, self%b_msg, stat)
+                    call pb_enter_message(in, pbl_sub, stat)
+                    if (stat == PB_OK) then
+                        call sample_parse_from(self%b_msg, in, stat)
+                        call pb_leave_message(in, pbl_sub, stat)
+                    end if
                 end if
             case (15)
                 pbl_known = pbl_wt == PB_WT_LEN
                 if (pbl_known) then
                     pbl_c15 = pbl_c15 + 1
                     if (pbl_c15 > size(self%counts)) call sample_counts_entry_grow(self%counts, pbl_c15 - 1, max(8, pbl_c15))
-                    call pb_read_message(in, self%counts(pbl_c15), stat)
+                    call pb_enter_message(in, pbl_sub, stat)
+                    if (stat == PB_OK) then
+                        call sample_counts_entry_parse_from(self%counts(pbl_c15), in, stat)
+                        call pb_leave_message(in, pbl_sub, stat)
+                    end if
                 end if
             case default
                 pbl_known = .false.
@@ -360,10 +351,8 @@ contains
     recursive subroutine sample_counts_entry_serialize_to(self, out)
         class(sample_counts_entry), intent(in) :: self
         type(pb_output), intent(inout) :: out
-        call pb_write_tag(out, 1_int32, PB_WT_LEN)
-        call pb_write_astring(out, self%key)
-        call pb_write_tag(out, 2_int32, PB_WT_VARINT)
-        call pb_write_int32(out, self%value)
+        call pb_write_string_field(out, 10_int64, self%key)
+        call pb_write_int32_field(out, 16_int64, self%value)
         if (allocated(self%unknown_fields)) call out%put_bytes(self%unknown_fields)
     end subroutine sample_counts_entry_serialize_to
 

@@ -74,31 +74,12 @@ contains
     recursive subroutine reading_serialize_to(self, out)
         class(reading), intent(in) :: self
         type(pb_output), intent(inout) :: out
-        integer :: pbl_i
-        if (self%time /= 0) then
-            call pb_write_tag(out, 1_int32, PB_WT_VARINT)
-            call pb_write_int64(out, self%time)
-        end if
-        if (transfer(self%temperature, 0_int64) /= 0) then
-            call pb_write_tag(out, 2_int32, PB_WT_I64)
-            call pb_write_double(out, self%temperature)
-        end if
-        if (self%has_wind) then
-            call pb_write_tag(out, 3_int32, PB_WT_I64)
-            call pb_write_double(out, self%wind)
-        end if
-        if (self%sky /= 0) then
-            call pb_write_tag(out, 4_int32, PB_WT_VARINT)
-            call pb_write_int32(out, self%sky)
-        end if
+        if (self%time /= 0) call pb_write_int64_field(out, 8_int64, self%time)
+        if (transfer(self%temperature, 0_int64) /= 0) call pb_write_double_field(out, 17_int64, self%temperature)
+        if (self%has_wind) call pb_write_double_field(out, 25_int64, self%wind)
+        if (self%sky /= 0) call pb_write_int32_field(out, 32_int64, self%sky)
         if (allocated(self%rain_mm)) then
-            if (size(self%rain_mm) > 0) then
-                call pb_write_tag(out, 5_int32, PB_WT_LEN)
-                call pb_write_length(out, 4 * size(self%rain_mm))
-                do pbl_i = 1, size(self%rain_mm)
-                    call pb_write_float(out, self%rain_mm(pbl_i))
-                end do
-            end if
+            call pb_write_packed_float(out, 42_int64, self%rain_mm)
         end if
         if (allocated(self%unknown_fields)) call out%put_bytes(self%unknown_fields)
     end subroutine reading_serialize_to
@@ -192,32 +173,37 @@ contains
         class(station), intent(in) :: self
         type(pb_output), intent(inout) :: out
         integer :: pbl_i
-        if (pb_len(self%id) > 0) then
-            call pb_write_tag(out, 1_int32, PB_WT_LEN)
-            call pb_write_astring(out, self%id)
+        integer :: pbl_at
+        if (allocated(self%id)) then
+            if (len (self%id) > 0) call pb_write_string_field(out, 10_int64, self%id)
         end if
-        if (pb_len(self%name) > 0) then
-            call pb_write_tag(out, 2_int32, PB_WT_LEN)
-            call pb_write_astring(out, self%name)
+        if (allocated(self%name)) then
+            if (len (self%name) > 0) call pb_write_string_field(out, 18_int64, self%name)
         end if
-        if (allocated(self%location)) call pb_write_message(out, 3_int32, self%location)
+        if (allocated(self%location)) then
+            call pb_begin_message(out, 26_int64, pbl_at)
+            call station_location_serialize_to(self%location, out)
+            call pb_end_message(out, pbl_at)
+        end if
         if (allocated(self%readings)) then
             do pbl_i = 1, size(self%readings)
-                call pb_write_message(out, 4_int32, self%readings(pbl_i))
+                call pb_begin_message(out, 34_int64, pbl_at)
+                call reading_serialize_to(self%readings(pbl_i), out)
+                call pb_end_message(out, pbl_at)
             end do
         end if
         if (allocated(self%tags)) then
             do pbl_i = 1, size(self%tags)
-                call pb_write_message(out, 5_int32, self%tags(pbl_i))
+                call pb_begin_message(out, 42_int64, pbl_at)
+                call station_tags_entry_serialize_to(self%tags(pbl_i), out)
+                call pb_end_message(out, pbl_at)
             end do
         end if
         if (self%power_case == 6) then
-            call pb_write_tag(out, 6_int32, PB_WT_VARINT)
-            call pb_write_bool(out, self%mains)
+            call pb_write_bool_field(out, 48_int64, self%mains)
         end if
         if (self%power_case == 7) then
-            call pb_write_tag(out, 7_int32, PB_WT_I64)
-            call pb_write_double(out, self%battery_volts)
+            call pb_write_double_field(out, 57_int64, self%battery_volts)
         end if
         if (allocated(self%unknown_fields)) call out%put_bytes(self%unknown_fields)
     end subroutine station_serialize_to
@@ -228,15 +214,15 @@ contains
         pbl_n = 0
         if (pb_len(self%id) > 0) pbl_n = pbl_n + 1 + pb_bytes_size(pb_len(self%id))
         if (pb_len(self%name) > 0) pbl_n = pbl_n + 1 + pb_bytes_size(pb_len(self%name))
-        if (allocated(self%location)) pbl_n = pbl_n + pb_message_field_size(3_int32, self%location)
+        if (allocated(self%location)) pbl_n = pbl_n + 1 + pb_bytes_size(station_location_byte_size(self%location))
         if (allocated(self%readings)) then
             do pbl_i = 1, size(self%readings)
-                pbl_n = pbl_n + pb_message_field_size(4_int32, self%readings(pbl_i))
+                pbl_n = pbl_n + 1 + pb_bytes_size(reading_byte_size(self%readings(pbl_i)))
             end do
         end if
         if (allocated(self%tags)) then
             do pbl_i = 1, size(self%tags)
-                pbl_n = pbl_n + pb_message_field_size(5_int32, self%tags(pbl_i))
+                pbl_n = pbl_n + 1 + pb_bytes_size(station_tags_entry_byte_size(self%tags(pbl_i)))
             end do
         end if
         if (self%power_case == 6) then
@@ -255,6 +241,7 @@ contains
         integer(int32) :: pbl_field
         integer :: pbl_wt, pbl_start
         logical :: pbl_known
+        integer :: pbl_sub
         integer :: pbl_cnt(2)
         integer :: pbl_c4
         integer :: pbl_c5
@@ -290,21 +277,33 @@ contains
                 pbl_known = pbl_wt == PB_WT_LEN
                 if (pbl_known) then
                     if (.not. allocated(self%location)) allocate(self%location)
-                    call pb_read_message(in, self%location, stat)
+                    call pb_enter_message(in, pbl_sub, stat)
+                    if (stat == PB_OK) then
+                        call station_location_parse_from(self%location, in, stat)
+                        call pb_leave_message(in, pbl_sub, stat)
+                    end if
                 end if
             case (4)
                 pbl_known = pbl_wt == PB_WT_LEN
                 if (pbl_known) then
                     pbl_c4 = pbl_c4 + 1
                     if (pbl_c4 > size(self%readings)) call reading_grow(self%readings, pbl_c4 - 1, max(8, pbl_c4))
-                    call pb_read_message(in, self%readings(pbl_c4), stat)
+                    call pb_enter_message(in, pbl_sub, stat)
+                    if (stat == PB_OK) then
+                        call reading_parse_from(self%readings(pbl_c4), in, stat)
+                        call pb_leave_message(in, pbl_sub, stat)
+                    end if
                 end if
             case (5)
                 pbl_known = pbl_wt == PB_WT_LEN
                 if (pbl_known) then
                     pbl_c5 = pbl_c5 + 1
                     if (pbl_c5 > size(self%tags)) call station_tags_entry_grow(self%tags, pbl_c5 - 1, max(8, pbl_c5))
-                    call pb_read_message(in, self%tags(pbl_c5), stat)
+                    call pb_enter_message(in, pbl_sub, stat)
+                    if (stat == PB_OK) then
+                        call station_tags_entry_parse_from(self%tags(pbl_c5), in, stat)
+                        call pb_leave_message(in, pbl_sub, stat)
+                    end if
                 end if
             case (6)
                 pbl_known = pbl_wt == PB_WT_VARINT
@@ -377,14 +376,8 @@ contains
     recursive subroutine station_location_serialize_to(self, out)
         class(station_location), intent(in) :: self
         type(pb_output), intent(inout) :: out
-        if (transfer(self%lat, 0_int64) /= 0) then
-            call pb_write_tag(out, 1_int32, PB_WT_I64)
-            call pb_write_double(out, self%lat)
-        end if
-        if (transfer(self%lon, 0_int64) /= 0) then
-            call pb_write_tag(out, 2_int32, PB_WT_I64)
-            call pb_write_double(out, self%lon)
-        end if
+        if (transfer(self%lat, 0_int64) /= 0) call pb_write_double_field(out, 9_int64, self%lat)
+        if (transfer(self%lon, 0_int64) /= 0) call pb_write_double_field(out, 17_int64, self%lon)
         if (allocated(self%unknown_fields)) call out%put_bytes(self%unknown_fields)
     end subroutine station_location_serialize_to
 
@@ -442,10 +435,8 @@ contains
     recursive subroutine station_tags_entry_serialize_to(self, out)
         class(station_tags_entry), intent(in) :: self
         type(pb_output), intent(inout) :: out
-        call pb_write_tag(out, 1_int32, PB_WT_LEN)
-        call pb_write_astring(out, self%key)
-        call pb_write_tag(out, 2_int32, PB_WT_LEN)
-        call pb_write_astring(out, self%value)
+        call pb_write_string_field(out, 10_int64, self%key)
+        call pb_write_string_field(out, 18_int64, self%value)
         if (allocated(self%unknown_fields)) call out%put_bytes(self%unknown_fields)
     end subroutine station_tags_entry_serialize_to
 

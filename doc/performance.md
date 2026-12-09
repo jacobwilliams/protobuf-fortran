@@ -15,18 +15,18 @@ All four are defined in [bench/protos/bench.proto](../bench/protos/bench.proto).
 
 ## Results
 
-Measured on an Apple M5 with gfortran 16.2 (`-O3`) and clang 21 with libprotobuf 7.36.2 (`-O2`), on 2026-12-07. Ratios vary by about ±10% from run to run.
+Measured on an Apple M5 with gfortran 16.2 (`-O3`) and clang 21 with libprotobuf 7.36.2 (`-O2`), on 2026-12-08. Ratios vary by about ±10% from run to run.
 
 | Workload | Operation | Fortran MB/s | C++ MB/s | Fortran/C++ |
 |---|---|---:|---:|---:|
-| records | serialize | 1500 | 2407 | 0.62 |
-| records | parse into a new object | 351 | 800 | 0.44 |
-| points | serialize | 1785 | 2693 | 0.66 |
-| points | parse into a new object | 856 | 1084 | 0.79 |
-| tree | serialize | 443 | 430 | 1.03 |
-| tree | parse into a new object | 69 | 142 | 0.48 |
-| map | serialize | 818 | 688 | 1.19 |
-| map | parse into a new object | 98 | 359 | 0.27 |
+| records | serialize | 2100 | 2590 | 0.82 |
+| records | parse into a new object | 437 | 785 | 0.56 |
+| points | serialize | 2450 | 2840 | 0.86 |
+| points | parse into a new object | 997 | 1210 | 0.82 |
+| tree | serialize | 601 | 485 | 1.24 |
+| tree | parse into a new object | 78 | 148 | 0.53 |
+| map | serialize | 1240 | 806 | 1.54 |
+| map | parse into a new object | 103 | 417 | 0.25 |
 
 The benchmark also measures `parse` into the same object over and over. C++ is 4 to 8 times faster at that, because its message objects keep their allocated memory across parses. In Fortran, `parse` first calls `clear()`, which frees everything, so `parse` costs the same as parsing into a new object.
 
@@ -36,12 +36,17 @@ These are the speedups over the first version of the generated code:
 
 | | records | points | tree | map |
 |---|---:|---:|---:|---:|
-| serialize | 4.4× | 2.4× | 6× | 5× |
-| parse | 4.4× | 2.5× | 7× | quadratic → linear |
+| serialize | 6× | 3.3× | 8× | 7.5× |
+| parse | 5.4× | 2.9× | 8× | quadratic → linear |
 
 - **Repeated message, string and bytes fields, and maps, are allocated once.** Before parsing a message, a quick scan of its tags counts these fields, and each array is allocated at its final size. Elements are then parsed in place. Previously, growing an array copied every element in full (deep-copied), and so did trimming it to size at the end. In the tree, that happened again at every level.
 - **Duplicate map keys are removed after the loop.** When a key is repeated, the last value wins. Small maps are checked pair by pair. Larger maps use a stable sort, which is O(n log n); the old linear search per entry was O(n²).
 - **Packed arrays are decoded in one call.** A runtime reader (`pb_read_packed_*`) works out the element count from the length prefix, allocates the array once, and decodes in a tight loop.
+- **Fewer calls into the runtime.** The runtime and the generated code are separate modules, and gfortran doesn't inline across modules (see below), so the generated code makes fewer, larger calls:
+  - Each field is written by one call, `pb_write_<type>_field(out, key, value)`, with the tag precomputed as a constant `key` (field × 8 + wire type).
+  - A packed field is written by one call, `pb_write_packed_<type>`, which sizes the run, grows the buffer once and writes without further checks. Fixed-size values are copied one `transfer` per element; a single `transfer` of the whole array was slower.
+  - The packed readers decode with helpers in their own module (one-byte varints and fixed-size values inline), not one call per value into `pb_wire`.
+  - Nested messages of a type in the same module call its procedures directly (`node_parse_from(...)`), not through the `class(pb_message)` type-bound procedure; `pb_begin_message`/`pb_end_message` and `pb_enter_message`/`pb_leave_message` do the framing.
 - **Nested messages are written in one pass.** The body is written first, after a one-byte placeholder for its length, and is moved right only if the length needs more bytes. Previously, writing each nested message computed its size first, so a tree cost (nodes × depth).
 - **Fewer copies:**
   - Strings are read and written directly, without temporary byte arrays.
@@ -56,5 +61,6 @@ These are the speedups over the first version of the generated code:
 - **Memory allocation dominates parsing.** Every string, array and submessage is a separate allocatable, so a parse allocates them all and the next `clear()` frees them all.
   - Fixing this would need memory reuse across parses, such as an arena or `clear()` keeping storage. That doesn't fit naturally with Fortran allocatables.
   - Every message also carries a 64-byte descriptor for `unknown_fields`, so a `Point` takes 88 bytes instead of 24.
-- **Every field costs a procedure call into the runtime**, because the runtime and the generated code are separate modules. Link-time optimization (`-flto`) did not help with gfortran 16.
+- **Calls into the runtime are not inlined.** With `-flto` on both compile and link, the binary on macOS has exactly the same calls into the runtime as without it: the toolchain's linker doesn't apply gfortran's link-time optimization. It may work on Linux; not measured.
+- **Serializing still computes the size first.** `serialize()` calls `byte_size()` to allocate an exactly sized buffer. Dropping that pass and letting the buffer grow made trees and maps 5–10% faster but large flat messages 13–25% slower (the buffer is copied as it doubles and again at the end), so the size pass stays.
 - **Large maps with string keys copy every key once** to sort them.

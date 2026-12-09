@@ -117,132 +117,47 @@ contains
     recursive subroutine packed_serialize_to(self, out)
         class(packed), intent(in) :: self
         type(pb_output), intent(inout) :: out
-        integer :: pbl_i
         if (allocated(self%i32)) then
-            if (size(self%i32) > 0) then
-                call pb_write_tag(out, 1_int32, PB_WT_LEN)
-                call pb_write_length(out, sum(pb_int32_size(self%i32)))
-                do pbl_i = 1, size(self%i32)
-                    call pb_write_int32(out, self%i32(pbl_i))
-                end do
-            end if
+            call pb_write_packed_int32(out, 10_int64, self%i32)
         end if
         if (allocated(self%i64)) then
-            if (size(self%i64) > 0) then
-                call pb_write_tag(out, 2_int32, PB_WT_LEN)
-                call pb_write_length(out, sum(pb_varint_size(self%i64)))
-                do pbl_i = 1, size(self%i64)
-                    call pb_write_int64(out, self%i64(pbl_i))
-                end do
-            end if
+            call pb_write_packed_int64(out, 18_int64, self%i64)
         end if
         if (allocated(self%u32)) then
-            if (size(self%u32) > 0) then
-                call pb_write_tag(out, 3_int32, PB_WT_LEN)
-                call pb_write_length(out, sum(pb_uint32_size(self%u32)))
-                do pbl_i = 1, size(self%u32)
-                    call pb_write_uint32(out, self%u32(pbl_i))
-                end do
-            end if
+            call pb_write_packed_uint32(out, 26_int64, self%u32)
         end if
         if (allocated(self%u64)) then
-            if (size(self%u64) > 0) then
-                call pb_write_tag(out, 4_int32, PB_WT_LEN)
-                call pb_write_length(out, sum(pb_varint_size(self%u64)))
-                do pbl_i = 1, size(self%u64)
-                    call pb_write_uint64(out, self%u64(pbl_i))
-                end do
-            end if
+            call pb_write_packed_uint64(out, 34_int64, self%u64)
         end if
         if (allocated(self%s32)) then
-            if (size(self%s32) > 0) then
-                call pb_write_tag(out, 5_int32, PB_WT_LEN)
-                call pb_write_length(out, sum(pb_sint32_size(self%s32)))
-                do pbl_i = 1, size(self%s32)
-                    call pb_write_sint32(out, self%s32(pbl_i))
-                end do
-            end if
+            call pb_write_packed_sint32(out, 42_int64, self%s32)
         end if
         if (allocated(self%s64)) then
-            if (size(self%s64) > 0) then
-                call pb_write_tag(out, 6_int32, PB_WT_LEN)
-                call pb_write_length(out, sum(pb_sint64_size(self%s64)))
-                do pbl_i = 1, size(self%s64)
-                    call pb_write_sint64(out, self%s64(pbl_i))
-                end do
-            end if
+            call pb_write_packed_sint64(out, 50_int64, self%s64)
         end if
         if (allocated(self%f32)) then
-            if (size(self%f32) > 0) then
-                call pb_write_tag(out, 7_int32, PB_WT_LEN)
-                call pb_write_length(out, 4 * size(self%f32))
-                do pbl_i = 1, size(self%f32)
-                    call pb_write_fixed32(out, pb_low32(self%f32(pbl_i)))
-                end do
-            end if
+            call pb_write_packed_fixed32(out, 58_int64, self%f32)
         end if
         if (allocated(self%f64)) then
-            if (size(self%f64) > 0) then
-                call pb_write_tag(out, 8_int32, PB_WT_LEN)
-                call pb_write_length(out, 8 * size(self%f64))
-                do pbl_i = 1, size(self%f64)
-                    call pb_write_fixed64(out, self%f64(pbl_i))
-                end do
-            end if
+            call pb_write_packed_fixed64(out, 66_int64, self%f64)
         end if
         if (allocated(self%sf32)) then
-            if (size(self%sf32) > 0) then
-                call pb_write_tag(out, 9_int32, PB_WT_LEN)
-                call pb_write_length(out, 4 * size(self%sf32))
-                do pbl_i = 1, size(self%sf32)
-                    call pb_write_fixed32(out, self%sf32(pbl_i))
-                end do
-            end if
+            call pb_write_packed_sfixed32(out, 74_int64, self%sf32)
         end if
         if (allocated(self%sf64)) then
-            if (size(self%sf64) > 0) then
-                call pb_write_tag(out, 10_int32, PB_WT_LEN)
-                call pb_write_length(out, 8 * size(self%sf64))
-                do pbl_i = 1, size(self%sf64)
-                    call pb_write_fixed64(out, self%sf64(pbl_i))
-                end do
-            end if
+            call pb_write_packed_fixed64(out, 82_int64, self%sf64)
         end if
         if (allocated(self%flt)) then
-            if (size(self%flt) > 0) then
-                call pb_write_tag(out, 11_int32, PB_WT_LEN)
-                call pb_write_length(out, 4 * size(self%flt))
-                do pbl_i = 1, size(self%flt)
-                    call pb_write_float(out, self%flt(pbl_i))
-                end do
-            end if
+            call pb_write_packed_float(out, 90_int64, self%flt)
         end if
         if (allocated(self%dbl)) then
-            if (size(self%dbl) > 0) then
-                call pb_write_tag(out, 12_int32, PB_WT_LEN)
-                call pb_write_length(out, 8 * size(self%dbl))
-                do pbl_i = 1, size(self%dbl)
-                    call pb_write_double(out, self%dbl(pbl_i))
-                end do
-            end if
+            call pb_write_packed_double(out, 98_int64, self%dbl)
         end if
         if (allocated(self%b)) then
-            if (size(self%b) > 0) then
-                call pb_write_tag(out, 13_int32, PB_WT_LEN)
-                call pb_write_length(out, 1 * size(self%b))
-                do pbl_i = 1, size(self%b)
-                    call pb_write_bool(out, self%b(pbl_i))
-                end do
-            end if
+            call pb_write_packed_bool(out, 106_int64, self%b)
         end if
         if (allocated(self%e)) then
-            if (size(self%e) > 0) then
-                call pb_write_tag(out, 14_int32, PB_WT_LEN)
-                call pb_write_length(out, sum(pb_int32_size(self%e)))
-                do pbl_i = 1, size(self%e)
-                    call pb_write_int32(out, self%e(pbl_i))
-                end do
-            end if
+            call pb_write_packed_int32(out, 114_int64, self%e)
         end if
         if (allocated(self%unknown_fields)) call out%put_bytes(self%unknown_fields)
     end subroutine packed_serialize_to
@@ -535,86 +450,72 @@ contains
         integer :: pbl_i
         if (allocated(self%i32)) then
             do pbl_i = 1, size(self%i32)
-                call pb_write_tag(out, 1_int32, PB_WT_VARINT)
-                call pb_write_int32(out, self%i32(pbl_i))
+                call pb_write_int32_field(out, 8_int64, self%i32(pbl_i))
             end do
         end if
         if (allocated(self%i64)) then
             do pbl_i = 1, size(self%i64)
-                call pb_write_tag(out, 2_int32, PB_WT_VARINT)
-                call pb_write_int64(out, self%i64(pbl_i))
+                call pb_write_int64_field(out, 16_int64, self%i64(pbl_i))
             end do
         end if
         if (allocated(self%u32)) then
             do pbl_i = 1, size(self%u32)
-                call pb_write_tag(out, 3_int32, PB_WT_VARINT)
-                call pb_write_uint32(out, self%u32(pbl_i))
+                call pb_write_uint32_field(out, 24_int64, self%u32(pbl_i))
             end do
         end if
         if (allocated(self%u64)) then
             do pbl_i = 1, size(self%u64)
-                call pb_write_tag(out, 4_int32, PB_WT_VARINT)
-                call pb_write_uint64(out, self%u64(pbl_i))
+                call pb_write_uint64_field(out, 32_int64, self%u64(pbl_i))
             end do
         end if
         if (allocated(self%s32)) then
             do pbl_i = 1, size(self%s32)
-                call pb_write_tag(out, 5_int32, PB_WT_VARINT)
-                call pb_write_sint32(out, self%s32(pbl_i))
+                call pb_write_sint32_field(out, 40_int64, self%s32(pbl_i))
             end do
         end if
         if (allocated(self%s64)) then
             do pbl_i = 1, size(self%s64)
-                call pb_write_tag(out, 6_int32, PB_WT_VARINT)
-                call pb_write_sint64(out, self%s64(pbl_i))
+                call pb_write_sint64_field(out, 48_int64, self%s64(pbl_i))
             end do
         end if
         if (allocated(self%f32)) then
             do pbl_i = 1, size(self%f32)
-                call pb_write_tag(out, 7_int32, PB_WT_I32)
-                call pb_write_fixed32(out, pb_low32(self%f32(pbl_i)))
+                call pb_write_fixed32_field(out, 61_int64, self%f32(pbl_i))
             end do
         end if
         if (allocated(self%f64)) then
             do pbl_i = 1, size(self%f64)
-                call pb_write_tag(out, 8_int32, PB_WT_I64)
-                call pb_write_fixed64(out, self%f64(pbl_i))
+                call pb_write_fixed64_field(out, 65_int64, self%f64(pbl_i))
             end do
         end if
         if (allocated(self%sf32)) then
             do pbl_i = 1, size(self%sf32)
-                call pb_write_tag(out, 9_int32, PB_WT_I32)
-                call pb_write_fixed32(out, self%sf32(pbl_i))
+                call pb_write_sfixed32_field(out, 77_int64, self%sf32(pbl_i))
             end do
         end if
         if (allocated(self%sf64)) then
             do pbl_i = 1, size(self%sf64)
-                call pb_write_tag(out, 10_int32, PB_WT_I64)
-                call pb_write_fixed64(out, self%sf64(pbl_i))
+                call pb_write_fixed64_field(out, 81_int64, self%sf64(pbl_i))
             end do
         end if
         if (allocated(self%flt)) then
             do pbl_i = 1, size(self%flt)
-                call pb_write_tag(out, 11_int32, PB_WT_I32)
-                call pb_write_float(out, self%flt(pbl_i))
+                call pb_write_float_field(out, 93_int64, self%flt(pbl_i))
             end do
         end if
         if (allocated(self%dbl)) then
             do pbl_i = 1, size(self%dbl)
-                call pb_write_tag(out, 12_int32, PB_WT_I64)
-                call pb_write_double(out, self%dbl(pbl_i))
+                call pb_write_double_field(out, 97_int64, self%dbl(pbl_i))
             end do
         end if
         if (allocated(self%b)) then
             do pbl_i = 1, size(self%b)
-                call pb_write_tag(out, 13_int32, PB_WT_VARINT)
-                call pb_write_bool(out, self%b(pbl_i))
+                call pb_write_bool_field(out, 104_int64, self%b(pbl_i))
             end do
         end if
         if (allocated(self%e)) then
             do pbl_i = 1, size(self%e)
-                call pb_write_tag(out, 14_int32, PB_WT_VARINT)
-                call pb_write_int32(out, self%e(pbl_i))
+                call pb_write_int32_field(out, 112_int64, self%e(pbl_i))
             end do
         end if
         if (allocated(self%unknown_fields)) call out%put_bytes(self%unknown_fields)
@@ -906,24 +807,33 @@ contains
         class(maps), intent(in) :: self
         type(pb_output), intent(inout) :: out
         integer :: pbl_i
+        integer :: pbl_at
         if (allocated(self%by_id)) then
             do pbl_i = 1, size(self%by_id)
-                call pb_write_message(out, 1_int32, self%by_id(pbl_i))
+                call pb_begin_message(out, 10_int64, pbl_at)
+                call maps_by_id_entry_serialize_to(self%by_id(pbl_i), out)
+                call pb_end_message(out, pbl_at)
             end do
         end if
         if (allocated(self%by_name)) then
             do pbl_i = 1, size(self%by_name)
-                call pb_write_message(out, 2_int32, self%by_name(pbl_i))
+                call pb_begin_message(out, 18_int64, pbl_at)
+                call maps_by_name_entry_serialize_to(self%by_name(pbl_i), out)
+                call pb_end_message(out, pbl_at)
             end do
         end if
         if (allocated(self%blobs)) then
             do pbl_i = 1, size(self%blobs)
-                call pb_write_message(out, 3_int32, self%blobs(pbl_i))
+                call pb_begin_message(out, 26_int64, pbl_at)
+                call maps_blobs_entry_serialize_to(self%blobs(pbl_i), out)
+                call pb_end_message(out, pbl_at)
             end do
         end if
         if (allocated(self%flags)) then
             do pbl_i = 1, size(self%flags)
-                call pb_write_message(out, 4_int32, self%flags(pbl_i))
+                call pb_begin_message(out, 34_int64, pbl_at)
+                call maps_flags_entry_serialize_to(self%flags(pbl_i), out)
+                call pb_end_message(out, pbl_at)
             end do
         end if
         if (allocated(self%unknown_fields)) call out%put_bytes(self%unknown_fields)
@@ -935,22 +845,22 @@ contains
         pbl_n = 0
         if (allocated(self%by_id)) then
             do pbl_i = 1, size(self%by_id)
-                pbl_n = pbl_n + pb_message_field_size(1_int32, self%by_id(pbl_i))
+                pbl_n = pbl_n + 1 + pb_bytes_size(maps_by_id_entry_byte_size(self%by_id(pbl_i)))
             end do
         end if
         if (allocated(self%by_name)) then
             do pbl_i = 1, size(self%by_name)
-                pbl_n = pbl_n + pb_message_field_size(2_int32, self%by_name(pbl_i))
+                pbl_n = pbl_n + 1 + pb_bytes_size(maps_by_name_entry_byte_size(self%by_name(pbl_i)))
             end do
         end if
         if (allocated(self%blobs)) then
             do pbl_i = 1, size(self%blobs)
-                pbl_n = pbl_n + pb_message_field_size(3_int32, self%blobs(pbl_i))
+                pbl_n = pbl_n + 1 + pb_bytes_size(maps_blobs_entry_byte_size(self%blobs(pbl_i)))
             end do
         end if
         if (allocated(self%flags)) then
             do pbl_i = 1, size(self%flags)
-                pbl_n = pbl_n + pb_message_field_size(4_int32, self%flags(pbl_i))
+                pbl_n = pbl_n + 1 + pb_bytes_size(maps_flags_entry_byte_size(self%flags(pbl_i)))
             end do
         end if
         if (allocated(self%unknown_fields)) pbl_n = pbl_n + size(self%unknown_fields)
@@ -963,6 +873,7 @@ contains
         integer(int32) :: pbl_field
         integer :: pbl_wt, pbl_start
         logical :: pbl_known
+        integer :: pbl_sub
         integer :: pbl_cnt(4)
         integer :: pbl_c1
         integer :: pbl_c2
@@ -997,28 +908,44 @@ contains
                 if (pbl_known) then
                     pbl_c1 = pbl_c1 + 1
                     if (pbl_c1 > size(self%by_id)) call maps_by_id_entry_grow(self%by_id, pbl_c1 - 1, max(8, pbl_c1))
-                    call pb_read_message(in, self%by_id(pbl_c1), stat)
+                    call pb_enter_message(in, pbl_sub, stat)
+                    if (stat == PB_OK) then
+                        call maps_by_id_entry_parse_from(self%by_id(pbl_c1), in, stat)
+                        call pb_leave_message(in, pbl_sub, stat)
+                    end if
                 end if
             case (2)
                 pbl_known = pbl_wt == PB_WT_LEN
                 if (pbl_known) then
                     pbl_c2 = pbl_c2 + 1
                     if (pbl_c2 > size(self%by_name)) call maps_by_name_entry_grow(self%by_name, pbl_c2 - 1, max(8, pbl_c2))
-                    call pb_read_message(in, self%by_name(pbl_c2), stat)
+                    call pb_enter_message(in, pbl_sub, stat)
+                    if (stat == PB_OK) then
+                        call maps_by_name_entry_parse_from(self%by_name(pbl_c2), in, stat)
+                        call pb_leave_message(in, pbl_sub, stat)
+                    end if
                 end if
             case (3)
                 pbl_known = pbl_wt == PB_WT_LEN
                 if (pbl_known) then
                     pbl_c3 = pbl_c3 + 1
                     if (pbl_c3 > size(self%blobs)) call maps_blobs_entry_grow(self%blobs, pbl_c3 - 1, max(8, pbl_c3))
-                    call pb_read_message(in, self%blobs(pbl_c3), stat)
+                    call pb_enter_message(in, pbl_sub, stat)
+                    if (stat == PB_OK) then
+                        call maps_blobs_entry_parse_from(self%blobs(pbl_c3), in, stat)
+                        call pb_leave_message(in, pbl_sub, stat)
+                    end if
                 end if
             case (4)
                 pbl_known = pbl_wt == PB_WT_LEN
                 if (pbl_known) then
                     pbl_c4 = pbl_c4 + 1
                     if (pbl_c4 > size(self%flags)) call maps_flags_entry_grow(self%flags, pbl_c4 - 1, max(8, pbl_c4))
-                    call pb_read_message(in, self%flags(pbl_c4), stat)
+                    call pb_enter_message(in, pbl_sub, stat)
+                    if (stat == PB_OK) then
+                        call maps_flags_entry_parse_from(self%flags(pbl_c4), in, stat)
+                        call pb_leave_message(in, pbl_sub, stat)
+                    end if
                 end if
             case default
                 pbl_known = .false.
@@ -1140,10 +1067,8 @@ contains
     recursive subroutine maps_by_id_entry_serialize_to(self, out)
         class(maps_by_id_entry), intent(in) :: self
         type(pb_output), intent(inout) :: out
-        call pb_write_tag(out, 1_int32, PB_WT_VARINT)
-        call pb_write_int32(out, self%key)
-        call pb_write_tag(out, 2_int32, PB_WT_LEN)
-        call pb_write_astring(out, self%value)
+        call pb_write_int32_field(out, 8_int64, self%key)
+        call pb_write_string_field(out, 18_int64, self%value)
         if (allocated(self%unknown_fields)) call out%put_bytes(self%unknown_fields)
     end subroutine maps_by_id_entry_serialize_to
 
@@ -1201,10 +1126,8 @@ contains
     recursive subroutine maps_by_name_entry_serialize_to(self, out)
         class(maps_by_name_entry), intent(in) :: self
         type(pb_output), intent(inout) :: out
-        call pb_write_tag(out, 1_int32, PB_WT_LEN)
-        call pb_write_astring(out, self%key)
-        call pb_write_tag(out, 2_int32, PB_WT_VARINT)
-        call pb_write_int32(out, self%value)
+        call pb_write_string_field(out, 10_int64, self%key)
+        call pb_write_int32_field(out, 16_int64, self%value)
         if (allocated(self%unknown_fields)) call out%put_bytes(self%unknown_fields)
     end subroutine maps_by_name_entry_serialize_to
 
@@ -1262,10 +1185,8 @@ contains
     recursive subroutine maps_blobs_entry_serialize_to(self, out)
         class(maps_blobs_entry), intent(in) :: self
         type(pb_output), intent(inout) :: out
-        call pb_write_tag(out, 1_int32, PB_WT_VARINT)
-        call pb_write_int64(out, self%key)
-        call pb_write_tag(out, 2_int32, PB_WT_LEN)
-        call pb_write_abytes(out, self%value)
+        call pb_write_int64_field(out, 8_int64, self%key)
+        call pb_write_bytes_field(out, 18_int64, self%value)
         if (allocated(self%unknown_fields)) call out%put_bytes(self%unknown_fields)
     end subroutine maps_blobs_entry_serialize_to
 
@@ -1323,10 +1244,8 @@ contains
     recursive subroutine maps_flags_entry_serialize_to(self, out)
         class(maps_flags_entry), intent(in) :: self
         type(pb_output), intent(inout) :: out
-        call pb_write_tag(out, 1_int32, PB_WT_VARINT)
-        call pb_write_bool(out, self%key)
-        call pb_write_tag(out, 2_int32, PB_WT_I64)
-        call pb_write_double(out, self%value)
+        call pb_write_bool_field(out, 8_int64, self%key)
+        call pb_write_double_field(out, 17_int64, self%value)
         if (allocated(self%unknown_fields)) call out%put_bytes(self%unknown_fields)
     end subroutine maps_flags_entry_serialize_to
 

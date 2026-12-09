@@ -20,14 +20,8 @@ contains
     recursive subroutine duration_serialize_to(self, out)
         class(duration), intent(in) :: self
         type(pb_output), intent(inout) :: out
-        if (self%seconds /= 0) then
-            call pb_write_tag(out, 1_int32, PB_WT_VARINT)
-            call pb_write_int64(out, self%seconds)
-        end if
-        if (self%nanos /= 0) then
-            call pb_write_tag(out, 2_int32, PB_WT_VARINT)
-            call pb_write_int32(out, self%nanos)
-        end if
+        if (self%seconds /= 0) call pb_write_int64_field(out, 8_int64, self%seconds)
+        if (self%nanos /= 0) call pb_write_int32_field(out, 16_int64, self%nanos)
         if (allocated(self%unknown_fields)) call out%put_bytes(self%unknown_fields)
     end subroutine duration_serialize_to
 

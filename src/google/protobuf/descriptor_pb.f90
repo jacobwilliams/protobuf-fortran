@@ -777,9 +777,12 @@ contains
         class(file_descriptor_set), intent(in) :: self
         type(pb_output), intent(inout) :: out
         integer :: pbl_i
+        integer :: pbl_at
         if (allocated(self%file)) then
             do pbl_i = 1, size(self%file)
-                call pb_write_message(out, 1_int32, self%file(pbl_i))
+                call pb_begin_message(out, 10_int64, pbl_at)
+                call file_descriptor_proto_serialize_to(self%file(pbl_i), out)
+                call pb_end_message(out, pbl_at)
             end do
         end if
         if (allocated(self%unknown_fields)) call out%put_bytes(self%unknown_fields)
@@ -791,7 +794,7 @@ contains
         pbl_n = 0
         if (allocated(self%file)) then
             do pbl_i = 1, size(self%file)
-                pbl_n = pbl_n + pb_message_field_size(1_int32, self%file(pbl_i))
+                pbl_n = pbl_n + 1 + pb_bytes_size(file_descriptor_proto_byte_size(self%file(pbl_i)))
             end do
         end if
         if (allocated(self%unknown_fields)) pbl_n = pbl_n + size(self%unknown_fields)
@@ -804,6 +807,7 @@ contains
         integer(int32) :: pbl_field
         integer :: pbl_wt, pbl_start
         logical :: pbl_known
+        integer :: pbl_sub
         integer :: pbl_cnt(1)
         integer :: pbl_c1
         pbl_c1 = 0
@@ -826,7 +830,11 @@ contains
                 if (pbl_known) then
                     pbl_c1 = pbl_c1 + 1
                     if (pbl_c1 > size(self%file)) call file_descriptor_proto_grow(self%file, pbl_c1 - 1, max(8, pbl_c1))
-                    call pb_read_message(in, self%file(pbl_c1), stat)
+                    call pb_enter_message(in, pbl_sub, stat)
+                    if (stat == PB_OK) then
+                        call file_descriptor_proto_parse_from(self%file(pbl_c1), in, stat)
+                        call pb_leave_message(in, pbl_sub, stat)
+                    end if
                 end if
             case default
                 pbl_known = .false.
@@ -867,66 +875,67 @@ contains
         class(file_descriptor_proto), intent(in) :: self
         type(pb_output), intent(inout) :: out
         integer :: pbl_i
-        if (self%has_name) then
-            call pb_write_tag(out, 1_int32, PB_WT_LEN)
-            call pb_write_astring(out, self%name)
-        end if
-        if (self%has_package) then
-            call pb_write_tag(out, 2_int32, PB_WT_LEN)
-            call pb_write_astring(out, self%package)
-        end if
+        integer :: pbl_at
+        if (self%has_name) call pb_write_string_field(out, 10_int64, self%name)
+        if (self%has_package) call pb_write_string_field(out, 18_int64, self%package)
         if (allocated(self%dependency)) then
             do pbl_i = 1, size(self%dependency)
-                call pb_write_tag(out, 3_int32, PB_WT_LEN)
-                call pb_write_astring(out, self%dependency(pbl_i)%s)
+                call pb_write_string_field(out, 26_int64, self%dependency(pbl_i)%s)
             end do
         end if
         if (allocated(self%message_type)) then
             do pbl_i = 1, size(self%message_type)
-                call pb_write_message(out, 4_int32, self%message_type(pbl_i))
+                call pb_begin_message(out, 34_int64, pbl_at)
+                call descriptor_proto_serialize_to(self%message_type(pbl_i), out)
+                call pb_end_message(out, pbl_at)
             end do
         end if
         if (allocated(self%enum_type)) then
             do pbl_i = 1, size(self%enum_type)
-                call pb_write_message(out, 5_int32, self%enum_type(pbl_i))
+                call pb_begin_message(out, 42_int64, pbl_at)
+                call enum_descriptor_proto_serialize_to(self%enum_type(pbl_i), out)
+                call pb_end_message(out, pbl_at)
             end do
         end if
         if (allocated(self%service)) then
             do pbl_i = 1, size(self%service)
-                call pb_write_message(out, 6_int32, self%service(pbl_i))
+                call pb_begin_message(out, 50_int64, pbl_at)
+                call service_descriptor_proto_serialize_to(self%service(pbl_i), out)
+                call pb_end_message(out, pbl_at)
             end do
         end if
         if (allocated(self%extension)) then
             do pbl_i = 1, size(self%extension)
-                call pb_write_message(out, 7_int32, self%extension(pbl_i))
+                call pb_begin_message(out, 58_int64, pbl_at)
+                call field_descriptor_proto_serialize_to(self%extension(pbl_i), out)
+                call pb_end_message(out, pbl_at)
             end do
         end if
-        if (allocated(self%options)) call pb_write_message(out, 8_int32, self%options)
-        if (allocated(self%source_code_info)) call pb_write_message(out, 9_int32, self%source_code_info)
+        if (allocated(self%options)) then
+            call pb_begin_message(out, 66_int64, pbl_at)
+            call file_options_serialize_to(self%options, out)
+            call pb_end_message(out, pbl_at)
+        end if
+        if (allocated(self%source_code_info)) then
+            call pb_begin_message(out, 74_int64, pbl_at)
+            call source_code_info_serialize_to(self%source_code_info, out)
+            call pb_end_message(out, pbl_at)
+        end if
         if (allocated(self%public_dependency)) then
             do pbl_i = 1, size(self%public_dependency)
-                call pb_write_tag(out, 10_int32, PB_WT_VARINT)
-                call pb_write_int32(out, self%public_dependency(pbl_i))
+                call pb_write_int32_field(out, 80_int64, self%public_dependency(pbl_i))
             end do
         end if
         if (allocated(self%weak_dependency)) then
             do pbl_i = 1, size(self%weak_dependency)
-                call pb_write_tag(out, 11_int32, PB_WT_VARINT)
-                call pb_write_int32(out, self%weak_dependency(pbl_i))
+                call pb_write_int32_field(out, 88_int64, self%weak_dependency(pbl_i))
             end do
         end if
-        if (self%has_syntax) then
-            call pb_write_tag(out, 12_int32, PB_WT_LEN)
-            call pb_write_astring(out, self%syntax)
-        end if
-        if (self%has_edition) then
-            call pb_write_tag(out, 14_int32, PB_WT_VARINT)
-            call pb_write_int32(out, self%edition)
-        end if
+        if (self%has_syntax) call pb_write_string_field(out, 98_int64, self%syntax)
+        if (self%has_edition) call pb_write_int32_field(out, 112_int64, self%edition)
         if (allocated(self%option_dependency)) then
             do pbl_i = 1, size(self%option_dependency)
-                call pb_write_tag(out, 15_int32, PB_WT_LEN)
-                call pb_write_astring(out, self%option_dependency(pbl_i)%s)
+                call pb_write_string_field(out, 122_int64, self%option_dependency(pbl_i)%s)
             end do
         end if
         if (allocated(self%unknown_fields)) call out%put_bytes(self%unknown_fields)
@@ -945,26 +954,26 @@ contains
         end if
         if (allocated(self%message_type)) then
             do pbl_i = 1, size(self%message_type)
-                pbl_n = pbl_n + pb_message_field_size(4_int32, self%message_type(pbl_i))
+                pbl_n = pbl_n + 1 + pb_bytes_size(descriptor_proto_byte_size(self%message_type(pbl_i)))
             end do
         end if
         if (allocated(self%enum_type)) then
             do pbl_i = 1, size(self%enum_type)
-                pbl_n = pbl_n + pb_message_field_size(5_int32, self%enum_type(pbl_i))
+                pbl_n = pbl_n + 1 + pb_bytes_size(enum_descriptor_proto_byte_size(self%enum_type(pbl_i)))
             end do
         end if
         if (allocated(self%service)) then
             do pbl_i = 1, size(self%service)
-                pbl_n = pbl_n + pb_message_field_size(6_int32, self%service(pbl_i))
+                pbl_n = pbl_n + 1 + pb_bytes_size(service_descriptor_proto_byte_size(self%service(pbl_i)))
             end do
         end if
         if (allocated(self%extension)) then
             do pbl_i = 1, size(self%extension)
-                pbl_n = pbl_n + pb_message_field_size(7_int32, self%extension(pbl_i))
+                pbl_n = pbl_n + 1 + pb_bytes_size(field_descriptor_proto_byte_size(self%extension(pbl_i)))
             end do
         end if
-        if (allocated(self%options)) pbl_n = pbl_n + pb_message_field_size(8_int32, self%options)
-        if (allocated(self%source_code_info)) pbl_n = pbl_n + pb_message_field_size(9_int32, self%source_code_info)
+        if (allocated(self%options)) pbl_n = pbl_n + 1 + pb_bytes_size(file_options_byte_size(self%options))
+        if (allocated(self%source_code_info)) pbl_n = pbl_n + 1 + pb_bytes_size(source_code_info_byte_size(self%source_code_info))
         if (allocated(self%public_dependency)) then
             pbl_n = pbl_n + 1 * size(self%public_dependency) + sum(pb_int32_size(self%public_dependency))
         end if
@@ -988,6 +997,7 @@ contains
         integer(int32) :: pbl_field
         integer :: pbl_wt, pbl_start
         logical :: pbl_known
+        integer :: pbl_sub
         integer :: pbl_cnt(6)
         integer(int32) :: pbl_i32
         integer :: pbl_c3
@@ -1082,21 +1092,33 @@ contains
                 if (pbl_known) then
                     pbl_c7 = pbl_c7 + 1
                     if (pbl_c7 > size(self%message_type)) call descriptor_proto_grow(self%message_type, pbl_c7 - 1, max(8, pbl_c7))
-                    call pb_read_message(in, self%message_type(pbl_c7), stat)
+                    call pb_enter_message(in, pbl_sub, stat)
+                    if (stat == PB_OK) then
+                        call descriptor_proto_parse_from(self%message_type(pbl_c7), in, stat)
+                        call pb_leave_message(in, pbl_sub, stat)
+                    end if
                 end if
             case (5)
                 pbl_known = pbl_wt == PB_WT_LEN
                 if (pbl_known) then
                     pbl_c8 = pbl_c8 + 1
                     if (pbl_c8 > size(self%enum_type)) call enum_descriptor_proto_grow(self%enum_type, pbl_c8 - 1, max(8, pbl_c8))
-                    call pb_read_message(in, self%enum_type(pbl_c8), stat)
+                    call pb_enter_message(in, pbl_sub, stat)
+                    if (stat == PB_OK) then
+                        call enum_descriptor_proto_parse_from(self%enum_type(pbl_c8), in, stat)
+                        call pb_leave_message(in, pbl_sub, stat)
+                    end if
                 end if
             case (6)
                 pbl_known = pbl_wt == PB_WT_LEN
                 if (pbl_known) then
                     pbl_c9 = pbl_c9 + 1
                     if (pbl_c9 > size(self%service)) call service_descriptor_proto_grow(self%service, pbl_c9 - 1, max(8, pbl_c9))
-                    call pb_read_message(in, self%service(pbl_c9), stat)
+                    call pb_enter_message(in, pbl_sub, stat)
+                    if (stat == PB_OK) then
+                        call service_descriptor_proto_parse_from(self%service(pbl_c9), in, stat)
+                        call pb_leave_message(in, pbl_sub, stat)
+                    end if
                 end if
             case (7)
                 pbl_known = pbl_wt == PB_WT_LEN
@@ -1104,19 +1126,31 @@ contains
                     pbl_c10 = pbl_c10 + 1
                     if (pbl_c10 > size(self%extension)) call field_descriptor_proto_grow(self%extension, pbl_c10 - 1, max(8,  &
                         pbl_c10))
-                    call pb_read_message(in, self%extension(pbl_c10), stat)
+                    call pb_enter_message(in, pbl_sub, stat)
+                    if (stat == PB_OK) then
+                        call field_descriptor_proto_parse_from(self%extension(pbl_c10), in, stat)
+                        call pb_leave_message(in, pbl_sub, stat)
+                    end if
                 end if
             case (8)
                 pbl_known = pbl_wt == PB_WT_LEN
                 if (pbl_known) then
                     if (.not. allocated(self%options)) allocate(self%options)
-                    call pb_read_message(in, self%options, stat)
+                    call pb_enter_message(in, pbl_sub, stat)
+                    if (stat == PB_OK) then
+                        call file_options_parse_from(self%options, in, stat)
+                        call pb_leave_message(in, pbl_sub, stat)
+                    end if
                 end if
             case (9)
                 pbl_known = pbl_wt == PB_WT_LEN
                 if (pbl_known) then
                     if (.not. allocated(self%source_code_info)) allocate(self%source_code_info)
-                    call pb_read_message(in, self%source_code_info, stat)
+                    call pb_enter_message(in, pbl_sub, stat)
+                    if (stat == PB_OK) then
+                        call source_code_info_parse_from(self%source_code_info, in, stat)
+                        call pb_leave_message(in, pbl_sub, stat)
+                    end if
                 end if
             case (12)
                 pbl_known = pbl_wt == PB_WT_LEN
@@ -1234,56 +1268,68 @@ contains
         class(descriptor_proto), intent(in) :: self
         type(pb_output), intent(inout) :: out
         integer :: pbl_i
-        if (self%has_name) then
-            call pb_write_tag(out, 1_int32, PB_WT_LEN)
-            call pb_write_astring(out, self%name)
-        end if
+        integer :: pbl_at
+        if (self%has_name) call pb_write_string_field(out, 10_int64, self%name)
         if (allocated(self%field)) then
             do pbl_i = 1, size(self%field)
-                call pb_write_message(out, 2_int32, self%field(pbl_i))
+                call pb_begin_message(out, 18_int64, pbl_at)
+                call field_descriptor_proto_serialize_to(self%field(pbl_i), out)
+                call pb_end_message(out, pbl_at)
             end do
         end if
         if (allocated(self%nested_type)) then
             do pbl_i = 1, size(self%nested_type)
-                call pb_write_message(out, 3_int32, self%nested_type(pbl_i))
+                call pb_begin_message(out, 26_int64, pbl_at)
+                call descriptor_proto_serialize_to(self%nested_type(pbl_i), out)
+                call pb_end_message(out, pbl_at)
             end do
         end if
         if (allocated(self%enum_type)) then
             do pbl_i = 1, size(self%enum_type)
-                call pb_write_message(out, 4_int32, self%enum_type(pbl_i))
+                call pb_begin_message(out, 34_int64, pbl_at)
+                call enum_descriptor_proto_serialize_to(self%enum_type(pbl_i), out)
+                call pb_end_message(out, pbl_at)
             end do
         end if
         if (allocated(self%extension_range)) then
             do pbl_i = 1, size(self%extension_range)
-                call pb_write_message(out, 5_int32, self%extension_range(pbl_i))
+                call pb_begin_message(out, 42_int64, pbl_at)
+                call descriptor_proto_extension_range_serialize_to(self%extension_range(pbl_i), out)
+                call pb_end_message(out, pbl_at)
             end do
         end if
         if (allocated(self%extension)) then
             do pbl_i = 1, size(self%extension)
-                call pb_write_message(out, 6_int32, self%extension(pbl_i))
+                call pb_begin_message(out, 50_int64, pbl_at)
+                call field_descriptor_proto_serialize_to(self%extension(pbl_i), out)
+                call pb_end_message(out, pbl_at)
             end do
         end if
-        if (allocated(self%options)) call pb_write_message(out, 7_int32, self%options)
+        if (allocated(self%options)) then
+            call pb_begin_message(out, 58_int64, pbl_at)
+            call message_options_serialize_to(self%options, out)
+            call pb_end_message(out, pbl_at)
+        end if
         if (allocated(self%oneof_decl)) then
             do pbl_i = 1, size(self%oneof_decl)
-                call pb_write_message(out, 8_int32, self%oneof_decl(pbl_i))
+                call pb_begin_message(out, 66_int64, pbl_at)
+                call oneof_descriptor_proto_serialize_to(self%oneof_decl(pbl_i), out)
+                call pb_end_message(out, pbl_at)
             end do
         end if
         if (allocated(self%reserved_range)) then
             do pbl_i = 1, size(self%reserved_range)
-                call pb_write_message(out, 9_int32, self%reserved_range(pbl_i))
+                call pb_begin_message(out, 74_int64, pbl_at)
+                call descriptor_proto_reserved_range_serialize_to(self%reserved_range(pbl_i), out)
+                call pb_end_message(out, pbl_at)
             end do
         end if
         if (allocated(self%reserved_name)) then
             do pbl_i = 1, size(self%reserved_name)
-                call pb_write_tag(out, 10_int32, PB_WT_LEN)
-                call pb_write_astring(out, self%reserved_name(pbl_i)%s)
+                call pb_write_string_field(out, 82_int64, self%reserved_name(pbl_i)%s)
             end do
         end if
-        if (self%has_visibility) then
-            call pb_write_tag(out, 11_int32, PB_WT_VARINT)
-            call pb_write_int32(out, self%visibility)
-        end if
+        if (self%has_visibility) call pb_write_int32_field(out, 88_int64, self%visibility)
         if (allocated(self%unknown_fields)) call out%put_bytes(self%unknown_fields)
     end subroutine descriptor_proto_serialize_to
 
@@ -1294,38 +1340,38 @@ contains
         if (self%has_name) pbl_n = pbl_n + 1 + pb_bytes_size(pb_len(self%name))
         if (allocated(self%field)) then
             do pbl_i = 1, size(self%field)
-                pbl_n = pbl_n + pb_message_field_size(2_int32, self%field(pbl_i))
+                pbl_n = pbl_n + 1 + pb_bytes_size(field_descriptor_proto_byte_size(self%field(pbl_i)))
             end do
         end if
         if (allocated(self%nested_type)) then
             do pbl_i = 1, size(self%nested_type)
-                pbl_n = pbl_n + pb_message_field_size(3_int32, self%nested_type(pbl_i))
+                pbl_n = pbl_n + 1 + pb_bytes_size(descriptor_proto_byte_size(self%nested_type(pbl_i)))
             end do
         end if
         if (allocated(self%enum_type)) then
             do pbl_i = 1, size(self%enum_type)
-                pbl_n = pbl_n + pb_message_field_size(4_int32, self%enum_type(pbl_i))
+                pbl_n = pbl_n + 1 + pb_bytes_size(enum_descriptor_proto_byte_size(self%enum_type(pbl_i)))
             end do
         end if
         if (allocated(self%extension_range)) then
             do pbl_i = 1, size(self%extension_range)
-                pbl_n = pbl_n + pb_message_field_size(5_int32, self%extension_range(pbl_i))
+                pbl_n = pbl_n + 1 + pb_bytes_size(descriptor_proto_extension_range_byte_size(self%extension_range(pbl_i)))
             end do
         end if
         if (allocated(self%extension)) then
             do pbl_i = 1, size(self%extension)
-                pbl_n = pbl_n + pb_message_field_size(6_int32, self%extension(pbl_i))
+                pbl_n = pbl_n + 1 + pb_bytes_size(field_descriptor_proto_byte_size(self%extension(pbl_i)))
             end do
         end if
-        if (allocated(self%options)) pbl_n = pbl_n + pb_message_field_size(7_int32, self%options)
+        if (allocated(self%options)) pbl_n = pbl_n + 1 + pb_bytes_size(message_options_byte_size(self%options))
         if (allocated(self%oneof_decl)) then
             do pbl_i = 1, size(self%oneof_decl)
-                pbl_n = pbl_n + pb_message_field_size(8_int32, self%oneof_decl(pbl_i))
+                pbl_n = pbl_n + 1 + pb_bytes_size(oneof_descriptor_proto_byte_size(self%oneof_decl(pbl_i)))
             end do
         end if
         if (allocated(self%reserved_range)) then
             do pbl_i = 1, size(self%reserved_range)
-                pbl_n = pbl_n + pb_message_field_size(9_int32, self%reserved_range(pbl_i))
+                pbl_n = pbl_n + 1 + pb_bytes_size(descriptor_proto_reserved_range_byte_size(self%reserved_range(pbl_i)))
             end do
         end if
         if (allocated(self%reserved_name)) then
@@ -1344,6 +1390,7 @@ contains
         integer(int32) :: pbl_field
         integer :: pbl_wt, pbl_start
         logical :: pbl_known
+        integer :: pbl_sub
         integer :: pbl_cnt(8)
         integer(int32) :: pbl_i32
         integer :: pbl_c2
@@ -1402,28 +1449,44 @@ contains
                 if (pbl_known) then
                     pbl_c2 = pbl_c2 + 1
                     if (pbl_c2 > size(self%field)) call field_descriptor_proto_grow(self%field, pbl_c2 - 1, max(8, pbl_c2))
-                    call pb_read_message(in, self%field(pbl_c2), stat)
+                    call pb_enter_message(in, pbl_sub, stat)
+                    if (stat == PB_OK) then
+                        call field_descriptor_proto_parse_from(self%field(pbl_c2), in, stat)
+                        call pb_leave_message(in, pbl_sub, stat)
+                    end if
                 end if
             case (6)
                 pbl_known = pbl_wt == PB_WT_LEN
                 if (pbl_known) then
                     pbl_c3 = pbl_c3 + 1
                     if (pbl_c3 > size(self%extension)) call field_descriptor_proto_grow(self%extension, pbl_c3 - 1, max(8, pbl_c3))
-                    call pb_read_message(in, self%extension(pbl_c3), stat)
+                    call pb_enter_message(in, pbl_sub, stat)
+                    if (stat == PB_OK) then
+                        call field_descriptor_proto_parse_from(self%extension(pbl_c3), in, stat)
+                        call pb_leave_message(in, pbl_sub, stat)
+                    end if
                 end if
             case (3)
                 pbl_known = pbl_wt == PB_WT_LEN
                 if (pbl_known) then
                     pbl_c4 = pbl_c4 + 1
                     if (pbl_c4 > size(self%nested_type)) call descriptor_proto_grow(self%nested_type, pbl_c4 - 1, max(8, pbl_c4))
-                    call pb_read_message(in, self%nested_type(pbl_c4), stat)
+                    call pb_enter_message(in, pbl_sub, stat)
+                    if (stat == PB_OK) then
+                        call descriptor_proto_parse_from(self%nested_type(pbl_c4), in, stat)
+                        call pb_leave_message(in, pbl_sub, stat)
+                    end if
                 end if
             case (4)
                 pbl_known = pbl_wt == PB_WT_LEN
                 if (pbl_known) then
                     pbl_c5 = pbl_c5 + 1
                     if (pbl_c5 > size(self%enum_type)) call enum_descriptor_proto_grow(self%enum_type, pbl_c5 - 1, max(8, pbl_c5))
-                    call pb_read_message(in, self%enum_type(pbl_c5), stat)
+                    call pb_enter_message(in, pbl_sub, stat)
+                    if (stat == PB_OK) then
+                        call enum_descriptor_proto_parse_from(self%enum_type(pbl_c5), in, stat)
+                        call pb_leave_message(in, pbl_sub, stat)
+                    end if
                 end if
             case (5)
                 pbl_known = pbl_wt == PB_WT_LEN
@@ -1431,7 +1494,11 @@ contains
                     pbl_c6 = pbl_c6 + 1
                     if (pbl_c6 > size(self%extension_range)) call descriptor_proto_extension_range_grow(self%extension_range,  &
                         pbl_c6 - 1, max(8, pbl_c6))
-                    call pb_read_message(in, self%extension_range(pbl_c6), stat)
+                    call pb_enter_message(in, pbl_sub, stat)
+                    if (stat == PB_OK) then
+                        call descriptor_proto_extension_range_parse_from(self%extension_range(pbl_c6), in, stat)
+                        call pb_leave_message(in, pbl_sub, stat)
+                    end if
                 end if
             case (8)
                 pbl_known = pbl_wt == PB_WT_LEN
@@ -1439,13 +1506,21 @@ contains
                     pbl_c7 = pbl_c7 + 1
                     if (pbl_c7 > size(self%oneof_decl)) call oneof_descriptor_proto_grow(self%oneof_decl, pbl_c7 - 1, max(8,  &
                         pbl_c7))
-                    call pb_read_message(in, self%oneof_decl(pbl_c7), stat)
+                    call pb_enter_message(in, pbl_sub, stat)
+                    if (stat == PB_OK) then
+                        call oneof_descriptor_proto_parse_from(self%oneof_decl(pbl_c7), in, stat)
+                        call pb_leave_message(in, pbl_sub, stat)
+                    end if
                 end if
             case (7)
                 pbl_known = pbl_wt == PB_WT_LEN
                 if (pbl_known) then
                     if (.not. allocated(self%options)) allocate(self%options)
-                    call pb_read_message(in, self%options, stat)
+                    call pb_enter_message(in, pbl_sub, stat)
+                    if (stat == PB_OK) then
+                        call message_options_parse_from(self%options, in, stat)
+                        call pb_leave_message(in, pbl_sub, stat)
+                    end if
                 end if
             case (9)
                 pbl_known = pbl_wt == PB_WT_LEN
@@ -1453,7 +1528,11 @@ contains
                     pbl_c9 = pbl_c9 + 1
                     if (pbl_c9 > size(self%reserved_range)) call descriptor_proto_reserved_range_grow(self%reserved_range,  &
                         pbl_c9 - 1, max(8, pbl_c9))
-                    call pb_read_message(in, self%reserved_range(pbl_c9), stat)
+                    call pb_enter_message(in, pbl_sub, stat)
+                    if (stat == PB_OK) then
+                        call descriptor_proto_reserved_range_parse_from(self%reserved_range(pbl_c9), in, stat)
+                        call pb_leave_message(in, pbl_sub, stat)
+                    end if
                 end if
             case (10)
                 pbl_known = pbl_wt == PB_WT_LEN
@@ -1584,15 +1663,14 @@ contains
     recursive subroutine descriptor_proto_extension_range_serialize_to(self, out)
         class(descriptor_proto_extension_range), intent(in) :: self
         type(pb_output), intent(inout) :: out
-        if (self%has_start) then
-            call pb_write_tag(out, 1_int32, PB_WT_VARINT)
-            call pb_write_int32(out, self%start)
+        integer :: pbl_at
+        if (self%has_start) call pb_write_int32_field(out, 8_int64, self%start)
+        if (self%has_end) call pb_write_int32_field(out, 16_int64, self%end)
+        if (allocated(self%options)) then
+            call pb_begin_message(out, 26_int64, pbl_at)
+            call extension_range_options_serialize_to(self%options, out)
+            call pb_end_message(out, pbl_at)
         end if
-        if (self%has_end) then
-            call pb_write_tag(out, 2_int32, PB_WT_VARINT)
-            call pb_write_int32(out, self%end)
-        end if
-        if (allocated(self%options)) call pb_write_message(out, 3_int32, self%options)
         if (allocated(self%unknown_fields)) call out%put_bytes(self%unknown_fields)
     end subroutine descriptor_proto_extension_range_serialize_to
 
@@ -1601,7 +1679,7 @@ contains
         pbl_n = 0
         if (self%has_start) pbl_n = pbl_n + 1 + pb_int32_size(self%start)
         if (self%has_end) pbl_n = pbl_n + 1 + pb_int32_size(self%end)
-        if (allocated(self%options)) pbl_n = pbl_n + pb_message_field_size(3_int32, self%options)
+        if (allocated(self%options)) pbl_n = pbl_n + 1 + pb_bytes_size(extension_range_options_byte_size(self%options))
         if (allocated(self%unknown_fields)) pbl_n = pbl_n + size(self%unknown_fields)
     end function descriptor_proto_extension_range_byte_size
 
@@ -1612,6 +1690,7 @@ contains
         integer(int32) :: pbl_field
         integer :: pbl_wt, pbl_start
         logical :: pbl_known
+        integer :: pbl_sub
         stat = PB_OK
         do while (in%pos <= in%limit)
             pbl_start = in%pos
@@ -1639,7 +1718,11 @@ contains
                 pbl_known = pbl_wt == PB_WT_LEN
                 if (pbl_known) then
                     if (.not. allocated(self%options)) allocate(self%options)
-                    call pb_read_message(in, self%options, stat)
+                    call pb_enter_message(in, pbl_sub, stat)
+                    if (stat == PB_OK) then
+                        call extension_range_options_parse_from(self%options, in, stat)
+                        call pb_leave_message(in, pbl_sub, stat)
+                    end if
                 end if
             case default
                 pbl_known = .false.
@@ -1678,14 +1761,8 @@ contains
     recursive subroutine descriptor_proto_reserved_range_serialize_to(self, out)
         class(descriptor_proto_reserved_range), intent(in) :: self
         type(pb_output), intent(inout) :: out
-        if (self%has_start) then
-            call pb_write_tag(out, 1_int32, PB_WT_VARINT)
-            call pb_write_int32(out, self%start)
-        end if
-        if (self%has_end) then
-            call pb_write_tag(out, 2_int32, PB_WT_VARINT)
-            call pb_write_int32(out, self%end)
-        end if
+        if (self%has_start) call pb_write_int32_field(out, 8_int64, self%start)
+        if (self%has_end) call pb_write_int32_field(out, 16_int64, self%end)
         if (allocated(self%unknown_fields)) call out%put_bytes(self%unknown_fields)
     end subroutine descriptor_proto_reserved_range_serialize_to
 
@@ -1748,19 +1825,25 @@ contains
         class(extension_range_options), intent(in) :: self
         type(pb_output), intent(inout) :: out
         integer :: pbl_i
+        integer :: pbl_at
         if (allocated(self%declaration)) then
             do pbl_i = 1, size(self%declaration)
-                call pb_write_message(out, 2_int32, self%declaration(pbl_i))
+                call pb_begin_message(out, 18_int64, pbl_at)
+                call extension_range_options_declaration_2_serialize_to(self%declaration(pbl_i), out)
+                call pb_end_message(out, pbl_at)
             end do
         end if
-        if (self%has_verification) then
-            call pb_write_tag(out, 3_int32, PB_WT_VARINT)
-            call pb_write_int32(out, self%verification)
+        if (self%has_verification) call pb_write_int32_field(out, 24_int64, self%verification)
+        if (allocated(self%features)) then
+            call pb_begin_message(out, 402_int64, pbl_at)
+            call feature_set_serialize_to(self%features, out)
+            call pb_end_message(out, pbl_at)
         end if
-        if (allocated(self%features)) call pb_write_message(out, 50_int32, self%features)
         if (allocated(self%uninterpreted_option)) then
             do pbl_i = 1, size(self%uninterpreted_option)
-                call pb_write_message(out, 999_int32, self%uninterpreted_option(pbl_i))
+                call pb_begin_message(out, 7994_int64, pbl_at)
+                call uninterpreted_option_serialize_to(self%uninterpreted_option(pbl_i), out)
+                call pb_end_message(out, pbl_at)
             end do
         end if
         if (allocated(self%unknown_fields)) call out%put_bytes(self%unknown_fields)
@@ -1772,14 +1855,14 @@ contains
         pbl_n = 0
         if (allocated(self%declaration)) then
             do pbl_i = 1, size(self%declaration)
-                pbl_n = pbl_n + pb_message_field_size(2_int32, self%declaration(pbl_i))
+                pbl_n = pbl_n + 1 + pb_bytes_size(extension_range_options_declaration_2_byte_size(self%declaration(pbl_i)))
             end do
         end if
         if (self%has_verification) pbl_n = pbl_n + 1 + pb_int32_size(self%verification)
-        if (allocated(self%features)) pbl_n = pbl_n + pb_message_field_size(50_int32, self%features)
+        if (allocated(self%features)) pbl_n = pbl_n + 2 + pb_bytes_size(feature_set_byte_size(self%features))
         if (allocated(self%uninterpreted_option)) then
             do pbl_i = 1, size(self%uninterpreted_option)
-                pbl_n = pbl_n + pb_message_field_size(999_int32, self%uninterpreted_option(pbl_i))
+                pbl_n = pbl_n + 2 + pb_bytes_size(uninterpreted_option_byte_size(self%uninterpreted_option(pbl_i)))
             end do
         end if
         if (allocated(self%unknown_fields)) pbl_n = pbl_n + size(self%unknown_fields)
@@ -1792,6 +1875,7 @@ contains
         integer(int32) :: pbl_field
         integer :: pbl_wt, pbl_start
         logical :: pbl_known
+        integer :: pbl_sub
         integer :: pbl_cnt(2)
         integer(int32) :: pbl_i32
         integer :: pbl_c1
@@ -1820,7 +1904,11 @@ contains
                     pbl_c1 = pbl_c1 + 1
                     if (pbl_c1 > size(self%uninterpreted_option)) call uninterpreted_option_grow(self%uninterpreted_option,  &
                         pbl_c1 - 1, max(8, pbl_c1))
-                    call pb_read_message(in, self%uninterpreted_option(pbl_c1), stat)
+                    call pb_enter_message(in, pbl_sub, stat)
+                    if (stat == PB_OK) then
+                        call uninterpreted_option_parse_from(self%uninterpreted_option(pbl_c1), in, stat)
+                        call pb_leave_message(in, pbl_sub, stat)
+                    end if
                 end if
             case (2)
                 pbl_known = pbl_wt == PB_WT_LEN
@@ -1828,13 +1916,21 @@ contains
                     pbl_c2 = pbl_c2 + 1
                     if (pbl_c2 > size(self%declaration)) call extension_range_options_declaration_2_grow(self%declaration,  &
                         pbl_c2 - 1, max(8, pbl_c2))
-                    call pb_read_message(in, self%declaration(pbl_c2), stat)
+                    call pb_enter_message(in, pbl_sub, stat)
+                    if (stat == PB_OK) then
+                        call extension_range_options_declaration_2_parse_from(self%declaration(pbl_c2), in, stat)
+                        call pb_leave_message(in, pbl_sub, stat)
+                    end if
                 end if
             case (50)
                 pbl_known = pbl_wt == PB_WT_LEN
                 if (pbl_known) then
                     if (.not. allocated(self%features)) allocate(self%features)
-                    call pb_read_message(in, self%features, stat)
+                    call pb_enter_message(in, pbl_sub, stat)
+                    if (stat == PB_OK) then
+                        call feature_set_parse_from(self%features, in, stat)
+                        call pb_leave_message(in, pbl_sub, stat)
+                    end if
                 end if
             case (3)
                 pbl_known = pbl_wt == PB_WT_VARINT
@@ -1893,26 +1989,11 @@ contains
     recursive subroutine extension_range_options_declaration_2_serialize_to(self, out)
         class(extension_range_options_declaration_2), intent(in) :: self
         type(pb_output), intent(inout) :: out
-        if (self%has_number) then
-            call pb_write_tag(out, 1_int32, PB_WT_VARINT)
-            call pb_write_int32(out, self%number)
-        end if
-        if (self%has_full_name) then
-            call pb_write_tag(out, 2_int32, PB_WT_LEN)
-            call pb_write_astring(out, self%full_name)
-        end if
-        if (self%has_type) then
-            call pb_write_tag(out, 3_int32, PB_WT_LEN)
-            call pb_write_astring(out, self%type)
-        end if
-        if (self%has_reserved) then
-            call pb_write_tag(out, 5_int32, PB_WT_VARINT)
-            call pb_write_bool(out, self%reserved)
-        end if
-        if (self%has_repeated) then
-            call pb_write_tag(out, 6_int32, PB_WT_VARINT)
-            call pb_write_bool(out, self%repeated)
-        end if
+        if (self%has_number) call pb_write_int32_field(out, 8_int64, self%number)
+        if (self%has_full_name) call pb_write_string_field(out, 18_int64, self%full_name)
+        if (self%has_type) call pb_write_string_field(out, 26_int64, self%type)
+        if (self%has_reserved) call pb_write_bool_field(out, 40_int64, self%reserved)
+        if (self%has_repeated) call pb_write_bool_field(out, 48_int64, self%repeated)
         if (allocated(self%unknown_fields)) call out%put_bytes(self%unknown_fields)
     end subroutine extension_range_options_declaration_2_serialize_to
 
@@ -2001,47 +2082,22 @@ contains
     recursive subroutine field_descriptor_proto_serialize_to(self, out)
         class(field_descriptor_proto), intent(in) :: self
         type(pb_output), intent(inout) :: out
-        if (self%has_name) then
-            call pb_write_tag(out, 1_int32, PB_WT_LEN)
-            call pb_write_astring(out, self%name)
+        integer :: pbl_at
+        if (self%has_name) call pb_write_string_field(out, 10_int64, self%name)
+        if (self%has_extendee) call pb_write_string_field(out, 18_int64, self%extendee)
+        if (self%has_number) call pb_write_int32_field(out, 24_int64, self%number)
+        if (self%has_label) call pb_write_int32_field(out, 32_int64, self%label)
+        if (self%has_type) call pb_write_int32_field(out, 40_int64, self%type)
+        if (self%has_type_name) call pb_write_string_field(out, 50_int64, self%type_name)
+        if (self%has_default_value) call pb_write_string_field(out, 58_int64, self%default_value)
+        if (allocated(self%options)) then
+            call pb_begin_message(out, 66_int64, pbl_at)
+            call field_options_serialize_to(self%options, out)
+            call pb_end_message(out, pbl_at)
         end if
-        if (self%has_extendee) then
-            call pb_write_tag(out, 2_int32, PB_WT_LEN)
-            call pb_write_astring(out, self%extendee)
-        end if
-        if (self%has_number) then
-            call pb_write_tag(out, 3_int32, PB_WT_VARINT)
-            call pb_write_int32(out, self%number)
-        end if
-        if (self%has_label) then
-            call pb_write_tag(out, 4_int32, PB_WT_VARINT)
-            call pb_write_int32(out, self%label)
-        end if
-        if (self%has_type) then
-            call pb_write_tag(out, 5_int32, PB_WT_VARINT)
-            call pb_write_int32(out, self%type)
-        end if
-        if (self%has_type_name) then
-            call pb_write_tag(out, 6_int32, PB_WT_LEN)
-            call pb_write_astring(out, self%type_name)
-        end if
-        if (self%has_default_value) then
-            call pb_write_tag(out, 7_int32, PB_WT_LEN)
-            call pb_write_astring(out, self%default_value)
-        end if
-        if (allocated(self%options)) call pb_write_message(out, 8_int32, self%options)
-        if (self%has_oneof_index) then
-            call pb_write_tag(out, 9_int32, PB_WT_VARINT)
-            call pb_write_int32(out, self%oneof_index)
-        end if
-        if (self%has_json_name) then
-            call pb_write_tag(out, 10_int32, PB_WT_LEN)
-            call pb_write_astring(out, self%json_name)
-        end if
-        if (self%has_proto3_optional) then
-            call pb_write_tag(out, 17_int32, PB_WT_VARINT)
-            call pb_write_bool(out, self%proto3_optional)
-        end if
+        if (self%has_oneof_index) call pb_write_int32_field(out, 72_int64, self%oneof_index)
+        if (self%has_json_name) call pb_write_string_field(out, 82_int64, self%json_name)
+        if (self%has_proto3_optional) call pb_write_bool_field(out, 136_int64, self%proto3_optional)
         if (allocated(self%unknown_fields)) call out%put_bytes(self%unknown_fields)
     end subroutine field_descriptor_proto_serialize_to
 
@@ -2055,7 +2111,7 @@ contains
         if (self%has_type) pbl_n = pbl_n + 1 + pb_int32_size(self%type)
         if (self%has_type_name) pbl_n = pbl_n + 1 + pb_bytes_size(pb_len(self%type_name))
         if (self%has_default_value) pbl_n = pbl_n + 1 + pb_bytes_size(pb_len(self%default_value))
-        if (allocated(self%options)) pbl_n = pbl_n + pb_message_field_size(8_int32, self%options)
+        if (allocated(self%options)) pbl_n = pbl_n + 1 + pb_bytes_size(field_options_byte_size(self%options))
         if (self%has_oneof_index) pbl_n = pbl_n + 1 + pb_int32_size(self%oneof_index)
         if (self%has_json_name) pbl_n = pbl_n + 1 + pb_bytes_size(pb_len(self%json_name))
         if (self%has_proto3_optional) pbl_n = pbl_n + 2 + 1
@@ -2069,6 +2125,7 @@ contains
         integer(int32) :: pbl_field
         integer :: pbl_wt, pbl_start
         logical :: pbl_known
+        integer :: pbl_sub
         integer(int32) :: pbl_i32
         stat = PB_OK
         do while (in%pos <= in%limit)
@@ -2154,7 +2211,11 @@ contains
                 pbl_known = pbl_wt == PB_WT_LEN
                 if (pbl_known) then
                     if (.not. allocated(self%options)) allocate(self%options)
-                    call pb_read_message(in, self%options, stat)
+                    call pb_enter_message(in, pbl_sub, stat)
+                    if (stat == PB_OK) then
+                        call field_options_parse_from(self%options, in, stat)
+                        call pb_leave_message(in, pbl_sub, stat)
+                    end if
                 end if
             case (17)
                 pbl_known = pbl_wt == PB_WT_VARINT
@@ -2215,11 +2276,13 @@ contains
     recursive subroutine oneof_descriptor_proto_serialize_to(self, out)
         class(oneof_descriptor_proto), intent(in) :: self
         type(pb_output), intent(inout) :: out
-        if (self%has_name) then
-            call pb_write_tag(out, 1_int32, PB_WT_LEN)
-            call pb_write_astring(out, self%name)
+        integer :: pbl_at
+        if (self%has_name) call pb_write_string_field(out, 10_int64, self%name)
+        if (allocated(self%options)) then
+            call pb_begin_message(out, 18_int64, pbl_at)
+            call oneof_options_serialize_to(self%options, out)
+            call pb_end_message(out, pbl_at)
         end if
-        if (allocated(self%options)) call pb_write_message(out, 2_int32, self%options)
         if (allocated(self%unknown_fields)) call out%put_bytes(self%unknown_fields)
     end subroutine oneof_descriptor_proto_serialize_to
 
@@ -2227,7 +2290,7 @@ contains
         class(oneof_descriptor_proto), intent(in) :: self
         pbl_n = 0
         if (self%has_name) pbl_n = pbl_n + 1 + pb_bytes_size(pb_len(self%name))
-        if (allocated(self%options)) pbl_n = pbl_n + pb_message_field_size(2_int32, self%options)
+        if (allocated(self%options)) pbl_n = pbl_n + 1 + pb_bytes_size(oneof_options_byte_size(self%options))
         if (allocated(self%unknown_fields)) pbl_n = pbl_n + size(self%unknown_fields)
     end function oneof_descriptor_proto_byte_size
 
@@ -2238,6 +2301,7 @@ contains
         integer(int32) :: pbl_field
         integer :: pbl_wt, pbl_start
         logical :: pbl_known
+        integer :: pbl_sub
         stat = PB_OK
         do while (in%pos <= in%limit)
             pbl_start = in%pos
@@ -2259,7 +2323,11 @@ contains
                 pbl_known = pbl_wt == PB_WT_LEN
                 if (pbl_known) then
                     if (.not. allocated(self%options)) allocate(self%options)
-                    call pb_read_message(in, self%options, stat)
+                    call pb_enter_message(in, pbl_sub, stat)
+                    if (stat == PB_OK) then
+                        call oneof_options_parse_from(self%options, in, stat)
+                        call pb_leave_message(in, pbl_sub, stat)
+                    end if
                 end if
             case default
                 pbl_known = .false.
@@ -2297,31 +2365,33 @@ contains
         class(enum_descriptor_proto), intent(in) :: self
         type(pb_output), intent(inout) :: out
         integer :: pbl_i
-        if (self%has_name) then
-            call pb_write_tag(out, 1_int32, PB_WT_LEN)
-            call pb_write_astring(out, self%name)
-        end if
+        integer :: pbl_at
+        if (self%has_name) call pb_write_string_field(out, 10_int64, self%name)
         if (allocated(self%value)) then
             do pbl_i = 1, size(self%value)
-                call pb_write_message(out, 2_int32, self%value(pbl_i))
+                call pb_begin_message(out, 18_int64, pbl_at)
+                call enum_value_descriptor_proto_serialize_to(self%value(pbl_i), out)
+                call pb_end_message(out, pbl_at)
             end do
         end if
-        if (allocated(self%options)) call pb_write_message(out, 3_int32, self%options)
+        if (allocated(self%options)) then
+            call pb_begin_message(out, 26_int64, pbl_at)
+            call enum_options_serialize_to(self%options, out)
+            call pb_end_message(out, pbl_at)
+        end if
         if (allocated(self%reserved_range)) then
             do pbl_i = 1, size(self%reserved_range)
-                call pb_write_message(out, 4_int32, self%reserved_range(pbl_i))
+                call pb_begin_message(out, 34_int64, pbl_at)
+                call enum_descriptor_proto_enum_reserved_range_serialize_to(self%reserved_range(pbl_i), out)
+                call pb_end_message(out, pbl_at)
             end do
         end if
         if (allocated(self%reserved_name)) then
             do pbl_i = 1, size(self%reserved_name)
-                call pb_write_tag(out, 5_int32, PB_WT_LEN)
-                call pb_write_astring(out, self%reserved_name(pbl_i)%s)
+                call pb_write_string_field(out, 42_int64, self%reserved_name(pbl_i)%s)
             end do
         end if
-        if (self%has_visibility) then
-            call pb_write_tag(out, 6_int32, PB_WT_VARINT)
-            call pb_write_int32(out, self%visibility)
-        end if
+        if (self%has_visibility) call pb_write_int32_field(out, 48_int64, self%visibility)
         if (allocated(self%unknown_fields)) call out%put_bytes(self%unknown_fields)
     end subroutine enum_descriptor_proto_serialize_to
 
@@ -2332,13 +2402,13 @@ contains
         if (self%has_name) pbl_n = pbl_n + 1 + pb_bytes_size(pb_len(self%name))
         if (allocated(self%value)) then
             do pbl_i = 1, size(self%value)
-                pbl_n = pbl_n + pb_message_field_size(2_int32, self%value(pbl_i))
+                pbl_n = pbl_n + 1 + pb_bytes_size(enum_value_descriptor_proto_byte_size(self%value(pbl_i)))
             end do
         end if
-        if (allocated(self%options)) pbl_n = pbl_n + pb_message_field_size(3_int32, self%options)
+        if (allocated(self%options)) pbl_n = pbl_n + 1 + pb_bytes_size(enum_options_byte_size(self%options))
         if (allocated(self%reserved_range)) then
             do pbl_i = 1, size(self%reserved_range)
-                pbl_n = pbl_n + pb_message_field_size(4_int32, self%reserved_range(pbl_i))
+                pbl_n = pbl_n + 1 + pb_bytes_size(enum_descriptor_proto_enum_reserved_range_byte_size(self%reserved_range(pbl_i)))
             end do
         end if
         if (allocated(self%reserved_name)) then
@@ -2357,6 +2427,7 @@ contains
         integer(int32) :: pbl_field
         integer :: pbl_wt, pbl_start
         logical :: pbl_known
+        integer :: pbl_sub
         integer :: pbl_cnt(3)
         integer(int32) :: pbl_i32
         integer :: pbl_c2
@@ -2394,13 +2465,21 @@ contains
                 if (pbl_known) then
                     pbl_c2 = pbl_c2 + 1
                     if (pbl_c2 > size(self%value)) call enum_value_descriptor_proto_grow(self%value, pbl_c2 - 1, max(8, pbl_c2))
-                    call pb_read_message(in, self%value(pbl_c2), stat)
+                    call pb_enter_message(in, pbl_sub, stat)
+                    if (stat == PB_OK) then
+                        call enum_value_descriptor_proto_parse_from(self%value(pbl_c2), in, stat)
+                        call pb_leave_message(in, pbl_sub, stat)
+                    end if
                 end if
             case (3)
                 pbl_known = pbl_wt == PB_WT_LEN
                 if (pbl_known) then
                     if (.not. allocated(self%options)) allocate(self%options)
-                    call pb_read_message(in, self%options, stat)
+                    call pb_enter_message(in, pbl_sub, stat)
+                    if (stat == PB_OK) then
+                        call enum_options_parse_from(self%options, in, stat)
+                        call pb_leave_message(in, pbl_sub, stat)
+                    end if
                 end if
             case (4)
                 pbl_known = pbl_wt == PB_WT_LEN
@@ -2408,7 +2487,11 @@ contains
                     pbl_c4 = pbl_c4 + 1
                     if (pbl_c4 > size(self%reserved_range)) call  &
                         enum_descriptor_proto_enum_reserved_range_grow(self%reserved_range, pbl_c4 - 1, max(8, pbl_c4))
-                    call pb_read_message(in, self%reserved_range(pbl_c4), stat)
+                    call pb_enter_message(in, pbl_sub, stat)
+                    if (stat == PB_OK) then
+                        call enum_descriptor_proto_enum_reserved_range_parse_from(self%reserved_range(pbl_c4), in, stat)
+                        call pb_leave_message(in, pbl_sub, stat)
+                    end if
                 end if
             case (5)
                 pbl_known = pbl_wt == PB_WT_LEN
@@ -2484,14 +2567,8 @@ contains
     recursive subroutine enum_descriptor_proto_enum_reserved_range_serialize_to(self, out)
         class(enum_descriptor_proto_enum_reserved_range), intent(in) :: self
         type(pb_output), intent(inout) :: out
-        if (self%has_start) then
-            call pb_write_tag(out, 1_int32, PB_WT_VARINT)
-            call pb_write_int32(out, self%start)
-        end if
-        if (self%has_end) then
-            call pb_write_tag(out, 2_int32, PB_WT_VARINT)
-            call pb_write_int32(out, self%end)
-        end if
+        if (self%has_start) call pb_write_int32_field(out, 8_int64, self%start)
+        if (self%has_end) call pb_write_int32_field(out, 16_int64, self%end)
         if (allocated(self%unknown_fields)) call out%put_bytes(self%unknown_fields)
     end subroutine enum_descriptor_proto_enum_reserved_range_serialize_to
 
@@ -2553,15 +2630,14 @@ contains
     recursive subroutine enum_value_descriptor_proto_serialize_to(self, out)
         class(enum_value_descriptor_proto), intent(in) :: self
         type(pb_output), intent(inout) :: out
-        if (self%has_name) then
-            call pb_write_tag(out, 1_int32, PB_WT_LEN)
-            call pb_write_astring(out, self%name)
+        integer :: pbl_at
+        if (self%has_name) call pb_write_string_field(out, 10_int64, self%name)
+        if (self%has_number) call pb_write_int32_field(out, 16_int64, self%number)
+        if (allocated(self%options)) then
+            call pb_begin_message(out, 26_int64, pbl_at)
+            call enum_value_options_serialize_to(self%options, out)
+            call pb_end_message(out, pbl_at)
         end if
-        if (self%has_number) then
-            call pb_write_tag(out, 2_int32, PB_WT_VARINT)
-            call pb_write_int32(out, self%number)
-        end if
-        if (allocated(self%options)) call pb_write_message(out, 3_int32, self%options)
         if (allocated(self%unknown_fields)) call out%put_bytes(self%unknown_fields)
     end subroutine enum_value_descriptor_proto_serialize_to
 
@@ -2570,7 +2646,7 @@ contains
         pbl_n = 0
         if (self%has_name) pbl_n = pbl_n + 1 + pb_bytes_size(pb_len(self%name))
         if (self%has_number) pbl_n = pbl_n + 1 + pb_int32_size(self%number)
-        if (allocated(self%options)) pbl_n = pbl_n + pb_message_field_size(3_int32, self%options)
+        if (allocated(self%options)) pbl_n = pbl_n + 1 + pb_bytes_size(enum_value_options_byte_size(self%options))
         if (allocated(self%unknown_fields)) pbl_n = pbl_n + size(self%unknown_fields)
     end function enum_value_descriptor_proto_byte_size
 
@@ -2581,6 +2657,7 @@ contains
         integer(int32) :: pbl_field
         integer :: pbl_wt, pbl_start
         logical :: pbl_known
+        integer :: pbl_sub
         stat = PB_OK
         do while (in%pos <= in%limit)
             pbl_start = in%pos
@@ -2608,7 +2685,11 @@ contains
                 pbl_known = pbl_wt == PB_WT_LEN
                 if (pbl_known) then
                     if (.not. allocated(self%options)) allocate(self%options)
-                    call pb_read_message(in, self%options, stat)
+                    call pb_enter_message(in, pbl_sub, stat)
+                    if (stat == PB_OK) then
+                        call enum_value_options_parse_from(self%options, in, stat)
+                        call pb_leave_message(in, pbl_sub, stat)
+                    end if
                 end if
             case default
                 pbl_known = .false.
@@ -2648,16 +2729,20 @@ contains
         class(service_descriptor_proto), intent(in) :: self
         type(pb_output), intent(inout) :: out
         integer :: pbl_i
-        if (self%has_name) then
-            call pb_write_tag(out, 1_int32, PB_WT_LEN)
-            call pb_write_astring(out, self%name)
-        end if
+        integer :: pbl_at
+        if (self%has_name) call pb_write_string_field(out, 10_int64, self%name)
         if (allocated(self%method)) then
             do pbl_i = 1, size(self%method)
-                call pb_write_message(out, 2_int32, self%method(pbl_i))
+                call pb_begin_message(out, 18_int64, pbl_at)
+                call method_descriptor_proto_serialize_to(self%method(pbl_i), out)
+                call pb_end_message(out, pbl_at)
             end do
         end if
-        if (allocated(self%options)) call pb_write_message(out, 3_int32, self%options)
+        if (allocated(self%options)) then
+            call pb_begin_message(out, 26_int64, pbl_at)
+            call service_options_serialize_to(self%options, out)
+            call pb_end_message(out, pbl_at)
+        end if
         if (allocated(self%unknown_fields)) call out%put_bytes(self%unknown_fields)
     end subroutine service_descriptor_proto_serialize_to
 
@@ -2668,10 +2753,10 @@ contains
         if (self%has_name) pbl_n = pbl_n + 1 + pb_bytes_size(pb_len(self%name))
         if (allocated(self%method)) then
             do pbl_i = 1, size(self%method)
-                pbl_n = pbl_n + pb_message_field_size(2_int32, self%method(pbl_i))
+                pbl_n = pbl_n + 1 + pb_bytes_size(method_descriptor_proto_byte_size(self%method(pbl_i)))
             end do
         end if
-        if (allocated(self%options)) pbl_n = pbl_n + pb_message_field_size(3_int32, self%options)
+        if (allocated(self%options)) pbl_n = pbl_n + 1 + pb_bytes_size(service_options_byte_size(self%options))
         if (allocated(self%unknown_fields)) pbl_n = pbl_n + size(self%unknown_fields)
     end function service_descriptor_proto_byte_size
 
@@ -2682,6 +2767,7 @@ contains
         integer(int32) :: pbl_field
         integer :: pbl_wt, pbl_start
         logical :: pbl_known
+        integer :: pbl_sub
         integer :: pbl_cnt(1)
         integer :: pbl_c2
         pbl_c2 = 0
@@ -2710,13 +2796,21 @@ contains
                 if (pbl_known) then
                     pbl_c2 = pbl_c2 + 1
                     if (pbl_c2 > size(self%method)) call method_descriptor_proto_grow(self%method, pbl_c2 - 1, max(8, pbl_c2))
-                    call pb_read_message(in, self%method(pbl_c2), stat)
+                    call pb_enter_message(in, pbl_sub, stat)
+                    if (stat == PB_OK) then
+                        call method_descriptor_proto_parse_from(self%method(pbl_c2), in, stat)
+                        call pb_leave_message(in, pbl_sub, stat)
+                    end if
                 end if
             case (3)
                 pbl_known = pbl_wt == PB_WT_LEN
                 if (pbl_known) then
                     if (.not. allocated(self%options)) allocate(self%options)
-                    call pb_read_message(in, self%options, stat)
+                    call pb_enter_message(in, pbl_sub, stat)
+                    if (stat == PB_OK) then
+                        call service_options_parse_from(self%options, in, stat)
+                        call pb_leave_message(in, pbl_sub, stat)
+                    end if
                 end if
             case default
                 pbl_known = .false.
@@ -2765,27 +2859,17 @@ contains
     recursive subroutine method_descriptor_proto_serialize_to(self, out)
         class(method_descriptor_proto), intent(in) :: self
         type(pb_output), intent(inout) :: out
-        if (self%has_name) then
-            call pb_write_tag(out, 1_int32, PB_WT_LEN)
-            call pb_write_astring(out, self%name)
+        integer :: pbl_at
+        if (self%has_name) call pb_write_string_field(out, 10_int64, self%name)
+        if (self%has_input_type) call pb_write_string_field(out, 18_int64, self%input_type)
+        if (self%has_output_type) call pb_write_string_field(out, 26_int64, self%output_type)
+        if (allocated(self%options)) then
+            call pb_begin_message(out, 34_int64, pbl_at)
+            call method_options_serialize_to(self%options, out)
+            call pb_end_message(out, pbl_at)
         end if
-        if (self%has_input_type) then
-            call pb_write_tag(out, 2_int32, PB_WT_LEN)
-            call pb_write_astring(out, self%input_type)
-        end if
-        if (self%has_output_type) then
-            call pb_write_tag(out, 3_int32, PB_WT_LEN)
-            call pb_write_astring(out, self%output_type)
-        end if
-        if (allocated(self%options)) call pb_write_message(out, 4_int32, self%options)
-        if (self%has_client_streaming) then
-            call pb_write_tag(out, 5_int32, PB_WT_VARINT)
-            call pb_write_bool(out, self%client_streaming)
-        end if
-        if (self%has_server_streaming) then
-            call pb_write_tag(out, 6_int32, PB_WT_VARINT)
-            call pb_write_bool(out, self%server_streaming)
-        end if
+        if (self%has_client_streaming) call pb_write_bool_field(out, 40_int64, self%client_streaming)
+        if (self%has_server_streaming) call pb_write_bool_field(out, 48_int64, self%server_streaming)
         if (allocated(self%unknown_fields)) call out%put_bytes(self%unknown_fields)
     end subroutine method_descriptor_proto_serialize_to
 
@@ -2795,7 +2879,7 @@ contains
         if (self%has_name) pbl_n = pbl_n + 1 + pb_bytes_size(pb_len(self%name))
         if (self%has_input_type) pbl_n = pbl_n + 1 + pb_bytes_size(pb_len(self%input_type))
         if (self%has_output_type) pbl_n = pbl_n + 1 + pb_bytes_size(pb_len(self%output_type))
-        if (allocated(self%options)) pbl_n = pbl_n + pb_message_field_size(4_int32, self%options)
+        if (allocated(self%options)) pbl_n = pbl_n + 1 + pb_bytes_size(method_options_byte_size(self%options))
         if (self%has_client_streaming) pbl_n = pbl_n + 1 + 1
         if (self%has_server_streaming) pbl_n = pbl_n + 1 + 1
         if (allocated(self%unknown_fields)) pbl_n = pbl_n + size(self%unknown_fields)
@@ -2808,6 +2892,7 @@ contains
         integer(int32) :: pbl_field
         integer :: pbl_wt, pbl_start
         logical :: pbl_known
+        integer :: pbl_sub
         stat = PB_OK
         do while (in%pos <= in%limit)
             pbl_start = in%pos
@@ -2841,7 +2926,11 @@ contains
                 pbl_known = pbl_wt == PB_WT_LEN
                 if (pbl_known) then
                     if (.not. allocated(self%options)) allocate(self%options)
-                    call pb_read_message(in, self%options, stat)
+                    call pb_enter_message(in, pbl_sub, stat)
+                    if (stat == PB_OK) then
+                        call method_options_parse_from(self%options, in, stat)
+                        call pb_leave_message(in, pbl_sub, stat)
+                    end if
                 end if
             case (5)
                 pbl_known = pbl_wt == PB_WT_VARINT
@@ -2899,86 +2988,36 @@ contains
         class(file_options), intent(in) :: self
         type(pb_output), intent(inout) :: out
         integer :: pbl_i
-        if (self%has_java_package) then
-            call pb_write_tag(out, 1_int32, PB_WT_LEN)
-            call pb_write_astring(out, self%java_package)
+        integer :: pbl_at
+        if (self%has_java_package) call pb_write_string_field(out, 10_int64, self%java_package)
+        if (self%has_java_outer_classname) call pb_write_string_field(out, 66_int64, self%java_outer_classname)
+        if (self%has_optimize_for) call pb_write_int32_field(out, 72_int64, self%optimize_for)
+        if (self%has_java_multiple_files) call pb_write_bool_field(out, 80_int64, self%java_multiple_files)
+        if (self%has_go_package) call pb_write_string_field(out, 90_int64, self%go_package)
+        if (self%has_cc_generic_services) call pb_write_bool_field(out, 128_int64, self%cc_generic_services)
+        if (self%has_java_generic_services) call pb_write_bool_field(out, 136_int64, self%java_generic_services)
+        if (self%has_py_generic_services) call pb_write_bool_field(out, 144_int64, self%py_generic_services)
+        if (self%has_java_generate_equals_and_hash) call pb_write_bool_field(out, 160_int64, self%java_generate_equals_and_hash)
+        if (self%has_deprecated) call pb_write_bool_field(out, 184_int64, self%deprecated)
+        if (self%has_java_string_check_utf8) call pb_write_bool_field(out, 216_int64, self%java_string_check_utf8)
+        if (self%has_cc_enable_arenas) call pb_write_bool_field(out, 248_int64, self%cc_enable_arenas)
+        if (self%has_objc_class_prefix) call pb_write_string_field(out, 290_int64, self%objc_class_prefix)
+        if (self%has_csharp_namespace) call pb_write_string_field(out, 298_int64, self%csharp_namespace)
+        if (self%has_swift_prefix) call pb_write_string_field(out, 314_int64, self%swift_prefix)
+        if (self%has_php_class_prefix) call pb_write_string_field(out, 322_int64, self%php_class_prefix)
+        if (self%has_php_namespace) call pb_write_string_field(out, 330_int64, self%php_namespace)
+        if (self%has_php_metadata_namespace) call pb_write_string_field(out, 354_int64, self%php_metadata_namespace)
+        if (self%has_ruby_package) call pb_write_string_field(out, 362_int64, self%ruby_package)
+        if (allocated(self%features)) then
+            call pb_begin_message(out, 402_int64, pbl_at)
+            call feature_set_serialize_to(self%features, out)
+            call pb_end_message(out, pbl_at)
         end if
-        if (self%has_java_outer_classname) then
-            call pb_write_tag(out, 8_int32, PB_WT_LEN)
-            call pb_write_astring(out, self%java_outer_classname)
-        end if
-        if (self%has_optimize_for) then
-            call pb_write_tag(out, 9_int32, PB_WT_VARINT)
-            call pb_write_int32(out, self%optimize_for)
-        end if
-        if (self%has_java_multiple_files) then
-            call pb_write_tag(out, 10_int32, PB_WT_VARINT)
-            call pb_write_bool(out, self%java_multiple_files)
-        end if
-        if (self%has_go_package) then
-            call pb_write_tag(out, 11_int32, PB_WT_LEN)
-            call pb_write_astring(out, self%go_package)
-        end if
-        if (self%has_cc_generic_services) then
-            call pb_write_tag(out, 16_int32, PB_WT_VARINT)
-            call pb_write_bool(out, self%cc_generic_services)
-        end if
-        if (self%has_java_generic_services) then
-            call pb_write_tag(out, 17_int32, PB_WT_VARINT)
-            call pb_write_bool(out, self%java_generic_services)
-        end if
-        if (self%has_py_generic_services) then
-            call pb_write_tag(out, 18_int32, PB_WT_VARINT)
-            call pb_write_bool(out, self%py_generic_services)
-        end if
-        if (self%has_java_generate_equals_and_hash) then
-            call pb_write_tag(out, 20_int32, PB_WT_VARINT)
-            call pb_write_bool(out, self%java_generate_equals_and_hash)
-        end if
-        if (self%has_deprecated) then
-            call pb_write_tag(out, 23_int32, PB_WT_VARINT)
-            call pb_write_bool(out, self%deprecated)
-        end if
-        if (self%has_java_string_check_utf8) then
-            call pb_write_tag(out, 27_int32, PB_WT_VARINT)
-            call pb_write_bool(out, self%java_string_check_utf8)
-        end if
-        if (self%has_cc_enable_arenas) then
-            call pb_write_tag(out, 31_int32, PB_WT_VARINT)
-            call pb_write_bool(out, self%cc_enable_arenas)
-        end if
-        if (self%has_objc_class_prefix) then
-            call pb_write_tag(out, 36_int32, PB_WT_LEN)
-            call pb_write_astring(out, self%objc_class_prefix)
-        end if
-        if (self%has_csharp_namespace) then
-            call pb_write_tag(out, 37_int32, PB_WT_LEN)
-            call pb_write_astring(out, self%csharp_namespace)
-        end if
-        if (self%has_swift_prefix) then
-            call pb_write_tag(out, 39_int32, PB_WT_LEN)
-            call pb_write_astring(out, self%swift_prefix)
-        end if
-        if (self%has_php_class_prefix) then
-            call pb_write_tag(out, 40_int32, PB_WT_LEN)
-            call pb_write_astring(out, self%php_class_prefix)
-        end if
-        if (self%has_php_namespace) then
-            call pb_write_tag(out, 41_int32, PB_WT_LEN)
-            call pb_write_astring(out, self%php_namespace)
-        end if
-        if (self%has_php_metadata_namespace) then
-            call pb_write_tag(out, 44_int32, PB_WT_LEN)
-            call pb_write_astring(out, self%php_metadata_namespace)
-        end if
-        if (self%has_ruby_package) then
-            call pb_write_tag(out, 45_int32, PB_WT_LEN)
-            call pb_write_astring(out, self%ruby_package)
-        end if
-        if (allocated(self%features)) call pb_write_message(out, 50_int32, self%features)
         if (allocated(self%uninterpreted_option)) then
             do pbl_i = 1, size(self%uninterpreted_option)
-                call pb_write_message(out, 999_int32, self%uninterpreted_option(pbl_i))
+                call pb_begin_message(out, 7994_int64, pbl_at)
+                call uninterpreted_option_serialize_to(self%uninterpreted_option(pbl_i), out)
+                call pb_end_message(out, pbl_at)
             end do
         end if
         if (allocated(self%unknown_fields)) call out%put_bytes(self%unknown_fields)
@@ -3007,10 +3046,10 @@ contains
         if (self%has_php_namespace) pbl_n = pbl_n + 2 + pb_bytes_size(pb_len(self%php_namespace))
         if (self%has_php_metadata_namespace) pbl_n = pbl_n + 2 + pb_bytes_size(pb_len(self%php_metadata_namespace))
         if (self%has_ruby_package) pbl_n = pbl_n + 2 + pb_bytes_size(pb_len(self%ruby_package))
-        if (allocated(self%features)) pbl_n = pbl_n + pb_message_field_size(50_int32, self%features)
+        if (allocated(self%features)) pbl_n = pbl_n + 2 + pb_bytes_size(feature_set_byte_size(self%features))
         if (allocated(self%uninterpreted_option)) then
             do pbl_i = 1, size(self%uninterpreted_option)
-                pbl_n = pbl_n + pb_message_field_size(999_int32, self%uninterpreted_option(pbl_i))
+                pbl_n = pbl_n + 2 + pb_bytes_size(uninterpreted_option_byte_size(self%uninterpreted_option(pbl_i)))
             end do
         end if
         if (allocated(self%unknown_fields)) pbl_n = pbl_n + size(self%unknown_fields)
@@ -3023,6 +3062,7 @@ contains
         integer(int32) :: pbl_field
         integer :: pbl_wt, pbl_start
         logical :: pbl_known
+        integer :: pbl_sub
         integer :: pbl_cnt(1)
         integer(int32) :: pbl_i32
         integer :: pbl_c21
@@ -3166,7 +3206,11 @@ contains
                 pbl_known = pbl_wt == PB_WT_LEN
                 if (pbl_known) then
                     if (.not. allocated(self%features)) allocate(self%features)
-                    call pb_read_message(in, self%features, stat)
+                    call pb_enter_message(in, pbl_sub, stat)
+                    if (stat == PB_OK) then
+                        call feature_set_parse_from(self%features, in, stat)
+                        call pb_leave_message(in, pbl_sub, stat)
+                    end if
                 end if
             case (999)
                 pbl_known = pbl_wt == PB_WT_LEN
@@ -3174,7 +3218,11 @@ contains
                     pbl_c21 = pbl_c21 + 1
                     if (pbl_c21 > size(self%uninterpreted_option)) call uninterpreted_option_grow(self%uninterpreted_option,  &
                         pbl_c21 - 1, max(8, pbl_c21))
-                    call pb_read_message(in, self%uninterpreted_option(pbl_c21), stat)
+                    call pb_enter_message(in, pbl_sub, stat)
+                    if (stat == PB_OK) then
+                        call uninterpreted_option_parse_from(self%uninterpreted_option(pbl_c21), in, stat)
+                        call pb_leave_message(in, pbl_sub, stat)
+                    end if
                 end if
             case default
                 pbl_known = .false.
@@ -3254,30 +3302,23 @@ contains
         class(message_options), intent(in) :: self
         type(pb_output), intent(inout) :: out
         integer :: pbl_i
-        if (self%has_message_set_wire_format) then
-            call pb_write_tag(out, 1_int32, PB_WT_VARINT)
-            call pb_write_bool(out, self%message_set_wire_format)
+        integer :: pbl_at
+        if (self%has_message_set_wire_format) call pb_write_bool_field(out, 8_int64, self%message_set_wire_format)
+        if (self%has_no_standard_descriptor_accessor) call pb_write_bool_field(out, 16_int64, self%no_standard_descriptor_accessor)
+        if (self%has_deprecated) call pb_write_bool_field(out, 24_int64, self%deprecated)
+        if (self%has_map_entry) call pb_write_bool_field(out, 56_int64, self%map_entry)
+        if (self%has_deprecated_legacy_json_field_conflicts) call pb_write_bool_field(out, 88_int64,  &
+            self%deprecated_legacy_json_field_conflicts)
+        if (allocated(self%features)) then
+            call pb_begin_message(out, 98_int64, pbl_at)
+            call feature_set_serialize_to(self%features, out)
+            call pb_end_message(out, pbl_at)
         end if
-        if (self%has_no_standard_descriptor_accessor) then
-            call pb_write_tag(out, 2_int32, PB_WT_VARINT)
-            call pb_write_bool(out, self%no_standard_descriptor_accessor)
-        end if
-        if (self%has_deprecated) then
-            call pb_write_tag(out, 3_int32, PB_WT_VARINT)
-            call pb_write_bool(out, self%deprecated)
-        end if
-        if (self%has_map_entry) then
-            call pb_write_tag(out, 7_int32, PB_WT_VARINT)
-            call pb_write_bool(out, self%map_entry)
-        end if
-        if (self%has_deprecated_legacy_json_field_conflicts) then
-            call pb_write_tag(out, 11_int32, PB_WT_VARINT)
-            call pb_write_bool(out, self%deprecated_legacy_json_field_conflicts)
-        end if
-        if (allocated(self%features)) call pb_write_message(out, 12_int32, self%features)
         if (allocated(self%uninterpreted_option)) then
             do pbl_i = 1, size(self%uninterpreted_option)
-                call pb_write_message(out, 999_int32, self%uninterpreted_option(pbl_i))
+                call pb_begin_message(out, 7994_int64, pbl_at)
+                call uninterpreted_option_serialize_to(self%uninterpreted_option(pbl_i), out)
+                call pb_end_message(out, pbl_at)
             end do
         end if
         if (allocated(self%unknown_fields)) call out%put_bytes(self%unknown_fields)
@@ -3292,10 +3333,10 @@ contains
         if (self%has_deprecated) pbl_n = pbl_n + 1 + 1
         if (self%has_map_entry) pbl_n = pbl_n + 1 + 1
         if (self%has_deprecated_legacy_json_field_conflicts) pbl_n = pbl_n + 1 + 1
-        if (allocated(self%features)) pbl_n = pbl_n + pb_message_field_size(12_int32, self%features)
+        if (allocated(self%features)) pbl_n = pbl_n + 1 + pb_bytes_size(feature_set_byte_size(self%features))
         if (allocated(self%uninterpreted_option)) then
             do pbl_i = 1, size(self%uninterpreted_option)
-                pbl_n = pbl_n + pb_message_field_size(999_int32, self%uninterpreted_option(pbl_i))
+                pbl_n = pbl_n + 2 + pb_bytes_size(uninterpreted_option_byte_size(self%uninterpreted_option(pbl_i)))
             end do
         end if
         if (allocated(self%unknown_fields)) pbl_n = pbl_n + size(self%unknown_fields)
@@ -3308,6 +3349,7 @@ contains
         integer(int32) :: pbl_field
         integer :: pbl_wt, pbl_start
         logical :: pbl_known
+        integer :: pbl_sub
         integer :: pbl_cnt(1)
         integer :: pbl_c7
         pbl_c7 = 0
@@ -3359,7 +3401,11 @@ contains
                 pbl_known = pbl_wt == PB_WT_LEN
                 if (pbl_known) then
                     if (.not. allocated(self%features)) allocate(self%features)
-                    call pb_read_message(in, self%features, stat)
+                    call pb_enter_message(in, pbl_sub, stat)
+                    if (stat == PB_OK) then
+                        call feature_set_parse_from(self%features, in, stat)
+                        call pb_leave_message(in, pbl_sub, stat)
+                    end if
                 end if
             case (999)
                 pbl_known = pbl_wt == PB_WT_LEN
@@ -3367,7 +3413,11 @@ contains
                     pbl_c7 = pbl_c7 + 1
                     if (pbl_c7 > size(self%uninterpreted_option)) call uninterpreted_option_grow(self%uninterpreted_option,  &
                         pbl_c7 - 1, max(8, pbl_c7))
-                    call pb_read_message(in, self%uninterpreted_option(pbl_c7), stat)
+                    call pb_enter_message(in, pbl_sub, stat)
+                    if (stat == PB_OK) then
+                        call uninterpreted_option_parse_from(self%uninterpreted_option(pbl_c7), in, stat)
+                        call pb_leave_message(in, pbl_sub, stat)
+                    end if
                 end if
             case default
                 pbl_known = .false.
@@ -3419,58 +3469,43 @@ contains
         class(field_options), intent(in) :: self
         type(pb_output), intent(inout) :: out
         integer :: pbl_i
-        if (self%has_ctype) then
-            call pb_write_tag(out, 1_int32, PB_WT_VARINT)
-            call pb_write_int32(out, self%ctype)
-        end if
-        if (self%has_packed) then
-            call pb_write_tag(out, 2_int32, PB_WT_VARINT)
-            call pb_write_bool(out, self%packed)
-        end if
-        if (self%has_deprecated) then
-            call pb_write_tag(out, 3_int32, PB_WT_VARINT)
-            call pb_write_bool(out, self%deprecated)
-        end if
-        if (self%has_lazy) then
-            call pb_write_tag(out, 5_int32, PB_WT_VARINT)
-            call pb_write_bool(out, self%lazy)
-        end if
-        if (self%has_jstype) then
-            call pb_write_tag(out, 6_int32, PB_WT_VARINT)
-            call pb_write_int32(out, self%jstype)
-        end if
-        if (self%has_weak) then
-            call pb_write_tag(out, 10_int32, PB_WT_VARINT)
-            call pb_write_bool(out, self%weak)
-        end if
-        if (self%has_unverified_lazy) then
-            call pb_write_tag(out, 15_int32, PB_WT_VARINT)
-            call pb_write_bool(out, self%unverified_lazy)
-        end if
-        if (self%has_debug_redact) then
-            call pb_write_tag(out, 16_int32, PB_WT_VARINT)
-            call pb_write_bool(out, self%debug_redact)
-        end if
-        if (self%has_retention) then
-            call pb_write_tag(out, 17_int32, PB_WT_VARINT)
-            call pb_write_int32(out, self%retention)
-        end if
+        integer :: pbl_at
+        if (self%has_ctype) call pb_write_int32_field(out, 8_int64, self%ctype)
+        if (self%has_packed) call pb_write_bool_field(out, 16_int64, self%packed)
+        if (self%has_deprecated) call pb_write_bool_field(out, 24_int64, self%deprecated)
+        if (self%has_lazy) call pb_write_bool_field(out, 40_int64, self%lazy)
+        if (self%has_jstype) call pb_write_int32_field(out, 48_int64, self%jstype)
+        if (self%has_weak) call pb_write_bool_field(out, 80_int64, self%weak)
+        if (self%has_unverified_lazy) call pb_write_bool_field(out, 120_int64, self%unverified_lazy)
+        if (self%has_debug_redact) call pb_write_bool_field(out, 128_int64, self%debug_redact)
+        if (self%has_retention) call pb_write_int32_field(out, 136_int64, self%retention)
         if (allocated(self%targets)) then
             do pbl_i = 1, size(self%targets)
-                call pb_write_tag(out, 19_int32, PB_WT_VARINT)
-                call pb_write_int32(out, self%targets(pbl_i))
+                call pb_write_int32_field(out, 152_int64, self%targets(pbl_i))
             end do
         end if
         if (allocated(self%edition_defaults)) then
             do pbl_i = 1, size(self%edition_defaults)
-                call pb_write_message(out, 20_int32, self%edition_defaults(pbl_i))
+                call pb_begin_message(out, 162_int64, pbl_at)
+                call field_options_edition_default_serialize_to(self%edition_defaults(pbl_i), out)
+                call pb_end_message(out, pbl_at)
             end do
         end if
-        if (allocated(self%features)) call pb_write_message(out, 21_int32, self%features)
-        if (allocated(self%feature_support)) call pb_write_message(out, 22_int32, self%feature_support)
+        if (allocated(self%features)) then
+            call pb_begin_message(out, 170_int64, pbl_at)
+            call feature_set_serialize_to(self%features, out)
+            call pb_end_message(out, pbl_at)
+        end if
+        if (allocated(self%feature_support)) then
+            call pb_begin_message(out, 178_int64, pbl_at)
+            call field_options_feature_support_serialize_to(self%feature_support, out)
+            call pb_end_message(out, pbl_at)
+        end if
         if (allocated(self%uninterpreted_option)) then
             do pbl_i = 1, size(self%uninterpreted_option)
-                call pb_write_message(out, 999_int32, self%uninterpreted_option(pbl_i))
+                call pb_begin_message(out, 7994_int64, pbl_at)
+                call uninterpreted_option_serialize_to(self%uninterpreted_option(pbl_i), out)
+                call pb_end_message(out, pbl_at)
             end do
         end if
         if (allocated(self%unknown_fields)) call out%put_bytes(self%unknown_fields)
@@ -3494,14 +3529,15 @@ contains
         end if
         if (allocated(self%edition_defaults)) then
             do pbl_i = 1, size(self%edition_defaults)
-                pbl_n = pbl_n + pb_message_field_size(20_int32, self%edition_defaults(pbl_i))
+                pbl_n = pbl_n + 2 + pb_bytes_size(field_options_edition_default_byte_size(self%edition_defaults(pbl_i)))
             end do
         end if
-        if (allocated(self%features)) pbl_n = pbl_n + pb_message_field_size(21_int32, self%features)
-        if (allocated(self%feature_support)) pbl_n = pbl_n + pb_message_field_size(22_int32, self%feature_support)
+        if (allocated(self%features)) pbl_n = pbl_n + 2 + pb_bytes_size(feature_set_byte_size(self%features))
+        if (allocated(self%feature_support)) pbl_n = pbl_n + 2 +  &
+            pb_bytes_size(field_options_feature_support_byte_size(self%feature_support))
         if (allocated(self%uninterpreted_option)) then
             do pbl_i = 1, size(self%uninterpreted_option)
-                pbl_n = pbl_n + pb_message_field_size(999_int32, self%uninterpreted_option(pbl_i))
+                pbl_n = pbl_n + 2 + pb_bytes_size(uninterpreted_option_byte_size(self%uninterpreted_option(pbl_i)))
             end do
         end if
         if (allocated(self%unknown_fields)) pbl_n = pbl_n + size(self%unknown_fields)
@@ -3515,6 +3551,7 @@ contains
         integer :: pbl_wt, pbl_start
         logical :: pbl_known
         integer :: pbl_n, pbl_old
+        integer :: pbl_sub
         integer :: pbl_cnt(2)
         integer(int32) :: pbl_i32
         integer :: pbl_c10
@@ -3651,19 +3688,31 @@ contains
                     pbl_c11 = pbl_c11 + 1
                     if (pbl_c11 > size(self%edition_defaults)) call field_options_edition_default_grow(self%edition_defaults,  &
                         pbl_c11 - 1, max(8, pbl_c11))
-                    call pb_read_message(in, self%edition_defaults(pbl_c11), stat)
+                    call pb_enter_message(in, pbl_sub, stat)
+                    if (stat == PB_OK) then
+                        call field_options_edition_default_parse_from(self%edition_defaults(pbl_c11), in, stat)
+                        call pb_leave_message(in, pbl_sub, stat)
+                    end if
                 end if
             case (21)
                 pbl_known = pbl_wt == PB_WT_LEN
                 if (pbl_known) then
                     if (.not. allocated(self%features)) allocate(self%features)
-                    call pb_read_message(in, self%features, stat)
+                    call pb_enter_message(in, pbl_sub, stat)
+                    if (stat == PB_OK) then
+                        call feature_set_parse_from(self%features, in, stat)
+                        call pb_leave_message(in, pbl_sub, stat)
+                    end if
                 end if
             case (22)
                 pbl_known = pbl_wt == PB_WT_LEN
                 if (pbl_known) then
                     if (.not. allocated(self%feature_support)) allocate(self%feature_support)
-                    call pb_read_message(in, self%feature_support, stat)
+                    call pb_enter_message(in, pbl_sub, stat)
+                    if (stat == PB_OK) then
+                        call field_options_feature_support_parse_from(self%feature_support, in, stat)
+                        call pb_leave_message(in, pbl_sub, stat)
+                    end if
                 end if
             case (999)
                 pbl_known = pbl_wt == PB_WT_LEN
@@ -3671,7 +3720,11 @@ contains
                     pbl_c14 = pbl_c14 + 1
                     if (pbl_c14 > size(self%uninterpreted_option)) call uninterpreted_option_grow(self%uninterpreted_option,  &
                         pbl_c14 - 1, max(8, pbl_c14))
-                    call pb_read_message(in, self%uninterpreted_option(pbl_c14), stat)
+                    call pb_enter_message(in, pbl_sub, stat)
+                    if (stat == PB_OK) then
+                        call uninterpreted_option_parse_from(self%uninterpreted_option(pbl_c14), in, stat)
+                        call pb_leave_message(in, pbl_sub, stat)
+                    end if
                 end if
             case default
                 pbl_known = .false.
@@ -3736,14 +3789,8 @@ contains
     recursive subroutine field_options_edition_default_serialize_to(self, out)
         class(field_options_edition_default), intent(in) :: self
         type(pb_output), intent(inout) :: out
-        if (self%has_value) then
-            call pb_write_tag(out, 2_int32, PB_WT_LEN)
-            call pb_write_astring(out, self%value)
-        end if
-        if (self%has_edition) then
-            call pb_write_tag(out, 3_int32, PB_WT_VARINT)
-            call pb_write_int32(out, self%edition)
-        end if
+        if (self%has_value) call pb_write_string_field(out, 18_int64, self%value)
+        if (self%has_edition) call pb_write_int32_field(out, 24_int64, self%edition)
         if (allocated(self%unknown_fields)) call out%put_bytes(self%unknown_fields)
     end subroutine field_options_edition_default_serialize_to
 
@@ -3814,26 +3861,11 @@ contains
     recursive subroutine field_options_feature_support_serialize_to(self, out)
         class(field_options_feature_support), intent(in) :: self
         type(pb_output), intent(inout) :: out
-        if (self%has_edition_introduced) then
-            call pb_write_tag(out, 1_int32, PB_WT_VARINT)
-            call pb_write_int32(out, self%edition_introduced)
-        end if
-        if (self%has_edition_deprecated) then
-            call pb_write_tag(out, 2_int32, PB_WT_VARINT)
-            call pb_write_int32(out, self%edition_deprecated)
-        end if
-        if (self%has_deprecation_warning) then
-            call pb_write_tag(out, 3_int32, PB_WT_LEN)
-            call pb_write_astring(out, self%deprecation_warning)
-        end if
-        if (self%has_edition_removed) then
-            call pb_write_tag(out, 4_int32, PB_WT_VARINT)
-            call pb_write_int32(out, self%edition_removed)
-        end if
-        if (self%has_removal_error) then
-            call pb_write_tag(out, 5_int32, PB_WT_LEN)
-            call pb_write_astring(out, self%removal_error)
-        end if
+        if (self%has_edition_introduced) call pb_write_int32_field(out, 8_int64, self%edition_introduced)
+        if (self%has_edition_deprecated) call pb_write_int32_field(out, 16_int64, self%edition_deprecated)
+        if (self%has_deprecation_warning) call pb_write_string_field(out, 26_int64, self%deprecation_warning)
+        if (self%has_edition_removed) call pb_write_int32_field(out, 32_int64, self%edition_removed)
+        if (self%has_removal_error) call pb_write_string_field(out, 42_int64, self%removal_error)
         if (allocated(self%unknown_fields)) call out%put_bytes(self%unknown_fields)
     end subroutine field_options_feature_support_serialize_to
 
@@ -3948,10 +3980,17 @@ contains
         class(oneof_options), intent(in) :: self
         type(pb_output), intent(inout) :: out
         integer :: pbl_i
-        if (allocated(self%features)) call pb_write_message(out, 1_int32, self%features)
+        integer :: pbl_at
+        if (allocated(self%features)) then
+            call pb_begin_message(out, 10_int64, pbl_at)
+            call feature_set_serialize_to(self%features, out)
+            call pb_end_message(out, pbl_at)
+        end if
         if (allocated(self%uninterpreted_option)) then
             do pbl_i = 1, size(self%uninterpreted_option)
-                call pb_write_message(out, 999_int32, self%uninterpreted_option(pbl_i))
+                call pb_begin_message(out, 7994_int64, pbl_at)
+                call uninterpreted_option_serialize_to(self%uninterpreted_option(pbl_i), out)
+                call pb_end_message(out, pbl_at)
             end do
         end if
         if (allocated(self%unknown_fields)) call out%put_bytes(self%unknown_fields)
@@ -3961,10 +4000,10 @@ contains
         class(oneof_options), intent(in) :: self
         integer :: pbl_i
         pbl_n = 0
-        if (allocated(self%features)) pbl_n = pbl_n + pb_message_field_size(1_int32, self%features)
+        if (allocated(self%features)) pbl_n = pbl_n + 1 + pb_bytes_size(feature_set_byte_size(self%features))
         if (allocated(self%uninterpreted_option)) then
             do pbl_i = 1, size(self%uninterpreted_option)
-                pbl_n = pbl_n + pb_message_field_size(999_int32, self%uninterpreted_option(pbl_i))
+                pbl_n = pbl_n + 2 + pb_bytes_size(uninterpreted_option_byte_size(self%uninterpreted_option(pbl_i)))
             end do
         end if
         if (allocated(self%unknown_fields)) pbl_n = pbl_n + size(self%unknown_fields)
@@ -3977,6 +4016,7 @@ contains
         integer(int32) :: pbl_field
         integer :: pbl_wt, pbl_start
         logical :: pbl_known
+        integer :: pbl_sub
         integer :: pbl_cnt(1)
         integer :: pbl_c2
         pbl_c2 = 0
@@ -3998,7 +4038,11 @@ contains
                 pbl_known = pbl_wt == PB_WT_LEN
                 if (pbl_known) then
                     if (.not. allocated(self%features)) allocate(self%features)
-                    call pb_read_message(in, self%features, stat)
+                    call pb_enter_message(in, pbl_sub, stat)
+                    if (stat == PB_OK) then
+                        call feature_set_parse_from(self%features, in, stat)
+                        call pb_leave_message(in, pbl_sub, stat)
+                    end if
                 end if
             case (999)
                 pbl_known = pbl_wt == PB_WT_LEN
@@ -4006,7 +4050,11 @@ contains
                     pbl_c2 = pbl_c2 + 1
                     if (pbl_c2 > size(self%uninterpreted_option)) call uninterpreted_option_grow(self%uninterpreted_option,  &
                         pbl_c2 - 1, max(8, pbl_c2))
-                    call pb_read_message(in, self%uninterpreted_option(pbl_c2), stat)
+                    call pb_enter_message(in, pbl_sub, stat)
+                    if (stat == PB_OK) then
+                        call uninterpreted_option_parse_from(self%uninterpreted_option(pbl_c2), in, stat)
+                        call pb_leave_message(in, pbl_sub, stat)
+                    end if
                 end if
             case default
                 pbl_known = .false.
@@ -4048,22 +4096,21 @@ contains
         class(enum_options), intent(in) :: self
         type(pb_output), intent(inout) :: out
         integer :: pbl_i
-        if (self%has_allow_alias) then
-            call pb_write_tag(out, 2_int32, PB_WT_VARINT)
-            call pb_write_bool(out, self%allow_alias)
+        integer :: pbl_at
+        if (self%has_allow_alias) call pb_write_bool_field(out, 16_int64, self%allow_alias)
+        if (self%has_deprecated) call pb_write_bool_field(out, 24_int64, self%deprecated)
+        if (self%has_deprecated_legacy_json_field_conflicts) call pb_write_bool_field(out, 48_int64,  &
+            self%deprecated_legacy_json_field_conflicts)
+        if (allocated(self%features)) then
+            call pb_begin_message(out, 58_int64, pbl_at)
+            call feature_set_serialize_to(self%features, out)
+            call pb_end_message(out, pbl_at)
         end if
-        if (self%has_deprecated) then
-            call pb_write_tag(out, 3_int32, PB_WT_VARINT)
-            call pb_write_bool(out, self%deprecated)
-        end if
-        if (self%has_deprecated_legacy_json_field_conflicts) then
-            call pb_write_tag(out, 6_int32, PB_WT_VARINT)
-            call pb_write_bool(out, self%deprecated_legacy_json_field_conflicts)
-        end if
-        if (allocated(self%features)) call pb_write_message(out, 7_int32, self%features)
         if (allocated(self%uninterpreted_option)) then
             do pbl_i = 1, size(self%uninterpreted_option)
-                call pb_write_message(out, 999_int32, self%uninterpreted_option(pbl_i))
+                call pb_begin_message(out, 7994_int64, pbl_at)
+                call uninterpreted_option_serialize_to(self%uninterpreted_option(pbl_i), out)
+                call pb_end_message(out, pbl_at)
             end do
         end if
         if (allocated(self%unknown_fields)) call out%put_bytes(self%unknown_fields)
@@ -4076,10 +4123,10 @@ contains
         if (self%has_allow_alias) pbl_n = pbl_n + 1 + 1
         if (self%has_deprecated) pbl_n = pbl_n + 1 + 1
         if (self%has_deprecated_legacy_json_field_conflicts) pbl_n = pbl_n + 1 + 1
-        if (allocated(self%features)) pbl_n = pbl_n + pb_message_field_size(7_int32, self%features)
+        if (allocated(self%features)) pbl_n = pbl_n + 1 + pb_bytes_size(feature_set_byte_size(self%features))
         if (allocated(self%uninterpreted_option)) then
             do pbl_i = 1, size(self%uninterpreted_option)
-                pbl_n = pbl_n + pb_message_field_size(999_int32, self%uninterpreted_option(pbl_i))
+                pbl_n = pbl_n + 2 + pb_bytes_size(uninterpreted_option_byte_size(self%uninterpreted_option(pbl_i)))
             end do
         end if
         if (allocated(self%unknown_fields)) pbl_n = pbl_n + size(self%unknown_fields)
@@ -4092,6 +4139,7 @@ contains
         integer(int32) :: pbl_field
         integer :: pbl_wt, pbl_start
         logical :: pbl_known
+        integer :: pbl_sub
         integer :: pbl_cnt(1)
         integer :: pbl_c5
         pbl_c5 = 0
@@ -4131,7 +4179,11 @@ contains
                 pbl_known = pbl_wt == PB_WT_LEN
                 if (pbl_known) then
                     if (.not. allocated(self%features)) allocate(self%features)
-                    call pb_read_message(in, self%features, stat)
+                    call pb_enter_message(in, pbl_sub, stat)
+                    if (stat == PB_OK) then
+                        call feature_set_parse_from(self%features, in, stat)
+                        call pb_leave_message(in, pbl_sub, stat)
+                    end if
                 end if
             case (999)
                 pbl_known = pbl_wt == PB_WT_LEN
@@ -4139,7 +4191,11 @@ contains
                     pbl_c5 = pbl_c5 + 1
                     if (pbl_c5 > size(self%uninterpreted_option)) call uninterpreted_option_grow(self%uninterpreted_option,  &
                         pbl_c5 - 1, max(8, pbl_c5))
-                    call pb_read_message(in, self%uninterpreted_option(pbl_c5), stat)
+                    call pb_enter_message(in, pbl_sub, stat)
+                    if (stat == PB_OK) then
+                        call uninterpreted_option_parse_from(self%uninterpreted_option(pbl_c5), in, stat)
+                        call pb_leave_message(in, pbl_sub, stat)
+                    end if
                 end if
             case default
                 pbl_known = .false.
@@ -4187,19 +4243,24 @@ contains
         class(enum_value_options), intent(in) :: self
         type(pb_output), intent(inout) :: out
         integer :: pbl_i
-        if (self%has_deprecated) then
-            call pb_write_tag(out, 1_int32, PB_WT_VARINT)
-            call pb_write_bool(out, self%deprecated)
+        integer :: pbl_at
+        if (self%has_deprecated) call pb_write_bool_field(out, 8_int64, self%deprecated)
+        if (allocated(self%features)) then
+            call pb_begin_message(out, 18_int64, pbl_at)
+            call feature_set_serialize_to(self%features, out)
+            call pb_end_message(out, pbl_at)
         end if
-        if (allocated(self%features)) call pb_write_message(out, 2_int32, self%features)
-        if (self%has_debug_redact) then
-            call pb_write_tag(out, 3_int32, PB_WT_VARINT)
-            call pb_write_bool(out, self%debug_redact)
+        if (self%has_debug_redact) call pb_write_bool_field(out, 24_int64, self%debug_redact)
+        if (allocated(self%feature_support)) then
+            call pb_begin_message(out, 34_int64, pbl_at)
+            call field_options_feature_support_serialize_to(self%feature_support, out)
+            call pb_end_message(out, pbl_at)
         end if
-        if (allocated(self%feature_support)) call pb_write_message(out, 4_int32, self%feature_support)
         if (allocated(self%uninterpreted_option)) then
             do pbl_i = 1, size(self%uninterpreted_option)
-                call pb_write_message(out, 999_int32, self%uninterpreted_option(pbl_i))
+                call pb_begin_message(out, 7994_int64, pbl_at)
+                call uninterpreted_option_serialize_to(self%uninterpreted_option(pbl_i), out)
+                call pb_end_message(out, pbl_at)
             end do
         end if
         if (allocated(self%unknown_fields)) call out%put_bytes(self%unknown_fields)
@@ -4210,12 +4271,13 @@ contains
         integer :: pbl_i
         pbl_n = 0
         if (self%has_deprecated) pbl_n = pbl_n + 1 + 1
-        if (allocated(self%features)) pbl_n = pbl_n + pb_message_field_size(2_int32, self%features)
+        if (allocated(self%features)) pbl_n = pbl_n + 1 + pb_bytes_size(feature_set_byte_size(self%features))
         if (self%has_debug_redact) pbl_n = pbl_n + 1 + 1
-        if (allocated(self%feature_support)) pbl_n = pbl_n + pb_message_field_size(4_int32, self%feature_support)
+        if (allocated(self%feature_support)) pbl_n = pbl_n + 1 +  &
+            pb_bytes_size(field_options_feature_support_byte_size(self%feature_support))
         if (allocated(self%uninterpreted_option)) then
             do pbl_i = 1, size(self%uninterpreted_option)
-                pbl_n = pbl_n + pb_message_field_size(999_int32, self%uninterpreted_option(pbl_i))
+                pbl_n = pbl_n + 2 + pb_bytes_size(uninterpreted_option_byte_size(self%uninterpreted_option(pbl_i)))
             end do
         end if
         if (allocated(self%unknown_fields)) pbl_n = pbl_n + size(self%unknown_fields)
@@ -4228,6 +4290,7 @@ contains
         integer(int32) :: pbl_field
         integer :: pbl_wt, pbl_start
         logical :: pbl_known
+        integer :: pbl_sub
         integer :: pbl_cnt(1)
         integer :: pbl_c5
         pbl_c5 = 0
@@ -4255,7 +4318,11 @@ contains
                 pbl_known = pbl_wt == PB_WT_LEN
                 if (pbl_known) then
                     if (.not. allocated(self%features)) allocate(self%features)
-                    call pb_read_message(in, self%features, stat)
+                    call pb_enter_message(in, pbl_sub, stat)
+                    if (stat == PB_OK) then
+                        call feature_set_parse_from(self%features, in, stat)
+                        call pb_leave_message(in, pbl_sub, stat)
+                    end if
                 end if
             case (3)
                 pbl_known = pbl_wt == PB_WT_VARINT
@@ -4267,7 +4334,11 @@ contains
                 pbl_known = pbl_wt == PB_WT_LEN
                 if (pbl_known) then
                     if (.not. allocated(self%feature_support)) allocate(self%feature_support)
-                    call pb_read_message(in, self%feature_support, stat)
+                    call pb_enter_message(in, pbl_sub, stat)
+                    if (stat == PB_OK) then
+                        call field_options_feature_support_parse_from(self%feature_support, in, stat)
+                        call pb_leave_message(in, pbl_sub, stat)
+                    end if
                 end if
             case (999)
                 pbl_known = pbl_wt == PB_WT_LEN
@@ -4275,7 +4346,11 @@ contains
                     pbl_c5 = pbl_c5 + 1
                     if (pbl_c5 > size(self%uninterpreted_option)) call uninterpreted_option_grow(self%uninterpreted_option,  &
                         pbl_c5 - 1, max(8, pbl_c5))
-                    call pb_read_message(in, self%uninterpreted_option(pbl_c5), stat)
+                    call pb_enter_message(in, pbl_sub, stat)
+                    if (stat == PB_OK) then
+                        call uninterpreted_option_parse_from(self%uninterpreted_option(pbl_c5), in, stat)
+                        call pb_leave_message(in, pbl_sub, stat)
+                    end if
                 end if
             case default
                 pbl_known = .false.
@@ -4322,14 +4397,18 @@ contains
         class(service_options), intent(in) :: self
         type(pb_output), intent(inout) :: out
         integer :: pbl_i
-        if (self%has_deprecated) then
-            call pb_write_tag(out, 33_int32, PB_WT_VARINT)
-            call pb_write_bool(out, self%deprecated)
+        integer :: pbl_at
+        if (self%has_deprecated) call pb_write_bool_field(out, 264_int64, self%deprecated)
+        if (allocated(self%features)) then
+            call pb_begin_message(out, 274_int64, pbl_at)
+            call feature_set_serialize_to(self%features, out)
+            call pb_end_message(out, pbl_at)
         end if
-        if (allocated(self%features)) call pb_write_message(out, 34_int32, self%features)
         if (allocated(self%uninterpreted_option)) then
             do pbl_i = 1, size(self%uninterpreted_option)
-                call pb_write_message(out, 999_int32, self%uninterpreted_option(pbl_i))
+                call pb_begin_message(out, 7994_int64, pbl_at)
+                call uninterpreted_option_serialize_to(self%uninterpreted_option(pbl_i), out)
+                call pb_end_message(out, pbl_at)
             end do
         end if
         if (allocated(self%unknown_fields)) call out%put_bytes(self%unknown_fields)
@@ -4340,10 +4419,10 @@ contains
         integer :: pbl_i
         pbl_n = 0
         if (self%has_deprecated) pbl_n = pbl_n + 2 + 1
-        if (allocated(self%features)) pbl_n = pbl_n + pb_message_field_size(34_int32, self%features)
+        if (allocated(self%features)) pbl_n = pbl_n + 2 + pb_bytes_size(feature_set_byte_size(self%features))
         if (allocated(self%uninterpreted_option)) then
             do pbl_i = 1, size(self%uninterpreted_option)
-                pbl_n = pbl_n + pb_message_field_size(999_int32, self%uninterpreted_option(pbl_i))
+                pbl_n = pbl_n + 2 + pb_bytes_size(uninterpreted_option_byte_size(self%uninterpreted_option(pbl_i)))
             end do
         end if
         if (allocated(self%unknown_fields)) pbl_n = pbl_n + size(self%unknown_fields)
@@ -4356,6 +4435,7 @@ contains
         integer(int32) :: pbl_field
         integer :: pbl_wt, pbl_start
         logical :: pbl_known
+        integer :: pbl_sub
         integer :: pbl_cnt(1)
         integer :: pbl_c3
         pbl_c3 = 0
@@ -4377,7 +4457,11 @@ contains
                 pbl_known = pbl_wt == PB_WT_LEN
                 if (pbl_known) then
                     if (.not. allocated(self%features)) allocate(self%features)
-                    call pb_read_message(in, self%features, stat)
+                    call pb_enter_message(in, pbl_sub, stat)
+                    if (stat == PB_OK) then
+                        call feature_set_parse_from(self%features, in, stat)
+                        call pb_leave_message(in, pbl_sub, stat)
+                    end if
                 end if
             case (33)
                 pbl_known = pbl_wt == PB_WT_VARINT
@@ -4391,7 +4475,11 @@ contains
                     pbl_c3 = pbl_c3 + 1
                     if (pbl_c3 > size(self%uninterpreted_option)) call uninterpreted_option_grow(self%uninterpreted_option,  &
                         pbl_c3 - 1, max(8, pbl_c3))
-                    call pb_read_message(in, self%uninterpreted_option(pbl_c3), stat)
+                    call pb_enter_message(in, pbl_sub, stat)
+                    if (stat == PB_OK) then
+                        call uninterpreted_option_parse_from(self%uninterpreted_option(pbl_c3), in, stat)
+                        call pb_leave_message(in, pbl_sub, stat)
+                    end if
                 end if
             case default
                 pbl_known = .false.
@@ -4435,18 +4523,19 @@ contains
         class(method_options), intent(in) :: self
         type(pb_output), intent(inout) :: out
         integer :: pbl_i
-        if (self%has_deprecated) then
-            call pb_write_tag(out, 33_int32, PB_WT_VARINT)
-            call pb_write_bool(out, self%deprecated)
+        integer :: pbl_at
+        if (self%has_deprecated) call pb_write_bool_field(out, 264_int64, self%deprecated)
+        if (self%has_idempotency_level) call pb_write_int32_field(out, 272_int64, self%idempotency_level)
+        if (allocated(self%features)) then
+            call pb_begin_message(out, 282_int64, pbl_at)
+            call feature_set_serialize_to(self%features, out)
+            call pb_end_message(out, pbl_at)
         end if
-        if (self%has_idempotency_level) then
-            call pb_write_tag(out, 34_int32, PB_WT_VARINT)
-            call pb_write_int32(out, self%idempotency_level)
-        end if
-        if (allocated(self%features)) call pb_write_message(out, 35_int32, self%features)
         if (allocated(self%uninterpreted_option)) then
             do pbl_i = 1, size(self%uninterpreted_option)
-                call pb_write_message(out, 999_int32, self%uninterpreted_option(pbl_i))
+                call pb_begin_message(out, 7994_int64, pbl_at)
+                call uninterpreted_option_serialize_to(self%uninterpreted_option(pbl_i), out)
+                call pb_end_message(out, pbl_at)
             end do
         end if
         if (allocated(self%unknown_fields)) call out%put_bytes(self%unknown_fields)
@@ -4458,10 +4547,10 @@ contains
         pbl_n = 0
         if (self%has_deprecated) pbl_n = pbl_n + 2 + 1
         if (self%has_idempotency_level) pbl_n = pbl_n + 2 + pb_int32_size(self%idempotency_level)
-        if (allocated(self%features)) pbl_n = pbl_n + pb_message_field_size(35_int32, self%features)
+        if (allocated(self%features)) pbl_n = pbl_n + 2 + pb_bytes_size(feature_set_byte_size(self%features))
         if (allocated(self%uninterpreted_option)) then
             do pbl_i = 1, size(self%uninterpreted_option)
-                pbl_n = pbl_n + pb_message_field_size(999_int32, self%uninterpreted_option(pbl_i))
+                pbl_n = pbl_n + 2 + pb_bytes_size(uninterpreted_option_byte_size(self%uninterpreted_option(pbl_i)))
             end do
         end if
         if (allocated(self%unknown_fields)) pbl_n = pbl_n + size(self%unknown_fields)
@@ -4474,6 +4563,7 @@ contains
         integer(int32) :: pbl_field
         integer :: pbl_wt, pbl_start
         logical :: pbl_known
+        integer :: pbl_sub
         integer :: pbl_cnt(1)
         integer(int32) :: pbl_i32
         integer :: pbl_c4
@@ -4515,7 +4605,11 @@ contains
                 pbl_known = pbl_wt == PB_WT_LEN
                 if (pbl_known) then
                     if (.not. allocated(self%features)) allocate(self%features)
-                    call pb_read_message(in, self%features, stat)
+                    call pb_enter_message(in, pbl_sub, stat)
+                    if (stat == PB_OK) then
+                        call feature_set_parse_from(self%features, in, stat)
+                        call pb_leave_message(in, pbl_sub, stat)
+                    end if
                 end if
             case (999)
                 pbl_known = pbl_wt == PB_WT_LEN
@@ -4523,7 +4617,11 @@ contains
                     pbl_c4 = pbl_c4 + 1
                     if (pbl_c4 > size(self%uninterpreted_option)) call uninterpreted_option_grow(self%uninterpreted_option,  &
                         pbl_c4 - 1, max(8, pbl_c4))
-                    call pb_read_message(in, self%uninterpreted_option(pbl_c4), stat)
+                    call pb_enter_message(in, pbl_sub, stat)
+                    if (stat == PB_OK) then
+                        call uninterpreted_option_parse_from(self%uninterpreted_option(pbl_c4), in, stat)
+                        call pb_leave_message(in, pbl_sub, stat)
+                    end if
                 end if
             case default
                 pbl_known = .false.
@@ -4569,35 +4667,20 @@ contains
         class(uninterpreted_option), intent(in) :: self
         type(pb_output), intent(inout) :: out
         integer :: pbl_i
+        integer :: pbl_at
         if (allocated(self%name)) then
             do pbl_i = 1, size(self%name)
-                call pb_write_message(out, 2_int32, self%name(pbl_i))
+                call pb_begin_message(out, 18_int64, pbl_at)
+                call uninterpreted_option_name_part_serialize_to(self%name(pbl_i), out)
+                call pb_end_message(out, pbl_at)
             end do
         end if
-        if (self%has_identifier_value) then
-            call pb_write_tag(out, 3_int32, PB_WT_LEN)
-            call pb_write_astring(out, self%identifier_value)
-        end if
-        if (self%has_positive_int_value) then
-            call pb_write_tag(out, 4_int32, PB_WT_VARINT)
-            call pb_write_uint64(out, self%positive_int_value)
-        end if
-        if (self%has_negative_int_value) then
-            call pb_write_tag(out, 5_int32, PB_WT_VARINT)
-            call pb_write_int64(out, self%negative_int_value)
-        end if
-        if (self%has_double_value) then
-            call pb_write_tag(out, 6_int32, PB_WT_I64)
-            call pb_write_double(out, self%double_value)
-        end if
-        if (self%has_string_value) then
-            call pb_write_tag(out, 7_int32, PB_WT_LEN)
-            call pb_write_abytes(out, self%string_value)
-        end if
-        if (self%has_aggregate_value) then
-            call pb_write_tag(out, 8_int32, PB_WT_LEN)
-            call pb_write_astring(out, self%aggregate_value)
-        end if
+        if (self%has_identifier_value) call pb_write_string_field(out, 26_int64, self%identifier_value)
+        if (self%has_positive_int_value) call pb_write_uint64_field(out, 32_int64, self%positive_int_value)
+        if (self%has_negative_int_value) call pb_write_int64_field(out, 40_int64, self%negative_int_value)
+        if (self%has_double_value) call pb_write_double_field(out, 49_int64, self%double_value)
+        if (self%has_string_value) call pb_write_bytes_field(out, 58_int64, self%string_value)
+        if (self%has_aggregate_value) call pb_write_string_field(out, 66_int64, self%aggregate_value)
         if (allocated(self%unknown_fields)) call out%put_bytes(self%unknown_fields)
     end subroutine uninterpreted_option_serialize_to
 
@@ -4607,7 +4690,7 @@ contains
         pbl_n = 0
         if (allocated(self%name)) then
             do pbl_i = 1, size(self%name)
-                pbl_n = pbl_n + pb_message_field_size(2_int32, self%name(pbl_i))
+                pbl_n = pbl_n + 1 + pb_bytes_size(uninterpreted_option_name_part_byte_size(self%name(pbl_i)))
             end do
         end if
         if (self%has_identifier_value) pbl_n = pbl_n + 1 + pb_bytes_size(pb_len(self%identifier_value))
@@ -4626,6 +4709,7 @@ contains
         integer(int32) :: pbl_field
         integer :: pbl_wt, pbl_start
         logical :: pbl_known
+        integer :: pbl_sub
         integer :: pbl_cnt(1)
         integer :: pbl_c1
         pbl_c1 = 0
@@ -4648,7 +4732,11 @@ contains
                 if (pbl_known) then
                     pbl_c1 = pbl_c1 + 1
                     if (pbl_c1 > size(self%name)) call uninterpreted_option_name_part_grow(self%name, pbl_c1 - 1, max(8, pbl_c1))
-                    call pb_read_message(in, self%name(pbl_c1), stat)
+                    call pb_enter_message(in, pbl_sub, stat)
+                    if (stat == PB_OK) then
+                        call uninterpreted_option_name_part_parse_from(self%name(pbl_c1), in, stat)
+                        call pb_leave_message(in, pbl_sub, stat)
+                    end if
                 end if
             case (3)
                 pbl_known = pbl_wt == PB_WT_LEN
@@ -4736,14 +4824,8 @@ contains
     recursive subroutine uninterpreted_option_name_part_serialize_to(self, out)
         class(uninterpreted_option_name_part), intent(in) :: self
         type(pb_output), intent(inout) :: out
-        if (self%has_name_part) then
-            call pb_write_tag(out, 1_int32, PB_WT_LEN)
-            call pb_write_astring(out, self%name_part)
-        end if
-        if (self%has_is_extension) then
-            call pb_write_tag(out, 2_int32, PB_WT_VARINT)
-            call pb_write_bool(out, self%is_extension)
-        end if
+        if (self%has_name_part) call pb_write_string_field(out, 10_int64, self%name_part)
+        if (self%has_is_extension) call pb_write_bool_field(out, 16_int64, self%is_extension)
         if (allocated(self%unknown_fields)) call out%put_bytes(self%unknown_fields)
     end subroutine uninterpreted_option_name_part_serialize_to
 
@@ -4823,42 +4905,15 @@ contains
     recursive subroutine feature_set_serialize_to(self, out)
         class(feature_set), intent(in) :: self
         type(pb_output), intent(inout) :: out
-        if (self%has_field_presence) then
-            call pb_write_tag(out, 1_int32, PB_WT_VARINT)
-            call pb_write_int32(out, self%field_presence)
-        end if
-        if (self%has_enum_type) then
-            call pb_write_tag(out, 2_int32, PB_WT_VARINT)
-            call pb_write_int32(out, self%enum_type)
-        end if
-        if (self%has_repeated_field_encoding) then
-            call pb_write_tag(out, 3_int32, PB_WT_VARINT)
-            call pb_write_int32(out, self%repeated_field_encoding)
-        end if
-        if (self%has_utf8_validation) then
-            call pb_write_tag(out, 4_int32, PB_WT_VARINT)
-            call pb_write_int32(out, self%utf8_validation)
-        end if
-        if (self%has_message_encoding) then
-            call pb_write_tag(out, 5_int32, PB_WT_VARINT)
-            call pb_write_int32(out, self%message_encoding)
-        end if
-        if (self%has_json_format) then
-            call pb_write_tag(out, 6_int32, PB_WT_VARINT)
-            call pb_write_int32(out, self%json_format)
-        end if
-        if (self%has_enforce_naming_style) then
-            call pb_write_tag(out, 7_int32, PB_WT_VARINT)
-            call pb_write_int32(out, self%enforce_naming_style)
-        end if
-        if (self%has_default_symbol_visibility) then
-            call pb_write_tag(out, 8_int32, PB_WT_VARINT)
-            call pb_write_int32(out, self%default_symbol_visibility)
-        end if
-        if (self%has_enforce_proto_limits) then
-            call pb_write_tag(out, 9_int32, PB_WT_VARINT)
-            call pb_write_int32(out, self%enforce_proto_limits)
-        end if
+        if (self%has_field_presence) call pb_write_int32_field(out, 8_int64, self%field_presence)
+        if (self%has_enum_type) call pb_write_int32_field(out, 16_int64, self%enum_type)
+        if (self%has_repeated_field_encoding) call pb_write_int32_field(out, 24_int64, self%repeated_field_encoding)
+        if (self%has_utf8_validation) call pb_write_int32_field(out, 32_int64, self%utf8_validation)
+        if (self%has_message_encoding) call pb_write_int32_field(out, 40_int64, self%message_encoding)
+        if (self%has_json_format) call pb_write_int32_field(out, 48_int64, self%json_format)
+        if (self%has_enforce_naming_style) call pb_write_int32_field(out, 56_int64, self%enforce_naming_style)
+        if (self%has_default_symbol_visibility) call pb_write_int32_field(out, 64_int64, self%default_symbol_visibility)
+        if (self%has_enforce_proto_limits) call pb_write_int32_field(out, 72_int64, self%enforce_proto_limits)
         if (allocated(self%unknown_fields)) call out%put_bytes(self%unknown_fields)
     end subroutine feature_set_serialize_to
 
@@ -5134,19 +5189,16 @@ contains
         class(feature_set_defaults), intent(in) :: self
         type(pb_output), intent(inout) :: out
         integer :: pbl_i
+        integer :: pbl_at
         if (allocated(self%defaults)) then
             do pbl_i = 1, size(self%defaults)
-                call pb_write_message(out, 1_int32, self%defaults(pbl_i))
+                call pb_begin_message(out, 10_int64, pbl_at)
+                call feature_set_defaults_feature_set_edition_default_serialize_to(self%defaults(pbl_i), out)
+                call pb_end_message(out, pbl_at)
             end do
         end if
-        if (self%has_minimum_edition) then
-            call pb_write_tag(out, 4_int32, PB_WT_VARINT)
-            call pb_write_int32(out, self%minimum_edition)
-        end if
-        if (self%has_maximum_edition) then
-            call pb_write_tag(out, 5_int32, PB_WT_VARINT)
-            call pb_write_int32(out, self%maximum_edition)
-        end if
+        if (self%has_minimum_edition) call pb_write_int32_field(out, 32_int64, self%minimum_edition)
+        if (self%has_maximum_edition) call pb_write_int32_field(out, 40_int64, self%maximum_edition)
         if (allocated(self%unknown_fields)) call out%put_bytes(self%unknown_fields)
     end subroutine feature_set_defaults_serialize_to
 
@@ -5156,7 +5208,7 @@ contains
         pbl_n = 0
         if (allocated(self%defaults)) then
             do pbl_i = 1, size(self%defaults)
-                pbl_n = pbl_n + pb_message_field_size(1_int32, self%defaults(pbl_i))
+                pbl_n = pbl_n + 1 + pb_bytes_size(feature_set_defaults_feature_set_edition_default_byte_size(self%defaults(pbl_i)))
             end do
         end if
         if (self%has_minimum_edition) pbl_n = pbl_n + 1 + pb_int32_size(self%minimum_edition)
@@ -5171,6 +5223,7 @@ contains
         integer(int32) :: pbl_field
         integer :: pbl_wt, pbl_start
         logical :: pbl_known
+        integer :: pbl_sub
         integer :: pbl_cnt(1)
         integer(int32) :: pbl_i32
         integer :: pbl_c1
@@ -5195,7 +5248,11 @@ contains
                     pbl_c1 = pbl_c1 + 1
                     if (pbl_c1 > size(self%defaults)) call feature_set_defaults_feature_set_edition_default_grow(self%defaults,  &
                         pbl_c1 - 1, max(8, pbl_c1))
-                    call pb_read_message(in, self%defaults(pbl_c1), stat)
+                    call pb_enter_message(in, pbl_sub, stat)
+                    if (stat == PB_OK) then
+                        call feature_set_defaults_feature_set_edition_default_parse_from(self%defaults(pbl_c1), in, stat)
+                        call pb_leave_message(in, pbl_sub, stat)
+                    end if
                 end if
             case (4)
                 pbl_known = pbl_wt == PB_WT_VARINT
@@ -5248,12 +5305,18 @@ contains
     recursive subroutine feature_set_defaults_feature_set_edition_default_serialize_to(self, out)
         class(feature_set_defaults_feature_set_edition_default), intent(in) :: self
         type(pb_output), intent(inout) :: out
-        if (self%has_edition) then
-            call pb_write_tag(out, 3_int32, PB_WT_VARINT)
-            call pb_write_int32(out, self%edition)
+        integer :: pbl_at
+        if (self%has_edition) call pb_write_int32_field(out, 24_int64, self%edition)
+        if (allocated(self%overridable_features)) then
+            call pb_begin_message(out, 34_int64, pbl_at)
+            call feature_set_serialize_to(self%overridable_features, out)
+            call pb_end_message(out, pbl_at)
         end if
-        if (allocated(self%overridable_features)) call pb_write_message(out, 4_int32, self%overridable_features)
-        if (allocated(self%fixed_features)) call pb_write_message(out, 5_int32, self%fixed_features)
+        if (allocated(self%fixed_features)) then
+            call pb_begin_message(out, 42_int64, pbl_at)
+            call feature_set_serialize_to(self%fixed_features, out)
+            call pb_end_message(out, pbl_at)
+        end if
         if (allocated(self%unknown_fields)) call out%put_bytes(self%unknown_fields)
     end subroutine feature_set_defaults_feature_set_edition_default_serialize_to
 
@@ -5261,8 +5324,9 @@ contains
         class(feature_set_defaults_feature_set_edition_default), intent(in) :: self
         pbl_n = 0
         if (self%has_edition) pbl_n = pbl_n + 1 + pb_int32_size(self%edition)
-        if (allocated(self%overridable_features)) pbl_n = pbl_n + pb_message_field_size(4_int32, self%overridable_features)
-        if (allocated(self%fixed_features)) pbl_n = pbl_n + pb_message_field_size(5_int32, self%fixed_features)
+        if (allocated(self%overridable_features)) pbl_n = pbl_n + 1 +  &
+            pb_bytes_size(feature_set_byte_size(self%overridable_features))
+        if (allocated(self%fixed_features)) pbl_n = pbl_n + 1 + pb_bytes_size(feature_set_byte_size(self%fixed_features))
         if (allocated(self%unknown_fields)) pbl_n = pbl_n + size(self%unknown_fields)
     end function feature_set_defaults_feature_set_edition_default_byte_size
 
@@ -5273,6 +5337,7 @@ contains
         integer(int32) :: pbl_field
         integer :: pbl_wt, pbl_start
         logical :: pbl_known
+        integer :: pbl_sub
         integer(int32) :: pbl_i32
         stat = PB_OK
         do while (in%pos <= in%limit)
@@ -5303,13 +5368,21 @@ contains
                 pbl_known = pbl_wt == PB_WT_LEN
                 if (pbl_known) then
                     if (.not. allocated(self%overridable_features)) allocate(self%overridable_features)
-                    call pb_read_message(in, self%overridable_features, stat)
+                    call pb_enter_message(in, pbl_sub, stat)
+                    if (stat == PB_OK) then
+                        call feature_set_parse_from(self%overridable_features, in, stat)
+                        call pb_leave_message(in, pbl_sub, stat)
+                    end if
                 end if
             case (5)
                 pbl_known = pbl_wt == PB_WT_LEN
                 if (pbl_known) then
                     if (.not. allocated(self%fixed_features)) allocate(self%fixed_features)
-                    call pb_read_message(in, self%fixed_features, stat)
+                    call pb_enter_message(in, pbl_sub, stat)
+                    if (stat == PB_OK) then
+                        call feature_set_parse_from(self%fixed_features, in, stat)
+                        call pb_leave_message(in, pbl_sub, stat)
+                    end if
                 end if
             case default
                 pbl_known = .false.
@@ -5332,9 +5405,12 @@ contains
         class(source_code_info), intent(in) :: self
         type(pb_output), intent(inout) :: out
         integer :: pbl_i
+        integer :: pbl_at
         if (allocated(self%location)) then
             do pbl_i = 1, size(self%location)
-                call pb_write_message(out, 1_int32, self%location(pbl_i))
+                call pb_begin_message(out, 10_int64, pbl_at)
+                call source_code_info_location_serialize_to(self%location(pbl_i), out)
+                call pb_end_message(out, pbl_at)
             end do
         end if
         if (allocated(self%unknown_fields)) call out%put_bytes(self%unknown_fields)
@@ -5346,7 +5422,7 @@ contains
         pbl_n = 0
         if (allocated(self%location)) then
             do pbl_i = 1, size(self%location)
-                pbl_n = pbl_n + pb_message_field_size(1_int32, self%location(pbl_i))
+                pbl_n = pbl_n + 1 + pb_bytes_size(source_code_info_location_byte_size(self%location(pbl_i)))
             end do
         end if
         if (allocated(self%unknown_fields)) pbl_n = pbl_n + size(self%unknown_fields)
@@ -5359,6 +5435,7 @@ contains
         integer(int32) :: pbl_field
         integer :: pbl_wt, pbl_start
         logical :: pbl_known
+        integer :: pbl_sub
         integer :: pbl_cnt(1)
         integer :: pbl_c1
         pbl_c1 = 0
@@ -5381,7 +5458,11 @@ contains
                 if (pbl_known) then
                     pbl_c1 = pbl_c1 + 1
                     if (pbl_c1 > size(self%location)) call source_code_info_location_grow(self%location, pbl_c1 - 1, max(8, pbl_c1))
-                    call pb_read_message(in, self%location(pbl_c1), stat)
+                    call pb_enter_message(in, pbl_sub, stat)
+                    if (stat == PB_OK) then
+                        call source_code_info_location_parse_from(self%location(pbl_c1), in, stat)
+                        call pb_leave_message(in, pbl_sub, stat)
+                    end if
                 end if
             case default
                 pbl_known = .false.
@@ -5404,35 +5485,16 @@ contains
         type(pb_output), intent(inout) :: out
         integer :: pbl_i
         if (allocated(self%path)) then
-            if (size(self%path) > 0) then
-                call pb_write_tag(out, 1_int32, PB_WT_LEN)
-                call pb_write_length(out, sum(pb_int32_size(self%path)))
-                do pbl_i = 1, size(self%path)
-                    call pb_write_int32(out, self%path(pbl_i))
-                end do
-            end if
+            call pb_write_packed_int32(out, 10_int64, self%path)
         end if
         if (allocated(self%span)) then
-            if (size(self%span) > 0) then
-                call pb_write_tag(out, 2_int32, PB_WT_LEN)
-                call pb_write_length(out, sum(pb_int32_size(self%span)))
-                do pbl_i = 1, size(self%span)
-                    call pb_write_int32(out, self%span(pbl_i))
-                end do
-            end if
+            call pb_write_packed_int32(out, 18_int64, self%span)
         end if
-        if (self%has_leading_comments) then
-            call pb_write_tag(out, 3_int32, PB_WT_LEN)
-            call pb_write_astring(out, self%leading_comments)
-        end if
-        if (self%has_trailing_comments) then
-            call pb_write_tag(out, 4_int32, PB_WT_LEN)
-            call pb_write_astring(out, self%trailing_comments)
-        end if
+        if (self%has_leading_comments) call pb_write_string_field(out, 26_int64, self%leading_comments)
+        if (self%has_trailing_comments) call pb_write_string_field(out, 34_int64, self%trailing_comments)
         if (allocated(self%leading_detached_comments)) then
             do pbl_i = 1, size(self%leading_detached_comments)
-                call pb_write_tag(out, 6_int32, PB_WT_LEN)
-                call pb_write_astring(out, self%leading_detached_comments(pbl_i)%s)
+                call pb_write_string_field(out, 50_int64, self%leading_detached_comments(pbl_i)%s)
             end do
         end if
         if (allocated(self%unknown_fields)) call out%put_bytes(self%unknown_fields)
@@ -5554,9 +5616,12 @@ contains
         class(generated_code_info), intent(in) :: self
         type(pb_output), intent(inout) :: out
         integer :: pbl_i
+        integer :: pbl_at
         if (allocated(self%annotation)) then
             do pbl_i = 1, size(self%annotation)
-                call pb_write_message(out, 1_int32, self%annotation(pbl_i))
+                call pb_begin_message(out, 10_int64, pbl_at)
+                call generated_code_info_annotation_serialize_to(self%annotation(pbl_i), out)
+                call pb_end_message(out, pbl_at)
             end do
         end if
         if (allocated(self%unknown_fields)) call out%put_bytes(self%unknown_fields)
@@ -5568,7 +5633,7 @@ contains
         pbl_n = 0
         if (allocated(self%annotation)) then
             do pbl_i = 1, size(self%annotation)
-                pbl_n = pbl_n + pb_message_field_size(1_int32, self%annotation(pbl_i))
+                pbl_n = pbl_n + 1 + pb_bytes_size(generated_code_info_annotation_byte_size(self%annotation(pbl_i)))
             end do
         end if
         if (allocated(self%unknown_fields)) pbl_n = pbl_n + size(self%unknown_fields)
@@ -5581,6 +5646,7 @@ contains
         integer(int32) :: pbl_field
         integer :: pbl_wt, pbl_start
         logical :: pbl_known
+        integer :: pbl_sub
         integer :: pbl_cnt(1)
         integer :: pbl_c1
         pbl_c1 = 0
@@ -5604,7 +5670,11 @@ contains
                     pbl_c1 = pbl_c1 + 1
                     if (pbl_c1 > size(self%annotation)) call generated_code_info_annotation_grow(self%annotation, pbl_c1 - 1,  &
                         max(8, pbl_c1))
-                    call pb_read_message(in, self%annotation(pbl_c1), stat)
+                    call pb_enter_message(in, pbl_sub, stat)
+                    if (stat == PB_OK) then
+                        call generated_code_info_annotation_parse_from(self%annotation(pbl_c1), in, stat)
+                        call pb_leave_message(in, pbl_sub, stat)
+                    end if
                 end if
             case default
                 pbl_known = .false.
@@ -5625,32 +5695,13 @@ contains
     recursive subroutine generated_code_info_annotation_serialize_to(self, out)
         class(generated_code_info_annotation), intent(in) :: self
         type(pb_output), intent(inout) :: out
-        integer :: pbl_i
         if (allocated(self%path)) then
-            if (size(self%path) > 0) then
-                call pb_write_tag(out, 1_int32, PB_WT_LEN)
-                call pb_write_length(out, sum(pb_int32_size(self%path)))
-                do pbl_i = 1, size(self%path)
-                    call pb_write_int32(out, self%path(pbl_i))
-                end do
-            end if
+            call pb_write_packed_int32(out, 10_int64, self%path)
         end if
-        if (self%has_source_file) then
-            call pb_write_tag(out, 2_int32, PB_WT_LEN)
-            call pb_write_astring(out, self%source_file)
-        end if
-        if (self%has_begin) then
-            call pb_write_tag(out, 3_int32, PB_WT_VARINT)
-            call pb_write_int32(out, self%begin)
-        end if
-        if (self%has_end) then
-            call pb_write_tag(out, 4_int32, PB_WT_VARINT)
-            call pb_write_int32(out, self%end)
-        end if
-        if (self%has_semantic) then
-            call pb_write_tag(out, 5_int32, PB_WT_VARINT)
-            call pb_write_int32(out, self%semantic)
-        end if
+        if (self%has_source_file) call pb_write_string_field(out, 18_int64, self%source_file)
+        if (self%has_begin) call pb_write_int32_field(out, 24_int64, self%begin)
+        if (self%has_end) call pb_write_int32_field(out, 32_int64, self%end)
+        if (self%has_semantic) call pb_write_int32_field(out, 40_int64, self%semantic)
         if (allocated(self%unknown_fields)) call out%put_bytes(self%unknown_fields)
     end subroutine generated_code_info_annotation_serialize_to
 

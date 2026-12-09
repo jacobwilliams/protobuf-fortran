@@ -99,10 +99,7 @@ contains
     recursive subroutine double_value_serialize_to(self, out)
         class(double_value), intent(in) :: self
         type(pb_output), intent(inout) :: out
-        if (transfer(self%value, 0_int64) /= 0) then
-            call pb_write_tag(out, 1_int32, PB_WT_I64)
-            call pb_write_double(out, self%value)
-        end if
+        if (transfer(self%value, 0_int64) /= 0) call pb_write_double_field(out, 9_int64, self%value)
         if (allocated(self%unknown_fields)) call out%put_bytes(self%unknown_fields)
     end subroutine double_value_serialize_to
 
@@ -153,10 +150,7 @@ contains
     recursive subroutine float_value_serialize_to(self, out)
         class(float_value), intent(in) :: self
         type(pb_output), intent(inout) :: out
-        if (transfer(self%value, 0_int32) /= 0) then
-            call pb_write_tag(out, 1_int32, PB_WT_I32)
-            call pb_write_float(out, self%value)
-        end if
+        if (transfer(self%value, 0_int32) /= 0) call pb_write_float_field(out, 13_int64, self%value)
         if (allocated(self%unknown_fields)) call out%put_bytes(self%unknown_fields)
     end subroutine float_value_serialize_to
 
@@ -207,10 +201,7 @@ contains
     recursive subroutine int64_value_serialize_to(self, out)
         class(int64_value), intent(in) :: self
         type(pb_output), intent(inout) :: out
-        if (self%value /= 0) then
-            call pb_write_tag(out, 1_int32, PB_WT_VARINT)
-            call pb_write_int64(out, self%value)
-        end if
+        if (self%value /= 0) call pb_write_int64_field(out, 8_int64, self%value)
         if (allocated(self%unknown_fields)) call out%put_bytes(self%unknown_fields)
     end subroutine int64_value_serialize_to
 
@@ -261,10 +252,7 @@ contains
     recursive subroutine u_int64_value_serialize_to(self, out)
         class(u_int64_value), intent(in) :: self
         type(pb_output), intent(inout) :: out
-        if (self%value /= 0) then
-            call pb_write_tag(out, 1_int32, PB_WT_VARINT)
-            call pb_write_uint64(out, self%value)
-        end if
+        if (self%value /= 0) call pb_write_uint64_field(out, 8_int64, self%value)
         if (allocated(self%unknown_fields)) call out%put_bytes(self%unknown_fields)
     end subroutine u_int64_value_serialize_to
 
@@ -315,10 +303,7 @@ contains
     recursive subroutine int32_value_serialize_to(self, out)
         class(int32_value), intent(in) :: self
         type(pb_output), intent(inout) :: out
-        if (self%value /= 0) then
-            call pb_write_tag(out, 1_int32, PB_WT_VARINT)
-            call pb_write_int32(out, self%value)
-        end if
+        if (self%value /= 0) call pb_write_int32_field(out, 8_int64, self%value)
         if (allocated(self%unknown_fields)) call out%put_bytes(self%unknown_fields)
     end subroutine int32_value_serialize_to
 
@@ -369,10 +354,7 @@ contains
     recursive subroutine u_int32_value_serialize_to(self, out)
         class(u_int32_value), intent(in) :: self
         type(pb_output), intent(inout) :: out
-        if (self%value /= 0) then
-            call pb_write_tag(out, 1_int32, PB_WT_VARINT)
-            call pb_write_uint32(out, self%value)
-        end if
+        if (self%value /= 0) call pb_write_uint32_field(out, 8_int64, self%value)
         if (allocated(self%unknown_fields)) call out%put_bytes(self%unknown_fields)
     end subroutine u_int32_value_serialize_to
 
@@ -423,10 +405,7 @@ contains
     recursive subroutine bool_value_serialize_to(self, out)
         class(bool_value), intent(in) :: self
         type(pb_output), intent(inout) :: out
-        if (self%value) then
-            call pb_write_tag(out, 1_int32, PB_WT_VARINT)
-            call pb_write_bool(out, self%value)
-        end if
+        if (self%value) call pb_write_bool_field(out, 8_int64, self%value)
         if (allocated(self%unknown_fields)) call out%put_bytes(self%unknown_fields)
     end subroutine bool_value_serialize_to
 
@@ -477,9 +456,8 @@ contains
     recursive subroutine string_value_serialize_to(self, out)
         class(string_value), intent(in) :: self
         type(pb_output), intent(inout) :: out
-        if (pb_len(self%value) > 0) then
-            call pb_write_tag(out, 1_int32, PB_WT_LEN)
-            call pb_write_astring(out, self%value)
+        if (allocated(self%value)) then
+            if (len (self%value) > 0) call pb_write_string_field(out, 10_int64, self%value)
         end if
         if (allocated(self%unknown_fields)) call out%put_bytes(self%unknown_fields)
     end subroutine string_value_serialize_to
@@ -531,9 +509,8 @@ contains
     recursive subroutine bytes_value_serialize_to(self, out)
         class(bytes_value), intent(in) :: self
         type(pb_output), intent(inout) :: out
-        if (pb_size(self%value) > 0) then
-            call pb_write_tag(out, 1_int32, PB_WT_LEN)
-            call pb_write_abytes(out, self%value)
+        if (allocated(self%value)) then
+            if (size(self%value) > 0) call pb_write_bytes_field(out, 10_int64, self%value)
         end if
         if (allocated(self%unknown_fields)) call out%put_bytes(self%unknown_fields)
     end subroutine bytes_value_serialize_to
