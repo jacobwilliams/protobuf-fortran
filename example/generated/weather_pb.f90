@@ -104,10 +104,20 @@ contains
         integer(int32) :: pbl_field
         integer :: pbl_wt, pbl_start
         logical :: pbl_known
+        logical :: pbl_reuse
         real(real32) :: pbl_r32
         integer :: pbl_c5
+        pbl_reuse = in%reuse
+        if (pbl_reuse) then
+            self%time = 0
+            self%temperature = 0
+            self%wind = 0
+            self%has_wind = .false.
+            self%sky = 0
+            if (allocated(self%unknown_fields)) deallocate(self%unknown_fields)
+        end if
         pbl_c5 = 0
-        if (allocated(self%rain_mm)) pbl_c5 = size(self%rain_mm)
+        if (allocated(self%rain_mm) .and. .not. pbl_reuse) pbl_c5 = size(self%rain_mm)
         stat = PB_OK
         do while (in%pos <= in%limit)
             pbl_start = in%pos
@@ -242,13 +252,25 @@ contains
         integer :: pbl_wt, pbl_start
         logical :: pbl_known
         integer :: pbl_sub
+        logical :: pbl_reuse
+        logical :: pbl_s1
+        logical :: pbl_s2
+        logical :: pbl_s3
         integer :: pbl_cnt(2)
         integer :: pbl_c4
         integer :: pbl_c5
+        pbl_reuse = in%reuse
+        if (pbl_reuse) then
+            call station_clear_power(self)
+            if (allocated(self%unknown_fields)) deallocate(self%unknown_fields)
+        end if
+        pbl_s1 = .false.
+        pbl_s2 = .false.
+        pbl_s3 = .false.
         pbl_c4 = 0
-        if (allocated(self%readings)) pbl_c4 = size(self%readings)
+        if (allocated(self%readings) .and. .not. pbl_reuse) pbl_c4 = size(self%readings)
         pbl_c5 = 0
-        if (allocated(self%tags)) pbl_c5 = size(self%tags)
+        if (allocated(self%tags) .and. .not. pbl_reuse) pbl_c5 = size(self%tags)
         call pb_count_fields(in, [4_int32, 5_int32], [PB_WT_LEN, PB_WT_LEN], pbl_cnt)
         call reading_grow(self%readings, pbl_c4, pbl_cnt(1))
         call station_tags_entry_grow(self%tags, pbl_c5, pbl_cnt(2))
@@ -266,44 +288,53 @@ contains
             case (1)
                 pbl_known = pbl_wt == PB_WT_LEN
                 if (pbl_known) then
+                    pbl_s1 = .true.
                     call pb_read_string(in, self%id, stat, check_utf8=.true.)
                 end if
             case (2)
                 pbl_known = pbl_wt == PB_WT_LEN
                 if (pbl_known) then
+                    pbl_s2 = .true.
                     call pb_read_string(in, self%name, stat, check_utf8=.true.)
                 end if
             case (3)
                 pbl_known = pbl_wt == PB_WT_LEN
                 if (pbl_known) then
                     if (.not. allocated(self%location)) allocate(self%location)
+                    in%reuse = pbl_reuse .and. .not. pbl_s3
+                    pbl_s3 = .true.
                     call pb_enter_message(in, pbl_sub, stat)
                     if (stat == PB_OK) then
                         call station_location_parse_from(self%location, in, stat)
                         call pb_leave_message(in, pbl_sub, stat)
                     end if
+                    in%reuse = pbl_reuse
                 end if
             case (4)
                 pbl_known = pbl_wt == PB_WT_LEN
                 if (pbl_known) then
                     pbl_c4 = pbl_c4 + 1
                     if (pbl_c4 > size(self%readings)) call reading_grow(self%readings, pbl_c4 - 1, max(8, pbl_c4))
+                    in%reuse = .true.
                     call pb_enter_message(in, pbl_sub, stat)
                     if (stat == PB_OK) then
                         call reading_parse_from(self%readings(pbl_c4), in, stat)
                         call pb_leave_message(in, pbl_sub, stat)
                     end if
+                    in%reuse = pbl_reuse
                 end if
             case (5)
                 pbl_known = pbl_wt == PB_WT_LEN
                 if (pbl_known) then
                     pbl_c5 = pbl_c5 + 1
                     if (pbl_c5 > size(self%tags)) call station_tags_entry_grow(self%tags, pbl_c5 - 1, max(8, pbl_c5))
+                    in%reuse = .true.
                     call pb_enter_message(in, pbl_sub, stat)
                     if (stat == PB_OK) then
                         call station_tags_entry_parse_from(self%tags(pbl_c5), in, stat)
                         call pb_leave_message(in, pbl_sub, stat)
                     end if
+                    in%reuse = pbl_reuse
                 end if
             case (6)
                 pbl_known = pbl_wt == PB_WT_VARINT
@@ -325,6 +356,17 @@ contains
             if (.not. pbl_known) call pb_keep_unknown(in, pbl_start, pbl_field, pbl_wt, self%unknown_fields, stat)
             if (stat /= PB_OK) exit
         end do
+        if (pbl_reuse) then
+            if (.not. pbl_s1) then
+                if (allocated(self%id)) deallocate(self%id)
+            end if
+            if (.not. pbl_s2) then
+                if (allocated(self%name)) deallocate(self%name)
+            end if
+            if (.not. pbl_s3) then
+                if (allocated(self%location)) deallocate(self%location)
+            end if
+        end if
         if (.not. allocated(self%readings)) allocate(self%readings(0))
         if (size(self%readings) /= pbl_c4) self%readings = self%readings(1:pbl_c4)
         if (pbl_c5 > 1) call station_tags_dedupe(self%tags, pbl_c5)
@@ -396,6 +438,13 @@ contains
         integer(int32) :: pbl_field
         integer :: pbl_wt, pbl_start
         logical :: pbl_known
+        logical :: pbl_reuse
+        pbl_reuse = in%reuse
+        if (pbl_reuse) then
+            self%lat = 0
+            self%lon = 0
+            if (allocated(self%unknown_fields)) deallocate(self%unknown_fields)
+        end if
         stat = PB_OK
         do while (in%pos <= in%limit)
             pbl_start = in%pos
@@ -455,6 +504,15 @@ contains
         integer(int32) :: pbl_field
         integer :: pbl_wt, pbl_start
         logical :: pbl_known
+        logical :: pbl_reuse
+        logical :: pbl_s1
+        logical :: pbl_s2
+        pbl_reuse = in%reuse
+        if (pbl_reuse) then
+            if (allocated(self%unknown_fields)) deallocate(self%unknown_fields)
+        end if
+        pbl_s1 = .false.
+        pbl_s2 = .false.
         stat = PB_OK
         do while (in%pos <= in%limit)
             pbl_start = in%pos
@@ -469,11 +527,13 @@ contains
             case (1)
                 pbl_known = pbl_wt == PB_WT_LEN
                 if (pbl_known) then
+                    pbl_s1 = .true.
                     call pb_read_string(in, self%key, stat, check_utf8=.true.)
                 end if
             case (2)
                 pbl_known = pbl_wt == PB_WT_LEN
                 if (pbl_known) then
+                    pbl_s2 = .true.
                     call pb_read_string(in, self%value, stat, check_utf8=.true.)
                 end if
             case default
@@ -482,6 +542,14 @@ contains
             if (.not. pbl_known) call pb_keep_unknown(in, pbl_start, pbl_field, pbl_wt, self%unknown_fields, stat)
             if (stat /= PB_OK) exit
         end do
+        if (pbl_reuse) then
+            if (.not. pbl_s1) then
+                if (allocated(self%key)) deallocate(self%key)
+            end if
+            if (.not. pbl_s2) then
+                if (allocated(self%value)) deallocate(self%value)
+            end if
+        end if
     end subroutine station_tags_entry_parse_from
 
     recursive subroutine station_tags_entry_clear(self)

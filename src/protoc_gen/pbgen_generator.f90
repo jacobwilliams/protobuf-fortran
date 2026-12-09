@@ -30,6 +30,9 @@ module pbgen_generator
     integer, parameter :: P_ALWAYS   = 6  !! map entry key/value: always written
     integer, parameter :: P_MAP      = 7  !! map field (repeated map entries)
 
+    ! How a nested message is parsed (see add_msg_read)
+    integer, parameter :: MODE_REPLACE = 1, MODE_FIRST = 2, MODE_MERGE = 3
+
     character(len=*), parameter :: GEN_VERSION = '0.1.0'
 
     type :: msg_t
@@ -883,10 +886,29 @@ contains
     end function msg_size
 
     !> Statements reading message or group field `f` into `x` (tag already read).
-    subroutine add_msg_read(b, ind, f, x)
+    !>
+    !> `in%reuse` tells the nested parse_from whether to replace `x` (keeping
+    !> its storage) or merge into it, by `mode`:
+    !> - MODE_REPLACE: `x` is a reused or new element of a repeated field;
+    !> - MODE_FIRST: a singular field: replace on its first occurrence in this
+    !>   message if this message is being replaced, merge after that (as
+    !>   protobuf merges repeated occurrences); `seen` records the first one;
+    !> - MODE_MERGE: always merge (oneof members, which start out new).
+    subroutine add_msg_read(b, ind, f, x, mode, seen)
         type(text_t), intent(inout) :: b
         character(len=*), intent(in) :: ind, x
         type(field_t), intent(in) :: f
+        integer, intent(in) :: mode
+        character(len=*), intent(in), optional :: seen
+        select case (mode)
+        case (MODE_REPLACE)
+            call b%add(ind // 'in%reuse = .true.')
+        case (MODE_FIRST)
+            call b%add(ind // 'in%reuse = pbl_reuse .and. .not. ' // seen)
+            call b%add(ind // seen // ' = .true.')
+        case default
+            call b%add(ind // 'in%reuse = .false.')
+        end select
         if (f%type == T_GROUP) then
             call b%add(ind // 'call pb_read_group(in, ' // itoa(f%num) // '_int32, ' // x // ', stat)')
         else
@@ -897,7 +919,17 @@ contains
             call b%add(ind // '    call pb_leave_message(in, pbl_sub, stat)')
             call b%add(ind // 'end if')
         end if
+        call b%add(ind // 'in%reuse = pbl_reuse')
     end subroutine add_msg_read
+
+    !> Singular string, bytes or message field outside a oneof: when its message
+    !> is parsed in place (`in%reuse`), it is cleared at the end unless it was read.
+    logical function tracked(f)
+        type(field_t), intent(in) :: f
+        tracked = f%oneof == 0 .and. (f%presence == P_IMPLICIT .or. f%presence == P_HAS .or. &
+            f%presence == P_ALWAYS .or. f%presence == P_MESSAGE) .and. &
+            (is_msg(f%type) .or. f%type == T_STRING .or. f%type == T_BYTES)
+    end function tracked
 
     logical function packable(t)
         integer, intent(in) :: t
@@ -1663,7 +1695,7 @@ contains
                         call b%add(ind // 'pbl_known = pbl_wt == ' // wt)
                         call b%add(ind // 'if (pbl_known) then')
                         call next_element(b, ind // '    ', f, x, cnt)
-                        call add_msg_read(b, ind // '    ', f, x // '(' // cnt // ')')
+                        call add_msg_read(b, ind // '    ', f, x // '(' // cnt // ')', MODE_REPLACE)
                         call b%add(ind // 'end if')
                     else if (f%type == T_STRING .or. f%type == T_BYTES) then
                         call b%add(ind // 'pbl_known = pbl_wt == PB_WT_LEN')
@@ -1704,7 +1736,7 @@ contains
                     call b%add(ind // 'pbl_known = pbl_wt == PB_WT_LEN')
                     call b%add(ind // 'if (pbl_known) then')
                     call next_element(b, ind // '    ', f, x, cnt)
-                    call add_msg_read(b, ind // '    ', f, entry)
+                    call add_msg_read(b, ind // '    ', f, entry, MODE_REPLACE)
                     val = map_value(f)
                     ! (nested: Fortran's .and. doesn't short-circuit, and val%enum is 0 for non-enums)
                     closed_value = .false.
@@ -1732,7 +1764,11 @@ contains
                             call b%add(ind // '    end if')
                         end if
                         call b%add(ind // '    if (.not. allocated(' // x // ')) allocate(' // x // ')')
-                        call add_msg_read(b, ind // '    ', f, x)
+                        if (tracked(f)) then
+                            call add_msg_read(b, ind // '    ', f, x, MODE_FIRST, 'pbl_s' // itoa(j))
+                        else
+                            call add_msg_read(b, ind // '    ', f, x, MODE_MERGE)
+                        end if
                     else if (f%type == T_ENUM .and. f%closed_enum) then
                         tmp = temp_of(f%type)
                         call read_stmts(b, ind // '    ', f, tmp)
@@ -1747,6 +1783,7 @@ contains
                         call b%add(ind // '    end if')
                     else
                         call set_presence(b, ind // '    ', info, f)
+                        if (tracked(f)) call b%add(ind // '    pbl_s' // itoa(j) // ' = .true.')
                         call read_stmts(b, ind // '    ', f, x)
                     end if
                     call b%add(ind // 'end if')
@@ -1763,6 +1800,10 @@ contains
         call t%add('        logical :: pbl_known')
         if (uses_limit) call t%add('        integer :: pbl_n, pbl_old')
         if (used_sub) call t%add('        integer :: pbl_sub')
+        call t%add('        logical :: pbl_reuse')
+        do j = 1, size(info%fields)
+            if (tracked(info%fields(j))) call t%add('        logical :: pbl_s' // itoa(j))
+        end do
         n_count = 0
         do j = 1, size(info%fields)
             if (counted(info%fields(j))) n_count = n_count + 1
@@ -1782,12 +1823,32 @@ contains
                     call t%add('        integer :: pbl_c' // itoa(j))
             end associate
         end do
+        ! in%reuse: replace the contents, keeping allocated storage for reuse.
+        ! Scalars and oneofs are reset here; repeated fields are refilled from
+        ! element 1; singular string, bytes and message fields that the input
+        ! doesn't contain are cleared at the end.
+        call t%add('        pbl_reuse = in%reuse')
+        call t%add('        if (pbl_reuse) then')
+        do j = 1, size(info%fields)
+            associate (f => info%fields(j))
+                if (f%oneof > 0 .or. tracked(f) .or. f%presence == P_REPEATED .or. f%presence == P_MAP) cycle
+                call clear_field(t, f, '            ')
+            end associate
+        end do
+        do j = 1, size(info%oneofs)
+            if (info%oneofs(j)%real) call t%add('            call ' // info%oneofs(j)%clear_proc // '(self)')
+        end do
+        call t%add('            if (allocated(self%unknown_fields)) deallocate(self%unknown_fields)')
+        call t%add('        end if')
+        do j = 1, size(info%fields)
+            if (tracked(info%fields(j))) call t%add('        pbl_s' // itoa(j) // ' = .false.')
+        end do
         do j = 1, size(info%fields)
             associate (f => info%fields(j))
                 if (f%presence == P_REPEATED .or. f%presence == P_MAP) then
                     call t%add('        pbl_c' // itoa(j) // ' = 0')
-                    call t%add('        if (allocated(self%' // f%comp // ')) pbl_c' // itoa(j) // ' = size(self%' // &
-                        f%comp // ')')
+                    call t%add('        if (allocated(self%' // f%comp // ') .and. .not. pbl_reuse) pbl_c' // itoa(j) // &
+                        ' = size(self%' // f%comp // ')')
                 end if
             end associate
         end do
@@ -1846,6 +1907,16 @@ contains
             'self%unknown_fields, stat)')
         call t%add('            if (stat /= PB_OK) exit')
         call t%add('        end do')
+        if (any([(tracked(info%fields(j)), j = 1, size(info%fields))])) then
+            call t%add('        if (pbl_reuse) then')
+            do j = 1, size(info%fields)
+                if (.not. tracked(info%fields(j))) cycle
+                call t%add('            if (.not. pbl_s' // itoa(j) // ') then')
+                call clear_field(t, info%fields(j), '                ')
+                call t%add('            end if')
+            end do
+            call t%add('        end if')
+        end if
         do j = 1, size(info%fields)
             associate (f => info%fields(j))
                 x = 'self%' // f%comp
@@ -1914,19 +1985,24 @@ contains
         call t%add('    end subroutine ' // info%p_clear)
     end subroutine emit_clear
 
-    subroutine clear_field(t, f)
+    !> Statements resetting field `f` of `self` to its default (indented by `indent`).
+    subroutine clear_field(t, f, indent)
         type(text_t), intent(inout) :: t
         type(field_t), intent(in) :: f
+        character(len=*), intent(in), optional :: indent
+        character(len=:), allocatable :: ind
+        ind = '        '
+        if (present(indent)) ind = indent
         if (f%presence == P_HAS .and. (f%type == T_STRING .or. f%type == T_BYTES) .and. &
             len(f%default_expr) > 0) then
-            call t%add('        self%' // f%comp // ' = ' // f%default_expr)
+            call t%add(ind // 'self%' // f%comp // ' = ' // f%default_expr)
         else if (f%presence == P_REPEATED .or. f%presence == P_MAP .or. is_msg(f%type) .or. &
             f%type == T_STRING .or. f%type == T_BYTES) then
-            call t%add('        if (allocated(self%' // f%comp // ')) deallocate(self%' // f%comp // ')')
+            call t%add(ind // 'if (allocated(self%' // f%comp // ')) deallocate(self%' // f%comp // ')')
         else
-            call t%add('        self%' // f%comp // ' = ' // f%default_expr)
+            call t%add(ind // 'self%' // f%comp // ' = ' // f%default_expr)
         end if
-        if (f%presence == P_HAS) call t%add('        self%' // f%has_comp // ' = .false.')
+        if (f%presence == P_HAS) call t%add(ind // 'self%' // f%has_comp // ' = .false.')
     end subroutine clear_field
 
     subroutine emit_clear_oneof(t, info, k)

@@ -802,22 +802,23 @@ contains
     !> Read a length prefix and that many bytes.
     pure subroutine pb_read_bytes(in, b, stat)
         type(pb_input), intent(inout) :: in
-        integer(int8), allocatable, intent(out) :: b(:)
+        integer(int8), allocatable, intent(inout) :: b(:)
         integer, intent(out) :: stat
         integer :: n
         call pb_read_length(in, n, stat)
         if (stat /= PB_OK) then
+            if (allocated(b)) deallocate(b)
             allocate(b(0))
             return
         end if
-        b = in%data(in%pos:in%pos + n - 1)
+        b = in%data(in%pos:in%pos + n - 1)   ! keeps b's storage if the size matches
         in%pos = in%pos + n
     end subroutine pb_read_bytes
 
     !> Read a string. Set `check_utf8` (proto3 semantics) to reject invalid UTF-8.
     pure subroutine pb_read_string(in, s, stat, check_utf8)
         type(pb_input), intent(inout) :: in
-        character(len=:), allocatable, intent(out) :: s
+        character(len=:), allocatable, intent(inout) :: s
         integer, intent(out) :: stat
         logical, intent(in), optional :: check_utf8
         integer :: n, i
@@ -831,7 +832,10 @@ contains
                 if (.not. pb_valid_utf8(in%data(in%pos:in%pos + n - 1))) stat = PB_ERR_LENGTH
             end if
         end if
-        allocate(character(len=n) :: s)
+        if (allocated(s)) then                ! keep the storage if the length matches
+            if (len(s) /= n) deallocate(s)
+        end if
+        if (.not. allocated(s)) allocate(character(len=n) :: s)
         do i = 1, n
             s(i:i) = transfer(in%data(in%pos + i - 1), 'a')
         end do

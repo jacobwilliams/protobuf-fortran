@@ -47,10 +47,15 @@ contains
         integer(int32) :: pbl_field
         integer :: pbl_wt, pbl_start
         logical :: pbl_known
+        logical :: pbl_reuse
         integer :: pbl_cnt(1)
         integer :: pbl_c1
+        pbl_reuse = in%reuse
+        if (pbl_reuse) then
+            if (allocated(self%unknown_fields)) deallocate(self%unknown_fields)
+        end if
         pbl_c1 = 0
-        if (allocated(self%paths)) pbl_c1 = size(self%paths)
+        if (allocated(self%paths) .and. .not. pbl_reuse) pbl_c1 = size(self%paths)
         call pb_count_fields(in, [1_int32], [PB_WT_LEN], pbl_cnt)
         call pb_reserve(self%paths, pbl_c1, pbl_cnt(1))
         stat = PB_OK

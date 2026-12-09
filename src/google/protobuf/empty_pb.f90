@@ -34,6 +34,11 @@ contains
         integer(int32) :: pbl_field
         integer :: pbl_wt, pbl_start
         logical :: pbl_known
+        logical :: pbl_reuse
+        pbl_reuse = in%reuse
+        if (pbl_reuse) then
+            if (allocated(self%unknown_fields)) deallocate(self%unknown_fields)
+        end if
         stat = PB_OK
         do while (in%pos <= in%limit)
             pbl_start = in%pos

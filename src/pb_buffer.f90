@@ -30,6 +30,11 @@ module pb_buffer
         !> the field number of that tag (0 if parsing stopped at the limit).
         integer :: end_group = 0
         integer :: recursion_limit = PB_DEFAULT_RECURSION_LIMIT
+        !> Set while a generated `parse_from` should replace the message's
+        !> contents instead of merging into them, reusing its allocated storage
+        !> (repeated fields are refilled from the first element). `parse` sets
+        !> it; generated code sets it for each nested message.
+        logical :: reuse = .false.
     contains
         procedure :: init       => input_init
         procedure :: remaining  => input_remaining
@@ -113,6 +118,7 @@ contains
         self%limit = size(bytes)
         self%depth = 0
         self%end_group = 0
+        self%reuse = .false.
     end subroutine input_init
 
     !> Bytes left before the current limit.

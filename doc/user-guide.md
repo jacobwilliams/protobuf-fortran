@@ -89,7 +89,7 @@ call s%parse(bytes, stat, errmsg)
 if (stat /= PB_OK) error stop 'cannot read station: ' // errmsg
 ```
 
-`parse` first clears the message, then reads every field. It never stops the program, whatever the input: on malformed data `stat` is one of the `PB_ERR_*` codes from `pb_kinds`, and `errmsg` (optional) or `pb_error_message(stat)` describes it. After an error, the fields read before it are kept, but the message as a whole should not be trusted.
+`parse` replaces the message's contents: the result is the same as clearing it and then reading every field. It keeps the storage the message already holds (arrays, their elements, strings of the same length) and fills it again, so reading many similar messages into one variable in a loop is much faster than using a new variable each time. It never stops the program, whatever the input: on malformed data `stat` is one of the `PB_ERR_*` codes from `pb_kinds`, and `errmsg` (optional) or `pb_error_message(stat)` describes it. After an error, the fields read before it are kept, but the message as a whole should not be trusted.
 
 After a successful parse:
 

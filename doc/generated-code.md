@@ -49,7 +49,7 @@ Every message type extends `pb_message` and has these type-bound procedures:
 | Procedure | |
 |---|---|
 | `bytes = m%serialize()` | Encode to an `integer(int8)` array. |
-| `call m%parse(bytes, stat [, errmsg] [, partial])` | Clear, then decode. `stat` is `PB_OK` or a `PB_ERR_*` code; the program never stops on bad input. A missing proto2 `required` field is an error (`PB_ERR_MISSING_REQUIRED`, and `errmsg` names it) unless `partial=.true.`; the fields that were read are kept either way. |
+| `call m%parse(bytes, stat [, errmsg] [, partial])` | Replace the contents by decoding `bytes` (same result as `clear` then decode; the storage `m` already holds is reused). `stat` is `PB_OK` or a `PB_ERR_*` code; the program never stops on bad input. A missing proto2 `required` field is an error (`PB_ERR_MISSING_REQUIRED`, and `errmsg` names it) unless `partial=.true.`; the fields that were read are kept either way. |
 | `call m%serialize_to(out)` / `call m%parse_from(in, stat)` | Stream versions over `pb_output` / `pb_input`; `parse_from` merges into existing values. |
 | `n = m%byte_size()` | Encoded size. |
 | `call m%clear()` | Reset every field to its default. |

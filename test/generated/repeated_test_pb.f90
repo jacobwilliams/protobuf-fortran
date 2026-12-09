@@ -217,6 +217,7 @@ contains
         integer(int32) :: pbl_field
         integer :: pbl_wt, pbl_start
         logical :: pbl_known
+        logical :: pbl_reuse
         integer(int32) :: pbl_i32
         integer(int32) :: pbl_t32
         integer(int64) :: pbl_i64
@@ -237,34 +238,38 @@ contains
         integer :: pbl_c12
         integer :: pbl_c13
         integer :: pbl_c14
+        pbl_reuse = in%reuse
+        if (pbl_reuse) then
+            if (allocated(self%unknown_fields)) deallocate(self%unknown_fields)
+        end if
         pbl_c1 = 0
-        if (allocated(self%i32)) pbl_c1 = size(self%i32)
+        if (allocated(self%i32) .and. .not. pbl_reuse) pbl_c1 = size(self%i32)
         pbl_c2 = 0
-        if (allocated(self%i64)) pbl_c2 = size(self%i64)
+        if (allocated(self%i64) .and. .not. pbl_reuse) pbl_c2 = size(self%i64)
         pbl_c3 = 0
-        if (allocated(self%u32)) pbl_c3 = size(self%u32)
+        if (allocated(self%u32) .and. .not. pbl_reuse) pbl_c3 = size(self%u32)
         pbl_c4 = 0
-        if (allocated(self%u64)) pbl_c4 = size(self%u64)
+        if (allocated(self%u64) .and. .not. pbl_reuse) pbl_c4 = size(self%u64)
         pbl_c5 = 0
-        if (allocated(self%s32)) pbl_c5 = size(self%s32)
+        if (allocated(self%s32) .and. .not. pbl_reuse) pbl_c5 = size(self%s32)
         pbl_c6 = 0
-        if (allocated(self%s64)) pbl_c6 = size(self%s64)
+        if (allocated(self%s64) .and. .not. pbl_reuse) pbl_c6 = size(self%s64)
         pbl_c7 = 0
-        if (allocated(self%f32)) pbl_c7 = size(self%f32)
+        if (allocated(self%f32) .and. .not. pbl_reuse) pbl_c7 = size(self%f32)
         pbl_c8 = 0
-        if (allocated(self%f64)) pbl_c8 = size(self%f64)
+        if (allocated(self%f64) .and. .not. pbl_reuse) pbl_c8 = size(self%f64)
         pbl_c9 = 0
-        if (allocated(self%sf32)) pbl_c9 = size(self%sf32)
+        if (allocated(self%sf32) .and. .not. pbl_reuse) pbl_c9 = size(self%sf32)
         pbl_c10 = 0
-        if (allocated(self%sf64)) pbl_c10 = size(self%sf64)
+        if (allocated(self%sf64) .and. .not. pbl_reuse) pbl_c10 = size(self%sf64)
         pbl_c11 = 0
-        if (allocated(self%flt)) pbl_c11 = size(self%flt)
+        if (allocated(self%flt) .and. .not. pbl_reuse) pbl_c11 = size(self%flt)
         pbl_c12 = 0
-        if (allocated(self%dbl)) pbl_c12 = size(self%dbl)
+        if (allocated(self%dbl) .and. .not. pbl_reuse) pbl_c12 = size(self%dbl)
         pbl_c13 = 0
-        if (allocated(self%b)) pbl_c13 = size(self%b)
+        if (allocated(self%b) .and. .not. pbl_reuse) pbl_c13 = size(self%b)
         pbl_c14 = 0
-        if (allocated(self%e)) pbl_c14 = size(self%e)
+        if (allocated(self%e) .and. .not. pbl_reuse) pbl_c14 = size(self%e)
         stat = PB_OK
         do while (in%pos <= in%limit)
             pbl_start = in%pos
@@ -576,6 +581,7 @@ contains
         integer(int32) :: pbl_field
         integer :: pbl_wt, pbl_start
         logical :: pbl_known
+        logical :: pbl_reuse
         integer(int32) :: pbl_i32
         integer(int32) :: pbl_t32
         integer(int64) :: pbl_i64
@@ -596,34 +602,38 @@ contains
         integer :: pbl_c12
         integer :: pbl_c13
         integer :: pbl_c14
+        pbl_reuse = in%reuse
+        if (pbl_reuse) then
+            if (allocated(self%unknown_fields)) deallocate(self%unknown_fields)
+        end if
         pbl_c1 = 0
-        if (allocated(self%i32)) pbl_c1 = size(self%i32)
+        if (allocated(self%i32) .and. .not. pbl_reuse) pbl_c1 = size(self%i32)
         pbl_c2 = 0
-        if (allocated(self%i64)) pbl_c2 = size(self%i64)
+        if (allocated(self%i64) .and. .not. pbl_reuse) pbl_c2 = size(self%i64)
         pbl_c3 = 0
-        if (allocated(self%u32)) pbl_c3 = size(self%u32)
+        if (allocated(self%u32) .and. .not. pbl_reuse) pbl_c3 = size(self%u32)
         pbl_c4 = 0
-        if (allocated(self%u64)) pbl_c4 = size(self%u64)
+        if (allocated(self%u64) .and. .not. pbl_reuse) pbl_c4 = size(self%u64)
         pbl_c5 = 0
-        if (allocated(self%s32)) pbl_c5 = size(self%s32)
+        if (allocated(self%s32) .and. .not. pbl_reuse) pbl_c5 = size(self%s32)
         pbl_c6 = 0
-        if (allocated(self%s64)) pbl_c6 = size(self%s64)
+        if (allocated(self%s64) .and. .not. pbl_reuse) pbl_c6 = size(self%s64)
         pbl_c7 = 0
-        if (allocated(self%f32)) pbl_c7 = size(self%f32)
+        if (allocated(self%f32) .and. .not. pbl_reuse) pbl_c7 = size(self%f32)
         pbl_c8 = 0
-        if (allocated(self%f64)) pbl_c8 = size(self%f64)
+        if (allocated(self%f64) .and. .not. pbl_reuse) pbl_c8 = size(self%f64)
         pbl_c9 = 0
-        if (allocated(self%sf32)) pbl_c9 = size(self%sf32)
+        if (allocated(self%sf32) .and. .not. pbl_reuse) pbl_c9 = size(self%sf32)
         pbl_c10 = 0
-        if (allocated(self%sf64)) pbl_c10 = size(self%sf64)
+        if (allocated(self%sf64) .and. .not. pbl_reuse) pbl_c10 = size(self%sf64)
         pbl_c11 = 0
-        if (allocated(self%flt)) pbl_c11 = size(self%flt)
+        if (allocated(self%flt) .and. .not. pbl_reuse) pbl_c11 = size(self%flt)
         pbl_c12 = 0
-        if (allocated(self%dbl)) pbl_c12 = size(self%dbl)
+        if (allocated(self%dbl) .and. .not. pbl_reuse) pbl_c12 = size(self%dbl)
         pbl_c13 = 0
-        if (allocated(self%b)) pbl_c13 = size(self%b)
+        if (allocated(self%b) .and. .not. pbl_reuse) pbl_c13 = size(self%b)
         pbl_c14 = 0
-        if (allocated(self%e)) pbl_c14 = size(self%e)
+        if (allocated(self%e) .and. .not. pbl_reuse) pbl_c14 = size(self%e)
         stat = PB_OK
         do while (in%pos <= in%limit)
             pbl_start = in%pos
@@ -874,19 +884,24 @@ contains
         integer :: pbl_wt, pbl_start
         logical :: pbl_known
         integer :: pbl_sub
+        logical :: pbl_reuse
         integer :: pbl_cnt(4)
         integer :: pbl_c1
         integer :: pbl_c2
         integer :: pbl_c3
         integer :: pbl_c4
+        pbl_reuse = in%reuse
+        if (pbl_reuse) then
+            if (allocated(self%unknown_fields)) deallocate(self%unknown_fields)
+        end if
         pbl_c1 = 0
-        if (allocated(self%by_id)) pbl_c1 = size(self%by_id)
+        if (allocated(self%by_id) .and. .not. pbl_reuse) pbl_c1 = size(self%by_id)
         pbl_c2 = 0
-        if (allocated(self%by_name)) pbl_c2 = size(self%by_name)
+        if (allocated(self%by_name) .and. .not. pbl_reuse) pbl_c2 = size(self%by_name)
         pbl_c3 = 0
-        if (allocated(self%blobs)) pbl_c3 = size(self%blobs)
+        if (allocated(self%blobs) .and. .not. pbl_reuse) pbl_c3 = size(self%blobs)
         pbl_c4 = 0
-        if (allocated(self%flags)) pbl_c4 = size(self%flags)
+        if (allocated(self%flags) .and. .not. pbl_reuse) pbl_c4 = size(self%flags)
         call pb_count_fields(in, [1_int32, 2_int32, 3_int32, 4_int32], [PB_WT_LEN, PB_WT_LEN, PB_WT_LEN, PB_WT_LEN], pbl_cnt)
         call maps_by_id_entry_grow(self%by_id, pbl_c1, pbl_cnt(1))
         call maps_by_name_entry_grow(self%by_name, pbl_c2, pbl_cnt(2))
@@ -908,44 +923,52 @@ contains
                 if (pbl_known) then
                     pbl_c1 = pbl_c1 + 1
                     if (pbl_c1 > size(self%by_id)) call maps_by_id_entry_grow(self%by_id, pbl_c1 - 1, max(8, pbl_c1))
+                    in%reuse = .true.
                     call pb_enter_message(in, pbl_sub, stat)
                     if (stat == PB_OK) then
                         call maps_by_id_entry_parse_from(self%by_id(pbl_c1), in, stat)
                         call pb_leave_message(in, pbl_sub, stat)
                     end if
+                    in%reuse = pbl_reuse
                 end if
             case (2)
                 pbl_known = pbl_wt == PB_WT_LEN
                 if (pbl_known) then
                     pbl_c2 = pbl_c2 + 1
                     if (pbl_c2 > size(self%by_name)) call maps_by_name_entry_grow(self%by_name, pbl_c2 - 1, max(8, pbl_c2))
+                    in%reuse = .true.
                     call pb_enter_message(in, pbl_sub, stat)
                     if (stat == PB_OK) then
                         call maps_by_name_entry_parse_from(self%by_name(pbl_c2), in, stat)
                         call pb_leave_message(in, pbl_sub, stat)
                     end if
+                    in%reuse = pbl_reuse
                 end if
             case (3)
                 pbl_known = pbl_wt == PB_WT_LEN
                 if (pbl_known) then
                     pbl_c3 = pbl_c3 + 1
                     if (pbl_c3 > size(self%blobs)) call maps_blobs_entry_grow(self%blobs, pbl_c3 - 1, max(8, pbl_c3))
+                    in%reuse = .true.
                     call pb_enter_message(in, pbl_sub, stat)
                     if (stat == PB_OK) then
                         call maps_blobs_entry_parse_from(self%blobs(pbl_c3), in, stat)
                         call pb_leave_message(in, pbl_sub, stat)
                     end if
+                    in%reuse = pbl_reuse
                 end if
             case (4)
                 pbl_known = pbl_wt == PB_WT_LEN
                 if (pbl_known) then
                     pbl_c4 = pbl_c4 + 1
                     if (pbl_c4 > size(self%flags)) call maps_flags_entry_grow(self%flags, pbl_c4 - 1, max(8, pbl_c4))
+                    in%reuse = .true.
                     call pb_enter_message(in, pbl_sub, stat)
                     if (stat == PB_OK) then
                         call maps_flags_entry_parse_from(self%flags(pbl_c4), in, stat)
                         call pb_leave_message(in, pbl_sub, stat)
                     end if
+                    in%reuse = pbl_reuse
                 end if
             case default
                 pbl_known = .false.
@@ -1087,6 +1110,14 @@ contains
         integer(int32) :: pbl_field
         integer :: pbl_wt, pbl_start
         logical :: pbl_known
+        logical :: pbl_reuse
+        logical :: pbl_s2
+        pbl_reuse = in%reuse
+        if (pbl_reuse) then
+            self%key = 0
+            if (allocated(self%unknown_fields)) deallocate(self%unknown_fields)
+        end if
+        pbl_s2 = .false.
         stat = PB_OK
         do while (in%pos <= in%limit)
             pbl_start = in%pos
@@ -1106,6 +1137,7 @@ contains
             case (2)
                 pbl_known = pbl_wt == PB_WT_LEN
                 if (pbl_known) then
+                    pbl_s2 = .true.
                     call pb_read_string(in, self%value, stat, check_utf8=.true.)
                 end if
             case default
@@ -1114,6 +1146,11 @@ contains
             if (.not. pbl_known) call pb_keep_unknown(in, pbl_start, pbl_field, pbl_wt, self%unknown_fields, stat)
             if (stat /= PB_OK) exit
         end do
+        if (pbl_reuse) then
+            if (.not. pbl_s2) then
+                if (allocated(self%value)) deallocate(self%value)
+            end if
+        end if
     end subroutine maps_by_id_entry_parse_from
 
     recursive subroutine maps_by_id_entry_clear(self)
@@ -1146,6 +1183,14 @@ contains
         integer(int32) :: pbl_field
         integer :: pbl_wt, pbl_start
         logical :: pbl_known
+        logical :: pbl_reuse
+        logical :: pbl_s1
+        pbl_reuse = in%reuse
+        if (pbl_reuse) then
+            self%value = 0
+            if (allocated(self%unknown_fields)) deallocate(self%unknown_fields)
+        end if
+        pbl_s1 = .false.
         stat = PB_OK
         do while (in%pos <= in%limit)
             pbl_start = in%pos
@@ -1160,6 +1205,7 @@ contains
             case (1)
                 pbl_known = pbl_wt == PB_WT_LEN
                 if (pbl_known) then
+                    pbl_s1 = .true.
                     call pb_read_string(in, self%key, stat, check_utf8=.true.)
                 end if
             case (2)
@@ -1173,6 +1219,11 @@ contains
             if (.not. pbl_known) call pb_keep_unknown(in, pbl_start, pbl_field, pbl_wt, self%unknown_fields, stat)
             if (stat /= PB_OK) exit
         end do
+        if (pbl_reuse) then
+            if (.not. pbl_s1) then
+                if (allocated(self%key)) deallocate(self%key)
+            end if
+        end if
     end subroutine maps_by_name_entry_parse_from
 
     recursive subroutine maps_by_name_entry_clear(self)
@@ -1205,6 +1256,14 @@ contains
         integer(int32) :: pbl_field
         integer :: pbl_wt, pbl_start
         logical :: pbl_known
+        logical :: pbl_reuse
+        logical :: pbl_s2
+        pbl_reuse = in%reuse
+        if (pbl_reuse) then
+            self%key = 0
+            if (allocated(self%unknown_fields)) deallocate(self%unknown_fields)
+        end if
+        pbl_s2 = .false.
         stat = PB_OK
         do while (in%pos <= in%limit)
             pbl_start = in%pos
@@ -1224,6 +1283,7 @@ contains
             case (2)
                 pbl_known = pbl_wt == PB_WT_LEN
                 if (pbl_known) then
+                    pbl_s2 = .true.
                     call pb_read_bytes(in, self%value, stat)
                 end if
             case default
@@ -1232,6 +1292,11 @@ contains
             if (.not. pbl_known) call pb_keep_unknown(in, pbl_start, pbl_field, pbl_wt, self%unknown_fields, stat)
             if (stat /= PB_OK) exit
         end do
+        if (pbl_reuse) then
+            if (.not. pbl_s2) then
+                if (allocated(self%value)) deallocate(self%value)
+            end if
+        end if
     end subroutine maps_blobs_entry_parse_from
 
     recursive subroutine maps_blobs_entry_clear(self)
@@ -1264,6 +1329,13 @@ contains
         integer(int32) :: pbl_field
         integer :: pbl_wt, pbl_start
         logical :: pbl_known
+        logical :: pbl_reuse
+        pbl_reuse = in%reuse
+        if (pbl_reuse) then
+            self%key = .false.
+            self%value = 0
+            if (allocated(self%unknown_fields)) deallocate(self%unknown_fields)
+        end if
         stat = PB_OK
         do while (in%pos <= in%limit)
             pbl_start = in%pos

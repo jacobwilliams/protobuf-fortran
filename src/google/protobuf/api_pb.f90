@@ -132,16 +132,30 @@ contains
         integer :: pbl_wt, pbl_start
         logical :: pbl_known
         integer :: pbl_sub
+        logical :: pbl_reuse
+        logical :: pbl_s1
+        logical :: pbl_s4
+        logical :: pbl_s5
+        logical :: pbl_s8
         integer :: pbl_cnt(3)
         integer :: pbl_c2
         integer :: pbl_c3
         integer :: pbl_c6
+        pbl_reuse = in%reuse
+        if (pbl_reuse) then
+            self%syntax = 0
+            if (allocated(self%unknown_fields)) deallocate(self%unknown_fields)
+        end if
+        pbl_s1 = .false.
+        pbl_s4 = .false.
+        pbl_s5 = .false.
+        pbl_s8 = .false.
         pbl_c2 = 0
-        if (allocated(self%methods)) pbl_c2 = size(self%methods)
+        if (allocated(self%methods) .and. .not. pbl_reuse) pbl_c2 = size(self%methods)
         pbl_c3 = 0
-        if (allocated(self%options)) pbl_c3 = size(self%options)
+        if (allocated(self%options) .and. .not. pbl_reuse) pbl_c3 = size(self%options)
         pbl_c6 = 0
-        if (allocated(self%mixins)) pbl_c6 = size(self%mixins)
+        if (allocated(self%mixins) .and. .not. pbl_reuse) pbl_c6 = size(self%mixins)
         call pb_count_fields(in, [2_int32, 3_int32, 6_int32], [PB_WT_LEN, PB_WT_LEN, PB_WT_LEN], pbl_cnt)
         call method_grow(self%methods, pbl_c2, pbl_cnt(1))
         call option_grow(self%options, pbl_c3, pbl_cnt(2))
@@ -160,6 +174,7 @@ contains
             case (1)
                 pbl_known = pbl_wt == PB_WT_LEN
                 if (pbl_known) then
+                    pbl_s1 = .true.
                     call pb_read_string(in, self%name, stat, check_utf8=.true.)
                 end if
             case (2)
@@ -167,48 +182,58 @@ contains
                 if (pbl_known) then
                     pbl_c2 = pbl_c2 + 1
                     if (pbl_c2 > size(self%methods)) call method_grow(self%methods, pbl_c2 - 1, max(8, pbl_c2))
+                    in%reuse = .true.
                     call pb_enter_message(in, pbl_sub, stat)
                     if (stat == PB_OK) then
                         call method_parse_from(self%methods(pbl_c2), in, stat)
                         call pb_leave_message(in, pbl_sub, stat)
                     end if
+                    in%reuse = pbl_reuse
                 end if
             case (3)
                 pbl_known = pbl_wt == PB_WT_LEN
                 if (pbl_known) then
                     pbl_c3 = pbl_c3 + 1
                     if (pbl_c3 > size(self%options)) call option_grow(self%options, pbl_c3 - 1, max(8, pbl_c3))
+                    in%reuse = .true.
                     call pb_enter_message(in, pbl_sub, stat)
                     if (stat == PB_OK) then
                         call self%options(pbl_c3)%parse_from(in, stat)
                         call pb_leave_message(in, pbl_sub, stat)
                     end if
+                    in%reuse = pbl_reuse
                 end if
             case (4)
                 pbl_known = pbl_wt == PB_WT_LEN
                 if (pbl_known) then
+                    pbl_s4 = .true.
                     call pb_read_string(in, self%version, stat, check_utf8=.true.)
                 end if
             case (5)
                 pbl_known = pbl_wt == PB_WT_LEN
                 if (pbl_known) then
                     if (.not. allocated(self%source_context)) allocate(self%source_context)
+                    in%reuse = pbl_reuse .and. .not. pbl_s5
+                    pbl_s5 = .true.
                     call pb_enter_message(in, pbl_sub, stat)
                     if (stat == PB_OK) then
                         call self%source_context%parse_from(in, stat)
                         call pb_leave_message(in, pbl_sub, stat)
                     end if
+                    in%reuse = pbl_reuse
                 end if
             case (6)
                 pbl_known = pbl_wt == PB_WT_LEN
                 if (pbl_known) then
                     pbl_c6 = pbl_c6 + 1
                     if (pbl_c6 > size(self%mixins)) call mixin_grow(self%mixins, pbl_c6 - 1, max(8, pbl_c6))
+                    in%reuse = .true.
                     call pb_enter_message(in, pbl_sub, stat)
                     if (stat == PB_OK) then
                         call mixin_parse_from(self%mixins(pbl_c6), in, stat)
                         call pb_leave_message(in, pbl_sub, stat)
                     end if
+                    in%reuse = pbl_reuse
                 end if
             case (7)
                 pbl_known = pbl_wt == PB_WT_VARINT
@@ -218,6 +243,7 @@ contains
             case (8)
                 pbl_known = pbl_wt == PB_WT_LEN
                 if (pbl_known) then
+                    pbl_s8 = .true.
                     call pb_read_string(in, self%edition, stat, check_utf8=.true.)
                 end if
             case default
@@ -226,6 +252,20 @@ contains
             if (.not. pbl_known) call pb_keep_unknown(in, pbl_start, pbl_field, pbl_wt, self%unknown_fields, stat)
             if (stat /= PB_OK) exit
         end do
+        if (pbl_reuse) then
+            if (.not. pbl_s1) then
+                if (allocated(self%name)) deallocate(self%name)
+            end if
+            if (.not. pbl_s4) then
+                if (allocated(self%version)) deallocate(self%version)
+            end if
+            if (.not. pbl_s5) then
+                if (allocated(self%source_context)) deallocate(self%source_context)
+            end if
+            if (.not. pbl_s8) then
+                if (allocated(self%edition)) deallocate(self%edition)
+            end if
+        end if
         if (.not. allocated(self%methods)) allocate(self%methods(0))
         if (size(self%methods) /= pbl_c2) self%methods = self%methods(1:pbl_c2)
         if (.not. allocated(self%options)) allocate(self%options(0))
@@ -304,10 +344,26 @@ contains
         integer :: pbl_wt, pbl_start
         logical :: pbl_known
         integer :: pbl_sub
+        logical :: pbl_reuse
+        logical :: pbl_s1
+        logical :: pbl_s2
+        logical :: pbl_s4
+        logical :: pbl_s8
         integer :: pbl_cnt(1)
         integer :: pbl_c6
+        pbl_reuse = in%reuse
+        if (pbl_reuse) then
+            self%request_streaming = .false.
+            self%response_streaming = .false.
+            self%syntax = 0
+            if (allocated(self%unknown_fields)) deallocate(self%unknown_fields)
+        end if
+        pbl_s1 = .false.
+        pbl_s2 = .false.
+        pbl_s4 = .false.
+        pbl_s8 = .false.
         pbl_c6 = 0
-        if (allocated(self%options)) pbl_c6 = size(self%options)
+        if (allocated(self%options) .and. .not. pbl_reuse) pbl_c6 = size(self%options)
         call pb_count_fields(in, [6_int32], [PB_WT_LEN], pbl_cnt)
         call option_grow(self%options, pbl_c6, pbl_cnt(1))
         stat = PB_OK
@@ -324,11 +380,13 @@ contains
             case (1)
                 pbl_known = pbl_wt == PB_WT_LEN
                 if (pbl_known) then
+                    pbl_s1 = .true.
                     call pb_read_string(in, self%name, stat, check_utf8=.true.)
                 end if
             case (2)
                 pbl_known = pbl_wt == PB_WT_LEN
                 if (pbl_known) then
+                    pbl_s2 = .true.
                     call pb_read_string(in, self%request_type_url, stat, check_utf8=.true.)
                 end if
             case (3)
@@ -339,6 +397,7 @@ contains
             case (4)
                 pbl_known = pbl_wt == PB_WT_LEN
                 if (pbl_known) then
+                    pbl_s4 = .true.
                     call pb_read_string(in, self%response_type_url, stat, check_utf8=.true.)
                 end if
             case (5)
@@ -351,11 +410,13 @@ contains
                 if (pbl_known) then
                     pbl_c6 = pbl_c6 + 1
                     if (pbl_c6 > size(self%options)) call option_grow(self%options, pbl_c6 - 1, max(8, pbl_c6))
+                    in%reuse = .true.
                     call pb_enter_message(in, pbl_sub, stat)
                     if (stat == PB_OK) then
                         call self%options(pbl_c6)%parse_from(in, stat)
                         call pb_leave_message(in, pbl_sub, stat)
                     end if
+                    in%reuse = pbl_reuse
                 end if
             case (7)
                 pbl_known = pbl_wt == PB_WT_VARINT
@@ -365,6 +426,7 @@ contains
             case (8)
                 pbl_known = pbl_wt == PB_WT_LEN
                 if (pbl_known) then
+                    pbl_s8 = .true.
                     call pb_read_string(in, self%edition, stat, check_utf8=.true.)
                 end if
             case default
@@ -373,6 +435,20 @@ contains
             if (.not. pbl_known) call pb_keep_unknown(in, pbl_start, pbl_field, pbl_wt, self%unknown_fields, stat)
             if (stat /= PB_OK) exit
         end do
+        if (pbl_reuse) then
+            if (.not. pbl_s1) then
+                if (allocated(self%name)) deallocate(self%name)
+            end if
+            if (.not. pbl_s2) then
+                if (allocated(self%request_type_url)) deallocate(self%request_type_url)
+            end if
+            if (.not. pbl_s4) then
+                if (allocated(self%response_type_url)) deallocate(self%response_type_url)
+            end if
+            if (.not. pbl_s8) then
+                if (allocated(self%edition)) deallocate(self%edition)
+            end if
+        end if
         if (.not. allocated(self%options)) allocate(self%options(0))
         if (size(self%options) /= pbl_c6) self%options = self%options(1:pbl_c6)
     end subroutine method_parse_from
@@ -417,6 +493,15 @@ contains
         integer(int32) :: pbl_field
         integer :: pbl_wt, pbl_start
         logical :: pbl_known
+        logical :: pbl_reuse
+        logical :: pbl_s1
+        logical :: pbl_s2
+        pbl_reuse = in%reuse
+        if (pbl_reuse) then
+            if (allocated(self%unknown_fields)) deallocate(self%unknown_fields)
+        end if
+        pbl_s1 = .false.
+        pbl_s2 = .false.
         stat = PB_OK
         do while (in%pos <= in%limit)
             pbl_start = in%pos
@@ -431,11 +516,13 @@ contains
             case (1)
                 pbl_known = pbl_wt == PB_WT_LEN
                 if (pbl_known) then
+                    pbl_s1 = .true.
                     call pb_read_string(in, self%name, stat, check_utf8=.true.)
                 end if
             case (2)
                 pbl_known = pbl_wt == PB_WT_LEN
                 if (pbl_known) then
+                    pbl_s2 = .true.
                     call pb_read_string(in, self%root, stat, check_utf8=.true.)
                 end if
             case default
@@ -444,6 +531,14 @@ contains
             if (.not. pbl_known) call pb_keep_unknown(in, pbl_start, pbl_field, pbl_wt, self%unknown_fields, stat)
             if (stat /= PB_OK) exit
         end do
+        if (pbl_reuse) then
+            if (.not. pbl_s1) then
+                if (allocated(self%name)) deallocate(self%name)
+            end if
+            if (.not. pbl_s2) then
+                if (allocated(self%root)) deallocate(self%root)
+            end if
+        end if
     end subroutine mixin_parse_from
 
     recursive subroutine mixin_clear(self)

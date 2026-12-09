@@ -30,6 +30,8 @@ module pb_message_mod
         end subroutine serialize_to_iface
 
         !> Merge fields read from `in` up to its current limit into `self`.
+        !> If `in%reuse` is set, replace `self` instead (as `clear()` then merge
+        !> would), keeping its allocated storage to fill again.
         recursive subroutine parse_from_iface(self, in, stat)
             import :: pb_message, pb_input
             class(pb_message), intent(inout) :: self
@@ -77,7 +79,9 @@ contains
         end if
     end function message_serialize
 
-    !> Clear `self` and parse it from `bytes`. Unless `partial` is true, a
+    !> Replace `self` with the message in `bytes`: the result is that of
+    !> `clear()` followed by parsing, but storage `self` already holds is
+    !> reused (see `pb_input%reuse`). Unless `partial` is true, a
     !> missing `required` field (proto2) is an error, PB_ERR_MISSING_REQUIRED,
     !> and `errmsg` names it; the parsed fields are kept either way.
     subroutine message_parse(self, bytes, stat, errmsg, partial)
@@ -89,8 +93,10 @@ contains
         type(pb_input) :: in
         character(len=:), allocatable :: missing
         logical :: check
-        call self%clear()
+        ! Generated parse_from with in%reuse replaces the contents like clear()
+        ! would, but keeps allocated storage to fill again.
         call in%init(bytes)
+        in%reuse = .true.
         call self%parse_from(in, stat)
         if (stat == PB_OK .and. in%end_group /= 0) stat = PB_ERR_GROUP   ! stray end-group tag
         check = .true.

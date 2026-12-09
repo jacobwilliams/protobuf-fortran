@@ -212,10 +212,58 @@ contains
         integer :: pbl_wt, pbl_start
         logical :: pbl_known
         integer :: pbl_sub
+        logical :: pbl_reuse
+        logical :: pbl_s1
+        logical :: pbl_s2
+        logical :: pbl_s3
+        logical :: pbl_s4
+        logical :: pbl_s5
+        logical :: pbl_s6
+        logical :: pbl_s7
+        logical :: pbl_s8
+        logical :: pbl_s9
+        logical :: pbl_s10
+        logical :: pbl_s11
+        logical :: pbl_s12
+        logical :: pbl_s13
+        logical :: pbl_s14
+        logical :: pbl_s15
+        logical :: pbl_s16
+        logical :: pbl_s17
+        logical :: pbl_s18
+        logical :: pbl_s19
+        logical :: pbl_s20
+        logical :: pbl_s21
         integer :: pbl_cnt(1)
         integer :: pbl_c23
+        pbl_reuse = in%reuse
+        if (pbl_reuse) then
+            self%null = 0
+            if (allocated(self%unknown_fields)) deallocate(self%unknown_fields)
+        end if
+        pbl_s1 = .false.
+        pbl_s2 = .false.
+        pbl_s3 = .false.
+        pbl_s4 = .false.
+        pbl_s5 = .false.
+        pbl_s6 = .false.
+        pbl_s7 = .false.
+        pbl_s8 = .false.
+        pbl_s9 = .false.
+        pbl_s10 = .false.
+        pbl_s11 = .false.
+        pbl_s12 = .false.
+        pbl_s13 = .false.
+        pbl_s14 = .false.
+        pbl_s15 = .false.
+        pbl_s16 = .false.
+        pbl_s17 = .false.
+        pbl_s18 = .false.
+        pbl_s19 = .false.
+        pbl_s20 = .false.
+        pbl_s21 = .false.
         pbl_c23 = 0
-        if (allocated(self%values)) pbl_c23 = size(self%values)
+        if (allocated(self%values) .and. .not. pbl_reuse) pbl_c23 = size(self%values)
         call pb_count_fields(in, [23_int32], [PB_WT_LEN], pbl_cnt)
         call value_grow(self%values, pbl_c23, pbl_cnt(1))
         stat = PB_OK
@@ -233,211 +281,274 @@ contains
                 pbl_known = pbl_wt == PB_WT_LEN
                 if (pbl_known) then
                     if (.not. allocated(self%any)) allocate(self%any)
+                    in%reuse = pbl_reuse .and. .not. pbl_s1
+                    pbl_s1 = .true.
                     call pb_enter_message(in, pbl_sub, stat)
                     if (stat == PB_OK) then
                         call self%any%parse_from(in, stat)
                         call pb_leave_message(in, pbl_sub, stat)
                     end if
+                    in%reuse = pbl_reuse
                 end if
             case (2)
                 pbl_known = pbl_wt == PB_WT_LEN
                 if (pbl_known) then
                     if (.not. allocated(self%duration)) allocate(self%duration)
+                    in%reuse = pbl_reuse .and. .not. pbl_s2
+                    pbl_s2 = .true.
                     call pb_enter_message(in, pbl_sub, stat)
                     if (stat == PB_OK) then
                         call self%duration%parse_from(in, stat)
                         call pb_leave_message(in, pbl_sub, stat)
                     end if
+                    in%reuse = pbl_reuse
                 end if
             case (3)
                 pbl_known = pbl_wt == PB_WT_LEN
                 if (pbl_known) then
                     if (.not. allocated(self%empty)) allocate(self%empty)
+                    in%reuse = pbl_reuse .and. .not. pbl_s3
+                    pbl_s3 = .true.
                     call pb_enter_message(in, pbl_sub, stat)
                     if (stat == PB_OK) then
                         call self%empty%parse_from(in, stat)
                         call pb_leave_message(in, pbl_sub, stat)
                     end if
+                    in%reuse = pbl_reuse
                 end if
             case (4)
                 pbl_known = pbl_wt == PB_WT_LEN
                 if (pbl_known) then
                     if (.not. allocated(self%mask)) allocate(self%mask)
+                    in%reuse = pbl_reuse .and. .not. pbl_s4
+                    pbl_s4 = .true.
                     call pb_enter_message(in, pbl_sub, stat)
                     if (stat == PB_OK) then
                         call self%mask%parse_from(in, stat)
                         call pb_leave_message(in, pbl_sub, stat)
                     end if
+                    in%reuse = pbl_reuse
                 end if
             case (5)
                 pbl_known = pbl_wt == PB_WT_LEN
                 if (pbl_known) then
                     if (.not. allocated(self%st)) allocate(self%st)
+                    in%reuse = pbl_reuse .and. .not. pbl_s5
+                    pbl_s5 = .true.
                     call pb_enter_message(in, pbl_sub, stat)
                     if (stat == PB_OK) then
                         call self%st%parse_from(in, stat)
                         call pb_leave_message(in, pbl_sub, stat)
                     end if
+                    in%reuse = pbl_reuse
                 end if
             case (6)
                 pbl_known = pbl_wt == PB_WT_LEN
                 if (pbl_known) then
                     if (.not. allocated(self%val)) allocate(self%val)
+                    in%reuse = pbl_reuse .and. .not. pbl_s6
+                    pbl_s6 = .true.
                     call pb_enter_message(in, pbl_sub, stat)
                     if (stat == PB_OK) then
                         call self%val%parse_from(in, stat)
                         call pb_leave_message(in, pbl_sub, stat)
                     end if
+                    in%reuse = pbl_reuse
                 end if
             case (7)
                 pbl_known = pbl_wt == PB_WT_LEN
                 if (pbl_known) then
                     if (.not. allocated(self%list)) allocate(self%list)
+                    in%reuse = pbl_reuse .and. .not. pbl_s7
+                    pbl_s7 = .true.
                     call pb_enter_message(in, pbl_sub, stat)
                     if (stat == PB_OK) then
                         call self%list%parse_from(in, stat)
                         call pb_leave_message(in, pbl_sub, stat)
                     end if
+                    in%reuse = pbl_reuse
                 end if
             case (8)
                 pbl_known = pbl_wt == PB_WT_LEN
                 if (pbl_known) then
                     if (.not. allocated(self%time)) allocate(self%time)
+                    in%reuse = pbl_reuse .and. .not. pbl_s8
+                    pbl_s8 = .true.
                     call pb_enter_message(in, pbl_sub, stat)
                     if (stat == PB_OK) then
                         call self%time%parse_from(in, stat)
                         call pb_leave_message(in, pbl_sub, stat)
                     end if
+                    in%reuse = pbl_reuse
                 end if
             case (9)
                 pbl_known = pbl_wt == PB_WT_LEN
                 if (pbl_known) then
                     if (.not. allocated(self%d)) allocate(self%d)
+                    in%reuse = pbl_reuse .and. .not. pbl_s9
+                    pbl_s9 = .true.
                     call pb_enter_message(in, pbl_sub, stat)
                     if (stat == PB_OK) then
                         call self%d%parse_from(in, stat)
                         call pb_leave_message(in, pbl_sub, stat)
                     end if
+                    in%reuse = pbl_reuse
                 end if
             case (10)
                 pbl_known = pbl_wt == PB_WT_LEN
                 if (pbl_known) then
                     if (.not. allocated(self%f)) allocate(self%f)
+                    in%reuse = pbl_reuse .and. .not. pbl_s10
+                    pbl_s10 = .true.
                     call pb_enter_message(in, pbl_sub, stat)
                     if (stat == PB_OK) then
                         call self%f%parse_from(in, stat)
                         call pb_leave_message(in, pbl_sub, stat)
                     end if
+                    in%reuse = pbl_reuse
                 end if
             case (11)
                 pbl_known = pbl_wt == PB_WT_LEN
                 if (pbl_known) then
                     if (.not. allocated(self%i64)) allocate(self%i64)
+                    in%reuse = pbl_reuse .and. .not. pbl_s11
+                    pbl_s11 = .true.
                     call pb_enter_message(in, pbl_sub, stat)
                     if (stat == PB_OK) then
                         call self%i64%parse_from(in, stat)
                         call pb_leave_message(in, pbl_sub, stat)
                     end if
+                    in%reuse = pbl_reuse
                 end if
             case (12)
                 pbl_known = pbl_wt == PB_WT_LEN
                 if (pbl_known) then
                     if (.not. allocated(self%u64)) allocate(self%u64)
+                    in%reuse = pbl_reuse .and. .not. pbl_s12
+                    pbl_s12 = .true.
                     call pb_enter_message(in, pbl_sub, stat)
                     if (stat == PB_OK) then
                         call self%u64%parse_from(in, stat)
                         call pb_leave_message(in, pbl_sub, stat)
                     end if
+                    in%reuse = pbl_reuse
                 end if
             case (13)
                 pbl_known = pbl_wt == PB_WT_LEN
                 if (pbl_known) then
                     if (.not. allocated(self%i32)) allocate(self%i32)
+                    in%reuse = pbl_reuse .and. .not. pbl_s13
+                    pbl_s13 = .true.
                     call pb_enter_message(in, pbl_sub, stat)
                     if (stat == PB_OK) then
                         call self%i32%parse_from(in, stat)
                         call pb_leave_message(in, pbl_sub, stat)
                     end if
+                    in%reuse = pbl_reuse
                 end if
             case (14)
                 pbl_known = pbl_wt == PB_WT_LEN
                 if (pbl_known) then
                     if (.not. allocated(self%u32)) allocate(self%u32)
+                    in%reuse = pbl_reuse .and. .not. pbl_s14
+                    pbl_s14 = .true.
                     call pb_enter_message(in, pbl_sub, stat)
                     if (stat == PB_OK) then
                         call self%u32%parse_from(in, stat)
                         call pb_leave_message(in, pbl_sub, stat)
                     end if
+                    in%reuse = pbl_reuse
                 end if
             case (15)
                 pbl_known = pbl_wt == PB_WT_LEN
                 if (pbl_known) then
                     if (.not. allocated(self%b)) allocate(self%b)
+                    in%reuse = pbl_reuse .and. .not. pbl_s15
+                    pbl_s15 = .true.
                     call pb_enter_message(in, pbl_sub, stat)
                     if (stat == PB_OK) then
                         call self%b%parse_from(in, stat)
                         call pb_leave_message(in, pbl_sub, stat)
                     end if
+                    in%reuse = pbl_reuse
                 end if
             case (16)
                 pbl_known = pbl_wt == PB_WT_LEN
                 if (pbl_known) then
                     if (.not. allocated(self%s)) allocate(self%s)
+                    in%reuse = pbl_reuse .and. .not. pbl_s16
+                    pbl_s16 = .true.
                     call pb_enter_message(in, pbl_sub, stat)
                     if (stat == PB_OK) then
                         call self%s%parse_from(in, stat)
                         call pb_leave_message(in, pbl_sub, stat)
                     end if
+                    in%reuse = pbl_reuse
                 end if
             case (17)
                 pbl_known = pbl_wt == PB_WT_LEN
                 if (pbl_known) then
                     if (.not. allocated(self%raw)) allocate(self%raw)
+                    in%reuse = pbl_reuse .and. .not. pbl_s17
+                    pbl_s17 = .true.
                     call pb_enter_message(in, pbl_sub, stat)
                     if (stat == PB_OK) then
                         call self%raw%parse_from(in, stat)
                         call pb_leave_message(in, pbl_sub, stat)
                     end if
+                    in%reuse = pbl_reuse
                 end if
             case (18)
                 pbl_known = pbl_wt == PB_WT_LEN
                 if (pbl_known) then
                     if (.not. allocated(self%api)) allocate(self%api)
+                    in%reuse = pbl_reuse .and. .not. pbl_s18
+                    pbl_s18 = .true.
                     call pb_enter_message(in, pbl_sub, stat)
                     if (stat == PB_OK) then
                         call self%api%parse_from(in, stat)
                         call pb_leave_message(in, pbl_sub, stat)
                     end if
+                    in%reuse = pbl_reuse
                 end if
             case (19)
                 pbl_known = pbl_wt == PB_WT_LEN
                 if (pbl_known) then
                     if (.not. allocated(self%ty)) allocate(self%ty)
+                    in%reuse = pbl_reuse .and. .not. pbl_s19
+                    pbl_s19 = .true.
                     call pb_enter_message(in, pbl_sub, stat)
                     if (stat == PB_OK) then
                         call self%ty%parse_from(in, stat)
                         call pb_leave_message(in, pbl_sub, stat)
                     end if
+                    in%reuse = pbl_reuse
                 end if
             case (20)
                 pbl_known = pbl_wt == PB_WT_LEN
                 if (pbl_known) then
                     if (.not. allocated(self%en)) allocate(self%en)
+                    in%reuse = pbl_reuse .and. .not. pbl_s20
+                    pbl_s20 = .true.
                     call pb_enter_message(in, pbl_sub, stat)
                     if (stat == PB_OK) then
                         call self%en%parse_from(in, stat)
                         call pb_leave_message(in, pbl_sub, stat)
                     end if
+                    in%reuse = pbl_reuse
                 end if
             case (21)
                 pbl_known = pbl_wt == PB_WT_LEN
                 if (pbl_known) then
                     if (.not. allocated(self%ctx)) allocate(self%ctx)
+                    in%reuse = pbl_reuse .and. .not. pbl_s21
+                    pbl_s21 = .true.
                     call pb_enter_message(in, pbl_sub, stat)
                     if (stat == PB_OK) then
                         call self%ctx%parse_from(in, stat)
                         call pb_leave_message(in, pbl_sub, stat)
                     end if
+                    in%reuse = pbl_reuse
                 end if
             case (22)
                 pbl_known = pbl_wt == PB_WT_VARINT
@@ -449,11 +560,13 @@ contains
                 if (pbl_known) then
                     pbl_c23 = pbl_c23 + 1
                     if (pbl_c23 > size(self%values)) call value_grow(self%values, pbl_c23 - 1, max(8, pbl_c23))
+                    in%reuse = .true.
                     call pb_enter_message(in, pbl_sub, stat)
                     if (stat == PB_OK) then
                         call self%values(pbl_c23)%parse_from(in, stat)
                         call pb_leave_message(in, pbl_sub, stat)
                     end if
+                    in%reuse = pbl_reuse
                 end if
             case default
                 pbl_known = .false.
@@ -461,6 +574,71 @@ contains
             if (.not. pbl_known) call pb_keep_unknown(in, pbl_start, pbl_field, pbl_wt, self%unknown_fields, stat)
             if (stat /= PB_OK) exit
         end do
+        if (pbl_reuse) then
+            if (.not. pbl_s1) then
+                if (allocated(self%any)) deallocate(self%any)
+            end if
+            if (.not. pbl_s2) then
+                if (allocated(self%duration)) deallocate(self%duration)
+            end if
+            if (.not. pbl_s3) then
+                if (allocated(self%empty)) deallocate(self%empty)
+            end if
+            if (.not. pbl_s4) then
+                if (allocated(self%mask)) deallocate(self%mask)
+            end if
+            if (.not. pbl_s5) then
+                if (allocated(self%st)) deallocate(self%st)
+            end if
+            if (.not. pbl_s6) then
+                if (allocated(self%val)) deallocate(self%val)
+            end if
+            if (.not. pbl_s7) then
+                if (allocated(self%list)) deallocate(self%list)
+            end if
+            if (.not. pbl_s8) then
+                if (allocated(self%time)) deallocate(self%time)
+            end if
+            if (.not. pbl_s9) then
+                if (allocated(self%d)) deallocate(self%d)
+            end if
+            if (.not. pbl_s10) then
+                if (allocated(self%f)) deallocate(self%f)
+            end if
+            if (.not. pbl_s11) then
+                if (allocated(self%i64)) deallocate(self%i64)
+            end if
+            if (.not. pbl_s12) then
+                if (allocated(self%u64)) deallocate(self%u64)
+            end if
+            if (.not. pbl_s13) then
+                if (allocated(self%i32)) deallocate(self%i32)
+            end if
+            if (.not. pbl_s14) then
+                if (allocated(self%u32)) deallocate(self%u32)
+            end if
+            if (.not. pbl_s15) then
+                if (allocated(self%b)) deallocate(self%b)
+            end if
+            if (.not. pbl_s16) then
+                if (allocated(self%s)) deallocate(self%s)
+            end if
+            if (.not. pbl_s17) then
+                if (allocated(self%raw)) deallocate(self%raw)
+            end if
+            if (.not. pbl_s18) then
+                if (allocated(self%api)) deallocate(self%api)
+            end if
+            if (.not. pbl_s19) then
+                if (allocated(self%ty)) deallocate(self%ty)
+            end if
+            if (.not. pbl_s20) then
+                if (allocated(self%en)) deallocate(self%en)
+            end if
+            if (.not. pbl_s21) then
+                if (allocated(self%ctx)) deallocate(self%ctx)
+            end if
+        end if
         if (.not. allocated(self%values)) allocate(self%values(0))
         if (size(self%values) /= pbl_c23) self%values = self%values(1:pbl_c23)
     end subroutine all_wkt_parse_from

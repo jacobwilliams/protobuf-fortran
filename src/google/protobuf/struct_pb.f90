@@ -100,10 +100,15 @@ contains
         integer :: pbl_wt, pbl_start
         logical :: pbl_known
         integer :: pbl_sub
+        logical :: pbl_reuse
         integer :: pbl_cnt(1)
         integer :: pbl_c1
+        pbl_reuse = in%reuse
+        if (pbl_reuse) then
+            if (allocated(self%unknown_fields)) deallocate(self%unknown_fields)
+        end if
         pbl_c1 = 0
-        if (allocated(self%fields)) pbl_c1 = size(self%fields)
+        if (allocated(self%fields) .and. .not. pbl_reuse) pbl_c1 = size(self%fields)
         call pb_count_fields(in, [1_int32], [PB_WT_LEN], pbl_cnt)
         call struct_fields_entry_grow(self%fields, pbl_c1, pbl_cnt(1))
         stat = PB_OK
@@ -122,11 +127,13 @@ contains
                 if (pbl_known) then
                     pbl_c1 = pbl_c1 + 1
                     if (pbl_c1 > size(self%fields)) call struct_fields_entry_grow(self%fields, pbl_c1 - 1, max(8, pbl_c1))
+                    in%reuse = .true.
                     call pb_enter_message(in, pbl_sub, stat)
                     if (stat == PB_OK) then
                         call struct_fields_entry_parse_from(self%fields(pbl_c1), in, stat)
                         call pb_leave_message(in, pbl_sub, stat)
                     end if
+                    in%reuse = pbl_reuse
                 end if
             case default
                 pbl_known = .false.
@@ -203,6 +210,15 @@ contains
         integer :: pbl_wt, pbl_start
         logical :: pbl_known
         integer :: pbl_sub
+        logical :: pbl_reuse
+        logical :: pbl_s1
+        logical :: pbl_s2
+        pbl_reuse = in%reuse
+        if (pbl_reuse) then
+            if (allocated(self%unknown_fields)) deallocate(self%unknown_fields)
+        end if
+        pbl_s1 = .false.
+        pbl_s2 = .false.
         stat = PB_OK
         do while (in%pos <= in%limit)
             pbl_start = in%pos
@@ -217,17 +233,21 @@ contains
             case (1)
                 pbl_known = pbl_wt == PB_WT_LEN
                 if (pbl_known) then
+                    pbl_s1 = .true.
                     call pb_read_string(in, self%key, stat, check_utf8=.true.)
                 end if
             case (2)
                 pbl_known = pbl_wt == PB_WT_LEN
                 if (pbl_known) then
                     if (.not. allocated(self%value)) allocate(self%value)
+                    in%reuse = pbl_reuse .and. .not. pbl_s2
+                    pbl_s2 = .true.
                     call pb_enter_message(in, pbl_sub, stat)
                     if (stat == PB_OK) then
                         call value_parse_from(self%value, in, stat)
                         call pb_leave_message(in, pbl_sub, stat)
                     end if
+                    in%reuse = pbl_reuse
                 end if
             case default
                 pbl_known = .false.
@@ -235,6 +255,14 @@ contains
             if (.not. pbl_known) call pb_keep_unknown(in, pbl_start, pbl_field, pbl_wt, self%unknown_fields, stat)
             if (stat /= PB_OK) exit
         end do
+        if (pbl_reuse) then
+            if (.not. pbl_s1) then
+                if (allocated(self%key)) deallocate(self%key)
+            end if
+            if (.not. pbl_s2) then
+                if (allocated(self%value)) deallocate(self%value)
+            end if
+        end if
     end subroutine struct_fields_entry_parse_from
 
     recursive subroutine struct_fields_entry_clear(self)
@@ -323,6 +351,12 @@ contains
         integer :: pbl_wt, pbl_start
         logical :: pbl_known
         integer :: pbl_sub
+        logical :: pbl_reuse
+        pbl_reuse = in%reuse
+        if (pbl_reuse) then
+            call value_clear_kind(self)
+            if (allocated(self%unknown_fields)) deallocate(self%unknown_fields)
+        end if
         stat = PB_OK
         do while (in%pos <= in%limit)
             pbl_start = in%pos
@@ -370,11 +404,13 @@ contains
                         self%kind_case = 5
                     end if
                     if (.not. allocated(self%struct_value)) allocate(self%struct_value)
+                    in%reuse = .false.
                     call pb_enter_message(in, pbl_sub, stat)
                     if (stat == PB_OK) then
                         call struct_parse_from(self%struct_value, in, stat)
                         call pb_leave_message(in, pbl_sub, stat)
                     end if
+                    in%reuse = pbl_reuse
                 end if
             case (6)
                 pbl_known = pbl_wt == PB_WT_LEN
@@ -384,11 +420,13 @@ contains
                         self%kind_case = 6
                     end if
                     if (.not. allocated(self%list_value)) allocate(self%list_value)
+                    in%reuse = .false.
                     call pb_enter_message(in, pbl_sub, stat)
                     if (stat == PB_OK) then
                         call list_value_parse_from(self%list_value, in, stat)
                         call pb_leave_message(in, pbl_sub, stat)
                     end if
+                    in%reuse = pbl_reuse
                 end if
             case default
                 pbl_known = .false.
@@ -451,10 +489,15 @@ contains
         integer :: pbl_wt, pbl_start
         logical :: pbl_known
         integer :: pbl_sub
+        logical :: pbl_reuse
         integer :: pbl_cnt(1)
         integer :: pbl_c1
+        pbl_reuse = in%reuse
+        if (pbl_reuse) then
+            if (allocated(self%unknown_fields)) deallocate(self%unknown_fields)
+        end if
         pbl_c1 = 0
-        if (allocated(self%values)) pbl_c1 = size(self%values)
+        if (allocated(self%values) .and. .not. pbl_reuse) pbl_c1 = size(self%values)
         call pb_count_fields(in, [1_int32], [PB_WT_LEN], pbl_cnt)
         call value_grow(self%values, pbl_c1, pbl_cnt(1))
         stat = PB_OK
@@ -473,11 +516,13 @@ contains
                 if (pbl_known) then
                     pbl_c1 = pbl_c1 + 1
                     if (pbl_c1 > size(self%values)) call value_grow(self%values, pbl_c1 - 1, max(8, pbl_c1))
+                    in%reuse = .true.
                     call pb_enter_message(in, pbl_sub, stat)
                     if (stat == PB_OK) then
                         call value_parse_from(self%values(pbl_c1), in, stat)
                         call pb_leave_message(in, pbl_sub, stat)
                     end if
+                    in%reuse = pbl_reuse
                 end if
             case default
                 pbl_known = .false.

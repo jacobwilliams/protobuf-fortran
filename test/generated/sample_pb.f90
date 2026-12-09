@@ -154,18 +154,38 @@ contains
         integer :: pbl_wt, pbl_start
         logical :: pbl_known
         integer :: pbl_sub
+        logical :: pbl_reuse
+        logical :: pbl_s6
+        logical :: pbl_s7
+        logical :: pbl_s9
         integer :: pbl_cnt(2)
         integer(int32) :: pbl_i32
         integer(int32) :: pbl_t32
         integer :: pbl_c10
         integer :: pbl_c11
         integer :: pbl_c15
+        pbl_reuse = in%reuse
+        if (pbl_reuse) then
+            self%i32 = 0
+            self%s64 = 0
+            self%f32 = 0
+            self%d = 0
+            self%b = .false.
+            self%color = 0
+            self%maybe = 0
+            self%has_maybe = .false.
+            call sample_clear_pick(self)
+            if (allocated(self%unknown_fields)) deallocate(self%unknown_fields)
+        end if
+        pbl_s6 = .false.
+        pbl_s7 = .false.
+        pbl_s9 = .false.
         pbl_c10 = 0
-        if (allocated(self%nums)) pbl_c10 = size(self%nums)
+        if (allocated(self%nums) .and. .not. pbl_reuse) pbl_c10 = size(self%nums)
         pbl_c11 = 0
-        if (allocated(self%tags)) pbl_c11 = size(self%tags)
+        if (allocated(self%tags) .and. .not. pbl_reuse) pbl_c11 = size(self%tags)
         pbl_c15 = 0
-        if (allocated(self%counts)) pbl_c15 = size(self%counts)
+        if (allocated(self%counts) .and. .not. pbl_reuse) pbl_c15 = size(self%counts)
         call pb_count_fields(in, [11_int32, 15_int32], [PB_WT_LEN, PB_WT_LEN], pbl_cnt)
         call pb_reserve(self%tags, pbl_c11, pbl_cnt(1))
         call sample_counts_entry_grow(self%counts, pbl_c15, pbl_cnt(2))
@@ -209,11 +229,13 @@ contains
             case (6)
                 pbl_known = pbl_wt == PB_WT_LEN
                 if (pbl_known) then
+                    pbl_s6 = .true.
                     call pb_read_string(in, self%s, stat, check_utf8=.true.)
                 end if
             case (7)
                 pbl_known = pbl_wt == PB_WT_LEN
                 if (pbl_known) then
+                    pbl_s7 = .true.
                     call pb_read_bytes(in, self%raw, stat)
                 end if
             case (8)
@@ -225,11 +247,14 @@ contains
                 pbl_known = pbl_wt == PB_WT_LEN
                 if (pbl_known) then
                     if (.not. allocated(self%child)) allocate(self%child)
+                    in%reuse = pbl_reuse .and. .not. pbl_s9
+                    pbl_s9 = .true.
                     call pb_enter_message(in, pbl_sub, stat)
                     if (stat == PB_OK) then
                         call sample_parse_from(self%child, in, stat)
                         call pb_leave_message(in, pbl_sub, stat)
                     end if
+                    in%reuse = pbl_reuse
                 end if
             case (10)
                 if (pbl_wt == PB_WT_LEN) then
@@ -268,22 +293,26 @@ contains
                         self%pick_case = 14
                     end if
                     if (.not. allocated(self%b_msg)) allocate(self%b_msg)
+                    in%reuse = .false.
                     call pb_enter_message(in, pbl_sub, stat)
                     if (stat == PB_OK) then
                         call sample_parse_from(self%b_msg, in, stat)
                         call pb_leave_message(in, pbl_sub, stat)
                     end if
+                    in%reuse = pbl_reuse
                 end if
             case (15)
                 pbl_known = pbl_wt == PB_WT_LEN
                 if (pbl_known) then
                     pbl_c15 = pbl_c15 + 1
                     if (pbl_c15 > size(self%counts)) call sample_counts_entry_grow(self%counts, pbl_c15 - 1, max(8, pbl_c15))
+                    in%reuse = .true.
                     call pb_enter_message(in, pbl_sub, stat)
                     if (stat == PB_OK) then
                         call sample_counts_entry_parse_from(self%counts(pbl_c15), in, stat)
                         call pb_leave_message(in, pbl_sub, stat)
                     end if
+                    in%reuse = pbl_reuse
                 end if
             case default
                 pbl_known = .false.
@@ -291,6 +320,17 @@ contains
             if (.not. pbl_known) call pb_keep_unknown(in, pbl_start, pbl_field, pbl_wt, self%unknown_fields, stat)
             if (stat /= PB_OK) exit
         end do
+        if (pbl_reuse) then
+            if (.not. pbl_s6) then
+                if (allocated(self%s)) deallocate(self%s)
+            end if
+            if (.not. pbl_s7) then
+                if (allocated(self%raw)) deallocate(self%raw)
+            end if
+            if (.not. pbl_s9) then
+                if (allocated(self%child)) deallocate(self%child)
+            end if
+        end if
         call pb_shrink(self%nums, pbl_c10)
         call pb_shrink(self%tags, pbl_c11)
         if (pbl_c15 > 1) call sample_counts_dedupe(self%counts, pbl_c15)
@@ -371,6 +411,14 @@ contains
         integer(int32) :: pbl_field
         integer :: pbl_wt, pbl_start
         logical :: pbl_known
+        logical :: pbl_reuse
+        logical :: pbl_s1
+        pbl_reuse = in%reuse
+        if (pbl_reuse) then
+            self%value = 0
+            if (allocated(self%unknown_fields)) deallocate(self%unknown_fields)
+        end if
+        pbl_s1 = .false.
         stat = PB_OK
         do while (in%pos <= in%limit)
             pbl_start = in%pos
@@ -385,6 +433,7 @@ contains
             case (1)
                 pbl_known = pbl_wt == PB_WT_LEN
                 if (pbl_known) then
+                    pbl_s1 = .true.
                     call pb_read_string(in, self%key, stat, check_utf8=.true.)
                 end if
             case (2)
@@ -398,6 +447,11 @@ contains
             if (.not. pbl_known) call pb_keep_unknown(in, pbl_start, pbl_field, pbl_wt, self%unknown_fields, stat)
             if (stat /= PB_OK) exit
         end do
+        if (pbl_reuse) then
+            if (.not. pbl_s1) then
+                if (allocated(self%key)) deallocate(self%key)
+            end if
+        end if
     end subroutine sample_counts_entry_parse_from
 
     recursive subroutine sample_counts_entry_clear(self)
