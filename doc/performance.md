@@ -15,22 +15,22 @@ All four are defined in [bench/protos/bench.proto](../bench/protos/bench.proto).
 
 ## Results
 
-Measured on an Apple M5 with gfortran 16.2 (`-O3`) and clang 21 with libprotobuf 7.36.2 (`-O2`), on 2026-12-08. Ratios vary by about ±10% from run to run.
+Measured on an Apple M5 with gfortran 16.2 (`-O3`) and clang 21 with libprotobuf 7.36.2 (`-O2`), on 2026-12-08; each figure is the median of three runs. Ratios vary by about ±10% from run to run.
 
 | Workload | Operation | Fortran MB/s | C++ MB/s | Fortran/C++ |
 |---|---|---:|---:|---:|
-| records | serialize | 2100 | 2590 | 0.82 |
-| records | parse into a new object | 437 | 785 | 0.56 |
-| records | parse into the same object | 1100 | 1700 | 0.65 |
-| points | serialize | 2450 | 2840 | 0.86 |
-| points | parse into a new object | 997 | 1210 | 0.82 |
-| points | parse into the same object | 1235 | 5800 | 0.21 |
-| tree | serialize | 601 | 485 | 1.24 |
-| tree | parse into a new object | 78 | 148 | 0.53 |
-| tree | parse into the same object | 238 | 560 | 0.43 |
-| map | serialize | 1240 | 806 | 1.54 |
-| map | parse into a new object | 103 | 417 | 0.25 |
-| map | parse into the same object | 154 | 415 | 0.37 |
+| records | serialize | 2088 | 2605 | 0.80 |
+| records | parse into a new object | 440 | 785 | 0.56 |
+| records | parse into the same object | 1089 | 1675 | 0.65 |
+| points | serialize | 2480 | 2960 | 0.84 |
+| points | parse into a new object | 965 | 1182 | 0.82 |
+| points | parse into the same object | 1208 | 5835 | 0.21 |
+| tree | serialize | 594 | 482 | 1.23 |
+| tree | parse into a new object | 77 | 153 | 0.50 |
+| tree | parse into the same object | 237 | 605 | 0.39 |
+| map | serialize | 1230 | 806 | 1.52 |
+| map | parse into a new object | 103 | 414 | 0.25 |
+| map | parse into the same object | 152 | 415 | 0.37 |
 
 "Parse into the same object" parses the same input over and over into one object, as a loop reading a stream of similar messages does. Both libraries reuse the object's storage then; see below.
 
@@ -41,7 +41,7 @@ These are the speedups over the first version of the generated code:
 | | records | points | tree | map |
 |---|---:|---:|---:|---:|
 | serialize | 6× | 3.3× | 8× | 7.5× |
-| parse | 5.4× | 2.9× | 8× | quadratic → linear |
+| parse | 5.5× | 2.8× | 8× | quadratic → linear |
 
 - **Repeated message, string and bytes fields, and maps, are allocated once.** Before parsing a message, a quick scan of its tags counts these fields, and each array is allocated at its final size. Elements are then parsed in place. Previously, growing an array copied every element in full (deep-copied), and so did trimming it to size at the end. In the tree, that happened again at every level.
 - **Duplicate map keys are removed after the loop.** When a key is repeated, the last value wins. Small maps are checked pair by pair. Larger maps use a stable sort, which is O(n log n); the old linear search per entry was O(n²).
