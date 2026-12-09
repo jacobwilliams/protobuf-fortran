@@ -75,6 +75,15 @@ ford = "*"
 # normally do (pixi doesn't run those); FORD needs them for its graphs.
 docs = { cmd = "dot -c && ford ford.md", description = "Build the API reference into build/doc (FORD)" }
 
+[feature.coverage.dependencies]
+gcovr = "*"
+
+[feature.coverage.tasks]
+# Line coverage of the library (src/ only, not tests) as Cobertura XML for Codecov.
+coverage-test = { cmd = "fpm test --profile debug --flag --coverage", description = "Run the tests (debug) with gcov instrumentation" }
+coverage-report = { cmd = "gcovr --root . --filter src/ --gcov-executable gcov --xml build/coverage.xml --print-summary", description = "Line coverage of src/ from the last coverage-test into build/coverage.xml" }
+coverage = { depends-on = ["coverage-test", "coverage-report"], description = "Run the tests with coverage and write build/coverage.xml" }
+
 [environments]
 default = ["gfortran"]
 flang = ["flang"]
@@ -82,3 +91,4 @@ ifx = ["ifx"]
 conformance = ["gfortran", "conformance"]
 bench = ["gfortran", "bench"]
 docs = ["gfortran", "docs"]
+coverage = ["gfortran", "coverage"]

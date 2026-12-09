@@ -1,5 +1,10 @@
 # protobuf-fortran
 
+[![Language](https://img.shields.io/badge/-Fortran-734f96?logo=fortran&logoColor=white)](https://github.com/topics/fortran)
+[![Docs](https://img.shields.io/badge/docs-API%20reference-blue.svg)](https://jacobwilliams.github.io/protobuf-fortran/)
+[![CI](https://github.com/jacobwilliams/protobuf-fortran/actions/workflows/ci.yml/badge.svg)](https://github.com/jacobwilliams/protobuf-fortran/actions/workflows/ci.yml)
+[![codecov](https://codecov.io/gh/jacobwilliams/protobuf-fortran/branch/master/graph/badge.svg)](https://codecov.io/gh/jacobwilliams/protobuf-fortran)
+
 A pure modern Fortran implementation of [Protocol Buffers](https://protobuf.dev): a runtime library for the binary wire format, and `protoc-gen-fortran`, a `protoc` plugin (written in Fortran) that generates Fortran modules from `.proto` files.
 
 **Status:** early development. The runtime and the code generator support proto3 and proto2 (binary format), and pass all 1414 binary-format tests of protobuf's conformance suite. JSON and text format are not implemented. See [PLAN.md](PLAN.md).
@@ -29,7 +34,7 @@ call s%parse(bytes, stat, errmsg)
 - [doc/user-guide.md](doc/user-guide.md): setup, reading and writing messages, files and streams, errors.
 - [doc/generated-code.md](doc/generated-code.md): reference for what the generated modules contain.
 - [example/](example/): runnable programs (`fpm run --example station_file`, `fpm run --example delimited`).
-- API reference: `pixi run -e docs docs` builds it with [FORD](https://github.com/Fortran-FOSS-Programmers/ford) into `build/doc/`.
+- [API reference](https://jacobwilliams.github.io/protobuf-fortran/), built with [FORD](https://github.com/Fortran-FOSS-Programmers/ford) (`pixi run -e docs docs` builds it locally into `build/doc/`).
 
 The plugin is self-hosted: it reads `protoc`'s request with Fortran types generated from `descriptor.proto` and `plugin.proto` by the plugin itself (`src/google/protobuf/`). Only `protoc` and a Fortran compiler are needed; no Python.
 
@@ -46,6 +51,7 @@ pixi run regen                 # rebuild the plugin and regenerate all generated
 pixi run -e conformance conformance   # protobuf's conformance suite (builds the runner on first use)
 pixi run -e bench bench        # encode/decode benchmark against the C++ library (doc/performance.md)
 pixi run -e docs docs          # API reference (FORD) into build/doc
+pixi run -e coverage coverage  # line coverage of src/ (gcovr) into build/coverage.xml
 pixi run fpm run --example --all   # run the example programs
 ```
 

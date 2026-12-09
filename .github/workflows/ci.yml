@@ -19,7 +19,7 @@ jobs:
       matrix:
         include:
           # Every toolchain comes from the pixi environment named in `env`.
-          - { os: ubuntu-latest,  env: default }
+          - { os: ubuntu-latest,  env: default, coverage: true }
           - { os: macos-latest,   env: default }
           - { os: windows-latest, env: default }
           - { os: ubuntu-latest,  env: ifx }
@@ -29,7 +29,7 @@ jobs:
       - uses: prefix-dev/setup-pixi@v0.11.3
         with:
           pixi-version: v0.80.0
-          environments: ${{ matrix.env }}
+          environments: ${{ matrix.env }}${{ matrix.coverage && ' coverage' || '' }}
           locked: true
           cache: true
 
@@ -37,7 +37,26 @@ jobs:
         run: pixi run -e ${{ matrix.env }} ${{ matrix.env == 'ifx' && 'ifx' || 'gfortran' }} --version
 
       - name: Test (debug)
+        if: ${{ !matrix.coverage }}
         run: pixi run -e ${{ matrix.env }} test
+
+      # Same debug build, instrumented; only src/ is reported.
+      - name: Test (debug, coverage)
+        if: matrix.coverage
+        run: pixi run -e coverage coverage-test
+
+      - name: Coverage report
+        if: matrix.coverage
+        run: pixi run -e coverage coverage-report
+
+      - name: Upload coverage to Codecov
+        if: matrix.coverage
+        uses: codecov/codecov-action@v5
+        with:
+          files: build/coverage.xml
+          disable_search: true
+          token: ${{ secrets.CODECOV_TOKEN }}
+          fail_ci_if_error: false
 
       - name: Test (release)
         run: pixi run -e ${{ matrix.env }} fpm test --profile release
