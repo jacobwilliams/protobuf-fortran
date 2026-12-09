@@ -1,0 +1,36 @@
+// Message definitions used by the programs in example/.
+// example/generated/weather_pb.f90 is generated from this file (pixi run regen).
+syntax = "proto3";
+package weather;
+
+enum Sky {
+  SKY_UNKNOWN = 0;
+  CLEAR = 1;
+  CLOUDY = 2;
+  RAIN = 3;
+}
+
+// One observation.
+message Reading {
+  int64 time = 1;             // Unix time, seconds
+  double temperature = 2;     // degrees Celsius
+  optional double wind = 3;   // m/s; absent when the anemometer failed
+  Sky sky = 4;
+  repeated float rain_mm = 5; // rainfall per 10-minute interval
+}
+
+message Station {
+  message Location {
+    double lat = 1;
+    double lon = 2;
+  }
+  string id = 1;
+  string name = 2;
+  Location location = 3;
+  repeated Reading readings = 4;
+  map<string, string> tags = 5;
+  oneof power {
+    bool mains = 6;
+    double battery_volts = 7;
+  }
+}

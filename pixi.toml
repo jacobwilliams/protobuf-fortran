@@ -70,6 +70,11 @@ bench = { cmd = "python scripts/bench.py", depends-on = ["plugin"], description 
 [feature.docs.dependencies]
 ford = "*"
 
+[feature.docs.tasks]
+# `dot -c` registers graphviz's plugins, which a conda post-link script would
+# normally do (pixi doesn't run those); FORD needs them for its graphs.
+docs = { cmd = "dot -c && ford ford.md", description = "Build the API reference into build/doc (FORD)" }
+
 [environments]
 default = ["gfortran"]
 flang = ["flang"]

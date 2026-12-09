@@ -105,6 +105,7 @@ contains
             .not. (f >= PB_RESERVED_FIRST .and. f <= PB_RESERVED_LAST)
     end function pb_valid_field_number
 
+    !> Bytes of a character string, one per character.
     pure function pb_string_to_bytes(s) result(b)
         character(len=*), intent(in) :: s
         integer(int8), allocatable :: b(:)
@@ -115,6 +116,7 @@ contains
         end if
     end function pb_string_to_bytes
 
+    !> Character string with one character per byte.
     pure function pb_bytes_to_string(b) result(s)
         integer(int8), intent(in) :: b(:)
         character(len=:), allocatable :: s
@@ -186,6 +188,7 @@ contains
         end do
     end subroutine pb_write_varint
 
+    !> Tag: field number and wire type (`PB_WT_*`).
     pure subroutine pb_write_tag(out, field, wire_type)
         type(pb_output), intent(inout) :: out
         integer(int32), intent(in) :: field
@@ -200,6 +203,7 @@ contains
         call pb_write_varint(out, int(v, int64))
     end subroutine pb_write_int32
 
+    !> int64: varint of the two's-complement pattern.
     pure subroutine pb_write_int64(out, v)
         type(pb_output), intent(inout) :: out
         integer(int64), intent(in) :: v
@@ -213,24 +217,28 @@ contains
         call pb_write_varint(out, iand(v, MASK32))
     end subroutine pb_write_uint32
 
+    !> uint64 held in an int64 as its bit pattern.
     pure subroutine pb_write_uint64(out, v)
         type(pb_output), intent(inout) :: out
         integer(int64), intent(in) :: v
         call pb_write_varint(out, v)
     end subroutine pb_write_uint64
 
+    !> sint32: zigzag varint.
     pure subroutine pb_write_sint32(out, v)
         type(pb_output), intent(inout) :: out
         integer(int32), intent(in) :: v
         call pb_write_varint(out, pb_u32(pb_zigzag32(v)))
     end subroutine pb_write_sint32
 
+    !> sint64: zigzag varint.
     pure subroutine pb_write_sint64(out, v)
         type(pb_output), intent(inout) :: out
         integer(int64), intent(in) :: v
         call pb_write_varint(out, pb_zigzag64(v))
     end subroutine pb_write_sint64
 
+    !> bool: one byte, 0 or 1.
     pure subroutine pb_write_bool(out, v)
         type(pb_output), intent(inout) :: out
         logical, intent(in) :: v
@@ -269,18 +277,21 @@ contains
         out%n = out%n + 8
     end subroutine pb_write_fixed64
 
+    !> float: 4 bytes little-endian.
     pure subroutine pb_write_float(out, v)
         type(pb_output), intent(inout) :: out
         real(real32), intent(in) :: v
         call pb_write_fixed32(out, transfer(v, 0_int32))
     end subroutine pb_write_float
 
+    !> double: 8 bytes little-endian.
     pure subroutine pb_write_double(out, v)
         type(pb_output), intent(inout) :: out
         real(real64), intent(in) :: v
         call pb_write_fixed64(out, transfer(v, 0_int64))
     end subroutine pb_write_double
 
+    !> Length prefix (a varint). Also the separator of a stream of length-delimited messages.
     pure subroutine pb_write_length(out, n)
         type(pb_output), intent(inout) :: out
         integer, intent(in) :: n
@@ -295,6 +306,7 @@ contains
         call out%put_bytes(b)
     end subroutine pb_write_bytes
 
+    !> Length prefix followed by the characters.
     pure subroutine pb_write_string(out, s)
         type(pb_output), intent(inout) :: out
         character(len=*), intent(in) :: s
@@ -360,11 +372,13 @@ contains
         end do
     end function pb_varint_size
 
+    !> Encoded size of a tag for `field`.
     elemental integer function pb_tag_size(field) result(n)
         integer(int32), intent(in) :: field
         n = pb_varint_size(ishft(int(field, int64), 3))
     end function pb_tag_size
 
+    !> Encoded size of an int32 (10 bytes when negative).
     elemental integer function pb_int32_size(v) result(n)
         integer(int32), intent(in) :: v
         n = pb_varint_size(int(v, int64))
@@ -376,11 +390,13 @@ contains
         n = pb_varint_size(iand(v, MASK32))
     end function pb_uint32_size
 
+    !> Encoded size of a zigzag sint32.
     elemental integer function pb_sint32_size(v) result(n)
         integer(int32), intent(in) :: v
         n = pb_varint_size(pb_u32(pb_zigzag32(v)))
     end function pb_sint32_size
 
+    !> Encoded size of a zigzag sint64.
     elemental integer function pb_sint64_size(v) result(n)
         integer(int64), intent(in) :: v
         n = pb_varint_size(pb_zigzag64(v))
@@ -392,6 +408,7 @@ contains
         n = pb_varint_size(int(nbytes, int64)) + nbytes
     end function pb_bytes_size
 
+    !> Size of a string field body: length prefix plus characters.
     pure integer function pb_string_size(s) result(n)
         character(len=*), intent(in) :: s
         n = pb_bytes_size(len(s))
@@ -492,6 +509,7 @@ contains
         v = pb_low32(t)
     end subroutine pb_read_int32
 
+    !> Read an int64.
     pure subroutine pb_read_int64(in, v, stat)
         type(pb_input), intent(inout) :: in
         integer(int64), intent(out) :: v
@@ -508,6 +526,7 @@ contains
         v = iand(v, MASK32)
     end subroutine pb_read_uint32
 
+    !> Read a uint64 into an int64 (bit pattern).
     pure subroutine pb_read_uint64(in, v, stat)
         type(pb_input), intent(inout) :: in
         integer(int64), intent(out) :: v
@@ -515,6 +534,7 @@ contains
         call pb_read_varint(in, v, stat)
     end subroutine pb_read_uint64
 
+    !> Read a zigzag sint32.
     pure subroutine pb_read_sint32(in, v, stat)
         type(pb_input), intent(inout) :: in
         integer(int32), intent(out) :: v
@@ -524,6 +544,7 @@ contains
         v = pb_unzigzag32(pb_low32(t))
     end subroutine pb_read_sint32
 
+    !> Read a zigzag sint64.
     pure subroutine pb_read_sint64(in, v, stat)
         type(pb_input), intent(inout) :: in
         integer(int64), intent(out) :: v
@@ -533,6 +554,7 @@ contains
         v = pb_unzigzag64(t)
     end subroutine pb_read_sint64
 
+    !> Read a bool (any non-zero varint is true).
     pure subroutine pb_read_bool(in, v, stat)
         type(pb_input), intent(inout) :: in
         logical, intent(out) :: v
@@ -542,6 +564,7 @@ contains
         v = t /= 0
     end subroutine pb_read_bool
 
+    !> Read 4 little-endian bytes as an int32 bit pattern (fixed32 / sfixed32).
     pure subroutine pb_read_fixed32(in, v, stat)
         type(pb_input), intent(inout) :: in
         integer(int32), intent(out) :: v
@@ -565,6 +588,7 @@ contains
         stat = PB_OK
     end subroutine pb_read_fixed32
 
+    !> Read 8 little-endian bytes as an int64 (fixed64 / sfixed64).
     pure subroutine pb_read_fixed64(in, v, stat)
         type(pb_input), intent(inout) :: in
         integer(int64), intent(out) :: v
@@ -588,6 +612,7 @@ contains
         stat = PB_OK
     end subroutine pb_read_fixed64
 
+    !> Read a float.
     pure subroutine pb_read_float(in, v, stat)
         type(pb_input), intent(inout) :: in
         real(real32), intent(out) :: v
@@ -597,6 +622,7 @@ contains
         v = transfer(t, v)
     end subroutine pb_read_float
 
+    !> Read a double.
     pure subroutine pb_read_double(in, v, stat)
         type(pb_input), intent(inout) :: in
         real(real64), intent(out) :: v
@@ -623,6 +649,7 @@ contains
         if (n > in%limit - in%pos + 1) stat = PB_ERR_TRUNCATED
     end subroutine pb_read_length
 
+    !> Read a length prefix and that many bytes.
     pure subroutine pb_read_bytes(in, b, stat)
         type(pb_input), intent(inout) :: in
         integer(int8), allocatable, intent(out) :: b(:)

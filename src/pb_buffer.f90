@@ -64,6 +64,7 @@ contains
         call move_alloc(tmp, self%data)
     end subroutine output_reserve
 
+    !> Append one byte.
     pure subroutine output_put_byte(self, b)
         class(pb_output), intent(inout) :: self
         integer(int8), intent(in) :: b
@@ -72,6 +73,7 @@ contains
         self%data(self%n) = b
     end subroutine output_put_byte
 
+    !> Append bytes.
     pure subroutine output_put_bytes(self, b)
         class(pb_output), intent(inout) :: self
         integer(int8), intent(in) :: b(:)
@@ -102,6 +104,7 @@ contains
 
     ! ---- input -------------------------------------------------------------
 
+    !> Start reading `bytes` (copied) from the beginning, with no limit beyond their end.
     pure subroutine input_init(self, bytes)
         class(pb_input), intent(inout) :: self
         integer(int8), intent(in) :: bytes(:)
@@ -118,6 +121,7 @@ contains
         r = self%limit - self%pos + 1
     end function input_remaining
 
+    !> True when no bytes are left before the current limit.
     elemental logical function input_at_end(self)
         class(pb_input), intent(in) :: self
         input_at_end = self%pos > self%limit
@@ -139,6 +143,7 @@ contains
         stat = PB_OK
     end subroutine input_push_limit
 
+    !> Restore the limit returned by `push_limit`.
     pure subroutine input_pop_limit(self, old_limit)
         class(pb_input), intent(inout) :: self
         integer, intent(in) :: old_limit

@@ -1,6 +1,6 @@
 # Generated code
 
-`protoc-gen-fortran` turns each `.proto` file into one Fortran module. This page describes what that module contains. Examples are from [test/protos/sample.proto](../test/protos/sample.proto) and its output, [test/generated/sample_pb.f90](../test/generated/sample_pb.f90).
+`protoc-gen-fortran` turns each `.proto` file into one Fortran module. This page describes what that module contains; [user-guide.md](user-guide.md) shows how to use it. Examples are from [test/protos/sample.proto](../test/protos/sample.proto) and its output, [test/generated/sample_pb.f90](../test/generated/sample_pb.f90).
 
 ## Running the plugin
 

@@ -4,6 +4,7 @@
   input types (self-hosting: the plugin is built from this output).
 - src/google/protobuf/*_pb.f90: the other well-known types.
 - test/generated/*_pb.f90: fixtures from test/protos/*.proto.
+- example/generated/*_pb.f90: from example/protos/*.proto.
 
 Run through `pixi run regen`, which installs the plugin into build/install first.
 CI runs this and fails if the result differs from what is committed.
@@ -28,6 +29,7 @@ JOBS = [
         "any", "api", "duration", "empty", "field_mask", "source_context",
         "struct", "timestamp", "type", "wrappers")], root / "src"),
     (root / "test" / "protos", ["sample.proto", "proto2_test.proto"], root / "test" / "generated"),
+    (root / "example" / "protos", ["weather.proto"], root / "example" / "generated"),
 ]
 
 for inc, protos, dest in JOBS:
@@ -40,7 +42,7 @@ for inc, protos, dest in JOBS:
         for f in pathlib.Path(tmp).rglob("*.f90"):
             rel = f.relative_to(tmp)
             target = dest / rel
-            # test fixtures are flattened; library files keep their package path
+            # test and example output is flattened; library files keep their package path
             if dest.name == "generated":
                 target = dest / rel.name
             target.parent.mkdir(parents=True, exist_ok=True)

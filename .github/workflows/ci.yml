@@ -46,6 +46,9 @@ jobs:
         if: matrix.env == 'default'
         run: pixi run test-checked
 
+      - name: Examples
+        run: pixi run -e ${{ matrix.env }} fpm run --example --all
+
   generated:
     name: generated files are up to date
     runs-on: ubuntu-latest
@@ -84,3 +87,17 @@ jobs:
           key: conformance-${{ runner.os }}-${{ hashFiles('pixi.lock', 'scripts/build_conformance.py') }}
       - name: Run conformance suite
         run: pixi run -e conformance conformance --enforce_recommended
+
+  docs:
+    name: API reference (FORD)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: prefix-dev/setup-pixi@v0.11.3
+        with:
+          pixi-version: v0.80.0
+          environments: docs
+          locked: true
+          cache: true
+      - name: Build
+        run: pixi run -e docs docs

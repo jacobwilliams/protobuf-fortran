@@ -24,6 +24,7 @@ module pb_repeated
     public :: pb_len, pb_str, pb_size, pb_bytes_of
     public :: pb_map_keep_last, pb_same_string, pb_reserve
 
+    !> Append `v` to `a(1:n)` and increment `n`, doubling the storage when full.
     interface pb_push
         module procedure push_int32, push_int64, push_real32, push_real64, push_logical, push_string, push_bytes
     end interface pb_push
@@ -40,6 +41,7 @@ module pb_repeated
         module procedure reserve_string, reserve_bytes
     end interface pb_reserve
 
+    !> Reallocate `a` to exactly `n` elements.
     interface pb_shrink
         module procedure shrink_int32, shrink_int64, shrink_real32, shrink_real64, shrink_logical, shrink_string, shrink_bytes
     end interface pb_shrink
