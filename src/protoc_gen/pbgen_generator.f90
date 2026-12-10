@@ -91,6 +91,7 @@ module pbgen_generator
     type(minfo_t), allocatable :: infos(:)
     type(pb_string), allocatable :: imp_fqn(:), imp_alias(:), imp_name(:), imp_module(:)
     type(pb_string), allocatable :: grow_type(:), grow_proc(:)
+    type(pb_string), allocatable :: helpers_used(:)   ! inline read helpers this file needs
     logical :: used_i32, used_i64, used_r32, used_r64, used_l, used_s, used_b, used_t32
     logical :: used_at, used_sub   ! locals for embedded messages (serialize / parse)
 
@@ -496,7 +497,7 @@ contains
         integer, allocatable :: local(:), order(:)
 
         src = ''
-        allocate(imp_fqn(0), imp_alias(0), imp_name(0), imp_module(0), grow_type(0), grow_proc(0))
+        allocate(imp_fqn(0), imp_alias(0), imp_name(0), imp_module(0), grow_type(0), grow_proc(0), helpers_used(0))
         call cleanup_on_entry()
 
         ! messages defined in this file, in collection order
@@ -569,10 +570,11 @@ contains
             call t%add('')
             call emit_grow(t, grow_type(k)%s, grow_proc(k)%s)
         end do
+        call emit_read_helpers(t)
         call t%add('')
         call t%add('end module ' // files(i)%module)
         src = t%str()
-        deallocate(infos, imp_fqn, imp_alias, imp_name, imp_module, grow_type, grow_proc)
+        deallocate(infos, imp_fqn, imp_alias, imp_name, imp_module, grow_type, grow_proc, helpers_used)
     end function generate_file
 
     subroutine cleanup_on_entry()
@@ -913,10 +915,10 @@ contains
             call b%add(ind // 'call pb_read_group(in, ' // itoa(f%num) // '_int32, ' // x // ', stat)')
         else
             used_sub = .true.
-            call b%add(ind // 'call pb_enter_message(in, pbl_sub, stat)')
+            call b%add(ind // 'call ' // hp('pbl_enter') // '(in, pbl_sub, stat)')
             call b%add(ind // 'if (stat == PB_OK) then')
             call b%add(ind // '    call ' // msg_call(f%msg, 'parse', x, 'in, stat'))
-            call b%add(ind // '    call pb_leave_message(in, pbl_sub, stat)')
+            call b%add(ind // '    call pbl_leave(in, pbl_sub, stat)')
             call b%add(ind // 'end if')
         end if
         call b%add(ind // 'in%reuse = pbl_reuse')
@@ -1058,18 +1060,18 @@ contains
         character(len=*), intent(in) :: ind, x
         type(field_t), intent(in) :: f
         select case (f%type)
-        case (T_DOUBLE);   call b%add(ind // 'call pb_read_double(in, ' // x // ', stat)')
-        case (T_FLOAT);    call b%add(ind // 'call pb_read_float(in, ' // x // ', stat)')
-        case (T_INT64);    call b%add(ind // 'call pb_read_int64(in, ' // x // ', stat)')
-        case (T_UINT64);   call b%add(ind // 'call pb_read_uint64(in, ' // x // ', stat)')
-        case (T_INT32, T_ENUM); call b%add(ind // 'call pb_read_int32(in, ' // x // ', stat)')
-        case (T_FIXED64, T_SFIXED64); call b%add(ind // 'call pb_read_fixed64(in, ' // x // ', stat)')
+        case (T_DOUBLE);   call b%add(ind // 'call ' // hp('pbl_double') // '(in, ' // x // ', stat)')
+        case (T_FLOAT);    call b%add(ind // 'call ' // hp('pbl_float') // '(in, ' // x // ', stat)')
+        case (T_INT64);    call b%add(ind // 'call ' // hp('pbl_int64') // '(in, ' // x // ', stat)')
+        case (T_UINT64);   call b%add(ind // 'call ' // hp('pbl_uint64') // '(in, ' // x // ', stat)')
+        case (T_INT32, T_ENUM); call b%add(ind // 'call ' // hp('pbl_int32') // '(in, ' // x // ', stat)')
+        case (T_FIXED64, T_SFIXED64); call b%add(ind // 'call ' // hp('pbl_fixed64') // '(in, ' // x // ', stat)')
         case (T_FIXED32)
             used_t32 = .true.
-            call b%add(ind // 'call pb_read_fixed32(in, pbl_t32, stat)')
+            call b%add(ind // 'call ' // hp('pbl_fixed32') // '(in, pbl_t32, stat)')
             call b%add(ind // x // ' = pb_u32(pbl_t32)')
-        case (T_SFIXED32); call b%add(ind // 'call pb_read_fixed32(in, ' // x // ', stat)')
-        case (T_BOOL);     call b%add(ind // 'call pb_read_bool(in, ' // x // ', stat)')
+        case (T_SFIXED32); call b%add(ind // 'call ' // hp('pbl_fixed32') // '(in, ' // x // ', stat)')
+        case (T_BOOL);     call b%add(ind // 'call ' // hp('pbl_bool') // '(in, ' // x // ', stat)')
         case (T_STRING)
             if (f%check_utf8) then
                 call b%add(ind // 'call pb_read_string(in, ' // x // ', stat, check_utf8=.true.)')
@@ -1077,9 +1079,9 @@ contains
                 call b%add(ind // 'call pb_read_string(in, ' // x // ', stat)')
             end if
         case (T_BYTES);    call b%add(ind // 'call pb_read_bytes(in, ' // x // ', stat)')
-        case (T_UINT32);   call b%add(ind // 'call pb_read_uint32(in, ' // x // ', stat)')
-        case (T_SINT32);   call b%add(ind // 'call pb_read_sint32(in, ' // x // ', stat)')
-        case (T_SINT64);   call b%add(ind // 'call pb_read_sint64(in, ' // x // ', stat)')
+        case (T_UINT32);   call b%add(ind // 'call ' // hp('pbl_uint32') // '(in, ' // x // ', stat)')
+        case (T_SINT32);   call b%add(ind // 'call ' // hp('pbl_sint32') // '(in, ' // x // ', stat)')
+        case (T_SINT64);   call b%add(ind // 'call ' // hp('pbl_sint64') // '(in, ' // x // ', stat)')
         end select
     end subroutine read_stmts
 
@@ -1891,7 +1893,7 @@ contains
         call t%add('        stat = PB_OK')
         call t%add('        do while (in%pos <= in%limit)')
         call t%add('            pbl_start = in%pos')
-        call t%add('            call pb_read_tag(in, pbl_field, pbl_wt, stat)')
+        call t%add('            call ' // hp('pbl_tag') // '(in, pbl_field, pbl_wt, stat)')
         call t%add('            if (stat /= PB_OK) exit')
         call t%add('            if (pbl_wt == PB_WT_EGROUP) then   ! end of the enclosing group')
         call t%add('                in%end_group = pbl_field')
@@ -2211,6 +2213,146 @@ contains
 
     !> Advance count `cnt` of repeated message field `f` (component `x`), growing
     !> it if the elements counted before parsing are used up.
+    !> Name of inline read helper `name` (see emit_read_helpers), recorded as used.
+    function hp(name) result(r)
+        character(len=*), intent(in) :: name
+        character(len=:), allocatable :: r
+        integer :: k
+        r = name
+        do k = 1, size(helpers_used)
+            if (helpers_used(k)%s == name) return
+        end do
+        helpers_used = [helpers_used, pb_string(name)]
+    end function hp
+
+    logical function helper_used(name)
+        character(len=*), intent(in) :: name
+        integer :: k
+        helper_used = .false.
+        do k = 1, size(helpers_used)
+            if (helpers_used(k)%s == name) helper_used = .true.
+        end do
+    end function helper_used
+
+    !> Private read helpers with inline fast paths (one-byte tags, varints and
+    !> lengths; fixed-size values on little-endian hosts), falling back to the
+    !> runtime otherwise. They are in the generated module so the compiler can
+    !> inline them into parse_from; the runtime is another module, and gfortran
+    !> doesn't inline across modules.
+    subroutine emit_read_helpers(t)
+        type(text_t), intent(inout) :: t
+        integer :: k
+        character(len=*), parameter :: vnames(*) = [character(len=6) :: 'int32', 'int64', 'uint32', 'uint64', &
+            'sint32', 'sint64', 'bool']
+        character(len=*), parameter :: vdecl(*) = [character(len=14) :: 'integer(int32)', 'integer(int64)', &
+            'integer(int64)', 'integer(int64)', 'integer(int32)', 'integer(int64)', 'logical']
+        character(len=*), parameter :: vexpr(*) = [character(len=48) :: 'u', 'int(u, int64)', 'int(u, int64)', &
+            'int(u, int64)', 'ieor(ishft(u, -1), -iand(u, 1))', 'int(ieor(ishft(u, -1), -iand(u, 1)), int64)', 'u /= 0']
+        character(len=*), parameter :: fnames(*) = [character(len=7) :: 'fixed32', 'fixed64', 'float', 'double']
+        character(len=*), parameter :: fdecl(*) = [character(len=14) :: 'integer(int32)', 'integer(int64)', &
+            'real(real32)', 'real(real64)']
+        integer, parameter :: fsize(*) = [4, 8, 4, 8]
+
+        if (helper_used('pbl_tag')) then
+            call t%add('')
+            call t%add('    !> Read a tag; one-byte tags (fields 1 to 15) inline.')
+            call t%add('    pure subroutine pbl_tag(in, field, wt, stat)')
+            call t%add('        type(pb_input), intent(inout) :: in')
+            call t%add('        integer(int32), intent(out) :: field')
+            call t%add('        integer, intent(out) :: wt, stat')
+            call t%add('        integer :: b')
+            call t%add('        if (in%pos <= in%limit) then')
+            call t%add('            b = in%data(in%pos)')
+            call t%add('            if (b >= 8 .and. iand(b, 7) <= PB_WT_I32) then')
+            call t%add('                field = ishft(b, -3)')
+            call t%add('                wt = iand(b, 7)')
+            call t%add('                in%pos = in%pos + 1')
+            call t%add('                stat = PB_OK')
+            call t%add('                return')
+            call t%add('            end if')
+            call t%add('        end if')
+            call t%add('        call pb_read_tag(in, field, wt, stat)')
+            call t%add('    end subroutine pbl_tag')
+        end if
+        do k = 1, size(vnames)
+            if (.not. helper_used('pbl_' // trim(vnames(k)))) cycle
+            call t%add('')
+            call t%add('    !> Read a ' // trim(vnames(k)) // '; one-byte values inline.')
+            call t%add('    pure subroutine pbl_' // trim(vnames(k)) // '(in, v, stat)')
+            call t%add('        type(pb_input), intent(inout) :: in')
+            call t%add('        ' // trim(vdecl(k)) // ', intent(out) :: v')
+            call t%add('        integer, intent(out) :: stat')
+            call t%add('        integer :: u')
+            call t%add('        if (in%pos <= in%limit) then')
+            call t%add('            u = in%data(in%pos)')
+            call t%add('            if (u >= 0) then')
+            call t%add('                v = ' // trim(vexpr(k)))
+            call t%add('                in%pos = in%pos + 1')
+            call t%add('                stat = PB_OK')
+            call t%add('                return')
+            call t%add('            end if')
+            call t%add('        end if')
+            call t%add('        call pb_read_' // trim(vnames(k)) // '(in, v, stat)')
+            call t%add('    end subroutine pbl_' // trim(vnames(k)))
+        end do
+        do k = 1, size(fnames)
+            if (.not. helper_used('pbl_' // trim(fnames(k)))) cycle
+            call t%add('')
+            call t%add('    !> Read a ' // trim(fnames(k)) // '; one copy on little-endian hosts.')
+            call t%add('    pure subroutine pbl_' // trim(fnames(k)) // '(in, v, stat)')
+            call t%add('        type(pb_input), intent(inout) :: in')
+            call t%add('        ' // trim(fdecl(k)) // ', intent(out) :: v')
+            call t%add('        integer, intent(out) :: stat')
+            call t%add('        integer(int8) :: b(' // itoa(fsize(k)) // ')')
+            call t%add('        if (PB_LITTLE_ENDIAN .and. in%limit - in%pos >= ' // itoa(fsize(k) - 1) // ') then')
+            call t%add('            b = in%data(in%pos:in%pos + ' // itoa(fsize(k) - 1) // ')')
+            call t%add('            v = transfer(b, v)')
+            call t%add('            in%pos = in%pos + ' // itoa(fsize(k)))
+            call t%add('            stat = PB_OK')
+            call t%add('        else')
+            call t%add('            call pb_read_' // trim(fnames(k)) // '(in, v, stat)')
+            call t%add('        end if')
+            call t%add('    end subroutine pbl_' // trim(fnames(k)))
+        end do
+        if (helper_used('pbl_enter')) then
+            call t%add('')
+            call t%add('    !> pb_enter_message with one-byte lengths inline.')
+            call t%add('    pure subroutine pbl_enter(in, old_limit, stat)')
+            call t%add('        type(pb_input), intent(inout) :: in')
+            call t%add('        integer, intent(out) :: old_limit, stat')
+            call t%add('        integer :: n')
+            call t%add('        old_limit = in%limit')
+            call t%add('        if (in%pos <= in%limit .and. in%depth < in%recursion_limit) then')
+            call t%add('            n = in%data(in%pos)')
+            call t%add('            if (n >= 0 .and. n <= in%limit - in%pos) then')
+            call t%add('                in%pos = in%pos + 1')
+            call t%add('                in%limit = in%pos + n - 1')
+            call t%add('                in%depth = in%depth + 1')
+            call t%add('                stat = PB_OK')
+            call t%add('                return')
+            call t%add('            end if')
+            call t%add('        end if')
+            call t%add('        call pb_enter_message(in, old_limit, stat)')
+            call t%add('    end subroutine pbl_enter')
+            call t%add('')
+            call t%add('    !> pb_leave_message, inline.')
+            call t%add('    pure subroutine pbl_leave(in, old_limit, stat)')
+            call t%add('        type(pb_input), intent(inout) :: in')
+            call t%add('        integer, intent(in) :: old_limit')
+            call t%add('        integer, intent(inout) :: stat')
+            call t%add('        in%depth = in%depth - 1')
+            call t%add('        if (stat == PB_OK) then')
+            call t%add('            if (in%end_group /= 0) then')
+            call t%add('                stat = PB_ERR_GROUP')
+            call t%add('            else if (in%pos <= in%limit) then')
+            call t%add('                stat = PB_ERR_LENGTH')
+            call t%add('            end if')
+            call t%add('        end if')
+            call t%add('        in%limit = old_limit')
+            call t%add('    end subroutine pbl_leave')
+        end if
+    end subroutine emit_read_helpers
+
     subroutine next_element(b, ind, f, x, cnt)
         type(text_t), intent(inout) :: b
         character(len=*), intent(in) :: ind, x, cnt

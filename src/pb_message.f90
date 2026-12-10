@@ -329,19 +329,52 @@ contains
         integer(int32), intent(in) :: fields(:)
         integer, intent(in) :: wire_types(:)
         integer, intent(out) :: counts(:)
-        integer :: start, wt, k, stat
+        integer :: start, wt, k, stat, b, n
         integer(int32) :: field
+        ! The counts only size arrays: on malformed input this just stops, and
+        ! the parse that follows reports the error. Common cases are inline.
         counts = 0
         start = in%pos
-        do while (in%pos <= in%limit)
-            call pb_read_tag(in, field, wt, stat)
-            if (stat /= PB_OK .or. wt == PB_WT_EGROUP) exit
+        scan: do while (in%pos <= in%limit)
+            b = in%data(in%pos)
+            if (b >= 8) then                  ! one-byte tag, field 1 to 15
+                field = ishft(b, -3)
+                wt = iand(b, 7)
+                in%pos = in%pos + 1
+            else
+                call pb_read_tag(in, field, wt, stat)
+                if (stat /= PB_OK) exit
+            end if
+            if (wt == PB_WT_EGROUP .or. wt > PB_WT_I32) exit
             do k = 1, size(fields)
                 if (field == fields(k) .and. wt == wire_types(k)) counts(k) = counts(k) + 1
             end do
-            call pb_skip_field(in, field, wt, stat)
-            if (stat /= PB_OK) exit
-        end do
+            select case (wt)
+            case (PB_WT_VARINT)
+                do
+                    if (in%pos > in%limit) exit scan
+                    in%pos = in%pos + 1
+                    if (in%data(in%pos - 1) >= 0) exit
+                end do
+            case (PB_WT_I64)
+                in%pos = in%pos + 8
+            case (PB_WT_I32)
+                in%pos = in%pos + 4
+            case (PB_WT_LEN)
+                n = -1
+                if (in%pos <= in%limit) n = in%data(in%pos)
+                if (n >= 0) then
+                    in%pos = in%pos + 1
+                else
+                    call pb_read_length(in, n, stat)
+                    if (stat /= PB_OK) exit
+                end if
+                in%pos = in%pos + n
+            case default                      ! groups
+                call pb_skip_field(in, field, wt, stat)
+                if (stat /= PB_OK) exit
+            end select
+        end do scan
         in%pos = start
     end subroutine pb_count_fields
 

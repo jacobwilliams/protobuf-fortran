@@ -49,7 +49,7 @@ contains
         stat = PB_OK
         do while (in%pos <= in%limit)
             pbl_start = in%pos
-            call pb_read_tag(in, pbl_field, pbl_wt, stat)
+            call pbl_tag(in, pbl_field, pbl_wt, stat)
             if (stat /= PB_OK) exit
             if (pbl_wt == PB_WT_EGROUP) then   ! end of the enclosing group
                 in%end_group = pbl_field
@@ -81,5 +81,24 @@ contains
         if (allocated(self%file_name)) deallocate(self%file_name)
         if (allocated(self%unknown_fields)) deallocate(self%unknown_fields)
     end subroutine source_context_clear
+
+    !> Read a tag; one-byte tags (fields 1 to 15) inline.
+    pure subroutine pbl_tag(in, field, wt, stat)
+        type(pb_input), intent(inout) :: in
+        integer(int32), intent(out) :: field
+        integer, intent(out) :: wt, stat
+        integer :: b
+        if (in%pos <= in%limit) then
+            b = in%data(in%pos)
+            if (b >= 8 .and. iand(b, 7) <= PB_WT_I32) then
+                field = ishft(b, -3)
+                wt = iand(b, 7)
+                in%pos = in%pos + 1
+                stat = PB_OK
+                return
+            end if
+        end if
+        call pb_read_tag(in, field, wt, stat)
+    end subroutine pbl_tag
 
 end module google_protobuf_source_context_pb

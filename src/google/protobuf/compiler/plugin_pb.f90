@@ -122,7 +122,7 @@ contains
         stat = PB_OK
         do while (in%pos <= in%limit)
             pbl_start = in%pos
-            call pb_read_tag(in, pbl_field, pbl_wt, stat)
+            call pbl_tag(in, pbl_field, pbl_wt, stat)
             if (stat /= PB_OK) exit
             if (pbl_wt == PB_WT_EGROUP) then   ! end of the enclosing group
                 in%end_group = pbl_field
@@ -134,19 +134,19 @@ contains
                 pbl_known = pbl_wt == PB_WT_VARINT
                 if (pbl_known) then
                     self%has_major = .true.
-                    call pb_read_int32(in, self%major, stat)
+                    call pbl_int32(in, self%major, stat)
                 end if
             case (2)
                 pbl_known = pbl_wt == PB_WT_VARINT
                 if (pbl_known) then
                     self%has_minor = .true.
-                    call pb_read_int32(in, self%minor, stat)
+                    call pbl_int32(in, self%minor, stat)
                 end if
             case (3)
                 pbl_known = pbl_wt == PB_WT_VARINT
                 if (pbl_known) then
                     self%has_patch = .true.
-                    call pb_read_int32(in, self%patch, stat)
+                    call pbl_int32(in, self%patch, stat)
                 end if
             case (4)
                 pbl_known = pbl_wt == PB_WT_LEN
@@ -273,7 +273,7 @@ contains
         stat = PB_OK
         do while (in%pos <= in%limit)
             pbl_start = in%pos
-            call pb_read_tag(in, pbl_field, pbl_wt, stat)
+            call pbl_tag(in, pbl_field, pbl_wt, stat)
             if (stat /= PB_OK) exit
             if (pbl_wt == PB_WT_EGROUP) then   ! end of the enclosing group
                 in%end_group = pbl_field
@@ -301,10 +301,10 @@ contains
                     pbl_c3 = pbl_c3 + 1
                     if (pbl_c3 > size(self%proto_file)) call file_descriptor_proto_grow(self%proto_file, pbl_c3 - 1, max(8, pbl_c3))
                     in%reuse = .true.
-                    call pb_enter_message(in, pbl_sub, stat)
+                    call pbl_enter(in, pbl_sub, stat)
                     if (stat == PB_OK) then
                         call self%proto_file(pbl_c3)%parse_from(in, stat)
-                        call pb_leave_message(in, pbl_sub, stat)
+                        call pbl_leave(in, pbl_sub, stat)
                     end if
                     in%reuse = pbl_reuse
                 end if
@@ -315,10 +315,10 @@ contains
                     if (pbl_c4 > size(self%source_file_descriptors)) call  &
                         file_descriptor_proto_grow(self%source_file_descriptors, pbl_c4 - 1, max(8, pbl_c4))
                     in%reuse = .true.
-                    call pb_enter_message(in, pbl_sub, stat)
+                    call pbl_enter(in, pbl_sub, stat)
                     if (stat == PB_OK) then
                         call self%source_file_descriptors(pbl_c4)%parse_from(in, stat)
-                        call pb_leave_message(in, pbl_sub, stat)
+                        call pbl_leave(in, pbl_sub, stat)
                     end if
                     in%reuse = pbl_reuse
                 end if
@@ -328,10 +328,10 @@ contains
                     if (.not. allocated(self%compiler_version)) allocate(self%compiler_version)
                     in%reuse = pbl_reuse .and. .not. pbl_s5
                     pbl_s5 = .true.
-                    call pb_enter_message(in, pbl_sub, stat)
+                    call pbl_enter(in, pbl_sub, stat)
                     if (stat == PB_OK) then
                         call version_parse_from(self%compiler_version, in, stat)
-                        call pb_leave_message(in, pbl_sub, stat)
+                        call pbl_leave(in, pbl_sub, stat)
                     end if
                     in%reuse = pbl_reuse
                 end if
@@ -460,7 +460,7 @@ contains
         stat = PB_OK
         do while (in%pos <= in%limit)
             pbl_start = in%pos
-            call pb_read_tag(in, pbl_field, pbl_wt, stat)
+            call pbl_tag(in, pbl_field, pbl_wt, stat)
             if (stat /= PB_OK) exit
             if (pbl_wt == PB_WT_EGROUP) then   ! end of the enclosing group
                 in%end_group = pbl_field
@@ -479,19 +479,19 @@ contains
                 pbl_known = pbl_wt == PB_WT_VARINT
                 if (pbl_known) then
                     self%has_supported_features = .true.
-                    call pb_read_uint64(in, self%supported_features, stat)
+                    call pbl_uint64(in, self%supported_features, stat)
                 end if
             case (3)
                 pbl_known = pbl_wt == PB_WT_VARINT
                 if (pbl_known) then
                     self%has_minimum_edition = .true.
-                    call pb_read_int32(in, self%minimum_edition, stat)
+                    call pbl_int32(in, self%minimum_edition, stat)
                 end if
             case (4)
                 pbl_known = pbl_wt == PB_WT_VARINT
                 if (pbl_known) then
                     self%has_maximum_edition = .true.
-                    call pb_read_int32(in, self%maximum_edition, stat)
+                    call pbl_int32(in, self%maximum_edition, stat)
                 end if
             case (15)
                 pbl_known = pbl_wt == PB_WT_LEN
@@ -499,10 +499,10 @@ contains
                     pbl_c5 = pbl_c5 + 1
                     if (pbl_c5 > size(self%file)) call code_generator_response_file_grow(self%file, pbl_c5 - 1, max(8, pbl_c5))
                     in%reuse = .true.
-                    call pb_enter_message(in, pbl_sub, stat)
+                    call pbl_enter(in, pbl_sub, stat)
                     if (stat == PB_OK) then
                         call code_generator_response_file_parse_from(self%file(pbl_c5), in, stat)
-                        call pb_leave_message(in, pbl_sub, stat)
+                        call pbl_leave(in, pbl_sub, stat)
                     end if
                     in%reuse = pbl_reuse
                 end if
@@ -585,7 +585,7 @@ contains
         stat = PB_OK
         do while (in%pos <= in%limit)
             pbl_start = in%pos
-            call pb_read_tag(in, pbl_field, pbl_wt, stat)
+            call pbl_tag(in, pbl_field, pbl_wt, stat)
             if (stat /= PB_OK) exit
             if (pbl_wt == PB_WT_EGROUP) then   ! end of the enclosing group
                 in%end_group = pbl_field
@@ -620,10 +620,10 @@ contains
                     if (.not. allocated(self%generated_code_info)) allocate(self%generated_code_info)
                     in%reuse = pbl_reuse .and. .not. pbl_s4
                     pbl_s4 = .true.
-                    call pb_enter_message(in, pbl_sub, stat)
+                    call pbl_enter(in, pbl_sub, stat)
                     if (stat == PB_OK) then
                         call self%generated_code_info%parse_from(in, stat)
-                        call pb_leave_message(in, pbl_sub, stat)
+                        call pbl_leave(in, pbl_sub, stat)
                     end if
                     in%reuse = pbl_reuse
                 end if
@@ -691,5 +691,95 @@ contains
             call move_alloc(pbl_tmp, a)
         end if
     end subroutine code_generator_response_file_grow
+
+    !> Read a tag; one-byte tags (fields 1 to 15) inline.
+    pure subroutine pbl_tag(in, field, wt, stat)
+        type(pb_input), intent(inout) :: in
+        integer(int32), intent(out) :: field
+        integer, intent(out) :: wt, stat
+        integer :: b
+        if (in%pos <= in%limit) then
+            b = in%data(in%pos)
+            if (b >= 8 .and. iand(b, 7) <= PB_WT_I32) then
+                field = ishft(b, -3)
+                wt = iand(b, 7)
+                in%pos = in%pos + 1
+                stat = PB_OK
+                return
+            end if
+        end if
+        call pb_read_tag(in, field, wt, stat)
+    end subroutine pbl_tag
+
+    !> Read a int32; one-byte values inline.
+    pure subroutine pbl_int32(in, v, stat)
+        type(pb_input), intent(inout) :: in
+        integer(int32), intent(out) :: v
+        integer, intent(out) :: stat
+        integer :: u
+        if (in%pos <= in%limit) then
+            u = in%data(in%pos)
+            if (u >= 0) then
+                v = u
+                in%pos = in%pos + 1
+                stat = PB_OK
+                return
+            end if
+        end if
+        call pb_read_int32(in, v, stat)
+    end subroutine pbl_int32
+
+    !> Read a uint64; one-byte values inline.
+    pure subroutine pbl_uint64(in, v, stat)
+        type(pb_input), intent(inout) :: in
+        integer(int64), intent(out) :: v
+        integer, intent(out) :: stat
+        integer :: u
+        if (in%pos <= in%limit) then
+            u = in%data(in%pos)
+            if (u >= 0) then
+                v = int(u, int64)
+                in%pos = in%pos + 1
+                stat = PB_OK
+                return
+            end if
+        end if
+        call pb_read_uint64(in, v, stat)
+    end subroutine pbl_uint64
+
+    !> pb_enter_message with one-byte lengths inline.
+    pure subroutine pbl_enter(in, old_limit, stat)
+        type(pb_input), intent(inout) :: in
+        integer, intent(out) :: old_limit, stat
+        integer :: n
+        old_limit = in%limit
+        if (in%pos <= in%limit .and. in%depth < in%recursion_limit) then
+            n = in%data(in%pos)
+            if (n >= 0 .and. n <= in%limit - in%pos) then
+                in%pos = in%pos + 1
+                in%limit = in%pos + n - 1
+                in%depth = in%depth + 1
+                stat = PB_OK
+                return
+            end if
+        end if
+        call pb_enter_message(in, old_limit, stat)
+    end subroutine pbl_enter
+
+    !> pb_leave_message, inline.
+    pure subroutine pbl_leave(in, old_limit, stat)
+        type(pb_input), intent(inout) :: in
+        integer, intent(in) :: old_limit
+        integer, intent(inout) :: stat
+        in%depth = in%depth - 1
+        if (stat == PB_OK) then
+            if (in%end_group /= 0) then
+                stat = PB_ERR_GROUP
+            else if (in%pos <= in%limit) then
+                stat = PB_ERR_LENGTH
+            end if
+        end if
+        in%limit = old_limit
+    end subroutine pbl_leave
 
 end module google_protobuf_compiler_plugin_pb

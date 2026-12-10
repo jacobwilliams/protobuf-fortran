@@ -17,6 +17,8 @@ module pb_wire
     !> Host byte order. On little-endian hosts (the wire order) fixed-size values
     !> are copied with one `transfer`; otherwise they are assembled byte by byte.
     logical, parameter :: LITTLE_ENDIAN = transfer([1_int8, 0_int8, 0_int8, 0_int8], 0_int32) == 1
+    !> The same, for generated code's inline fast paths.
+    logical, parameter, public :: PB_LITTLE_ENDIAN = LITTLE_ENDIAN
 
     ! bit conversions
     public :: pb_to_byte, pb_from_byte, pb_u32, pb_low32

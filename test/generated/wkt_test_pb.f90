@@ -269,7 +269,7 @@ contains
         stat = PB_OK
         do while (in%pos <= in%limit)
             pbl_start = in%pos
-            call pb_read_tag(in, pbl_field, pbl_wt, stat)
+            call pbl_tag(in, pbl_field, pbl_wt, stat)
             if (stat /= PB_OK) exit
             if (pbl_wt == PB_WT_EGROUP) then   ! end of the enclosing group
                 in%end_group = pbl_field
@@ -283,10 +283,10 @@ contains
                     if (.not. allocated(self%any)) allocate(self%any)
                     in%reuse = pbl_reuse .and. .not. pbl_s1
                     pbl_s1 = .true.
-                    call pb_enter_message(in, pbl_sub, stat)
+                    call pbl_enter(in, pbl_sub, stat)
                     if (stat == PB_OK) then
                         call self%any%parse_from(in, stat)
-                        call pb_leave_message(in, pbl_sub, stat)
+                        call pbl_leave(in, pbl_sub, stat)
                     end if
                     in%reuse = pbl_reuse
                 end if
@@ -296,10 +296,10 @@ contains
                     if (.not. allocated(self%duration)) allocate(self%duration)
                     in%reuse = pbl_reuse .and. .not. pbl_s2
                     pbl_s2 = .true.
-                    call pb_enter_message(in, pbl_sub, stat)
+                    call pbl_enter(in, pbl_sub, stat)
                     if (stat == PB_OK) then
                         call self%duration%parse_from(in, stat)
-                        call pb_leave_message(in, pbl_sub, stat)
+                        call pbl_leave(in, pbl_sub, stat)
                     end if
                     in%reuse = pbl_reuse
                 end if
@@ -309,10 +309,10 @@ contains
                     if (.not. allocated(self%empty)) allocate(self%empty)
                     in%reuse = pbl_reuse .and. .not. pbl_s3
                     pbl_s3 = .true.
-                    call pb_enter_message(in, pbl_sub, stat)
+                    call pbl_enter(in, pbl_sub, stat)
                     if (stat == PB_OK) then
                         call self%empty%parse_from(in, stat)
-                        call pb_leave_message(in, pbl_sub, stat)
+                        call pbl_leave(in, pbl_sub, stat)
                     end if
                     in%reuse = pbl_reuse
                 end if
@@ -322,10 +322,10 @@ contains
                     if (.not. allocated(self%mask)) allocate(self%mask)
                     in%reuse = pbl_reuse .and. .not. pbl_s4
                     pbl_s4 = .true.
-                    call pb_enter_message(in, pbl_sub, stat)
+                    call pbl_enter(in, pbl_sub, stat)
                     if (stat == PB_OK) then
                         call self%mask%parse_from(in, stat)
-                        call pb_leave_message(in, pbl_sub, stat)
+                        call pbl_leave(in, pbl_sub, stat)
                     end if
                     in%reuse = pbl_reuse
                 end if
@@ -335,10 +335,10 @@ contains
                     if (.not. allocated(self%st)) allocate(self%st)
                     in%reuse = pbl_reuse .and. .not. pbl_s5
                     pbl_s5 = .true.
-                    call pb_enter_message(in, pbl_sub, stat)
+                    call pbl_enter(in, pbl_sub, stat)
                     if (stat == PB_OK) then
                         call self%st%parse_from(in, stat)
-                        call pb_leave_message(in, pbl_sub, stat)
+                        call pbl_leave(in, pbl_sub, stat)
                     end if
                     in%reuse = pbl_reuse
                 end if
@@ -348,10 +348,10 @@ contains
                     if (.not. allocated(self%val)) allocate(self%val)
                     in%reuse = pbl_reuse .and. .not. pbl_s6
                     pbl_s6 = .true.
-                    call pb_enter_message(in, pbl_sub, stat)
+                    call pbl_enter(in, pbl_sub, stat)
                     if (stat == PB_OK) then
                         call self%val%parse_from(in, stat)
-                        call pb_leave_message(in, pbl_sub, stat)
+                        call pbl_leave(in, pbl_sub, stat)
                     end if
                     in%reuse = pbl_reuse
                 end if
@@ -361,10 +361,10 @@ contains
                     if (.not. allocated(self%list)) allocate(self%list)
                     in%reuse = pbl_reuse .and. .not. pbl_s7
                     pbl_s7 = .true.
-                    call pb_enter_message(in, pbl_sub, stat)
+                    call pbl_enter(in, pbl_sub, stat)
                     if (stat == PB_OK) then
                         call self%list%parse_from(in, stat)
-                        call pb_leave_message(in, pbl_sub, stat)
+                        call pbl_leave(in, pbl_sub, stat)
                     end if
                     in%reuse = pbl_reuse
                 end if
@@ -374,10 +374,10 @@ contains
                     if (.not. allocated(self%time)) allocate(self%time)
                     in%reuse = pbl_reuse .and. .not. pbl_s8
                     pbl_s8 = .true.
-                    call pb_enter_message(in, pbl_sub, stat)
+                    call pbl_enter(in, pbl_sub, stat)
                     if (stat == PB_OK) then
                         call self%time%parse_from(in, stat)
-                        call pb_leave_message(in, pbl_sub, stat)
+                        call pbl_leave(in, pbl_sub, stat)
                     end if
                     in%reuse = pbl_reuse
                 end if
@@ -387,10 +387,10 @@ contains
                     if (.not. allocated(self%d)) allocate(self%d)
                     in%reuse = pbl_reuse .and. .not. pbl_s9
                     pbl_s9 = .true.
-                    call pb_enter_message(in, pbl_sub, stat)
+                    call pbl_enter(in, pbl_sub, stat)
                     if (stat == PB_OK) then
                         call self%d%parse_from(in, stat)
-                        call pb_leave_message(in, pbl_sub, stat)
+                        call pbl_leave(in, pbl_sub, stat)
                     end if
                     in%reuse = pbl_reuse
                 end if
@@ -400,10 +400,10 @@ contains
                     if (.not. allocated(self%f)) allocate(self%f)
                     in%reuse = pbl_reuse .and. .not. pbl_s10
                     pbl_s10 = .true.
-                    call pb_enter_message(in, pbl_sub, stat)
+                    call pbl_enter(in, pbl_sub, stat)
                     if (stat == PB_OK) then
                         call self%f%parse_from(in, stat)
-                        call pb_leave_message(in, pbl_sub, stat)
+                        call pbl_leave(in, pbl_sub, stat)
                     end if
                     in%reuse = pbl_reuse
                 end if
@@ -413,10 +413,10 @@ contains
                     if (.not. allocated(self%i64)) allocate(self%i64)
                     in%reuse = pbl_reuse .and. .not. pbl_s11
                     pbl_s11 = .true.
-                    call pb_enter_message(in, pbl_sub, stat)
+                    call pbl_enter(in, pbl_sub, stat)
                     if (stat == PB_OK) then
                         call self%i64%parse_from(in, stat)
-                        call pb_leave_message(in, pbl_sub, stat)
+                        call pbl_leave(in, pbl_sub, stat)
                     end if
                     in%reuse = pbl_reuse
                 end if
@@ -426,10 +426,10 @@ contains
                     if (.not. allocated(self%u64)) allocate(self%u64)
                     in%reuse = pbl_reuse .and. .not. pbl_s12
                     pbl_s12 = .true.
-                    call pb_enter_message(in, pbl_sub, stat)
+                    call pbl_enter(in, pbl_sub, stat)
                     if (stat == PB_OK) then
                         call self%u64%parse_from(in, stat)
-                        call pb_leave_message(in, pbl_sub, stat)
+                        call pbl_leave(in, pbl_sub, stat)
                     end if
                     in%reuse = pbl_reuse
                 end if
@@ -439,10 +439,10 @@ contains
                     if (.not. allocated(self%i32)) allocate(self%i32)
                     in%reuse = pbl_reuse .and. .not. pbl_s13
                     pbl_s13 = .true.
-                    call pb_enter_message(in, pbl_sub, stat)
+                    call pbl_enter(in, pbl_sub, stat)
                     if (stat == PB_OK) then
                         call self%i32%parse_from(in, stat)
-                        call pb_leave_message(in, pbl_sub, stat)
+                        call pbl_leave(in, pbl_sub, stat)
                     end if
                     in%reuse = pbl_reuse
                 end if
@@ -452,10 +452,10 @@ contains
                     if (.not. allocated(self%u32)) allocate(self%u32)
                     in%reuse = pbl_reuse .and. .not. pbl_s14
                     pbl_s14 = .true.
-                    call pb_enter_message(in, pbl_sub, stat)
+                    call pbl_enter(in, pbl_sub, stat)
                     if (stat == PB_OK) then
                         call self%u32%parse_from(in, stat)
-                        call pb_leave_message(in, pbl_sub, stat)
+                        call pbl_leave(in, pbl_sub, stat)
                     end if
                     in%reuse = pbl_reuse
                 end if
@@ -465,10 +465,10 @@ contains
                     if (.not. allocated(self%b)) allocate(self%b)
                     in%reuse = pbl_reuse .and. .not. pbl_s15
                     pbl_s15 = .true.
-                    call pb_enter_message(in, pbl_sub, stat)
+                    call pbl_enter(in, pbl_sub, stat)
                     if (stat == PB_OK) then
                         call self%b%parse_from(in, stat)
-                        call pb_leave_message(in, pbl_sub, stat)
+                        call pbl_leave(in, pbl_sub, stat)
                     end if
                     in%reuse = pbl_reuse
                 end if
@@ -478,10 +478,10 @@ contains
                     if (.not. allocated(self%s)) allocate(self%s)
                     in%reuse = pbl_reuse .and. .not. pbl_s16
                     pbl_s16 = .true.
-                    call pb_enter_message(in, pbl_sub, stat)
+                    call pbl_enter(in, pbl_sub, stat)
                     if (stat == PB_OK) then
                         call self%s%parse_from(in, stat)
-                        call pb_leave_message(in, pbl_sub, stat)
+                        call pbl_leave(in, pbl_sub, stat)
                     end if
                     in%reuse = pbl_reuse
                 end if
@@ -491,10 +491,10 @@ contains
                     if (.not. allocated(self%raw)) allocate(self%raw)
                     in%reuse = pbl_reuse .and. .not. pbl_s17
                     pbl_s17 = .true.
-                    call pb_enter_message(in, pbl_sub, stat)
+                    call pbl_enter(in, pbl_sub, stat)
                     if (stat == PB_OK) then
                         call self%raw%parse_from(in, stat)
-                        call pb_leave_message(in, pbl_sub, stat)
+                        call pbl_leave(in, pbl_sub, stat)
                     end if
                     in%reuse = pbl_reuse
                 end if
@@ -504,10 +504,10 @@ contains
                     if (.not. allocated(self%api)) allocate(self%api)
                     in%reuse = pbl_reuse .and. .not. pbl_s18
                     pbl_s18 = .true.
-                    call pb_enter_message(in, pbl_sub, stat)
+                    call pbl_enter(in, pbl_sub, stat)
                     if (stat == PB_OK) then
                         call self%api%parse_from(in, stat)
-                        call pb_leave_message(in, pbl_sub, stat)
+                        call pbl_leave(in, pbl_sub, stat)
                     end if
                     in%reuse = pbl_reuse
                 end if
@@ -517,10 +517,10 @@ contains
                     if (.not. allocated(self%ty)) allocate(self%ty)
                     in%reuse = pbl_reuse .and. .not. pbl_s19
                     pbl_s19 = .true.
-                    call pb_enter_message(in, pbl_sub, stat)
+                    call pbl_enter(in, pbl_sub, stat)
                     if (stat == PB_OK) then
                         call self%ty%parse_from(in, stat)
-                        call pb_leave_message(in, pbl_sub, stat)
+                        call pbl_leave(in, pbl_sub, stat)
                     end if
                     in%reuse = pbl_reuse
                 end if
@@ -530,10 +530,10 @@ contains
                     if (.not. allocated(self%en)) allocate(self%en)
                     in%reuse = pbl_reuse .and. .not. pbl_s20
                     pbl_s20 = .true.
-                    call pb_enter_message(in, pbl_sub, stat)
+                    call pbl_enter(in, pbl_sub, stat)
                     if (stat == PB_OK) then
                         call self%en%parse_from(in, stat)
-                        call pb_leave_message(in, pbl_sub, stat)
+                        call pbl_leave(in, pbl_sub, stat)
                     end if
                     in%reuse = pbl_reuse
                 end if
@@ -543,17 +543,17 @@ contains
                     if (.not. allocated(self%ctx)) allocate(self%ctx)
                     in%reuse = pbl_reuse .and. .not. pbl_s21
                     pbl_s21 = .true.
-                    call pb_enter_message(in, pbl_sub, stat)
+                    call pbl_enter(in, pbl_sub, stat)
                     if (stat == PB_OK) then
                         call self%ctx%parse_from(in, stat)
-                        call pb_leave_message(in, pbl_sub, stat)
+                        call pbl_leave(in, pbl_sub, stat)
                     end if
                     in%reuse = pbl_reuse
                 end if
             case (22)
                 pbl_known = pbl_wt == PB_WT_VARINT
                 if (pbl_known) then
-                    call pb_read_int32(in, self%null, stat)
+                    call pbl_int32(in, self%null, stat)
                 end if
             case (23)
                 pbl_known = pbl_wt == PB_WT_LEN
@@ -561,10 +561,10 @@ contains
                     pbl_c23 = pbl_c23 + 1
                     if (pbl_c23 > size(self%values)) call value_grow(self%values, pbl_c23 - 1, max(8, pbl_c23))
                     in%reuse = .true.
-                    call pb_enter_message(in, pbl_sub, stat)
+                    call pbl_enter(in, pbl_sub, stat)
                     if (stat == PB_OK) then
                         call self%values(pbl_c23)%parse_from(in, stat)
-                        call pb_leave_message(in, pbl_sub, stat)
+                        call pbl_leave(in, pbl_sub, stat)
                     end if
                     in%reuse = pbl_reuse
                 end if
@@ -684,5 +684,77 @@ contains
             call move_alloc(pbl_tmp, a)
         end if
     end subroutine value_grow
+
+    !> Read a tag; one-byte tags (fields 1 to 15) inline.
+    pure subroutine pbl_tag(in, field, wt, stat)
+        type(pb_input), intent(inout) :: in
+        integer(int32), intent(out) :: field
+        integer, intent(out) :: wt, stat
+        integer :: b
+        if (in%pos <= in%limit) then
+            b = in%data(in%pos)
+            if (b >= 8 .and. iand(b, 7) <= PB_WT_I32) then
+                field = ishft(b, -3)
+                wt = iand(b, 7)
+                in%pos = in%pos + 1
+                stat = PB_OK
+                return
+            end if
+        end if
+        call pb_read_tag(in, field, wt, stat)
+    end subroutine pbl_tag
+
+    !> Read a int32; one-byte values inline.
+    pure subroutine pbl_int32(in, v, stat)
+        type(pb_input), intent(inout) :: in
+        integer(int32), intent(out) :: v
+        integer, intent(out) :: stat
+        integer :: u
+        if (in%pos <= in%limit) then
+            u = in%data(in%pos)
+            if (u >= 0) then
+                v = u
+                in%pos = in%pos + 1
+                stat = PB_OK
+                return
+            end if
+        end if
+        call pb_read_int32(in, v, stat)
+    end subroutine pbl_int32
+
+    !> pb_enter_message with one-byte lengths inline.
+    pure subroutine pbl_enter(in, old_limit, stat)
+        type(pb_input), intent(inout) :: in
+        integer, intent(out) :: old_limit, stat
+        integer :: n
+        old_limit = in%limit
+        if (in%pos <= in%limit .and. in%depth < in%recursion_limit) then
+            n = in%data(in%pos)
+            if (n >= 0 .and. n <= in%limit - in%pos) then
+                in%pos = in%pos + 1
+                in%limit = in%pos + n - 1
+                in%depth = in%depth + 1
+                stat = PB_OK
+                return
+            end if
+        end if
+        call pb_enter_message(in, old_limit, stat)
+    end subroutine pbl_enter
+
+    !> pb_leave_message, inline.
+    pure subroutine pbl_leave(in, old_limit, stat)
+        type(pb_input), intent(inout) :: in
+        integer, intent(in) :: old_limit
+        integer, intent(inout) :: stat
+        in%depth = in%depth - 1
+        if (stat == PB_OK) then
+            if (in%end_group /= 0) then
+                stat = PB_ERR_GROUP
+            else if (in%pos <= in%limit) then
+                stat = PB_ERR_LENGTH
+            end if
+        end if
+        in%limit = old_limit
+    end subroutine pbl_leave
 
 end module pbwkt_wkt_test_pb

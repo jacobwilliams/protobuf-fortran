@@ -822,7 +822,7 @@ contains
         stat = PB_OK
         do while (in%pos <= in%limit)
             pbl_start = in%pos
-            call pb_read_tag(in, pbl_field, pbl_wt, stat)
+            call pbl_tag(in, pbl_field, pbl_wt, stat)
             if (stat /= PB_OK) exit
             if (pbl_wt == PB_WT_EGROUP) then   ! end of the enclosing group
                 in%end_group = pbl_field
@@ -836,10 +836,10 @@ contains
                     pbl_c1 = pbl_c1 + 1
                     if (pbl_c1 > size(self%file)) call file_descriptor_proto_grow(self%file, pbl_c1 - 1, max(8, pbl_c1))
                     in%reuse = .true.
-                    call pb_enter_message(in, pbl_sub, stat)
+                    call pbl_enter(in, pbl_sub, stat)
                     if (stat == PB_OK) then
                         call file_descriptor_proto_parse_from(self%file(pbl_c1), in, stat)
-                        call pb_leave_message(in, pbl_sub, stat)
+                        call pbl_leave(in, pbl_sub, stat)
                     end if
                     in%reuse = pbl_reuse
                 end if
@@ -1059,7 +1059,7 @@ contains
         stat = PB_OK
         do while (in%pos <= in%limit)
             pbl_start = in%pos
-            call pb_read_tag(in, pbl_field, pbl_wt, stat)
+            call pbl_tag(in, pbl_field, pbl_wt, stat)
             if (stat /= PB_OK) exit
             if (pbl_wt == PB_WT_EGROUP) then   ! end of the enclosing group
                 in%end_group = pbl_field
@@ -1092,7 +1092,7 @@ contains
                 if (pbl_wt == PB_WT_LEN) then
                     call pb_read_packed_int32(in, self%public_dependency, pbl_c4, stat)
                 else if (pbl_wt == PB_WT_VARINT) then
-                    call pb_read_int32(in, pbl_i32, stat)
+                    call pbl_int32(in, pbl_i32, stat)
                     if (stat == PB_OK) call pb_push(self%public_dependency, pbl_c4, pbl_i32)
                 else
                     pbl_known = .false.
@@ -1101,7 +1101,7 @@ contains
                 if (pbl_wt == PB_WT_LEN) then
                     call pb_read_packed_int32(in, self%weak_dependency, pbl_c5, stat)
                 else if (pbl_wt == PB_WT_VARINT) then
-                    call pb_read_int32(in, pbl_i32, stat)
+                    call pbl_int32(in, pbl_i32, stat)
                     if (stat == PB_OK) call pb_push(self%weak_dependency, pbl_c5, pbl_i32)
                 else
                     pbl_known = .false.
@@ -1119,10 +1119,10 @@ contains
                     pbl_c7 = pbl_c7 + 1
                     if (pbl_c7 > size(self%message_type)) call descriptor_proto_grow(self%message_type, pbl_c7 - 1, max(8, pbl_c7))
                     in%reuse = .true.
-                    call pb_enter_message(in, pbl_sub, stat)
+                    call pbl_enter(in, pbl_sub, stat)
                     if (stat == PB_OK) then
                         call descriptor_proto_parse_from(self%message_type(pbl_c7), in, stat)
-                        call pb_leave_message(in, pbl_sub, stat)
+                        call pbl_leave(in, pbl_sub, stat)
                     end if
                     in%reuse = pbl_reuse
                 end if
@@ -1132,10 +1132,10 @@ contains
                     pbl_c8 = pbl_c8 + 1
                     if (pbl_c8 > size(self%enum_type)) call enum_descriptor_proto_grow(self%enum_type, pbl_c8 - 1, max(8, pbl_c8))
                     in%reuse = .true.
-                    call pb_enter_message(in, pbl_sub, stat)
+                    call pbl_enter(in, pbl_sub, stat)
                     if (stat == PB_OK) then
                         call enum_descriptor_proto_parse_from(self%enum_type(pbl_c8), in, stat)
-                        call pb_leave_message(in, pbl_sub, stat)
+                        call pbl_leave(in, pbl_sub, stat)
                     end if
                     in%reuse = pbl_reuse
                 end if
@@ -1145,10 +1145,10 @@ contains
                     pbl_c9 = pbl_c9 + 1
                     if (pbl_c9 > size(self%service)) call service_descriptor_proto_grow(self%service, pbl_c9 - 1, max(8, pbl_c9))
                     in%reuse = .true.
-                    call pb_enter_message(in, pbl_sub, stat)
+                    call pbl_enter(in, pbl_sub, stat)
                     if (stat == PB_OK) then
                         call service_descriptor_proto_parse_from(self%service(pbl_c9), in, stat)
-                        call pb_leave_message(in, pbl_sub, stat)
+                        call pbl_leave(in, pbl_sub, stat)
                     end if
                     in%reuse = pbl_reuse
                 end if
@@ -1159,10 +1159,10 @@ contains
                     if (pbl_c10 > size(self%extension)) call field_descriptor_proto_grow(self%extension, pbl_c10 - 1, max(8,  &
                         pbl_c10))
                     in%reuse = .true.
-                    call pb_enter_message(in, pbl_sub, stat)
+                    call pbl_enter(in, pbl_sub, stat)
                     if (stat == PB_OK) then
                         call field_descriptor_proto_parse_from(self%extension(pbl_c10), in, stat)
-                        call pb_leave_message(in, pbl_sub, stat)
+                        call pbl_leave(in, pbl_sub, stat)
                     end if
                     in%reuse = pbl_reuse
                 end if
@@ -1172,10 +1172,10 @@ contains
                     if (.not. allocated(self%options)) allocate(self%options)
                     in%reuse = pbl_reuse .and. .not. pbl_s11
                     pbl_s11 = .true.
-                    call pb_enter_message(in, pbl_sub, stat)
+                    call pbl_enter(in, pbl_sub, stat)
                     if (stat == PB_OK) then
                         call file_options_parse_from(self%options, in, stat)
-                        call pb_leave_message(in, pbl_sub, stat)
+                        call pbl_leave(in, pbl_sub, stat)
                     end if
                     in%reuse = pbl_reuse
                 end if
@@ -1185,10 +1185,10 @@ contains
                     if (.not. allocated(self%source_code_info)) allocate(self%source_code_info)
                     in%reuse = pbl_reuse .and. .not. pbl_s12
                     pbl_s12 = .true.
-                    call pb_enter_message(in, pbl_sub, stat)
+                    call pbl_enter(in, pbl_sub, stat)
                     if (stat == PB_OK) then
                         call source_code_info_parse_from(self%source_code_info, in, stat)
-                        call pb_leave_message(in, pbl_sub, stat)
+                        call pbl_leave(in, pbl_sub, stat)
                     end if
                     in%reuse = pbl_reuse
                 end if
@@ -1202,7 +1202,7 @@ contains
             case (14)
                 pbl_known = pbl_wt == PB_WT_VARINT
                 if (pbl_known) then
-                    call pb_read_int32(in, pbl_i32, stat)
+                    call pbl_int32(in, pbl_i32, stat)
                     if (stat == PB_OK) then
                         if (any(pbl_i32 == [0_int32, 900_int32, 998_int32, 999_int32, 1000_int32, 1001_int32, 1002_int32,  &
                             9999_int32, 1_int32, 2_int32, 99997_int32, 99998_int32, 99999_int32, 2147483647_int32])) then
@@ -1502,7 +1502,7 @@ contains
         stat = PB_OK
         do while (in%pos <= in%limit)
             pbl_start = in%pos
-            call pb_read_tag(in, pbl_field, pbl_wt, stat)
+            call pbl_tag(in, pbl_field, pbl_wt, stat)
             if (stat /= PB_OK) exit
             if (pbl_wt == PB_WT_EGROUP) then   ! end of the enclosing group
                 in%end_group = pbl_field
@@ -1523,10 +1523,10 @@ contains
                     pbl_c2 = pbl_c2 + 1
                     if (pbl_c2 > size(self%field)) call field_descriptor_proto_grow(self%field, pbl_c2 - 1, max(8, pbl_c2))
                     in%reuse = .true.
-                    call pb_enter_message(in, pbl_sub, stat)
+                    call pbl_enter(in, pbl_sub, stat)
                     if (stat == PB_OK) then
                         call field_descriptor_proto_parse_from(self%field(pbl_c2), in, stat)
-                        call pb_leave_message(in, pbl_sub, stat)
+                        call pbl_leave(in, pbl_sub, stat)
                     end if
                     in%reuse = pbl_reuse
                 end if
@@ -1536,10 +1536,10 @@ contains
                     pbl_c3 = pbl_c3 + 1
                     if (pbl_c3 > size(self%extension)) call field_descriptor_proto_grow(self%extension, pbl_c3 - 1, max(8, pbl_c3))
                     in%reuse = .true.
-                    call pb_enter_message(in, pbl_sub, stat)
+                    call pbl_enter(in, pbl_sub, stat)
                     if (stat == PB_OK) then
                         call field_descriptor_proto_parse_from(self%extension(pbl_c3), in, stat)
-                        call pb_leave_message(in, pbl_sub, stat)
+                        call pbl_leave(in, pbl_sub, stat)
                     end if
                     in%reuse = pbl_reuse
                 end if
@@ -1549,10 +1549,10 @@ contains
                     pbl_c4 = pbl_c4 + 1
                     if (pbl_c4 > size(self%nested_type)) call descriptor_proto_grow(self%nested_type, pbl_c4 - 1, max(8, pbl_c4))
                     in%reuse = .true.
-                    call pb_enter_message(in, pbl_sub, stat)
+                    call pbl_enter(in, pbl_sub, stat)
                     if (stat == PB_OK) then
                         call descriptor_proto_parse_from(self%nested_type(pbl_c4), in, stat)
-                        call pb_leave_message(in, pbl_sub, stat)
+                        call pbl_leave(in, pbl_sub, stat)
                     end if
                     in%reuse = pbl_reuse
                 end if
@@ -1562,10 +1562,10 @@ contains
                     pbl_c5 = pbl_c5 + 1
                     if (pbl_c5 > size(self%enum_type)) call enum_descriptor_proto_grow(self%enum_type, pbl_c5 - 1, max(8, pbl_c5))
                     in%reuse = .true.
-                    call pb_enter_message(in, pbl_sub, stat)
+                    call pbl_enter(in, pbl_sub, stat)
                     if (stat == PB_OK) then
                         call enum_descriptor_proto_parse_from(self%enum_type(pbl_c5), in, stat)
-                        call pb_leave_message(in, pbl_sub, stat)
+                        call pbl_leave(in, pbl_sub, stat)
                     end if
                     in%reuse = pbl_reuse
                 end if
@@ -1576,10 +1576,10 @@ contains
                     if (pbl_c6 > size(self%extension_range)) call descriptor_proto_extension_range_grow(self%extension_range,  &
                         pbl_c6 - 1, max(8, pbl_c6))
                     in%reuse = .true.
-                    call pb_enter_message(in, pbl_sub, stat)
+                    call pbl_enter(in, pbl_sub, stat)
                     if (stat == PB_OK) then
                         call descriptor_proto_extension_range_parse_from(self%extension_range(pbl_c6), in, stat)
-                        call pb_leave_message(in, pbl_sub, stat)
+                        call pbl_leave(in, pbl_sub, stat)
                     end if
                     in%reuse = pbl_reuse
                 end if
@@ -1590,10 +1590,10 @@ contains
                     if (pbl_c7 > size(self%oneof_decl)) call oneof_descriptor_proto_grow(self%oneof_decl, pbl_c7 - 1, max(8,  &
                         pbl_c7))
                     in%reuse = .true.
-                    call pb_enter_message(in, pbl_sub, stat)
+                    call pbl_enter(in, pbl_sub, stat)
                     if (stat == PB_OK) then
                         call oneof_descriptor_proto_parse_from(self%oneof_decl(pbl_c7), in, stat)
-                        call pb_leave_message(in, pbl_sub, stat)
+                        call pbl_leave(in, pbl_sub, stat)
                     end if
                     in%reuse = pbl_reuse
                 end if
@@ -1603,10 +1603,10 @@ contains
                     if (.not. allocated(self%options)) allocate(self%options)
                     in%reuse = pbl_reuse .and. .not. pbl_s8
                     pbl_s8 = .true.
-                    call pb_enter_message(in, pbl_sub, stat)
+                    call pbl_enter(in, pbl_sub, stat)
                     if (stat == PB_OK) then
                         call message_options_parse_from(self%options, in, stat)
-                        call pb_leave_message(in, pbl_sub, stat)
+                        call pbl_leave(in, pbl_sub, stat)
                     end if
                     in%reuse = pbl_reuse
                 end if
@@ -1617,10 +1617,10 @@ contains
                     if (pbl_c9 > size(self%reserved_range)) call descriptor_proto_reserved_range_grow(self%reserved_range,  &
                         pbl_c9 - 1, max(8, pbl_c9))
                     in%reuse = .true.
-                    call pb_enter_message(in, pbl_sub, stat)
+                    call pbl_enter(in, pbl_sub, stat)
                     if (stat == PB_OK) then
                         call descriptor_proto_reserved_range_parse_from(self%reserved_range(pbl_c9), in, stat)
-                        call pb_leave_message(in, pbl_sub, stat)
+                        call pbl_leave(in, pbl_sub, stat)
                     end if
                     in%reuse = pbl_reuse
                 end if
@@ -1634,7 +1634,7 @@ contains
             case (11)
                 pbl_known = pbl_wt == PB_WT_VARINT
                 if (pbl_known) then
-                    call pb_read_int32(in, pbl_i32, stat)
+                    call pbl_int32(in, pbl_i32, stat)
                     if (stat == PB_OK) then
                         if (any(pbl_i32 == [0_int32, 1_int32, 2_int32])) then
                             self%has_visibility = .true.
@@ -1804,7 +1804,7 @@ contains
         stat = PB_OK
         do while (in%pos <= in%limit)
             pbl_start = in%pos
-            call pb_read_tag(in, pbl_field, pbl_wt, stat)
+            call pbl_tag(in, pbl_field, pbl_wt, stat)
             if (stat /= PB_OK) exit
             if (pbl_wt == PB_WT_EGROUP) then   ! end of the enclosing group
                 in%end_group = pbl_field
@@ -1816,13 +1816,13 @@ contains
                 pbl_known = pbl_wt == PB_WT_VARINT
                 if (pbl_known) then
                     self%has_start = .true.
-                    call pb_read_int32(in, self%start, stat)
+                    call pbl_int32(in, self%start, stat)
                 end if
             case (2)
                 pbl_known = pbl_wt == PB_WT_VARINT
                 if (pbl_known) then
                     self%has_end = .true.
-                    call pb_read_int32(in, self%end, stat)
+                    call pbl_int32(in, self%end, stat)
                 end if
             case (3)
                 pbl_known = pbl_wt == PB_WT_LEN
@@ -1830,10 +1830,10 @@ contains
                     if (.not. allocated(self%options)) allocate(self%options)
                     in%reuse = pbl_reuse .and. .not. pbl_s3
                     pbl_s3 = .true.
-                    call pb_enter_message(in, pbl_sub, stat)
+                    call pbl_enter(in, pbl_sub, stat)
                     if (stat == PB_OK) then
                         call extension_range_options_parse_from(self%options, in, stat)
-                        call pb_leave_message(in, pbl_sub, stat)
+                        call pbl_leave(in, pbl_sub, stat)
                     end if
                     in%reuse = pbl_reuse
                 end if
@@ -1911,7 +1911,7 @@ contains
         stat = PB_OK
         do while (in%pos <= in%limit)
             pbl_start = in%pos
-            call pb_read_tag(in, pbl_field, pbl_wt, stat)
+            call pbl_tag(in, pbl_field, pbl_wt, stat)
             if (stat /= PB_OK) exit
             if (pbl_wt == PB_WT_EGROUP) then   ! end of the enclosing group
                 in%end_group = pbl_field
@@ -1923,13 +1923,13 @@ contains
                 pbl_known = pbl_wt == PB_WT_VARINT
                 if (pbl_known) then
                     self%has_start = .true.
-                    call pb_read_int32(in, self%start, stat)
+                    call pbl_int32(in, self%start, stat)
                 end if
             case (2)
                 pbl_known = pbl_wt == PB_WT_VARINT
                 if (pbl_known) then
                     self%has_end = .true.
-                    call pb_read_int32(in, self%end, stat)
+                    call pbl_int32(in, self%end, stat)
                 end if
             case default
                 pbl_known = .false.
@@ -2026,7 +2026,7 @@ contains
         stat = PB_OK
         do while (in%pos <= in%limit)
             pbl_start = in%pos
-            call pb_read_tag(in, pbl_field, pbl_wt, stat)
+            call pbl_tag(in, pbl_field, pbl_wt, stat)
             if (stat /= PB_OK) exit
             if (pbl_wt == PB_WT_EGROUP) then   ! end of the enclosing group
                 in%end_group = pbl_field
@@ -2041,10 +2041,10 @@ contains
                     if (pbl_c1 > size(self%uninterpreted_option)) call uninterpreted_option_grow(self%uninterpreted_option,  &
                         pbl_c1 - 1, max(8, pbl_c1))
                     in%reuse = .true.
-                    call pb_enter_message(in, pbl_sub, stat)
+                    call pbl_enter(in, pbl_sub, stat)
                     if (stat == PB_OK) then
                         call uninterpreted_option_parse_from(self%uninterpreted_option(pbl_c1), in, stat)
-                        call pb_leave_message(in, pbl_sub, stat)
+                        call pbl_leave(in, pbl_sub, stat)
                     end if
                     in%reuse = pbl_reuse
                 end if
@@ -2055,10 +2055,10 @@ contains
                     if (pbl_c2 > size(self%declaration)) call extension_range_options_declaration_2_grow(self%declaration,  &
                         pbl_c2 - 1, max(8, pbl_c2))
                     in%reuse = .true.
-                    call pb_enter_message(in, pbl_sub, stat)
+                    call pbl_enter(in, pbl_sub, stat)
                     if (stat == PB_OK) then
                         call extension_range_options_declaration_2_parse_from(self%declaration(pbl_c2), in, stat)
-                        call pb_leave_message(in, pbl_sub, stat)
+                        call pbl_leave(in, pbl_sub, stat)
                     end if
                     in%reuse = pbl_reuse
                 end if
@@ -2068,17 +2068,17 @@ contains
                     if (.not. allocated(self%features)) allocate(self%features)
                     in%reuse = pbl_reuse .and. .not. pbl_s3
                     pbl_s3 = .true.
-                    call pb_enter_message(in, pbl_sub, stat)
+                    call pbl_enter(in, pbl_sub, stat)
                     if (stat == PB_OK) then
                         call feature_set_parse_from(self%features, in, stat)
-                        call pb_leave_message(in, pbl_sub, stat)
+                        call pbl_leave(in, pbl_sub, stat)
                     end if
                     in%reuse = pbl_reuse
                 end if
             case (3)
                 pbl_known = pbl_wt == PB_WT_VARINT
                 if (pbl_known) then
-                    call pb_read_int32(in, pbl_i32, stat)
+                    call pbl_int32(in, pbl_i32, stat)
                     if (stat == PB_OK) then
                         if (any(pbl_i32 == [0_int32, 1_int32])) then
                             self%has_verification = .true.
@@ -2181,7 +2181,7 @@ contains
         stat = PB_OK
         do while (in%pos <= in%limit)
             pbl_start = in%pos
-            call pb_read_tag(in, pbl_field, pbl_wt, stat)
+            call pbl_tag(in, pbl_field, pbl_wt, stat)
             if (stat /= PB_OK) exit
             if (pbl_wt == PB_WT_EGROUP) then   ! end of the enclosing group
                 in%end_group = pbl_field
@@ -2193,7 +2193,7 @@ contains
                 pbl_known = pbl_wt == PB_WT_VARINT
                 if (pbl_known) then
                     self%has_number = .true.
-                    call pb_read_int32(in, self%number, stat)
+                    call pbl_int32(in, self%number, stat)
                 end if
             case (2)
                 pbl_known = pbl_wt == PB_WT_LEN
@@ -2213,13 +2213,13 @@ contains
                 pbl_known = pbl_wt == PB_WT_VARINT
                 if (pbl_known) then
                     self%has_reserved = .true.
-                    call pb_read_bool(in, self%reserved, stat)
+                    call pbl_bool(in, self%reserved, stat)
                 end if
             case (6)
                 pbl_known = pbl_wt == PB_WT_VARINT
                 if (pbl_known) then
                     self%has_repeated = .true.
-                    call pb_read_bool(in, self%repeated, stat)
+                    call pbl_bool(in, self%repeated, stat)
                 end if
             case default
                 pbl_known = .false.
@@ -2332,7 +2332,7 @@ contains
         stat = PB_OK
         do while (in%pos <= in%limit)
             pbl_start = in%pos
-            call pb_read_tag(in, pbl_field, pbl_wt, stat)
+            call pbl_tag(in, pbl_field, pbl_wt, stat)
             if (stat /= PB_OK) exit
             if (pbl_wt == PB_WT_EGROUP) then   ! end of the enclosing group
                 in%end_group = pbl_field
@@ -2351,12 +2351,12 @@ contains
                 pbl_known = pbl_wt == PB_WT_VARINT
                 if (pbl_known) then
                     self%has_number = .true.
-                    call pb_read_int32(in, self%number, stat)
+                    call pbl_int32(in, self%number, stat)
                 end if
             case (4)
                 pbl_known = pbl_wt == PB_WT_VARINT
                 if (pbl_known) then
-                    call pb_read_int32(in, pbl_i32, stat)
+                    call pbl_int32(in, pbl_i32, stat)
                     if (stat == PB_OK) then
                         if (any(pbl_i32 == [1_int32, 3_int32, 2_int32])) then
                             self%has_label = .true.
@@ -2369,7 +2369,7 @@ contains
             case (5)
                 pbl_known = pbl_wt == PB_WT_VARINT
                 if (pbl_known) then
-                    call pb_read_int32(in, pbl_i32, stat)
+                    call pbl_int32(in, pbl_i32, stat)
                     if (stat == PB_OK) then
                         if (any(pbl_i32 == [1_int32, 2_int32, 3_int32, 4_int32, 5_int32, 6_int32, 7_int32, 8_int32, 9_int32,  &
                             10_int32, 11_int32, 12_int32, 13_int32, 14_int32, 15_int32, 16_int32, 17_int32, 18_int32])) then
@@ -2405,7 +2405,7 @@ contains
                 pbl_known = pbl_wt == PB_WT_VARINT
                 if (pbl_known) then
                     self%has_oneof_index = .true.
-                    call pb_read_int32(in, self%oneof_index, stat)
+                    call pbl_int32(in, self%oneof_index, stat)
                 end if
             case (10)
                 pbl_known = pbl_wt == PB_WT_LEN
@@ -2420,10 +2420,10 @@ contains
                     if (.not. allocated(self%options)) allocate(self%options)
                     in%reuse = pbl_reuse .and. .not. pbl_s10
                     pbl_s10 = .true.
-                    call pb_enter_message(in, pbl_sub, stat)
+                    call pbl_enter(in, pbl_sub, stat)
                     if (stat == PB_OK) then
                         call field_options_parse_from(self%options, in, stat)
-                        call pb_leave_message(in, pbl_sub, stat)
+                        call pbl_leave(in, pbl_sub, stat)
                     end if
                     in%reuse = pbl_reuse
                 end if
@@ -2431,7 +2431,7 @@ contains
                 pbl_known = pbl_wt == PB_WT_VARINT
                 if (pbl_known) then
                     self%has_proto3_optional = .true.
-                    call pb_read_bool(in, self%proto3_optional, stat)
+                    call pbl_bool(in, self%proto3_optional, stat)
                 end if
             case default
                 pbl_known = .false.
@@ -2549,7 +2549,7 @@ contains
         stat = PB_OK
         do while (in%pos <= in%limit)
             pbl_start = in%pos
-            call pb_read_tag(in, pbl_field, pbl_wt, stat)
+            call pbl_tag(in, pbl_field, pbl_wt, stat)
             if (stat /= PB_OK) exit
             if (pbl_wt == PB_WT_EGROUP) then   ! end of the enclosing group
                 in%end_group = pbl_field
@@ -2570,10 +2570,10 @@ contains
                     if (.not. allocated(self%options)) allocate(self%options)
                     in%reuse = pbl_reuse .and. .not. pbl_s2
                     pbl_s2 = .true.
-                    call pb_enter_message(in, pbl_sub, stat)
+                    call pbl_enter(in, pbl_sub, stat)
                     if (stat == PB_OK) then
                         call oneof_options_parse_from(self%options, in, stat)
-                        call pb_leave_message(in, pbl_sub, stat)
+                        call pbl_leave(in, pbl_sub, stat)
                     end if
                     in%reuse = pbl_reuse
                 end if
@@ -2714,7 +2714,7 @@ contains
         stat = PB_OK
         do while (in%pos <= in%limit)
             pbl_start = in%pos
-            call pb_read_tag(in, pbl_field, pbl_wt, stat)
+            call pbl_tag(in, pbl_field, pbl_wt, stat)
             if (stat /= PB_OK) exit
             if (pbl_wt == PB_WT_EGROUP) then   ! end of the enclosing group
                 in%end_group = pbl_field
@@ -2735,10 +2735,10 @@ contains
                     pbl_c2 = pbl_c2 + 1
                     if (pbl_c2 > size(self%value)) call enum_value_descriptor_proto_grow(self%value, pbl_c2 - 1, max(8, pbl_c2))
                     in%reuse = .true.
-                    call pb_enter_message(in, pbl_sub, stat)
+                    call pbl_enter(in, pbl_sub, stat)
                     if (stat == PB_OK) then
                         call enum_value_descriptor_proto_parse_from(self%value(pbl_c2), in, stat)
-                        call pb_leave_message(in, pbl_sub, stat)
+                        call pbl_leave(in, pbl_sub, stat)
                     end if
                     in%reuse = pbl_reuse
                 end if
@@ -2748,10 +2748,10 @@ contains
                     if (.not. allocated(self%options)) allocate(self%options)
                     in%reuse = pbl_reuse .and. .not. pbl_s3
                     pbl_s3 = .true.
-                    call pb_enter_message(in, pbl_sub, stat)
+                    call pbl_enter(in, pbl_sub, stat)
                     if (stat == PB_OK) then
                         call enum_options_parse_from(self%options, in, stat)
-                        call pb_leave_message(in, pbl_sub, stat)
+                        call pbl_leave(in, pbl_sub, stat)
                     end if
                     in%reuse = pbl_reuse
                 end if
@@ -2762,10 +2762,10 @@ contains
                     if (pbl_c4 > size(self%reserved_range)) call  &
                         enum_descriptor_proto_enum_reserved_range_grow(self%reserved_range, pbl_c4 - 1, max(8, pbl_c4))
                     in%reuse = .true.
-                    call pb_enter_message(in, pbl_sub, stat)
+                    call pbl_enter(in, pbl_sub, stat)
                     if (stat == PB_OK) then
                         call enum_descriptor_proto_enum_reserved_range_parse_from(self%reserved_range(pbl_c4), in, stat)
-                        call pb_leave_message(in, pbl_sub, stat)
+                        call pbl_leave(in, pbl_sub, stat)
                     end if
                     in%reuse = pbl_reuse
                 end if
@@ -2779,7 +2779,7 @@ contains
             case (6)
                 pbl_known = pbl_wt == PB_WT_VARINT
                 if (pbl_known) then
-                    call pb_read_int32(in, pbl_i32, stat)
+                    call pbl_int32(in, pbl_i32, stat)
                     if (stat == PB_OK) then
                         if (any(pbl_i32 == [0_int32, 1_int32, 2_int32])) then
                             self%has_visibility = .true.
@@ -2884,7 +2884,7 @@ contains
         stat = PB_OK
         do while (in%pos <= in%limit)
             pbl_start = in%pos
-            call pb_read_tag(in, pbl_field, pbl_wt, stat)
+            call pbl_tag(in, pbl_field, pbl_wt, stat)
             if (stat /= PB_OK) exit
             if (pbl_wt == PB_WT_EGROUP) then   ! end of the enclosing group
                 in%end_group = pbl_field
@@ -2896,13 +2896,13 @@ contains
                 pbl_known = pbl_wt == PB_WT_VARINT
                 if (pbl_known) then
                     self%has_start = .true.
-                    call pb_read_int32(in, self%start, stat)
+                    call pbl_int32(in, self%start, stat)
                 end if
             case (2)
                 pbl_known = pbl_wt == PB_WT_VARINT
                 if (pbl_known) then
                     self%has_end = .true.
-                    call pb_read_int32(in, self%end, stat)
+                    call pbl_int32(in, self%end, stat)
                 end if
             case default
                 pbl_known = .false.
@@ -2966,7 +2966,7 @@ contains
         stat = PB_OK
         do while (in%pos <= in%limit)
             pbl_start = in%pos
-            call pb_read_tag(in, pbl_field, pbl_wt, stat)
+            call pbl_tag(in, pbl_field, pbl_wt, stat)
             if (stat /= PB_OK) exit
             if (pbl_wt == PB_WT_EGROUP) then   ! end of the enclosing group
                 in%end_group = pbl_field
@@ -2985,7 +2985,7 @@ contains
                 pbl_known = pbl_wt == PB_WT_VARINT
                 if (pbl_known) then
                     self%has_number = .true.
-                    call pb_read_int32(in, self%number, stat)
+                    call pbl_int32(in, self%number, stat)
                 end if
             case (3)
                 pbl_known = pbl_wt == PB_WT_LEN
@@ -2993,10 +2993,10 @@ contains
                     if (.not. allocated(self%options)) allocate(self%options)
                     in%reuse = pbl_reuse .and. .not. pbl_s3
                     pbl_s3 = .true.
-                    call pb_enter_message(in, pbl_sub, stat)
+                    call pbl_enter(in, pbl_sub, stat)
                     if (stat == PB_OK) then
                         call enum_value_options_parse_from(self%options, in, stat)
-                        call pb_leave_message(in, pbl_sub, stat)
+                        call pbl_leave(in, pbl_sub, stat)
                     end if
                     in%reuse = pbl_reuse
                 end if
@@ -3104,7 +3104,7 @@ contains
         stat = PB_OK
         do while (in%pos <= in%limit)
             pbl_start = in%pos
-            call pb_read_tag(in, pbl_field, pbl_wt, stat)
+            call pbl_tag(in, pbl_field, pbl_wt, stat)
             if (stat /= PB_OK) exit
             if (pbl_wt == PB_WT_EGROUP) then   ! end of the enclosing group
                 in%end_group = pbl_field
@@ -3125,10 +3125,10 @@ contains
                     pbl_c2 = pbl_c2 + 1
                     if (pbl_c2 > size(self%method)) call method_descriptor_proto_grow(self%method, pbl_c2 - 1, max(8, pbl_c2))
                     in%reuse = .true.
-                    call pb_enter_message(in, pbl_sub, stat)
+                    call pbl_enter(in, pbl_sub, stat)
                     if (stat == PB_OK) then
                         call method_descriptor_proto_parse_from(self%method(pbl_c2), in, stat)
-                        call pb_leave_message(in, pbl_sub, stat)
+                        call pbl_leave(in, pbl_sub, stat)
                     end if
                     in%reuse = pbl_reuse
                 end if
@@ -3138,10 +3138,10 @@ contains
                     if (.not. allocated(self%options)) allocate(self%options)
                     in%reuse = pbl_reuse .and. .not. pbl_s3
                     pbl_s3 = .true.
-                    call pb_enter_message(in, pbl_sub, stat)
+                    call pbl_enter(in, pbl_sub, stat)
                     if (stat == PB_OK) then
                         call service_options_parse_from(self%options, in, stat)
-                        call pb_leave_message(in, pbl_sub, stat)
+                        call pbl_leave(in, pbl_sub, stat)
                     end if
                     in%reuse = pbl_reuse
                 end if
@@ -3255,7 +3255,7 @@ contains
         stat = PB_OK
         do while (in%pos <= in%limit)
             pbl_start = in%pos
-            call pb_read_tag(in, pbl_field, pbl_wt, stat)
+            call pbl_tag(in, pbl_field, pbl_wt, stat)
             if (stat /= PB_OK) exit
             if (pbl_wt == PB_WT_EGROUP) then   ! end of the enclosing group
                 in%end_group = pbl_field
@@ -3290,10 +3290,10 @@ contains
                     if (.not. allocated(self%options)) allocate(self%options)
                     in%reuse = pbl_reuse .and. .not. pbl_s4
                     pbl_s4 = .true.
-                    call pb_enter_message(in, pbl_sub, stat)
+                    call pbl_enter(in, pbl_sub, stat)
                     if (stat == PB_OK) then
                         call method_options_parse_from(self%options, in, stat)
-                        call pb_leave_message(in, pbl_sub, stat)
+                        call pbl_leave(in, pbl_sub, stat)
                     end if
                     in%reuse = pbl_reuse
                 end if
@@ -3301,13 +3301,13 @@ contains
                 pbl_known = pbl_wt == PB_WT_VARINT
                 if (pbl_known) then
                     self%has_client_streaming = .true.
-                    call pb_read_bool(in, self%client_streaming, stat)
+                    call pbl_bool(in, self%client_streaming, stat)
                 end if
             case (6)
                 pbl_known = pbl_wt == PB_WT_VARINT
                 if (pbl_known) then
                     self%has_server_streaming = .true.
-                    call pb_read_bool(in, self%server_streaming, stat)
+                    call pbl_bool(in, self%server_streaming, stat)
                 end if
             case default
                 pbl_known = .false.
@@ -3500,7 +3500,7 @@ contains
         stat = PB_OK
         do while (in%pos <= in%limit)
             pbl_start = in%pos
-            call pb_read_tag(in, pbl_field, pbl_wt, stat)
+            call pbl_tag(in, pbl_field, pbl_wt, stat)
             if (stat /= PB_OK) exit
             if (pbl_wt == PB_WT_EGROUP) then   ! end of the enclosing group
                 in%end_group = pbl_field
@@ -3526,24 +3526,24 @@ contains
                 pbl_known = pbl_wt == PB_WT_VARINT
                 if (pbl_known) then
                     self%has_java_multiple_files = .true.
-                    call pb_read_bool(in, self%java_multiple_files, stat)
+                    call pbl_bool(in, self%java_multiple_files, stat)
                 end if
             case (20)
                 pbl_known = pbl_wt == PB_WT_VARINT
                 if (pbl_known) then
                     self%has_java_generate_equals_and_hash = .true.
-                    call pb_read_bool(in, self%java_generate_equals_and_hash, stat)
+                    call pbl_bool(in, self%java_generate_equals_and_hash, stat)
                 end if
             case (27)
                 pbl_known = pbl_wt == PB_WT_VARINT
                 if (pbl_known) then
                     self%has_java_string_check_utf8 = .true.
-                    call pb_read_bool(in, self%java_string_check_utf8, stat)
+                    call pbl_bool(in, self%java_string_check_utf8, stat)
                 end if
             case (9)
                 pbl_known = pbl_wt == PB_WT_VARINT
                 if (pbl_known) then
-                    call pb_read_int32(in, pbl_i32, stat)
+                    call pbl_int32(in, pbl_i32, stat)
                     if (stat == PB_OK) then
                         if (any(pbl_i32 == [1_int32, 2_int32, 3_int32])) then
                             self%has_optimize_for = .true.
@@ -3564,31 +3564,31 @@ contains
                 pbl_known = pbl_wt == PB_WT_VARINT
                 if (pbl_known) then
                     self%has_cc_generic_services = .true.
-                    call pb_read_bool(in, self%cc_generic_services, stat)
+                    call pbl_bool(in, self%cc_generic_services, stat)
                 end if
             case (17)
                 pbl_known = pbl_wt == PB_WT_VARINT
                 if (pbl_known) then
                     self%has_java_generic_services = .true.
-                    call pb_read_bool(in, self%java_generic_services, stat)
+                    call pbl_bool(in, self%java_generic_services, stat)
                 end if
             case (18)
                 pbl_known = pbl_wt == PB_WT_VARINT
                 if (pbl_known) then
                     self%has_py_generic_services = .true.
-                    call pb_read_bool(in, self%py_generic_services, stat)
+                    call pbl_bool(in, self%py_generic_services, stat)
                 end if
             case (23)
                 pbl_known = pbl_wt == PB_WT_VARINT
                 if (pbl_known) then
                     self%has_deprecated = .true.
-                    call pb_read_bool(in, self%deprecated, stat)
+                    call pbl_bool(in, self%deprecated, stat)
                 end if
             case (31)
                 pbl_known = pbl_wt == PB_WT_VARINT
                 if (pbl_known) then
                     self%has_cc_enable_arenas = .true.
-                    call pb_read_bool(in, self%cc_enable_arenas, stat)
+                    call pbl_bool(in, self%cc_enable_arenas, stat)
                 end if
             case (36)
                 pbl_known = pbl_wt == PB_WT_LEN
@@ -3645,10 +3645,10 @@ contains
                     if (.not. allocated(self%features)) allocate(self%features)
                     in%reuse = pbl_reuse .and. .not. pbl_s20
                     pbl_s20 = .true.
-                    call pb_enter_message(in, pbl_sub, stat)
+                    call pbl_enter(in, pbl_sub, stat)
                     if (stat == PB_OK) then
                         call feature_set_parse_from(self%features, in, stat)
-                        call pb_leave_message(in, pbl_sub, stat)
+                        call pbl_leave(in, pbl_sub, stat)
                     end if
                     in%reuse = pbl_reuse
                 end if
@@ -3659,10 +3659,10 @@ contains
                     if (pbl_c21 > size(self%uninterpreted_option)) call uninterpreted_option_grow(self%uninterpreted_option,  &
                         pbl_c21 - 1, max(8, pbl_c21))
                     in%reuse = .true.
-                    call pb_enter_message(in, pbl_sub, stat)
+                    call pbl_enter(in, pbl_sub, stat)
                     if (stat == PB_OK) then
                         call uninterpreted_option_parse_from(self%uninterpreted_option(pbl_c21), in, stat)
-                        call pb_leave_message(in, pbl_sub, stat)
+                        call pbl_leave(in, pbl_sub, stat)
                     end if
                     in%reuse = pbl_reuse
                 end if
@@ -3863,7 +3863,7 @@ contains
         stat = PB_OK
         do while (in%pos <= in%limit)
             pbl_start = in%pos
-            call pb_read_tag(in, pbl_field, pbl_wt, stat)
+            call pbl_tag(in, pbl_field, pbl_wt, stat)
             if (stat /= PB_OK) exit
             if (pbl_wt == PB_WT_EGROUP) then   ! end of the enclosing group
                 in%end_group = pbl_field
@@ -3875,31 +3875,31 @@ contains
                 pbl_known = pbl_wt == PB_WT_VARINT
                 if (pbl_known) then
                     self%has_message_set_wire_format = .true.
-                    call pb_read_bool(in, self%message_set_wire_format, stat)
+                    call pbl_bool(in, self%message_set_wire_format, stat)
                 end if
             case (2)
                 pbl_known = pbl_wt == PB_WT_VARINT
                 if (pbl_known) then
                     self%has_no_standard_descriptor_accessor = .true.
-                    call pb_read_bool(in, self%no_standard_descriptor_accessor, stat)
+                    call pbl_bool(in, self%no_standard_descriptor_accessor, stat)
                 end if
             case (3)
                 pbl_known = pbl_wt == PB_WT_VARINT
                 if (pbl_known) then
                     self%has_deprecated = .true.
-                    call pb_read_bool(in, self%deprecated, stat)
+                    call pbl_bool(in, self%deprecated, stat)
                 end if
             case (7)
                 pbl_known = pbl_wt == PB_WT_VARINT
                 if (pbl_known) then
                     self%has_map_entry = .true.
-                    call pb_read_bool(in, self%map_entry, stat)
+                    call pbl_bool(in, self%map_entry, stat)
                 end if
             case (11)
                 pbl_known = pbl_wt == PB_WT_VARINT
                 if (pbl_known) then
                     self%has_deprecated_legacy_json_field_conflicts = .true.
-                    call pb_read_bool(in, self%deprecated_legacy_json_field_conflicts, stat)
+                    call pbl_bool(in, self%deprecated_legacy_json_field_conflicts, stat)
                 end if
             case (12)
                 pbl_known = pbl_wt == PB_WT_LEN
@@ -3907,10 +3907,10 @@ contains
                     if (.not. allocated(self%features)) allocate(self%features)
                     in%reuse = pbl_reuse .and. .not. pbl_s6
                     pbl_s6 = .true.
-                    call pb_enter_message(in, pbl_sub, stat)
+                    call pbl_enter(in, pbl_sub, stat)
                     if (stat == PB_OK) then
                         call feature_set_parse_from(self%features, in, stat)
-                        call pb_leave_message(in, pbl_sub, stat)
+                        call pbl_leave(in, pbl_sub, stat)
                     end if
                     in%reuse = pbl_reuse
                 end if
@@ -3921,10 +3921,10 @@ contains
                     if (pbl_c7 > size(self%uninterpreted_option)) call uninterpreted_option_grow(self%uninterpreted_option,  &
                         pbl_c7 - 1, max(8, pbl_c7))
                     in%reuse = .true.
-                    call pb_enter_message(in, pbl_sub, stat)
+                    call pbl_enter(in, pbl_sub, stat)
                     if (stat == PB_OK) then
                         call uninterpreted_option_parse_from(self%uninterpreted_option(pbl_c7), in, stat)
-                        call pb_leave_message(in, pbl_sub, stat)
+                        call pbl_leave(in, pbl_sub, stat)
                     end if
                     in%reuse = pbl_reuse
                 end if
@@ -4110,7 +4110,7 @@ contains
         stat = PB_OK
         do while (in%pos <= in%limit)
             pbl_start = in%pos
-            call pb_read_tag(in, pbl_field, pbl_wt, stat)
+            call pbl_tag(in, pbl_field, pbl_wt, stat)
             if (stat /= PB_OK) exit
             if (pbl_wt == PB_WT_EGROUP) then   ! end of the enclosing group
                 in%end_group = pbl_field
@@ -4121,7 +4121,7 @@ contains
             case (1)
                 pbl_known = pbl_wt == PB_WT_VARINT
                 if (pbl_known) then
-                    call pb_read_int32(in, pbl_i32, stat)
+                    call pbl_int32(in, pbl_i32, stat)
                     if (stat == PB_OK) then
                         if (any(pbl_i32 == [0_int32, 1_int32, 2_int32])) then
                             self%has_ctype = .true.
@@ -4135,12 +4135,12 @@ contains
                 pbl_known = pbl_wt == PB_WT_VARINT
                 if (pbl_known) then
                     self%has_packed = .true.
-                    call pb_read_bool(in, self%packed, stat)
+                    call pbl_bool(in, self%packed, stat)
                 end if
             case (6)
                 pbl_known = pbl_wt == PB_WT_VARINT
                 if (pbl_known) then
-                    call pb_read_int32(in, pbl_i32, stat)
+                    call pbl_int32(in, pbl_i32, stat)
                     if (stat == PB_OK) then
                         if (any(pbl_i32 == [0_int32, 1_int32, 2_int32])) then
                             self%has_jstype = .true.
@@ -4154,36 +4154,36 @@ contains
                 pbl_known = pbl_wt == PB_WT_VARINT
                 if (pbl_known) then
                     self%has_lazy = .true.
-                    call pb_read_bool(in, self%lazy, stat)
+                    call pbl_bool(in, self%lazy, stat)
                 end if
             case (15)
                 pbl_known = pbl_wt == PB_WT_VARINT
                 if (pbl_known) then
                     self%has_unverified_lazy = .true.
-                    call pb_read_bool(in, self%unverified_lazy, stat)
+                    call pbl_bool(in, self%unverified_lazy, stat)
                 end if
             case (3)
                 pbl_known = pbl_wt == PB_WT_VARINT
                 if (pbl_known) then
                     self%has_deprecated = .true.
-                    call pb_read_bool(in, self%deprecated, stat)
+                    call pbl_bool(in, self%deprecated, stat)
                 end if
             case (10)
                 pbl_known = pbl_wt == PB_WT_VARINT
                 if (pbl_known) then
                     self%has_weak = .true.
-                    call pb_read_bool(in, self%weak, stat)
+                    call pbl_bool(in, self%weak, stat)
                 end if
             case (16)
                 pbl_known = pbl_wt == PB_WT_VARINT
                 if (pbl_known) then
                     self%has_debug_redact = .true.
-                    call pb_read_bool(in, self%debug_redact, stat)
+                    call pbl_bool(in, self%debug_redact, stat)
                 end if
             case (17)
                 pbl_known = pbl_wt == PB_WT_VARINT
                 if (pbl_known) then
-                    call pb_read_int32(in, pbl_i32, stat)
+                    call pbl_int32(in, pbl_i32, stat)
                     if (stat == PB_OK) then
                         if (any(pbl_i32 == [0_int32, 1_int32, 2_int32])) then
                             self%has_retention = .true.
@@ -4199,7 +4199,7 @@ contains
                     if (stat /= PB_OK) exit
                     call in%push_limit(pbl_n, pbl_old, stat)
                     do while (stat == PB_OK .and. .not. in%at_end())
-                        call pb_read_int32(in, pbl_i32, stat)
+                        call pbl_int32(in, pbl_i32, stat)
                         if (stat == PB_OK) then
                             if (any(pbl_i32 == [0_int32, 1_int32, 2_int32, 3_int32, 4_int32, 5_int32, 6_int32, 7_int32, 8_int32,  &
                                 9_int32])) then
@@ -4211,7 +4211,7 @@ contains
                     end do
                     call in%pop_limit(pbl_old)
                 else if (pbl_wt == PB_WT_VARINT) then
-                    call pb_read_int32(in, pbl_i32, stat)
+                    call pbl_int32(in, pbl_i32, stat)
                     if (stat == PB_OK) then
                         if (any(pbl_i32 == [0_int32, 1_int32, 2_int32, 3_int32, 4_int32, 5_int32, 6_int32, 7_int32, 8_int32,  &
                             9_int32])) then
@@ -4230,10 +4230,10 @@ contains
                     if (pbl_c11 > size(self%edition_defaults)) call field_options_edition_default_grow(self%edition_defaults,  &
                         pbl_c11 - 1, max(8, pbl_c11))
                     in%reuse = .true.
-                    call pb_enter_message(in, pbl_sub, stat)
+                    call pbl_enter(in, pbl_sub, stat)
                     if (stat == PB_OK) then
                         call field_options_edition_default_parse_from(self%edition_defaults(pbl_c11), in, stat)
-                        call pb_leave_message(in, pbl_sub, stat)
+                        call pbl_leave(in, pbl_sub, stat)
                     end if
                     in%reuse = pbl_reuse
                 end if
@@ -4243,10 +4243,10 @@ contains
                     if (.not. allocated(self%features)) allocate(self%features)
                     in%reuse = pbl_reuse .and. .not. pbl_s12
                     pbl_s12 = .true.
-                    call pb_enter_message(in, pbl_sub, stat)
+                    call pbl_enter(in, pbl_sub, stat)
                     if (stat == PB_OK) then
                         call feature_set_parse_from(self%features, in, stat)
-                        call pb_leave_message(in, pbl_sub, stat)
+                        call pbl_leave(in, pbl_sub, stat)
                     end if
                     in%reuse = pbl_reuse
                 end if
@@ -4256,10 +4256,10 @@ contains
                     if (.not. allocated(self%feature_support)) allocate(self%feature_support)
                     in%reuse = pbl_reuse .and. .not. pbl_s13
                     pbl_s13 = .true.
-                    call pb_enter_message(in, pbl_sub, stat)
+                    call pbl_enter(in, pbl_sub, stat)
                     if (stat == PB_OK) then
                         call field_options_feature_support_parse_from(self%feature_support, in, stat)
-                        call pb_leave_message(in, pbl_sub, stat)
+                        call pbl_leave(in, pbl_sub, stat)
                     end if
                     in%reuse = pbl_reuse
                 end if
@@ -4270,10 +4270,10 @@ contains
                     if (pbl_c14 > size(self%uninterpreted_option)) call uninterpreted_option_grow(self%uninterpreted_option,  &
                         pbl_c14 - 1, max(8, pbl_c14))
                     in%reuse = .true.
-                    call pb_enter_message(in, pbl_sub, stat)
+                    call pbl_enter(in, pbl_sub, stat)
                     if (stat == PB_OK) then
                         call uninterpreted_option_parse_from(self%uninterpreted_option(pbl_c14), in, stat)
-                        call pb_leave_message(in, pbl_sub, stat)
+                        call pbl_leave(in, pbl_sub, stat)
                     end if
                     in%reuse = pbl_reuse
                 end if
@@ -4381,7 +4381,7 @@ contains
         stat = PB_OK
         do while (in%pos <= in%limit)
             pbl_start = in%pos
-            call pb_read_tag(in, pbl_field, pbl_wt, stat)
+            call pbl_tag(in, pbl_field, pbl_wt, stat)
             if (stat /= PB_OK) exit
             if (pbl_wt == PB_WT_EGROUP) then   ! end of the enclosing group
                 in%end_group = pbl_field
@@ -4392,7 +4392,7 @@ contains
             case (3)
                 pbl_known = pbl_wt == PB_WT_VARINT
                 if (pbl_known) then
-                    call pb_read_int32(in, pbl_i32, stat)
+                    call pbl_int32(in, pbl_i32, stat)
                     if (stat == PB_OK) then
                         if (any(pbl_i32 == [0_int32, 900_int32, 998_int32, 999_int32, 1000_int32, 1001_int32, 1002_int32,  &
                             9999_int32, 1_int32, 2_int32, 99997_int32, 99998_int32, 99999_int32, 2147483647_int32])) then
@@ -4481,7 +4481,7 @@ contains
         stat = PB_OK
         do while (in%pos <= in%limit)
             pbl_start = in%pos
-            call pb_read_tag(in, pbl_field, pbl_wt, stat)
+            call pbl_tag(in, pbl_field, pbl_wt, stat)
             if (stat /= PB_OK) exit
             if (pbl_wt == PB_WT_EGROUP) then   ! end of the enclosing group
                 in%end_group = pbl_field
@@ -4492,7 +4492,7 @@ contains
             case (1)
                 pbl_known = pbl_wt == PB_WT_VARINT
                 if (pbl_known) then
-                    call pb_read_int32(in, pbl_i32, stat)
+                    call pbl_int32(in, pbl_i32, stat)
                     if (stat == PB_OK) then
                         if (any(pbl_i32 == [0_int32, 900_int32, 998_int32, 999_int32, 1000_int32, 1001_int32, 1002_int32,  &
                             9999_int32, 1_int32, 2_int32, 99997_int32, 99998_int32, 99999_int32, 2147483647_int32])) then
@@ -4506,7 +4506,7 @@ contains
             case (2)
                 pbl_known = pbl_wt == PB_WT_VARINT
                 if (pbl_known) then
-                    call pb_read_int32(in, pbl_i32, stat)
+                    call pbl_int32(in, pbl_i32, stat)
                     if (stat == PB_OK) then
                         if (any(pbl_i32 == [0_int32, 900_int32, 998_int32, 999_int32, 1000_int32, 1001_int32, 1002_int32,  &
                             9999_int32, 1_int32, 2_int32, 99997_int32, 99998_int32, 99999_int32, 2147483647_int32])) then
@@ -4527,7 +4527,7 @@ contains
             case (4)
                 pbl_known = pbl_wt == PB_WT_VARINT
                 if (pbl_known) then
-                    call pb_read_int32(in, pbl_i32, stat)
+                    call pbl_int32(in, pbl_i32, stat)
                     if (stat == PB_OK) then
                         if (any(pbl_i32 == [0_int32, 900_int32, 998_int32, 999_int32, 1000_int32, 1001_int32, 1002_int32,  &
                             9999_int32, 1_int32, 2_int32, 99997_int32, 99998_int32, 99999_int32, 2147483647_int32])) then
@@ -4635,7 +4635,7 @@ contains
         stat = PB_OK
         do while (in%pos <= in%limit)
             pbl_start = in%pos
-            call pb_read_tag(in, pbl_field, pbl_wt, stat)
+            call pbl_tag(in, pbl_field, pbl_wt, stat)
             if (stat /= PB_OK) exit
             if (pbl_wt == PB_WT_EGROUP) then   ! end of the enclosing group
                 in%end_group = pbl_field
@@ -4649,10 +4649,10 @@ contains
                     if (.not. allocated(self%features)) allocate(self%features)
                     in%reuse = pbl_reuse .and. .not. pbl_s1
                     pbl_s1 = .true.
-                    call pb_enter_message(in, pbl_sub, stat)
+                    call pbl_enter(in, pbl_sub, stat)
                     if (stat == PB_OK) then
                         call feature_set_parse_from(self%features, in, stat)
-                        call pb_leave_message(in, pbl_sub, stat)
+                        call pbl_leave(in, pbl_sub, stat)
                     end if
                     in%reuse = pbl_reuse
                 end if
@@ -4663,10 +4663,10 @@ contains
                     if (pbl_c2 > size(self%uninterpreted_option)) call uninterpreted_option_grow(self%uninterpreted_option,  &
                         pbl_c2 - 1, max(8, pbl_c2))
                     in%reuse = .true.
-                    call pb_enter_message(in, pbl_sub, stat)
+                    call pbl_enter(in, pbl_sub, stat)
                     if (stat == PB_OK) then
                         call uninterpreted_option_parse_from(self%uninterpreted_option(pbl_c2), in, stat)
-                        call pb_leave_message(in, pbl_sub, stat)
+                        call pbl_leave(in, pbl_sub, stat)
                     end if
                     in%reuse = pbl_reuse
                 end if
@@ -4781,7 +4781,7 @@ contains
         stat = PB_OK
         do while (in%pos <= in%limit)
             pbl_start = in%pos
-            call pb_read_tag(in, pbl_field, pbl_wt, stat)
+            call pbl_tag(in, pbl_field, pbl_wt, stat)
             if (stat /= PB_OK) exit
             if (pbl_wt == PB_WT_EGROUP) then   ! end of the enclosing group
                 in%end_group = pbl_field
@@ -4793,19 +4793,19 @@ contains
                 pbl_known = pbl_wt == PB_WT_VARINT
                 if (pbl_known) then
                     self%has_allow_alias = .true.
-                    call pb_read_bool(in, self%allow_alias, stat)
+                    call pbl_bool(in, self%allow_alias, stat)
                 end if
             case (3)
                 pbl_known = pbl_wt == PB_WT_VARINT
                 if (pbl_known) then
                     self%has_deprecated = .true.
-                    call pb_read_bool(in, self%deprecated, stat)
+                    call pbl_bool(in, self%deprecated, stat)
                 end if
             case (6)
                 pbl_known = pbl_wt == PB_WT_VARINT
                 if (pbl_known) then
                     self%has_deprecated_legacy_json_field_conflicts = .true.
-                    call pb_read_bool(in, self%deprecated_legacy_json_field_conflicts, stat)
+                    call pbl_bool(in, self%deprecated_legacy_json_field_conflicts, stat)
                 end if
             case (7)
                 pbl_known = pbl_wt == PB_WT_LEN
@@ -4813,10 +4813,10 @@ contains
                     if (.not. allocated(self%features)) allocate(self%features)
                     in%reuse = pbl_reuse .and. .not. pbl_s4
                     pbl_s4 = .true.
-                    call pb_enter_message(in, pbl_sub, stat)
+                    call pbl_enter(in, pbl_sub, stat)
                     if (stat == PB_OK) then
                         call feature_set_parse_from(self%features, in, stat)
-                        call pb_leave_message(in, pbl_sub, stat)
+                        call pbl_leave(in, pbl_sub, stat)
                     end if
                     in%reuse = pbl_reuse
                 end if
@@ -4827,10 +4827,10 @@ contains
                     if (pbl_c5 > size(self%uninterpreted_option)) call uninterpreted_option_grow(self%uninterpreted_option,  &
                         pbl_c5 - 1, max(8, pbl_c5))
                     in%reuse = .true.
-                    call pb_enter_message(in, pbl_sub, stat)
+                    call pbl_enter(in, pbl_sub, stat)
                     if (stat == PB_OK) then
                         call uninterpreted_option_parse_from(self%uninterpreted_option(pbl_c5), in, stat)
-                        call pb_leave_message(in, pbl_sub, stat)
+                        call pbl_leave(in, pbl_sub, stat)
                     end if
                     in%reuse = pbl_reuse
                 end if
@@ -4955,7 +4955,7 @@ contains
         stat = PB_OK
         do while (in%pos <= in%limit)
             pbl_start = in%pos
-            call pb_read_tag(in, pbl_field, pbl_wt, stat)
+            call pbl_tag(in, pbl_field, pbl_wt, stat)
             if (stat /= PB_OK) exit
             if (pbl_wt == PB_WT_EGROUP) then   ! end of the enclosing group
                 in%end_group = pbl_field
@@ -4967,7 +4967,7 @@ contains
                 pbl_known = pbl_wt == PB_WT_VARINT
                 if (pbl_known) then
                     self%has_deprecated = .true.
-                    call pb_read_bool(in, self%deprecated, stat)
+                    call pbl_bool(in, self%deprecated, stat)
                 end if
             case (2)
                 pbl_known = pbl_wt == PB_WT_LEN
@@ -4975,10 +4975,10 @@ contains
                     if (.not. allocated(self%features)) allocate(self%features)
                     in%reuse = pbl_reuse .and. .not. pbl_s2
                     pbl_s2 = .true.
-                    call pb_enter_message(in, pbl_sub, stat)
+                    call pbl_enter(in, pbl_sub, stat)
                     if (stat == PB_OK) then
                         call feature_set_parse_from(self%features, in, stat)
-                        call pb_leave_message(in, pbl_sub, stat)
+                        call pbl_leave(in, pbl_sub, stat)
                     end if
                     in%reuse = pbl_reuse
                 end if
@@ -4986,7 +4986,7 @@ contains
                 pbl_known = pbl_wt == PB_WT_VARINT
                 if (pbl_known) then
                     self%has_debug_redact = .true.
-                    call pb_read_bool(in, self%debug_redact, stat)
+                    call pbl_bool(in, self%debug_redact, stat)
                 end if
             case (4)
                 pbl_known = pbl_wt == PB_WT_LEN
@@ -4994,10 +4994,10 @@ contains
                     if (.not. allocated(self%feature_support)) allocate(self%feature_support)
                     in%reuse = pbl_reuse .and. .not. pbl_s4
                     pbl_s4 = .true.
-                    call pb_enter_message(in, pbl_sub, stat)
+                    call pbl_enter(in, pbl_sub, stat)
                     if (stat == PB_OK) then
                         call field_options_feature_support_parse_from(self%feature_support, in, stat)
-                        call pb_leave_message(in, pbl_sub, stat)
+                        call pbl_leave(in, pbl_sub, stat)
                     end if
                     in%reuse = pbl_reuse
                 end if
@@ -5008,10 +5008,10 @@ contains
                     if (pbl_c5 > size(self%uninterpreted_option)) call uninterpreted_option_grow(self%uninterpreted_option,  &
                         pbl_c5 - 1, max(8, pbl_c5))
                     in%reuse = .true.
-                    call pb_enter_message(in, pbl_sub, stat)
+                    call pbl_enter(in, pbl_sub, stat)
                     if (stat == PB_OK) then
                         call uninterpreted_option_parse_from(self%uninterpreted_option(pbl_c5), in, stat)
-                        call pb_leave_message(in, pbl_sub, stat)
+                        call pbl_leave(in, pbl_sub, stat)
                     end if
                     in%reuse = pbl_reuse
                 end if
@@ -5125,7 +5125,7 @@ contains
         stat = PB_OK
         do while (in%pos <= in%limit)
             pbl_start = in%pos
-            call pb_read_tag(in, pbl_field, pbl_wt, stat)
+            call pbl_tag(in, pbl_field, pbl_wt, stat)
             if (stat /= PB_OK) exit
             if (pbl_wt == PB_WT_EGROUP) then   ! end of the enclosing group
                 in%end_group = pbl_field
@@ -5139,10 +5139,10 @@ contains
                     if (.not. allocated(self%features)) allocate(self%features)
                     in%reuse = pbl_reuse .and. .not. pbl_s1
                     pbl_s1 = .true.
-                    call pb_enter_message(in, pbl_sub, stat)
+                    call pbl_enter(in, pbl_sub, stat)
                     if (stat == PB_OK) then
                         call feature_set_parse_from(self%features, in, stat)
-                        call pb_leave_message(in, pbl_sub, stat)
+                        call pbl_leave(in, pbl_sub, stat)
                     end if
                     in%reuse = pbl_reuse
                 end if
@@ -5150,7 +5150,7 @@ contains
                 pbl_known = pbl_wt == PB_WT_VARINT
                 if (pbl_known) then
                     self%has_deprecated = .true.
-                    call pb_read_bool(in, self%deprecated, stat)
+                    call pbl_bool(in, self%deprecated, stat)
                 end if
             case (999)
                 pbl_known = pbl_wt == PB_WT_LEN
@@ -5159,10 +5159,10 @@ contains
                     if (pbl_c3 > size(self%uninterpreted_option)) call uninterpreted_option_grow(self%uninterpreted_option,  &
                         pbl_c3 - 1, max(8, pbl_c3))
                     in%reuse = .true.
-                    call pb_enter_message(in, pbl_sub, stat)
+                    call pbl_enter(in, pbl_sub, stat)
                     if (stat == PB_OK) then
                         call uninterpreted_option_parse_from(self%uninterpreted_option(pbl_c3), in, stat)
-                        call pb_leave_message(in, pbl_sub, stat)
+                        call pbl_leave(in, pbl_sub, stat)
                     end if
                     in%reuse = pbl_reuse
                 end if
@@ -5275,7 +5275,7 @@ contains
         stat = PB_OK
         do while (in%pos <= in%limit)
             pbl_start = in%pos
-            call pb_read_tag(in, pbl_field, pbl_wt, stat)
+            call pbl_tag(in, pbl_field, pbl_wt, stat)
             if (stat /= PB_OK) exit
             if (pbl_wt == PB_WT_EGROUP) then   ! end of the enclosing group
                 in%end_group = pbl_field
@@ -5287,12 +5287,12 @@ contains
                 pbl_known = pbl_wt == PB_WT_VARINT
                 if (pbl_known) then
                     self%has_deprecated = .true.
-                    call pb_read_bool(in, self%deprecated, stat)
+                    call pbl_bool(in, self%deprecated, stat)
                 end if
             case (34)
                 pbl_known = pbl_wt == PB_WT_VARINT
                 if (pbl_known) then
-                    call pb_read_int32(in, pbl_i32, stat)
+                    call pbl_int32(in, pbl_i32, stat)
                     if (stat == PB_OK) then
                         if (any(pbl_i32 == [0_int32, 1_int32, 2_int32])) then
                             self%has_idempotency_level = .true.
@@ -5308,10 +5308,10 @@ contains
                     if (.not. allocated(self%features)) allocate(self%features)
                     in%reuse = pbl_reuse .and. .not. pbl_s3
                     pbl_s3 = .true.
-                    call pb_enter_message(in, pbl_sub, stat)
+                    call pbl_enter(in, pbl_sub, stat)
                     if (stat == PB_OK) then
                         call feature_set_parse_from(self%features, in, stat)
-                        call pb_leave_message(in, pbl_sub, stat)
+                        call pbl_leave(in, pbl_sub, stat)
                     end if
                     in%reuse = pbl_reuse
                 end if
@@ -5322,10 +5322,10 @@ contains
                     if (pbl_c4 > size(self%uninterpreted_option)) call uninterpreted_option_grow(self%uninterpreted_option,  &
                         pbl_c4 - 1, max(8, pbl_c4))
                     in%reuse = .true.
-                    call pb_enter_message(in, pbl_sub, stat)
+                    call pbl_enter(in, pbl_sub, stat)
                     if (stat == PB_OK) then
                         call uninterpreted_option_parse_from(self%uninterpreted_option(pbl_c4), in, stat)
-                        call pb_leave_message(in, pbl_sub, stat)
+                        call pbl_leave(in, pbl_sub, stat)
                     end if
                     in%reuse = pbl_reuse
                 end if
@@ -5447,7 +5447,7 @@ contains
         stat = PB_OK
         do while (in%pos <= in%limit)
             pbl_start = in%pos
-            call pb_read_tag(in, pbl_field, pbl_wt, stat)
+            call pbl_tag(in, pbl_field, pbl_wt, stat)
             if (stat /= PB_OK) exit
             if (pbl_wt == PB_WT_EGROUP) then   ! end of the enclosing group
                 in%end_group = pbl_field
@@ -5461,10 +5461,10 @@ contains
                     pbl_c1 = pbl_c1 + 1
                     if (pbl_c1 > size(self%name)) call uninterpreted_option_name_part_grow(self%name, pbl_c1 - 1, max(8, pbl_c1))
                     in%reuse = .true.
-                    call pb_enter_message(in, pbl_sub, stat)
+                    call pbl_enter(in, pbl_sub, stat)
                     if (stat == PB_OK) then
                         call uninterpreted_option_name_part_parse_from(self%name(pbl_c1), in, stat)
-                        call pb_leave_message(in, pbl_sub, stat)
+                        call pbl_leave(in, pbl_sub, stat)
                     end if
                     in%reuse = pbl_reuse
                 end if
@@ -5479,19 +5479,19 @@ contains
                 pbl_known = pbl_wt == PB_WT_VARINT
                 if (pbl_known) then
                     self%has_positive_int_value = .true.
-                    call pb_read_uint64(in, self%positive_int_value, stat)
+                    call pbl_uint64(in, self%positive_int_value, stat)
                 end if
             case (5)
                 pbl_known = pbl_wt == PB_WT_VARINT
                 if (pbl_known) then
                     self%has_negative_int_value = .true.
-                    call pb_read_int64(in, self%negative_int_value, stat)
+                    call pbl_int64(in, self%negative_int_value, stat)
                 end if
             case (6)
                 pbl_known = pbl_wt == PB_WT_I64
                 if (pbl_known) then
                     self%has_double_value = .true.
-                    call pb_read_double(in, self%double_value, stat)
+                    call pbl_double(in, self%double_value, stat)
                 end if
             case (7)
                 pbl_known = pbl_wt == PB_WT_LEN
@@ -5603,7 +5603,7 @@ contains
         stat = PB_OK
         do while (in%pos <= in%limit)
             pbl_start = in%pos
-            call pb_read_tag(in, pbl_field, pbl_wt, stat)
+            call pbl_tag(in, pbl_field, pbl_wt, stat)
             if (stat /= PB_OK) exit
             if (pbl_wt == PB_WT_EGROUP) then   ! end of the enclosing group
                 in%end_group = pbl_field
@@ -5622,7 +5622,7 @@ contains
                 pbl_known = pbl_wt == PB_WT_VARINT
                 if (pbl_known) then
                     self%has_is_extension = .true.
-                    call pb_read_bool(in, self%is_extension, stat)
+                    call pbl_bool(in, self%is_extension, stat)
                 end if
             case default
                 pbl_known = .false.
@@ -5729,7 +5729,7 @@ contains
         stat = PB_OK
         do while (in%pos <= in%limit)
             pbl_start = in%pos
-            call pb_read_tag(in, pbl_field, pbl_wt, stat)
+            call pbl_tag(in, pbl_field, pbl_wt, stat)
             if (stat /= PB_OK) exit
             if (pbl_wt == PB_WT_EGROUP) then   ! end of the enclosing group
                 in%end_group = pbl_field
@@ -5740,7 +5740,7 @@ contains
             case (1)
                 pbl_known = pbl_wt == PB_WT_VARINT
                 if (pbl_known) then
-                    call pb_read_int32(in, pbl_i32, stat)
+                    call pbl_int32(in, pbl_i32, stat)
                     if (stat == PB_OK) then
                         if (any(pbl_i32 == [0_int32, 1_int32, 2_int32, 3_int32])) then
                             self%has_field_presence = .true.
@@ -5753,7 +5753,7 @@ contains
             case (2)
                 pbl_known = pbl_wt == PB_WT_VARINT
                 if (pbl_known) then
-                    call pb_read_int32(in, pbl_i32, stat)
+                    call pbl_int32(in, pbl_i32, stat)
                     if (stat == PB_OK) then
                         if (any(pbl_i32 == [0_int32, 1_int32, 2_int32])) then
                             self%has_enum_type = .true.
@@ -5766,7 +5766,7 @@ contains
             case (3)
                 pbl_known = pbl_wt == PB_WT_VARINT
                 if (pbl_known) then
-                    call pb_read_int32(in, pbl_i32, stat)
+                    call pbl_int32(in, pbl_i32, stat)
                     if (stat == PB_OK) then
                         if (any(pbl_i32 == [0_int32, 1_int32, 2_int32])) then
                             self%has_repeated_field_encoding = .true.
@@ -5779,7 +5779,7 @@ contains
             case (4)
                 pbl_known = pbl_wt == PB_WT_VARINT
                 if (pbl_known) then
-                    call pb_read_int32(in, pbl_i32, stat)
+                    call pbl_int32(in, pbl_i32, stat)
                     if (stat == PB_OK) then
                         if (any(pbl_i32 == [0_int32, 2_int32, 3_int32])) then
                             self%has_utf8_validation = .true.
@@ -5792,7 +5792,7 @@ contains
             case (5)
                 pbl_known = pbl_wt == PB_WT_VARINT
                 if (pbl_known) then
-                    call pb_read_int32(in, pbl_i32, stat)
+                    call pbl_int32(in, pbl_i32, stat)
                     if (stat == PB_OK) then
                         if (any(pbl_i32 == [0_int32, 1_int32, 2_int32])) then
                             self%has_message_encoding = .true.
@@ -5805,7 +5805,7 @@ contains
             case (6)
                 pbl_known = pbl_wt == PB_WT_VARINT
                 if (pbl_known) then
-                    call pb_read_int32(in, pbl_i32, stat)
+                    call pbl_int32(in, pbl_i32, stat)
                     if (stat == PB_OK) then
                         if (any(pbl_i32 == [0_int32, 1_int32, 2_int32])) then
                             self%has_json_format = .true.
@@ -5818,7 +5818,7 @@ contains
             case (7)
                 pbl_known = pbl_wt == PB_WT_VARINT
                 if (pbl_known) then
-                    call pb_read_int32(in, pbl_i32, stat)
+                    call pbl_int32(in, pbl_i32, stat)
                     if (stat == PB_OK) then
                         if (any(pbl_i32 == [0_int32, 1_int32, 2_int32, 3_int32])) then
                             self%has_enforce_naming_style = .true.
@@ -5831,7 +5831,7 @@ contains
             case (8)
                 pbl_known = pbl_wt == PB_WT_VARINT
                 if (pbl_known) then
-                    call pb_read_int32(in, pbl_i32, stat)
+                    call pbl_int32(in, pbl_i32, stat)
                     if (stat == PB_OK) then
                         if (any(pbl_i32 == [0_int32, 1_int32, 2_int32, 3_int32, 4_int32])) then
                             self%has_default_symbol_visibility = .true.
@@ -5844,7 +5844,7 @@ contains
             case (9)
                 pbl_known = pbl_wt == PB_WT_VARINT
                 if (pbl_known) then
-                    call pb_read_int32(in, pbl_i32, stat)
+                    call pbl_int32(in, pbl_i32, stat)
                     if (stat == PB_OK) then
                         if (any(pbl_i32 == [0_int32, 1_int32, 2_int32])) then
                             self%has_enforce_proto_limits = .true.
@@ -5912,7 +5912,7 @@ contains
         stat = PB_OK
         do while (in%pos <= in%limit)
             pbl_start = in%pos
-            call pb_read_tag(in, pbl_field, pbl_wt, stat)
+            call pbl_tag(in, pbl_field, pbl_wt, stat)
             if (stat /= PB_OK) exit
             if (pbl_wt == PB_WT_EGROUP) then   ! end of the enclosing group
                 in%end_group = pbl_field
@@ -5960,7 +5960,7 @@ contains
         stat = PB_OK
         do while (in%pos <= in%limit)
             pbl_start = in%pos
-            call pb_read_tag(in, pbl_field, pbl_wt, stat)
+            call pbl_tag(in, pbl_field, pbl_wt, stat)
             if (stat /= PB_OK) exit
             if (pbl_wt == PB_WT_EGROUP) then   ! end of the enclosing group
                 in%end_group = pbl_field
@@ -6039,7 +6039,7 @@ contains
         stat = PB_OK
         do while (in%pos <= in%limit)
             pbl_start = in%pos
-            call pb_read_tag(in, pbl_field, pbl_wt, stat)
+            call pbl_tag(in, pbl_field, pbl_wt, stat)
             if (stat /= PB_OK) exit
             if (pbl_wt == PB_WT_EGROUP) then   ! end of the enclosing group
                 in%end_group = pbl_field
@@ -6054,17 +6054,17 @@ contains
                     if (pbl_c1 > size(self%defaults)) call feature_set_defaults_feature_set_edition_default_grow(self%defaults,  &
                         pbl_c1 - 1, max(8, pbl_c1))
                     in%reuse = .true.
-                    call pb_enter_message(in, pbl_sub, stat)
+                    call pbl_enter(in, pbl_sub, stat)
                     if (stat == PB_OK) then
                         call feature_set_defaults_feature_set_edition_default_parse_from(self%defaults(pbl_c1), in, stat)
-                        call pb_leave_message(in, pbl_sub, stat)
+                        call pbl_leave(in, pbl_sub, stat)
                     end if
                     in%reuse = pbl_reuse
                 end if
             case (4)
                 pbl_known = pbl_wt == PB_WT_VARINT
                 if (pbl_known) then
-                    call pb_read_int32(in, pbl_i32, stat)
+                    call pbl_int32(in, pbl_i32, stat)
                     if (stat == PB_OK) then
                         if (any(pbl_i32 == [0_int32, 900_int32, 998_int32, 999_int32, 1000_int32, 1001_int32, 1002_int32,  &
                             9999_int32, 1_int32, 2_int32, 99997_int32, 99998_int32, 99999_int32, 2147483647_int32])) then
@@ -6078,7 +6078,7 @@ contains
             case (5)
                 pbl_known = pbl_wt == PB_WT_VARINT
                 if (pbl_known) then
-                    call pb_read_int32(in, pbl_i32, stat)
+                    call pbl_int32(in, pbl_i32, stat)
                     if (stat == PB_OK) then
                         if (any(pbl_i32 == [0_int32, 900_int32, 998_int32, 999_int32, 1000_int32, 1001_int32, 1002_int32,  &
                             9999_int32, 1_int32, 2_int32, 99997_int32, 99998_int32, 99999_int32, 2147483647_int32])) then
@@ -6160,7 +6160,7 @@ contains
         stat = PB_OK
         do while (in%pos <= in%limit)
             pbl_start = in%pos
-            call pb_read_tag(in, pbl_field, pbl_wt, stat)
+            call pbl_tag(in, pbl_field, pbl_wt, stat)
             if (stat /= PB_OK) exit
             if (pbl_wt == PB_WT_EGROUP) then   ! end of the enclosing group
                 in%end_group = pbl_field
@@ -6171,7 +6171,7 @@ contains
             case (3)
                 pbl_known = pbl_wt == PB_WT_VARINT
                 if (pbl_known) then
-                    call pb_read_int32(in, pbl_i32, stat)
+                    call pbl_int32(in, pbl_i32, stat)
                     if (stat == PB_OK) then
                         if (any(pbl_i32 == [0_int32, 900_int32, 998_int32, 999_int32, 1000_int32, 1001_int32, 1002_int32,  &
                             9999_int32, 1_int32, 2_int32, 99997_int32, 99998_int32, 99999_int32, 2147483647_int32])) then
@@ -6188,10 +6188,10 @@ contains
                     if (.not. allocated(self%overridable_features)) allocate(self%overridable_features)
                     in%reuse = pbl_reuse .and. .not. pbl_s2
                     pbl_s2 = .true.
-                    call pb_enter_message(in, pbl_sub, stat)
+                    call pbl_enter(in, pbl_sub, stat)
                     if (stat == PB_OK) then
                         call feature_set_parse_from(self%overridable_features, in, stat)
-                        call pb_leave_message(in, pbl_sub, stat)
+                        call pbl_leave(in, pbl_sub, stat)
                     end if
                     in%reuse = pbl_reuse
                 end if
@@ -6201,10 +6201,10 @@ contains
                     if (.not. allocated(self%fixed_features)) allocate(self%fixed_features)
                     in%reuse = pbl_reuse .and. .not. pbl_s3
                     pbl_s3 = .true.
-                    call pb_enter_message(in, pbl_sub, stat)
+                    call pbl_enter(in, pbl_sub, stat)
                     if (stat == PB_OK) then
                         call feature_set_parse_from(self%fixed_features, in, stat)
-                        call pb_leave_message(in, pbl_sub, stat)
+                        call pbl_leave(in, pbl_sub, stat)
                     end if
                     in%reuse = pbl_reuse
                 end if
@@ -6282,7 +6282,7 @@ contains
         stat = PB_OK
         do while (in%pos <= in%limit)
             pbl_start = in%pos
-            call pb_read_tag(in, pbl_field, pbl_wt, stat)
+            call pbl_tag(in, pbl_field, pbl_wt, stat)
             if (stat /= PB_OK) exit
             if (pbl_wt == PB_WT_EGROUP) then   ! end of the enclosing group
                 in%end_group = pbl_field
@@ -6296,10 +6296,10 @@ contains
                     pbl_c1 = pbl_c1 + 1
                     if (pbl_c1 > size(self%location)) call source_code_info_location_grow(self%location, pbl_c1 - 1, max(8, pbl_c1))
                     in%reuse = .true.
-                    call pb_enter_message(in, pbl_sub, stat)
+                    call pbl_enter(in, pbl_sub, stat)
                     if (stat == PB_OK) then
                         call source_code_info_location_parse_from(self%location(pbl_c1), in, stat)
-                        call pb_leave_message(in, pbl_sub, stat)
+                        call pbl_leave(in, pbl_sub, stat)
                     end if
                     in%reuse = pbl_reuse
                 end if
@@ -6391,7 +6391,7 @@ contains
         stat = PB_OK
         do while (in%pos <= in%limit)
             pbl_start = in%pos
-            call pb_read_tag(in, pbl_field, pbl_wt, stat)
+            call pbl_tag(in, pbl_field, pbl_wt, stat)
             if (stat /= PB_OK) exit
             if (pbl_wt == PB_WT_EGROUP) then   ! end of the enclosing group
                 in%end_group = pbl_field
@@ -6403,7 +6403,7 @@ contains
                 if (pbl_wt == PB_WT_LEN) then
                     call pb_read_packed_int32(in, self%path, pbl_c1, stat)
                 else if (pbl_wt == PB_WT_VARINT) then
-                    call pb_read_int32(in, pbl_i32, stat)
+                    call pbl_int32(in, pbl_i32, stat)
                     if (stat == PB_OK) call pb_push(self%path, pbl_c1, pbl_i32)
                 else
                     pbl_known = .false.
@@ -6412,7 +6412,7 @@ contains
                 if (pbl_wt == PB_WT_LEN) then
                     call pb_read_packed_int32(in, self%span, pbl_c2, stat)
                 else if (pbl_wt == PB_WT_VARINT) then
-                    call pb_read_int32(in, pbl_i32, stat)
+                    call pbl_int32(in, pbl_i32, stat)
                     if (stat == PB_OK) call pb_push(self%span, pbl_c2, pbl_i32)
                 else
                     pbl_known = .false.
@@ -6521,7 +6521,7 @@ contains
         stat = PB_OK
         do while (in%pos <= in%limit)
             pbl_start = in%pos
-            call pb_read_tag(in, pbl_field, pbl_wt, stat)
+            call pbl_tag(in, pbl_field, pbl_wt, stat)
             if (stat /= PB_OK) exit
             if (pbl_wt == PB_WT_EGROUP) then   ! end of the enclosing group
                 in%end_group = pbl_field
@@ -6536,10 +6536,10 @@ contains
                     if (pbl_c1 > size(self%annotation)) call generated_code_info_annotation_grow(self%annotation, pbl_c1 - 1,  &
                         max(8, pbl_c1))
                     in%reuse = .true.
-                    call pb_enter_message(in, pbl_sub, stat)
+                    call pbl_enter(in, pbl_sub, stat)
                     if (stat == PB_OK) then
                         call generated_code_info_annotation_parse_from(self%annotation(pbl_c1), in, stat)
-                        call pb_leave_message(in, pbl_sub, stat)
+                        call pbl_leave(in, pbl_sub, stat)
                     end if
                     in%reuse = pbl_reuse
                 end if
@@ -6612,7 +6612,7 @@ contains
         stat = PB_OK
         do while (in%pos <= in%limit)
             pbl_start = in%pos
-            call pb_read_tag(in, pbl_field, pbl_wt, stat)
+            call pbl_tag(in, pbl_field, pbl_wt, stat)
             if (stat /= PB_OK) exit
             if (pbl_wt == PB_WT_EGROUP) then   ! end of the enclosing group
                 in%end_group = pbl_field
@@ -6624,7 +6624,7 @@ contains
                 if (pbl_wt == PB_WT_LEN) then
                     call pb_read_packed_int32(in, self%path, pbl_c1, stat)
                 else if (pbl_wt == PB_WT_VARINT) then
-                    call pb_read_int32(in, pbl_i32, stat)
+                    call pbl_int32(in, pbl_i32, stat)
                     if (stat == PB_OK) call pb_push(self%path, pbl_c1, pbl_i32)
                 else
                     pbl_known = .false.
@@ -6640,18 +6640,18 @@ contains
                 pbl_known = pbl_wt == PB_WT_VARINT
                 if (pbl_known) then
                     self%has_begin = .true.
-                    call pb_read_int32(in, self%begin, stat)
+                    call pbl_int32(in, self%begin, stat)
                 end if
             case (4)
                 pbl_known = pbl_wt == PB_WT_VARINT
                 if (pbl_known) then
                     self%has_end = .true.
-                    call pb_read_int32(in, self%end, stat)
+                    call pbl_int32(in, self%end, stat)
                 end if
             case (5)
                 pbl_known = pbl_wt == PB_WT_VARINT
                 if (pbl_known) then
-                    call pb_read_int32(in, pbl_i32, stat)
+                    call pbl_int32(in, pbl_i32, stat)
                     if (stat == PB_OK) then
                         if (any(pbl_i32 == [0_int32, 1_int32, 2_int32])) then
                             self%has_semantic = .true.
@@ -6941,5 +6941,147 @@ contains
             call move_alloc(pbl_tmp, a)
         end if
     end subroutine generated_code_info_annotation_grow
+
+    !> Read a tag; one-byte tags (fields 1 to 15) inline.
+    pure subroutine pbl_tag(in, field, wt, stat)
+        type(pb_input), intent(inout) :: in
+        integer(int32), intent(out) :: field
+        integer, intent(out) :: wt, stat
+        integer :: b
+        if (in%pos <= in%limit) then
+            b = in%data(in%pos)
+            if (b >= 8 .and. iand(b, 7) <= PB_WT_I32) then
+                field = ishft(b, -3)
+                wt = iand(b, 7)
+                in%pos = in%pos + 1
+                stat = PB_OK
+                return
+            end if
+        end if
+        call pb_read_tag(in, field, wt, stat)
+    end subroutine pbl_tag
+
+    !> Read a int32; one-byte values inline.
+    pure subroutine pbl_int32(in, v, stat)
+        type(pb_input), intent(inout) :: in
+        integer(int32), intent(out) :: v
+        integer, intent(out) :: stat
+        integer :: u
+        if (in%pos <= in%limit) then
+            u = in%data(in%pos)
+            if (u >= 0) then
+                v = u
+                in%pos = in%pos + 1
+                stat = PB_OK
+                return
+            end if
+        end if
+        call pb_read_int32(in, v, stat)
+    end subroutine pbl_int32
+
+    !> Read a int64; one-byte values inline.
+    pure subroutine pbl_int64(in, v, stat)
+        type(pb_input), intent(inout) :: in
+        integer(int64), intent(out) :: v
+        integer, intent(out) :: stat
+        integer :: u
+        if (in%pos <= in%limit) then
+            u = in%data(in%pos)
+            if (u >= 0) then
+                v = int(u, int64)
+                in%pos = in%pos + 1
+                stat = PB_OK
+                return
+            end if
+        end if
+        call pb_read_int64(in, v, stat)
+    end subroutine pbl_int64
+
+    !> Read a uint64; one-byte values inline.
+    pure subroutine pbl_uint64(in, v, stat)
+        type(pb_input), intent(inout) :: in
+        integer(int64), intent(out) :: v
+        integer, intent(out) :: stat
+        integer :: u
+        if (in%pos <= in%limit) then
+            u = in%data(in%pos)
+            if (u >= 0) then
+                v = int(u, int64)
+                in%pos = in%pos + 1
+                stat = PB_OK
+                return
+            end if
+        end if
+        call pb_read_uint64(in, v, stat)
+    end subroutine pbl_uint64
+
+    !> Read a bool; one-byte values inline.
+    pure subroutine pbl_bool(in, v, stat)
+        type(pb_input), intent(inout) :: in
+        logical, intent(out) :: v
+        integer, intent(out) :: stat
+        integer :: u
+        if (in%pos <= in%limit) then
+            u = in%data(in%pos)
+            if (u >= 0) then
+                v = u /= 0
+                in%pos = in%pos + 1
+                stat = PB_OK
+                return
+            end if
+        end if
+        call pb_read_bool(in, v, stat)
+    end subroutine pbl_bool
+
+    !> Read a double; one copy on little-endian hosts.
+    pure subroutine pbl_double(in, v, stat)
+        type(pb_input), intent(inout) :: in
+        real(real64), intent(out) :: v
+        integer, intent(out) :: stat
+        integer(int8) :: b(8)
+        if (PB_LITTLE_ENDIAN .and. in%limit - in%pos >= 7) then
+            b = in%data(in%pos:in%pos + 7)
+            v = transfer(b, v)
+            in%pos = in%pos + 8
+            stat = PB_OK
+        else
+            call pb_read_double(in, v, stat)
+        end if
+    end subroutine pbl_double
+
+    !> pb_enter_message with one-byte lengths inline.
+    pure subroutine pbl_enter(in, old_limit, stat)
+        type(pb_input), intent(inout) :: in
+        integer, intent(out) :: old_limit, stat
+        integer :: n
+        old_limit = in%limit
+        if (in%pos <= in%limit .and. in%depth < in%recursion_limit) then
+            n = in%data(in%pos)
+            if (n >= 0 .and. n <= in%limit - in%pos) then
+                in%pos = in%pos + 1
+                in%limit = in%pos + n - 1
+                in%depth = in%depth + 1
+                stat = PB_OK
+                return
+            end if
+        end if
+        call pb_enter_message(in, old_limit, stat)
+    end subroutine pbl_enter
+
+    !> pb_leave_message, inline.
+    pure subroutine pbl_leave(in, old_limit, stat)
+        type(pb_input), intent(inout) :: in
+        integer, intent(in) :: old_limit
+        integer, intent(inout) :: stat
+        in%depth = in%depth - 1
+        if (stat == PB_OK) then
+            if (in%end_group /= 0) then
+                stat = PB_ERR_GROUP
+            else if (in%pos <= in%limit) then
+                stat = PB_ERR_LENGTH
+            end if
+        end if
+        in%limit = old_limit
+    end subroutine pbl_leave
 
 end module google_protobuf_descriptor_pb

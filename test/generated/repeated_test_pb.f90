@@ -273,7 +273,7 @@ contains
         stat = PB_OK
         do while (in%pos <= in%limit)
             pbl_start = in%pos
-            call pb_read_tag(in, pbl_field, pbl_wt, stat)
+            call pbl_tag(in, pbl_field, pbl_wt, stat)
             if (stat /= PB_OK) exit
             if (pbl_wt == PB_WT_EGROUP) then   ! end of the enclosing group
                 in%end_group = pbl_field
@@ -285,7 +285,7 @@ contains
                 if (pbl_wt == PB_WT_LEN) then
                     call pb_read_packed_int32(in, self%i32, pbl_c1, stat)
                 else if (pbl_wt == PB_WT_VARINT) then
-                    call pb_read_int32(in, pbl_i32, stat)
+                    call pbl_int32(in, pbl_i32, stat)
                     if (stat == PB_OK) call pb_push(self%i32, pbl_c1, pbl_i32)
                 else
                     pbl_known = .false.
@@ -294,7 +294,7 @@ contains
                 if (pbl_wt == PB_WT_LEN) then
                     call pb_read_packed_int64(in, self%i64, pbl_c2, stat)
                 else if (pbl_wt == PB_WT_VARINT) then
-                    call pb_read_int64(in, pbl_i64, stat)
+                    call pbl_int64(in, pbl_i64, stat)
                     if (stat == PB_OK) call pb_push(self%i64, pbl_c2, pbl_i64)
                 else
                     pbl_known = .false.
@@ -303,7 +303,7 @@ contains
                 if (pbl_wt == PB_WT_LEN) then
                     call pb_read_packed_uint32(in, self%u32, pbl_c3, stat)
                 else if (pbl_wt == PB_WT_VARINT) then
-                    call pb_read_uint32(in, pbl_i64, stat)
+                    call pbl_uint32(in, pbl_i64, stat)
                     if (stat == PB_OK) call pb_push(self%u32, pbl_c3, pbl_i64)
                 else
                     pbl_known = .false.
@@ -312,7 +312,7 @@ contains
                 if (pbl_wt == PB_WT_LEN) then
                     call pb_read_packed_uint64(in, self%u64, pbl_c4, stat)
                 else if (pbl_wt == PB_WT_VARINT) then
-                    call pb_read_uint64(in, pbl_i64, stat)
+                    call pbl_uint64(in, pbl_i64, stat)
                     if (stat == PB_OK) call pb_push(self%u64, pbl_c4, pbl_i64)
                 else
                     pbl_known = .false.
@@ -321,7 +321,7 @@ contains
                 if (pbl_wt == PB_WT_LEN) then
                     call pb_read_packed_sint32(in, self%s32, pbl_c5, stat)
                 else if (pbl_wt == PB_WT_VARINT) then
-                    call pb_read_sint32(in, pbl_i32, stat)
+                    call pbl_sint32(in, pbl_i32, stat)
                     if (stat == PB_OK) call pb_push(self%s32, pbl_c5, pbl_i32)
                 else
                     pbl_known = .false.
@@ -330,7 +330,7 @@ contains
                 if (pbl_wt == PB_WT_LEN) then
                     call pb_read_packed_sint64(in, self%s64, pbl_c6, stat)
                 else if (pbl_wt == PB_WT_VARINT) then
-                    call pb_read_sint64(in, pbl_i64, stat)
+                    call pbl_sint64(in, pbl_i64, stat)
                     if (stat == PB_OK) call pb_push(self%s64, pbl_c6, pbl_i64)
                 else
                     pbl_known = .false.
@@ -339,7 +339,7 @@ contains
                 if (pbl_wt == PB_WT_LEN) then
                     call pb_read_packed_fixed32(in, self%f32, pbl_c7, stat)
                 else if (pbl_wt == PB_WT_I32) then
-                    call pb_read_fixed32(in, pbl_t32, stat)
+                    call pbl_fixed32(in, pbl_t32, stat)
                     pbl_i64 = pb_u32(pbl_t32)
                     if (stat == PB_OK) call pb_push(self%f32, pbl_c7, pbl_i64)
                 else
@@ -349,7 +349,7 @@ contains
                 if (pbl_wt == PB_WT_LEN) then
                     call pb_read_packed_fixed64(in, self%f64, pbl_c8, stat)
                 else if (pbl_wt == PB_WT_I64) then
-                    call pb_read_fixed64(in, pbl_i64, stat)
+                    call pbl_fixed64(in, pbl_i64, stat)
                     if (stat == PB_OK) call pb_push(self%f64, pbl_c8, pbl_i64)
                 else
                     pbl_known = .false.
@@ -358,7 +358,7 @@ contains
                 if (pbl_wt == PB_WT_LEN) then
                     call pb_read_packed_sfixed32(in, self%sf32, pbl_c9, stat)
                 else if (pbl_wt == PB_WT_I32) then
-                    call pb_read_fixed32(in, pbl_i32, stat)
+                    call pbl_fixed32(in, pbl_i32, stat)
                     if (stat == PB_OK) call pb_push(self%sf32, pbl_c9, pbl_i32)
                 else
                     pbl_known = .false.
@@ -367,7 +367,7 @@ contains
                 if (pbl_wt == PB_WT_LEN) then
                     call pb_read_packed_fixed64(in, self%sf64, pbl_c10, stat)
                 else if (pbl_wt == PB_WT_I64) then
-                    call pb_read_fixed64(in, pbl_i64, stat)
+                    call pbl_fixed64(in, pbl_i64, stat)
                     if (stat == PB_OK) call pb_push(self%sf64, pbl_c10, pbl_i64)
                 else
                     pbl_known = .false.
@@ -376,7 +376,7 @@ contains
                 if (pbl_wt == PB_WT_LEN) then
                     call pb_read_packed_float(in, self%flt, pbl_c11, stat)
                 else if (pbl_wt == PB_WT_I32) then
-                    call pb_read_float(in, pbl_r32, stat)
+                    call pbl_float(in, pbl_r32, stat)
                     if (stat == PB_OK) call pb_push(self%flt, pbl_c11, pbl_r32)
                 else
                     pbl_known = .false.
@@ -385,7 +385,7 @@ contains
                 if (pbl_wt == PB_WT_LEN) then
                     call pb_read_packed_double(in, self%dbl, pbl_c12, stat)
                 else if (pbl_wt == PB_WT_I64) then
-                    call pb_read_double(in, pbl_r64, stat)
+                    call pbl_double(in, pbl_r64, stat)
                     if (stat == PB_OK) call pb_push(self%dbl, pbl_c12, pbl_r64)
                 else
                     pbl_known = .false.
@@ -394,7 +394,7 @@ contains
                 if (pbl_wt == PB_WT_LEN) then
                     call pb_read_packed_bool(in, self%b, pbl_c13, stat)
                 else if (pbl_wt == PB_WT_VARINT) then
-                    call pb_read_bool(in, pbl_l, stat)
+                    call pbl_bool(in, pbl_l, stat)
                     if (stat == PB_OK) call pb_push(self%b, pbl_c13, pbl_l)
                 else
                     pbl_known = .false.
@@ -403,7 +403,7 @@ contains
                 if (pbl_wt == PB_WT_LEN) then
                     call pb_read_packed_int32(in, self%e, pbl_c14, stat)
                 else if (pbl_wt == PB_WT_VARINT) then
-                    call pb_read_int32(in, pbl_i32, stat)
+                    call pbl_int32(in, pbl_i32, stat)
                     if (stat == PB_OK) call pb_push(self%e, pbl_c14, pbl_i32)
                 else
                     pbl_known = .false.
@@ -637,7 +637,7 @@ contains
         stat = PB_OK
         do while (in%pos <= in%limit)
             pbl_start = in%pos
-            call pb_read_tag(in, pbl_field, pbl_wt, stat)
+            call pbl_tag(in, pbl_field, pbl_wt, stat)
             if (stat /= PB_OK) exit
             if (pbl_wt == PB_WT_EGROUP) then   ! end of the enclosing group
                 in%end_group = pbl_field
@@ -649,7 +649,7 @@ contains
                 if (pbl_wt == PB_WT_LEN) then
                     call pb_read_packed_int32(in, self%i32, pbl_c1, stat)
                 else if (pbl_wt == PB_WT_VARINT) then
-                    call pb_read_int32(in, pbl_i32, stat)
+                    call pbl_int32(in, pbl_i32, stat)
                     if (stat == PB_OK) call pb_push(self%i32, pbl_c1, pbl_i32)
                 else
                     pbl_known = .false.
@@ -658,7 +658,7 @@ contains
                 if (pbl_wt == PB_WT_LEN) then
                     call pb_read_packed_int64(in, self%i64, pbl_c2, stat)
                 else if (pbl_wt == PB_WT_VARINT) then
-                    call pb_read_int64(in, pbl_i64, stat)
+                    call pbl_int64(in, pbl_i64, stat)
                     if (stat == PB_OK) call pb_push(self%i64, pbl_c2, pbl_i64)
                 else
                     pbl_known = .false.
@@ -667,7 +667,7 @@ contains
                 if (pbl_wt == PB_WT_LEN) then
                     call pb_read_packed_uint32(in, self%u32, pbl_c3, stat)
                 else if (pbl_wt == PB_WT_VARINT) then
-                    call pb_read_uint32(in, pbl_i64, stat)
+                    call pbl_uint32(in, pbl_i64, stat)
                     if (stat == PB_OK) call pb_push(self%u32, pbl_c3, pbl_i64)
                 else
                     pbl_known = .false.
@@ -676,7 +676,7 @@ contains
                 if (pbl_wt == PB_WT_LEN) then
                     call pb_read_packed_uint64(in, self%u64, pbl_c4, stat)
                 else if (pbl_wt == PB_WT_VARINT) then
-                    call pb_read_uint64(in, pbl_i64, stat)
+                    call pbl_uint64(in, pbl_i64, stat)
                     if (stat == PB_OK) call pb_push(self%u64, pbl_c4, pbl_i64)
                 else
                     pbl_known = .false.
@@ -685,7 +685,7 @@ contains
                 if (pbl_wt == PB_WT_LEN) then
                     call pb_read_packed_sint32(in, self%s32, pbl_c5, stat)
                 else if (pbl_wt == PB_WT_VARINT) then
-                    call pb_read_sint32(in, pbl_i32, stat)
+                    call pbl_sint32(in, pbl_i32, stat)
                     if (stat == PB_OK) call pb_push(self%s32, pbl_c5, pbl_i32)
                 else
                     pbl_known = .false.
@@ -694,7 +694,7 @@ contains
                 if (pbl_wt == PB_WT_LEN) then
                     call pb_read_packed_sint64(in, self%s64, pbl_c6, stat)
                 else if (pbl_wt == PB_WT_VARINT) then
-                    call pb_read_sint64(in, pbl_i64, stat)
+                    call pbl_sint64(in, pbl_i64, stat)
                     if (stat == PB_OK) call pb_push(self%s64, pbl_c6, pbl_i64)
                 else
                     pbl_known = .false.
@@ -703,7 +703,7 @@ contains
                 if (pbl_wt == PB_WT_LEN) then
                     call pb_read_packed_fixed32(in, self%f32, pbl_c7, stat)
                 else if (pbl_wt == PB_WT_I32) then
-                    call pb_read_fixed32(in, pbl_t32, stat)
+                    call pbl_fixed32(in, pbl_t32, stat)
                     pbl_i64 = pb_u32(pbl_t32)
                     if (stat == PB_OK) call pb_push(self%f32, pbl_c7, pbl_i64)
                 else
@@ -713,7 +713,7 @@ contains
                 if (pbl_wt == PB_WT_LEN) then
                     call pb_read_packed_fixed64(in, self%f64, pbl_c8, stat)
                 else if (pbl_wt == PB_WT_I64) then
-                    call pb_read_fixed64(in, pbl_i64, stat)
+                    call pbl_fixed64(in, pbl_i64, stat)
                     if (stat == PB_OK) call pb_push(self%f64, pbl_c8, pbl_i64)
                 else
                     pbl_known = .false.
@@ -722,7 +722,7 @@ contains
                 if (pbl_wt == PB_WT_LEN) then
                     call pb_read_packed_sfixed32(in, self%sf32, pbl_c9, stat)
                 else if (pbl_wt == PB_WT_I32) then
-                    call pb_read_fixed32(in, pbl_i32, stat)
+                    call pbl_fixed32(in, pbl_i32, stat)
                     if (stat == PB_OK) call pb_push(self%sf32, pbl_c9, pbl_i32)
                 else
                     pbl_known = .false.
@@ -731,7 +731,7 @@ contains
                 if (pbl_wt == PB_WT_LEN) then
                     call pb_read_packed_fixed64(in, self%sf64, pbl_c10, stat)
                 else if (pbl_wt == PB_WT_I64) then
-                    call pb_read_fixed64(in, pbl_i64, stat)
+                    call pbl_fixed64(in, pbl_i64, stat)
                     if (stat == PB_OK) call pb_push(self%sf64, pbl_c10, pbl_i64)
                 else
                     pbl_known = .false.
@@ -740,7 +740,7 @@ contains
                 if (pbl_wt == PB_WT_LEN) then
                     call pb_read_packed_float(in, self%flt, pbl_c11, stat)
                 else if (pbl_wt == PB_WT_I32) then
-                    call pb_read_float(in, pbl_r32, stat)
+                    call pbl_float(in, pbl_r32, stat)
                     if (stat == PB_OK) call pb_push(self%flt, pbl_c11, pbl_r32)
                 else
                     pbl_known = .false.
@@ -749,7 +749,7 @@ contains
                 if (pbl_wt == PB_WT_LEN) then
                     call pb_read_packed_double(in, self%dbl, pbl_c12, stat)
                 else if (pbl_wt == PB_WT_I64) then
-                    call pb_read_double(in, pbl_r64, stat)
+                    call pbl_double(in, pbl_r64, stat)
                     if (stat == PB_OK) call pb_push(self%dbl, pbl_c12, pbl_r64)
                 else
                     pbl_known = .false.
@@ -758,7 +758,7 @@ contains
                 if (pbl_wt == PB_WT_LEN) then
                     call pb_read_packed_bool(in, self%b, pbl_c13, stat)
                 else if (pbl_wt == PB_WT_VARINT) then
-                    call pb_read_bool(in, pbl_l, stat)
+                    call pbl_bool(in, pbl_l, stat)
                     if (stat == PB_OK) call pb_push(self%b, pbl_c13, pbl_l)
                 else
                     pbl_known = .false.
@@ -767,7 +767,7 @@ contains
                 if (pbl_wt == PB_WT_LEN) then
                     call pb_read_packed_int32(in, self%e, pbl_c14, stat)
                 else if (pbl_wt == PB_WT_VARINT) then
-                    call pb_read_int32(in, pbl_i32, stat)
+                    call pbl_int32(in, pbl_i32, stat)
                     if (stat == PB_OK) call pb_push(self%e, pbl_c14, pbl_i32)
                 else
                     pbl_known = .false.
@@ -910,7 +910,7 @@ contains
         stat = PB_OK
         do while (in%pos <= in%limit)
             pbl_start = in%pos
-            call pb_read_tag(in, pbl_field, pbl_wt, stat)
+            call pbl_tag(in, pbl_field, pbl_wt, stat)
             if (stat /= PB_OK) exit
             if (pbl_wt == PB_WT_EGROUP) then   ! end of the enclosing group
                 in%end_group = pbl_field
@@ -924,10 +924,10 @@ contains
                     pbl_c1 = pbl_c1 + 1
                     if (pbl_c1 > size(self%by_id)) call maps_by_id_entry_grow(self%by_id, pbl_c1 - 1, max(8, pbl_c1))
                     in%reuse = .true.
-                    call pb_enter_message(in, pbl_sub, stat)
+                    call pbl_enter(in, pbl_sub, stat)
                     if (stat == PB_OK) then
                         call maps_by_id_entry_parse_from(self%by_id(pbl_c1), in, stat)
-                        call pb_leave_message(in, pbl_sub, stat)
+                        call pbl_leave(in, pbl_sub, stat)
                     end if
                     in%reuse = pbl_reuse
                 end if
@@ -937,10 +937,10 @@ contains
                     pbl_c2 = pbl_c2 + 1
                     if (pbl_c2 > size(self%by_name)) call maps_by_name_entry_grow(self%by_name, pbl_c2 - 1, max(8, pbl_c2))
                     in%reuse = .true.
-                    call pb_enter_message(in, pbl_sub, stat)
+                    call pbl_enter(in, pbl_sub, stat)
                     if (stat == PB_OK) then
                         call maps_by_name_entry_parse_from(self%by_name(pbl_c2), in, stat)
-                        call pb_leave_message(in, pbl_sub, stat)
+                        call pbl_leave(in, pbl_sub, stat)
                     end if
                     in%reuse = pbl_reuse
                 end if
@@ -950,10 +950,10 @@ contains
                     pbl_c3 = pbl_c3 + 1
                     if (pbl_c3 > size(self%blobs)) call maps_blobs_entry_grow(self%blobs, pbl_c3 - 1, max(8, pbl_c3))
                     in%reuse = .true.
-                    call pb_enter_message(in, pbl_sub, stat)
+                    call pbl_enter(in, pbl_sub, stat)
                     if (stat == PB_OK) then
                         call maps_blobs_entry_parse_from(self%blobs(pbl_c3), in, stat)
-                        call pb_leave_message(in, pbl_sub, stat)
+                        call pbl_leave(in, pbl_sub, stat)
                     end if
                     in%reuse = pbl_reuse
                 end if
@@ -963,10 +963,10 @@ contains
                     pbl_c4 = pbl_c4 + 1
                     if (pbl_c4 > size(self%flags)) call maps_flags_entry_grow(self%flags, pbl_c4 - 1, max(8, pbl_c4))
                     in%reuse = .true.
-                    call pb_enter_message(in, pbl_sub, stat)
+                    call pbl_enter(in, pbl_sub, stat)
                     if (stat == PB_OK) then
                         call maps_flags_entry_parse_from(self%flags(pbl_c4), in, stat)
-                        call pb_leave_message(in, pbl_sub, stat)
+                        call pbl_leave(in, pbl_sub, stat)
                     end if
                     in%reuse = pbl_reuse
                 end if
@@ -1121,7 +1121,7 @@ contains
         stat = PB_OK
         do while (in%pos <= in%limit)
             pbl_start = in%pos
-            call pb_read_tag(in, pbl_field, pbl_wt, stat)
+            call pbl_tag(in, pbl_field, pbl_wt, stat)
             if (stat /= PB_OK) exit
             if (pbl_wt == PB_WT_EGROUP) then   ! end of the enclosing group
                 in%end_group = pbl_field
@@ -1132,7 +1132,7 @@ contains
             case (1)
                 pbl_known = pbl_wt == PB_WT_VARINT
                 if (pbl_known) then
-                    call pb_read_int32(in, self%key, stat)
+                    call pbl_int32(in, self%key, stat)
                 end if
             case (2)
                 pbl_known = pbl_wt == PB_WT_LEN
@@ -1194,7 +1194,7 @@ contains
         stat = PB_OK
         do while (in%pos <= in%limit)
             pbl_start = in%pos
-            call pb_read_tag(in, pbl_field, pbl_wt, stat)
+            call pbl_tag(in, pbl_field, pbl_wt, stat)
             if (stat /= PB_OK) exit
             if (pbl_wt == PB_WT_EGROUP) then   ! end of the enclosing group
                 in%end_group = pbl_field
@@ -1211,7 +1211,7 @@ contains
             case (2)
                 pbl_known = pbl_wt == PB_WT_VARINT
                 if (pbl_known) then
-                    call pb_read_int32(in, self%value, stat)
+                    call pbl_int32(in, self%value, stat)
                 end if
             case default
                 pbl_known = .false.
@@ -1267,7 +1267,7 @@ contains
         stat = PB_OK
         do while (in%pos <= in%limit)
             pbl_start = in%pos
-            call pb_read_tag(in, pbl_field, pbl_wt, stat)
+            call pbl_tag(in, pbl_field, pbl_wt, stat)
             if (stat /= PB_OK) exit
             if (pbl_wt == PB_WT_EGROUP) then   ! end of the enclosing group
                 in%end_group = pbl_field
@@ -1278,7 +1278,7 @@ contains
             case (1)
                 pbl_known = pbl_wt == PB_WT_VARINT
                 if (pbl_known) then
-                    call pb_read_int64(in, self%key, stat)
+                    call pbl_int64(in, self%key, stat)
                 end if
             case (2)
                 pbl_known = pbl_wt == PB_WT_LEN
@@ -1339,7 +1339,7 @@ contains
         stat = PB_OK
         do while (in%pos <= in%limit)
             pbl_start = in%pos
-            call pb_read_tag(in, pbl_field, pbl_wt, stat)
+            call pbl_tag(in, pbl_field, pbl_wt, stat)
             if (stat /= PB_OK) exit
             if (pbl_wt == PB_WT_EGROUP) then   ! end of the enclosing group
                 in%end_group = pbl_field
@@ -1350,12 +1350,12 @@ contains
             case (1)
                 pbl_known = pbl_wt == PB_WT_VARINT
                 if (pbl_known) then
-                    call pb_read_bool(in, self%key, stat)
+                    call pbl_bool(in, self%key, stat)
                 end if
             case (2)
                 pbl_known = pbl_wt == PB_WT_I64
                 if (pbl_known) then
-                    call pb_read_double(in, self%value, stat)
+                    call pbl_double(in, self%value, stat)
                 end if
             case default
                 pbl_known = .false.
@@ -1427,5 +1427,249 @@ contains
             call move_alloc(pbl_tmp, a)
         end if
     end subroutine maps_flags_entry_grow
+
+    !> Read a tag; one-byte tags (fields 1 to 15) inline.
+    pure subroutine pbl_tag(in, field, wt, stat)
+        type(pb_input), intent(inout) :: in
+        integer(int32), intent(out) :: field
+        integer, intent(out) :: wt, stat
+        integer :: b
+        if (in%pos <= in%limit) then
+            b = in%data(in%pos)
+            if (b >= 8 .and. iand(b, 7) <= PB_WT_I32) then
+                field = ishft(b, -3)
+                wt = iand(b, 7)
+                in%pos = in%pos + 1
+                stat = PB_OK
+                return
+            end if
+        end if
+        call pb_read_tag(in, field, wt, stat)
+    end subroutine pbl_tag
+
+    !> Read a int32; one-byte values inline.
+    pure subroutine pbl_int32(in, v, stat)
+        type(pb_input), intent(inout) :: in
+        integer(int32), intent(out) :: v
+        integer, intent(out) :: stat
+        integer :: u
+        if (in%pos <= in%limit) then
+            u = in%data(in%pos)
+            if (u >= 0) then
+                v = u
+                in%pos = in%pos + 1
+                stat = PB_OK
+                return
+            end if
+        end if
+        call pb_read_int32(in, v, stat)
+    end subroutine pbl_int32
+
+    !> Read a int64; one-byte values inline.
+    pure subroutine pbl_int64(in, v, stat)
+        type(pb_input), intent(inout) :: in
+        integer(int64), intent(out) :: v
+        integer, intent(out) :: stat
+        integer :: u
+        if (in%pos <= in%limit) then
+            u = in%data(in%pos)
+            if (u >= 0) then
+                v = int(u, int64)
+                in%pos = in%pos + 1
+                stat = PB_OK
+                return
+            end if
+        end if
+        call pb_read_int64(in, v, stat)
+    end subroutine pbl_int64
+
+    !> Read a uint32; one-byte values inline.
+    pure subroutine pbl_uint32(in, v, stat)
+        type(pb_input), intent(inout) :: in
+        integer(int64), intent(out) :: v
+        integer, intent(out) :: stat
+        integer :: u
+        if (in%pos <= in%limit) then
+            u = in%data(in%pos)
+            if (u >= 0) then
+                v = int(u, int64)
+                in%pos = in%pos + 1
+                stat = PB_OK
+                return
+            end if
+        end if
+        call pb_read_uint32(in, v, stat)
+    end subroutine pbl_uint32
+
+    !> Read a uint64; one-byte values inline.
+    pure subroutine pbl_uint64(in, v, stat)
+        type(pb_input), intent(inout) :: in
+        integer(int64), intent(out) :: v
+        integer, intent(out) :: stat
+        integer :: u
+        if (in%pos <= in%limit) then
+            u = in%data(in%pos)
+            if (u >= 0) then
+                v = int(u, int64)
+                in%pos = in%pos + 1
+                stat = PB_OK
+                return
+            end if
+        end if
+        call pb_read_uint64(in, v, stat)
+    end subroutine pbl_uint64
+
+    !> Read a sint32; one-byte values inline.
+    pure subroutine pbl_sint32(in, v, stat)
+        type(pb_input), intent(inout) :: in
+        integer(int32), intent(out) :: v
+        integer, intent(out) :: stat
+        integer :: u
+        if (in%pos <= in%limit) then
+            u = in%data(in%pos)
+            if (u >= 0) then
+                v = ieor(ishft(u, -1), -iand(u, 1))
+                in%pos = in%pos + 1
+                stat = PB_OK
+                return
+            end if
+        end if
+        call pb_read_sint32(in, v, stat)
+    end subroutine pbl_sint32
+
+    !> Read a sint64; one-byte values inline.
+    pure subroutine pbl_sint64(in, v, stat)
+        type(pb_input), intent(inout) :: in
+        integer(int64), intent(out) :: v
+        integer, intent(out) :: stat
+        integer :: u
+        if (in%pos <= in%limit) then
+            u = in%data(in%pos)
+            if (u >= 0) then
+                v = int(ieor(ishft(u, -1), -iand(u, 1)), int64)
+                in%pos = in%pos + 1
+                stat = PB_OK
+                return
+            end if
+        end if
+        call pb_read_sint64(in, v, stat)
+    end subroutine pbl_sint64
+
+    !> Read a bool; one-byte values inline.
+    pure subroutine pbl_bool(in, v, stat)
+        type(pb_input), intent(inout) :: in
+        logical, intent(out) :: v
+        integer, intent(out) :: stat
+        integer :: u
+        if (in%pos <= in%limit) then
+            u = in%data(in%pos)
+            if (u >= 0) then
+                v = u /= 0
+                in%pos = in%pos + 1
+                stat = PB_OK
+                return
+            end if
+        end if
+        call pb_read_bool(in, v, stat)
+    end subroutine pbl_bool
+
+    !> Read a fixed32; one copy on little-endian hosts.
+    pure subroutine pbl_fixed32(in, v, stat)
+        type(pb_input), intent(inout) :: in
+        integer(int32), intent(out) :: v
+        integer, intent(out) :: stat
+        integer(int8) :: b(4)
+        if (PB_LITTLE_ENDIAN .and. in%limit - in%pos >= 3) then
+            b = in%data(in%pos:in%pos + 3)
+            v = transfer(b, v)
+            in%pos = in%pos + 4
+            stat = PB_OK
+        else
+            call pb_read_fixed32(in, v, stat)
+        end if
+    end subroutine pbl_fixed32
+
+    !> Read a fixed64; one copy on little-endian hosts.
+    pure subroutine pbl_fixed64(in, v, stat)
+        type(pb_input), intent(inout) :: in
+        integer(int64), intent(out) :: v
+        integer, intent(out) :: stat
+        integer(int8) :: b(8)
+        if (PB_LITTLE_ENDIAN .and. in%limit - in%pos >= 7) then
+            b = in%data(in%pos:in%pos + 7)
+            v = transfer(b, v)
+            in%pos = in%pos + 8
+            stat = PB_OK
+        else
+            call pb_read_fixed64(in, v, stat)
+        end if
+    end subroutine pbl_fixed64
+
+    !> Read a float; one copy on little-endian hosts.
+    pure subroutine pbl_float(in, v, stat)
+        type(pb_input), intent(inout) :: in
+        real(real32), intent(out) :: v
+        integer, intent(out) :: stat
+        integer(int8) :: b(4)
+        if (PB_LITTLE_ENDIAN .and. in%limit - in%pos >= 3) then
+            b = in%data(in%pos:in%pos + 3)
+            v = transfer(b, v)
+            in%pos = in%pos + 4
+            stat = PB_OK
+        else
+            call pb_read_float(in, v, stat)
+        end if
+    end subroutine pbl_float
+
+    !> Read a double; one copy on little-endian hosts.
+    pure subroutine pbl_double(in, v, stat)
+        type(pb_input), intent(inout) :: in
+        real(real64), intent(out) :: v
+        integer, intent(out) :: stat
+        integer(int8) :: b(8)
+        if (PB_LITTLE_ENDIAN .and. in%limit - in%pos >= 7) then
+            b = in%data(in%pos:in%pos + 7)
+            v = transfer(b, v)
+            in%pos = in%pos + 8
+            stat = PB_OK
+        else
+            call pb_read_double(in, v, stat)
+        end if
+    end subroutine pbl_double
+
+    !> pb_enter_message with one-byte lengths inline.
+    pure subroutine pbl_enter(in, old_limit, stat)
+        type(pb_input), intent(inout) :: in
+        integer, intent(out) :: old_limit, stat
+        integer :: n
+        old_limit = in%limit
+        if (in%pos <= in%limit .and. in%depth < in%recursion_limit) then
+            n = in%data(in%pos)
+            if (n >= 0 .and. n <= in%limit - in%pos) then
+                in%pos = in%pos + 1
+                in%limit = in%pos + n - 1
+                in%depth = in%depth + 1
+                stat = PB_OK
+                return
+            end if
+        end if
+        call pb_enter_message(in, old_limit, stat)
+    end subroutine pbl_enter
+
+    !> pb_leave_message, inline.
+    pure subroutine pbl_leave(in, old_limit, stat)
+        type(pb_input), intent(inout) :: in
+        integer, intent(in) :: old_limit
+        integer, intent(inout) :: stat
+        in%depth = in%depth - 1
+        if (stat == PB_OK) then
+            if (in%end_group /= 0) then
+                stat = PB_ERR_GROUP
+            else if (in%pos <= in%limit) then
+                stat = PB_ERR_LENGTH
+            end if
+        end if
+        in%limit = old_limit
+    end subroutine pbl_leave
 
 end module pbrep_repeated_test_pb

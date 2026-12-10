@@ -36,7 +36,7 @@ Fortran is case-insensitive and limits names to 63 characters, so the generator 
 - A message named like something every module uses (`Int32`, `Stat`, `In`, `Type`, or an intrinsic the generated code calls, such as `Any`, `Size`, `Sum`) gets a suffix: `int32_2`, and the well-known type `google.protobuf.Any` is `any_2`.
 - Names that don't start with a letter get an `x` prefix: field `_field_name3` becomes `x_field_name3`.
 - Names longer than 63 characters are shortened and end in a hash of the full name.
-- Names starting with `pb_` or `pbl_` are reserved for the runtime and for locals in generated code.
+- Names starting with `pb_` or `pbl_` are reserved for the runtime and for locals and private helpers in generated code.
 
 The renaming is deterministic. Generated files say where each component comes from (`!! fooBar = 6`).
 
