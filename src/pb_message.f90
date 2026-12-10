@@ -56,7 +56,11 @@ module pb_message_mod
     public :: pb_begin_message, pb_end_message, pb_enter_message, pb_leave_message
     public :: pb_write_group, pb_group_field_size, pb_read_group
     public :: pb_keep_unknown, pb_keep_raw, pb_add_unknown_varint
-    public :: pb_count_fields
+    public :: pb_scan, pb_enter_token, pb_keep_raw_field
+
+    integer(int64), parameter :: MASK32 = int(z'FFFFFFFF', int64)
+    logical, parameter :: LITTLE_ENDIAN = transfer([1_int8, 0_int8, 0_int8, 0_int8], 0_int32) == 1
+    integer, parameter :: SCAN_DONE = 0, SCAN_FULL = 1, SCAN_SLOW = 2
 
 contains
 
@@ -319,31 +323,254 @@ contains
         end if
     end subroutine pb_keep_unknown
 
-    !> Count, from the current position to the limit (or to an end-group tag),
-    !> the fields numbered `fields(k)` with wire type `wire_types(k)`. The
-    !> position is restored. Generated code uses this to allocate repeated
-    !> message fields once, at their final size. Malformed input stops the
-    !> count early; the parse that follows reports the error.
-    pure subroutine pb_count_fields(in, fields, wire_types, counts)
+    !> Read the fields of the message being parsed, up to the input limit or
+    !> an end-group tag, and push one token per field onto `in%tok_*` (see
+    !> `pb_input`): tokens `first:last`. Generated `parse_from` then handles the
+    !> tokens without decoding tags or scalar values again.
+    !>
+    !> Each known (field, wire type) pair has a slot. `dense(k)` is the slot of
+    !> tag key k = field*8 + wire type for keys below 128 (fields 1 to 15);
+    !> `keys`, sorted, and `kslots` give the others. A field of any other key
+    !> gets slot 0 (unknown). `counts(slot)` is incremented for each field.
+    pure subroutine pb_scan(in, dense, keys, kslots, first, last, counts, stat)
         type(pb_input), intent(inout) :: in
-        integer(int32), intent(in) :: fields(:)
-        integer, intent(in) :: wire_types(:)
-        integer, intent(out) :: counts(:)
-        integer :: start, wt, k, stat
-        integer(int32) :: field
-        counts = 0
-        start = in%pos
-        do while (in%pos <= in%limit)
-            call pb_read_tag(in, field, wt, stat)
-            if (stat /= PB_OK .or. wt == PB_WT_EGROUP) exit
-            do k = 1, size(fields)
-                if (field == fields(k) .and. wt == wire_types(k)) counts(k) = counts(k) + 1
-            end do
-            call pb_skip_field(in, field, wt, stat)
-            if (stat /= PB_OK) exit
+        integer, intent(in) :: dense(0:127)
+        integer(int64), intent(in) :: keys(:)
+        integer, intent(in) :: kslots(:)
+        integer, intent(out) :: first, last
+        integer, intent(inout) :: counts(:)
+        integer, intent(out) :: stat
+        integer :: why, n
+
+        stat = PB_OK
+        first = in%ntok + 1
+        if (.not. allocated(in%tok_slot)) then
+            n = max(64, (in%limit - in%pos + 1) / 16)
+            allocate(in%tok_slot(n), in%tok_at(n), in%tok_val(n))
+        end if
+        do
+            call scan_fast(in%data, in%pos, in%limit, dense, size(in%tok_slot), in%ntok, &
+                           in%tok_slot, in%tok_at, in%tok_val, counts, why)
+            select case (why)
+            case (SCAN_DONE)
+                exit
+            case (SCAN_FULL)
+                call grow_tokens(in)
+            case default
+                call scan_one(in, dense, keys, kslots, counts, stat)
+                if (stat /= PB_OK .or. in%end_group /= 0) exit
+            end select
         end do
-        in%pos = start
-    end subroutine pb_count_fields
+        last = in%ntok
+    end subroutine pb_scan
+
+    !> The common cases of `pb_scan`, over plain arrays so that the compiler
+    !> keeps positions in registers: one-byte tags of known fields with varint,
+    !> fixed-size or length-delimited values. Stops at the limit (SCAN_DONE),
+    !> when the token arrays are full (SCAN_FULL), or before any other field,
+    !> or a malformed one (SCAN_SLOW), which `scan_one` handles.
+    pure subroutine scan_fast(data, pos, limit, dense, cap, n, slot, at, val, counts, why)
+        integer(int8), intent(in) :: data(*)
+        integer, intent(inout) :: pos
+        integer, intent(in) :: limit, dense(0:127), cap
+        integer, intent(inout) :: n
+        integer, intent(inout) :: slot(cap), at(cap)
+        integer(int64), intent(inout) :: val(cap)
+        integer, intent(inout) :: counts(*)
+        integer, intent(out) :: why
+        integer :: p, q, k, s, i
+        integer(int64) :: t, b
+        integer(int32) :: t32
+
+        p = pos
+        scan: do while (p <= limit)
+            if (n == cap) then
+                why = SCAN_FULL
+                pos = p
+                return
+            end if
+            k = data(p)
+            if (k < 8) exit scan                ! multi-byte or invalid tag
+            s = dense(k)
+            if (s == 0) exit scan               ! unknown field or end-group tag
+            q = p + 1                           ! start of the value
+            select case (iand(k, 7))
+            case (PB_WT_VARINT, PB_WT_LEN)
+                t = 0
+                do i = 0, 8                     ! up to 9 bytes; longer ones go to scan_one
+                    if (q + i > limit) exit scan
+                    b = data(q + i)
+                    if (b >= 0) exit
+                    t = ior(t, ishft(iand(b, 127_int64), 7*i))
+                    if (i == 8) exit scan
+                end do
+                t = ior(t, ishft(b, 7*i))
+                if (iand(k, 7) == PB_WT_LEN) then
+                    if (t > limit - (q + i)) exit scan  ! truncated
+                    t = ior(ishft(int(q + i + 1, int64), 32), t)
+                    p = q + i + 1 + int(iand(t, MASK32))
+                else
+                    p = q + i + 1
+                end if
+            case (PB_WT_I64)
+                if (.not. LITTLE_ENDIAN .or. limit - q < 7) exit scan
+                t = transfer(data(q:q + 7), t)
+                p = q + 8
+            case (PB_WT_I32)
+                if (.not. LITTLE_ENDIAN .or. limit - q < 3) exit scan
+                t32 = transfer(data(q:q + 3), t32)
+                t = iand(int(t32, int64), MASK32)
+                p = q + 4
+            case default                        ! groups
+                exit scan
+            end select
+            n = n + 1
+            slot(n) = s
+            at(n) = q
+            val(n) = t
+            counts(s) = counts(s) + 1
+        end do scan
+        pos = p
+        if (p > limit) then
+            why = SCAN_DONE
+        else
+            why = SCAN_SLOW
+        end if
+    end subroutine scan_fast
+
+    !> Scan one field of any kind (see `pb_scan`), or the end-group tag.
+    pure subroutine scan_one(in, dense, keys, kslots, counts, stat)
+        type(pb_input), intent(inout) :: in
+        integer, intent(in) :: dense(0:127)
+        integer(int64), intent(in) :: keys(:)
+        integer, intent(in) :: kslots(:)
+        integer, intent(inout) :: counts(:)
+        integer, intent(out) :: stat
+        integer :: start, slot, wt, n, lo, hi, mid
+        integer(int32) :: field, v32
+        integer(int64) :: key, t
+
+        start = in%pos
+        call pb_read_tag(in, field, wt, stat)
+        if (stat /= PB_OK) return
+        if (wt == PB_WT_EGROUP) then            ! end of the enclosing group
+            in%end_group = field
+            return
+        end if
+        key = int(field, int64) * 8 + wt
+        slot = 0
+        if (key < 128) then
+            slot = dense(key)
+        else
+            lo = 1
+            hi = size(keys)
+            do while (lo <= hi)
+                mid = (lo + hi) / 2
+                if (keys(mid) < key) then
+                    lo = mid + 1
+                else if (keys(mid) > key) then
+                    hi = mid - 1
+                else
+                    slot = kslots(mid)
+                    exit
+                end if
+            end do
+        end if
+        if (in%ntok == size(in%tok_slot)) call grow_tokens(in)
+        n = in%ntok + 1
+        in%ntok = n
+        in%tok_slot(n) = slot
+        in%tok_val(n) = 0
+        if (slot == 0) then
+            in%tok_at(n) = start
+            call pb_skip_field(in, field, wt, stat)
+            return
+        end if
+        counts(slot) = counts(slot) + 1
+        in%tok_at(n) = in%pos
+        select case (wt)
+        case (PB_WT_VARINT)
+            call pb_read_varint(in, t, stat)
+            in%tok_val(n) = t
+        case (PB_WT_I64)
+            call pb_read_fixed64(in, t, stat)
+            in%tok_val(n) = t
+        case (PB_WT_I32)
+            call pb_read_fixed32(in, v32, stat)
+            in%tok_val(n) = iand(int(v32, int64), MASK32)
+        case (PB_WT_LEN)
+            call pb_read_length(in, lo, stat)
+            if (stat /= PB_OK) return
+            in%tok_val(n) = ior(ishft(int(in%pos, int64), 32), int(lo, int64))
+            in%pos = in%pos + lo
+        case default                            ! start group: tok_at is its body
+            call pb_skip_field(in, field, wt, stat)
+        end select
+    end subroutine scan_one
+
+    pure subroutine grow_tokens(in)
+        type(pb_input), intent(inout) :: in
+        integer, allocatable :: ti(:)
+        integer(int64), allocatable :: tv(:)
+        integer :: n
+        n = size(in%tok_slot)
+        allocate(ti(2*n))
+        ti(1:n) = in%tok_slot
+        call move_alloc(ti, in%tok_slot)
+        allocate(ti(2*n))
+        ti(1:n) = in%tok_at
+        call move_alloc(ti, in%tok_at)
+        allocate(tv(2*n))
+        tv(1:n) = in%tok_val
+        call move_alloc(tv, in%tok_val)
+    end subroutine grow_tokens
+
+
+    !> Enter the embedded message of a length-delimited token with value `v`
+    !> (see `pb_scan`). Leave it with `pb_leave_message`.
+    pure subroutine pb_enter_token(in, v, old_limit, stat)
+        type(pb_input), intent(inout) :: in
+        integer(int64), intent(in) :: v
+        integer, intent(out) :: old_limit
+        integer, intent(out) :: stat
+        old_limit = in%limit
+        if (in%depth >= in%recursion_limit) then
+            stat = PB_ERR_RECURSION
+            return
+        end if
+        in%pos = int(ishft(v, -32))
+        in%limit = in%pos + int(iand(v, MASK32)) - 1
+        in%depth = in%depth + 1
+        stat = PB_OK
+    end subroutine pb_enter_token
+
+    !> Append to `unknown` the tag of tag key `key` (field*8 + wire type)
+    !> followed by the input from `start` up to the current position.
+    pure subroutine pb_keep_raw_field(in, key, start, unknown)
+        type(pb_input), intent(in) :: in
+        integer(int64), intent(in) :: key
+        integer, intent(in) :: start
+        integer(int8), allocatable, intent(inout) :: unknown(:)
+        integer(int8) :: tag(10)
+        integer(int64) :: v
+        integer :: n
+        v = key
+        n = 0
+        do
+            n = n + 1
+            if (v < 128) then
+                tag(n) = int(v, int8)
+                exit
+            end if
+            tag(n) = int(ior(iand(v, 127_int64), 128_int64) - 256, int8)
+            v = ishft(v, -7)
+        end do
+        if (allocated(unknown)) then
+            unknown = [unknown, tag(1:n), in%data(start:in%pos - 1)]
+        else
+            unknown = [tag(1:n), in%data(start:in%pos - 1)]
+        end if
+    end subroutine pb_keep_raw_field
 
     !> Append the bytes from index `start` up to the current position to
     !> `unknown`. Used for map entries whose closed-enum value is unknown: the

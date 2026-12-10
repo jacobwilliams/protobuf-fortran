@@ -44,11 +44,16 @@ contains
         class(field_mask), intent(inout) :: self
         type(pb_input), intent(inout) :: in
         integer, intent(out) :: stat
+        integer, parameter :: pbl_dense(0:127) = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, &
+            0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, &
+            0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, &
+            0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, &
+            0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
         integer(int32) :: pbl_field
-        integer :: pbl_wt, pbl_start
-        logical :: pbl_known
-        logical :: pbl_reuse
+        integer :: pbl_wt, pbl_start, pbl_first, pbl_last, pbl_i, pbl_end, pbl_eg
+        integer(int64) :: pbl_v
         integer :: pbl_cnt(1)
+        logical :: pbl_reuse
         integer :: pbl_c1
         pbl_reuse = in%reuse
         if (pbl_reuse) then
@@ -56,32 +61,34 @@ contains
         end if
         pbl_c1 = 0
         if (allocated(self%paths) .and. .not. pbl_reuse) pbl_c1 = size(self%paths)
-        call pb_count_fields(in, [1_int32], [PB_WT_LEN], pbl_cnt)
-        call pb_reserve(self%paths, pbl_c1, pbl_cnt(1))
-        stat = PB_OK
-        do while (in%pos <= in%limit)
-            pbl_start = in%pos
-            call pb_read_tag(in, pbl_field, pbl_wt, stat)
-            if (stat /= PB_OK) exit
-            if (pbl_wt == PB_WT_EGROUP) then   ! end of the enclosing group
-                in%end_group = pbl_field
-                exit
-            end if
-            pbl_known = .true.
-            select case (pbl_field)
-            case (1)
-                pbl_known = pbl_wt == PB_WT_LEN
-                if (pbl_known) then
+        pbl_cnt = 0
+        call pb_scan(in, pbl_dense, [integer(int64) ::], [integer ::], pbl_first, pbl_last, pbl_cnt, stat)
+        if (stat == PB_OK) then
+            pbl_end = in%pos
+            pbl_eg = in%end_group
+            in%end_group = 0
+            call pb_reserve(self%paths, pbl_c1, pbl_cnt(1))
+            do pbl_i = pbl_first, pbl_last
+                in%pos = in%tok_at(pbl_i)
+                pbl_v = in%tok_val(pbl_i)
+                select case (in%tok_slot(pbl_i))
+                case (1)   ! paths
                     pbl_c1 = pbl_c1 + 1
                     if (pbl_c1 > size(self%paths)) call pb_reserve(self%paths, pbl_c1 - 1, max(8, pbl_c1))
                     call pb_read_string(in, self%paths(pbl_c1)%s, stat, check_utf8=.true.)
-                end if
-            case default
-                pbl_known = .false.
-            end select
-            if (.not. pbl_known) call pb_keep_unknown(in, pbl_start, pbl_field, pbl_wt, self%unknown_fields, stat)
-            if (stat /= PB_OK) exit
-        end do
+                case default   ! unknown field: in%pos is at its tag
+                    pbl_start = in%pos
+                    call pb_read_tag(in, pbl_field, pbl_wt, stat)
+                    if (stat == PB_OK) call pb_keep_unknown(in, pbl_start, pbl_field, pbl_wt, self%unknown_fields, stat)
+                end select
+                if (stat /= PB_OK) exit
+            end do
+            if (stat == PB_OK) then
+                in%pos = pbl_end
+                in%end_group = pbl_eg
+            end if
+        end if
+        in%ntok = pbl_first - 1
         call pb_shrink(self%paths, pbl_c1)
     end subroutine field_mask_parse_from
 

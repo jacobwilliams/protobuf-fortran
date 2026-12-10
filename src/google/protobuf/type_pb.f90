@@ -182,15 +182,20 @@ contains
         class(type_2), intent(inout) :: self
         type(pb_input), intent(inout) :: in
         integer, intent(out) :: stat
+        integer, parameter :: pbl_dense(0:127) = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, &
+            0, 2, 0, 0, 0, 0, 0, 0, 0, 3, 0, 0, 0, 0, 0, 0, 0, 4, 0, 0, 0, 0, 0, 0, 0, 5, 0, 0, 0, 0, &
+            0, 6, 0, 0, 0, 0, 0, 0, 0, 0, 0, 7, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, &
+            0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, &
+            0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
         integer(int32) :: pbl_field
-        integer :: pbl_wt, pbl_start
-        logical :: pbl_known
+        integer :: pbl_wt, pbl_start, pbl_first, pbl_last, pbl_i, pbl_end, pbl_eg
+        integer(int64) :: pbl_v
+        integer :: pbl_cnt(7)
         integer :: pbl_sub
         logical :: pbl_reuse
         logical :: pbl_s1
         logical :: pbl_s5
         logical :: pbl_s7
-        integer :: pbl_cnt(3)
         integer :: pbl_c2
         integer :: pbl_c3
         integer :: pbl_c4
@@ -208,90 +213,74 @@ contains
         if (allocated(self%oneofs) .and. .not. pbl_reuse) pbl_c3 = size(self%oneofs)
         pbl_c4 = 0
         if (allocated(self%options) .and. .not. pbl_reuse) pbl_c4 = size(self%options)
-        call pb_count_fields(in, [2_int32, 3_int32, 4_int32], [PB_WT_LEN, PB_WT_LEN, PB_WT_LEN], pbl_cnt)
-        call field_grow(self%fields, pbl_c2, pbl_cnt(1))
-        call pb_reserve(self%oneofs, pbl_c3, pbl_cnt(2))
-        call option_grow(self%options, pbl_c4, pbl_cnt(3))
-        stat = PB_OK
-        do while (in%pos <= in%limit)
-            pbl_start = in%pos
-            call pb_read_tag(in, pbl_field, pbl_wt, stat)
-            if (stat /= PB_OK) exit
-            if (pbl_wt == PB_WT_EGROUP) then   ! end of the enclosing group
-                in%end_group = pbl_field
-                exit
-            end if
-            pbl_known = .true.
-            select case (pbl_field)
-            case (1)
-                pbl_known = pbl_wt == PB_WT_LEN
-                if (pbl_known) then
+        pbl_cnt = 0
+        call pb_scan(in, pbl_dense, [integer(int64) ::], [integer ::], pbl_first, pbl_last, pbl_cnt, stat)
+        if (stat == PB_OK) then
+            pbl_end = in%pos
+            pbl_eg = in%end_group
+            in%end_group = 0
+            call field_grow(self%fields, pbl_c2, pbl_cnt(2))
+            call pb_reserve(self%oneofs, pbl_c3, pbl_cnt(3))
+            call option_grow(self%options, pbl_c4, pbl_cnt(4))
+            do pbl_i = pbl_first, pbl_last
+                in%pos = in%tok_at(pbl_i)
+                pbl_v = in%tok_val(pbl_i)
+                select case (in%tok_slot(pbl_i))
+                case (1)   ! name
                     pbl_s1 = .true.
                     call pb_read_string(in, self%name, stat, check_utf8=.true.)
-                end if
-            case (2)
-                pbl_known = pbl_wt == PB_WT_LEN
-                if (pbl_known) then
+                case (2)   ! fields
                     pbl_c2 = pbl_c2 + 1
                     if (pbl_c2 > size(self%fields)) call field_grow(self%fields, pbl_c2 - 1, max(8, pbl_c2))
                     in%reuse = .true.
-                    call pb_enter_message(in, pbl_sub, stat)
+                    call pb_enter_token(in, pbl_v, pbl_sub, stat)
                     if (stat == PB_OK) then
                         call field_parse_from(self%fields(pbl_c2), in, stat)
                         call pb_leave_message(in, pbl_sub, stat)
                     end if
                     in%reuse = pbl_reuse
-                end if
-            case (3)
-                pbl_known = pbl_wt == PB_WT_LEN
-                if (pbl_known) then
+                case (3)   ! oneofs
                     pbl_c3 = pbl_c3 + 1
                     if (pbl_c3 > size(self%oneofs)) call pb_reserve(self%oneofs, pbl_c3 - 1, max(8, pbl_c3))
                     call pb_read_string(in, self%oneofs(pbl_c3)%s, stat, check_utf8=.true.)
-                end if
-            case (4)
-                pbl_known = pbl_wt == PB_WT_LEN
-                if (pbl_known) then
+                case (4)   ! options
                     pbl_c4 = pbl_c4 + 1
                     if (pbl_c4 > size(self%options)) call option_grow(self%options, pbl_c4 - 1, max(8, pbl_c4))
                     in%reuse = .true.
-                    call pb_enter_message(in, pbl_sub, stat)
+                    call pb_enter_token(in, pbl_v, pbl_sub, stat)
                     if (stat == PB_OK) then
                         call option_parse_from(self%options(pbl_c4), in, stat)
                         call pb_leave_message(in, pbl_sub, stat)
                     end if
                     in%reuse = pbl_reuse
-                end if
-            case (5)
-                pbl_known = pbl_wt == PB_WT_LEN
-                if (pbl_known) then
+                case (5)   ! source_context
                     if (.not. allocated(self%source_context)) allocate(self%source_context)
                     in%reuse = pbl_reuse .and. .not. pbl_s5
                     pbl_s5 = .true.
-                    call pb_enter_message(in, pbl_sub, stat)
+                    call pb_enter_token(in, pbl_v, pbl_sub, stat)
                     if (stat == PB_OK) then
                         call self%source_context%parse_from(in, stat)
                         call pb_leave_message(in, pbl_sub, stat)
                     end if
                     in%reuse = pbl_reuse
-                end if
-            case (6)
-                pbl_known = pbl_wt == PB_WT_VARINT
-                if (pbl_known) then
-                    call pb_read_int32(in, self%syntax, stat)
-                end if
-            case (7)
-                pbl_known = pbl_wt == PB_WT_LEN
-                if (pbl_known) then
+                case (6)   ! syntax
+                    self%syntax = int(shifta(ishft(pbl_v, 32), 32), int32)
+                case (7)   ! edition
                     pbl_s7 = .true.
                     call pb_read_string(in, self%edition, stat, check_utf8=.true.)
-                end if
-            case default
-                pbl_known = .false.
-            end select
-            if (.not. pbl_known) call pb_keep_unknown(in, pbl_start, pbl_field, pbl_wt, self%unknown_fields, stat)
-            if (stat /= PB_OK) exit
-        end do
+                case default   ! unknown field: in%pos is at its tag
+                    pbl_start = in%pos
+                    call pb_read_tag(in, pbl_field, pbl_wt, stat)
+                    if (stat == PB_OK) call pb_keep_unknown(in, pbl_start, pbl_field, pbl_wt, self%unknown_fields, stat)
+                end select
+                if (stat /= PB_OK) exit
+            end do
+            if (stat == PB_OK) then
+                in%pos = pbl_end
+                in%end_group = pbl_eg
+            end if
+        end if
+        in%ntok = pbl_first - 1
         if (pbl_reuse) then
             if (.not. pbl_s1) then
                 if (allocated(self%name)) deallocate(self%name)
@@ -379,16 +368,21 @@ contains
         class(field), intent(inout) :: self
         type(pb_input), intent(inout) :: in
         integer, intent(out) :: stat
+        integer, parameter :: pbl_dense(0:127) = [0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 2, &
+            0, 0, 0, 0, 0, 0, 0, 3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 4, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, &
+            0, 0, 0, 5, 0, 0, 0, 0, 0, 6, 0, 0, 0, 0, 0, 0, 0, 7, 0, 0, 0, 0, 0, 0, 0, 0, 0, 8, 0, 0, &
+            0, 0, 0, 0, 0, 9, 0, 0, 0, 0, 0, 0, 0, 10, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, &
+            0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
         integer(int32) :: pbl_field
-        integer :: pbl_wt, pbl_start
-        logical :: pbl_known
+        integer :: pbl_wt, pbl_start, pbl_first, pbl_last, pbl_i, pbl_end, pbl_eg
+        integer(int64) :: pbl_v
+        integer :: pbl_cnt(10)
         integer :: pbl_sub
         logical :: pbl_reuse
         logical :: pbl_s4
         logical :: pbl_s5
         logical :: pbl_s9
         logical :: pbl_s10
-        integer :: pbl_cnt(1)
         integer :: pbl_c8
         pbl_reuse = in%reuse
         if (pbl_reuse) then
@@ -405,87 +399,62 @@ contains
         pbl_s10 = .false.
         pbl_c8 = 0
         if (allocated(self%options) .and. .not. pbl_reuse) pbl_c8 = size(self%options)
-        call pb_count_fields(in, [9_int32], [PB_WT_LEN], pbl_cnt)
-        call option_grow(self%options, pbl_c8, pbl_cnt(1))
-        stat = PB_OK
-        do while (in%pos <= in%limit)
-            pbl_start = in%pos
-            call pb_read_tag(in, pbl_field, pbl_wt, stat)
-            if (stat /= PB_OK) exit
-            if (pbl_wt == PB_WT_EGROUP) then   ! end of the enclosing group
-                in%end_group = pbl_field
-                exit
-            end if
-            pbl_known = .true.
-            select case (pbl_field)
-            case (1)
-                pbl_known = pbl_wt == PB_WT_VARINT
-                if (pbl_known) then
-                    call pb_read_int32(in, self%kind, stat)
-                end if
-            case (2)
-                pbl_known = pbl_wt == PB_WT_VARINT
-                if (pbl_known) then
-                    call pb_read_int32(in, self%cardinality, stat)
-                end if
-            case (3)
-                pbl_known = pbl_wt == PB_WT_VARINT
-                if (pbl_known) then
-                    call pb_read_int32(in, self%number, stat)
-                end if
-            case (4)
-                pbl_known = pbl_wt == PB_WT_LEN
-                if (pbl_known) then
+        pbl_cnt = 0
+        call pb_scan(in, pbl_dense, [integer(int64) ::], [integer ::], pbl_first, pbl_last, pbl_cnt, stat)
+        if (stat == PB_OK) then
+            pbl_end = in%pos
+            pbl_eg = in%end_group
+            in%end_group = 0
+            call option_grow(self%options, pbl_c8, pbl_cnt(8))
+            do pbl_i = pbl_first, pbl_last
+                in%pos = in%tok_at(pbl_i)
+                pbl_v = in%tok_val(pbl_i)
+                select case (in%tok_slot(pbl_i))
+                case (1)   ! kind
+                    self%kind = int(shifta(ishft(pbl_v, 32), 32), int32)
+                case (2)   ! cardinality
+                    self%cardinality = int(shifta(ishft(pbl_v, 32), 32), int32)
+                case (3)   ! number
+                    self%number = int(shifta(ishft(pbl_v, 32), 32), int32)
+                case (4)   ! name
                     pbl_s4 = .true.
                     call pb_read_string(in, self%name, stat, check_utf8=.true.)
-                end if
-            case (6)
-                pbl_known = pbl_wt == PB_WT_LEN
-                if (pbl_known) then
+                case (5)   ! type_url
                     pbl_s5 = .true.
                     call pb_read_string(in, self%type_url, stat, check_utf8=.true.)
-                end if
-            case (7)
-                pbl_known = pbl_wt == PB_WT_VARINT
-                if (pbl_known) then
-                    call pb_read_int32(in, self%oneof_index, stat)
-                end if
-            case (8)
-                pbl_known = pbl_wt == PB_WT_VARINT
-                if (pbl_known) then
-                    call pb_read_bool(in, self%packed, stat)
-                end if
-            case (9)
-                pbl_known = pbl_wt == PB_WT_LEN
-                if (pbl_known) then
+                case (6)   ! oneof_index
+                    self%oneof_index = int(shifta(ishft(pbl_v, 32), 32), int32)
+                case (7)   ! packed
+                    self%packed = pbl_v /= 0
+                case (8)   ! options
                     pbl_c8 = pbl_c8 + 1
                     if (pbl_c8 > size(self%options)) call option_grow(self%options, pbl_c8 - 1, max(8, pbl_c8))
                     in%reuse = .true.
-                    call pb_enter_message(in, pbl_sub, stat)
+                    call pb_enter_token(in, pbl_v, pbl_sub, stat)
                     if (stat == PB_OK) then
                         call option_parse_from(self%options(pbl_c8), in, stat)
                         call pb_leave_message(in, pbl_sub, stat)
                     end if
                     in%reuse = pbl_reuse
-                end if
-            case (10)
-                pbl_known = pbl_wt == PB_WT_LEN
-                if (pbl_known) then
+                case (9)   ! json_name
                     pbl_s9 = .true.
                     call pb_read_string(in, self%json_name, stat, check_utf8=.true.)
-                end if
-            case (11)
-                pbl_known = pbl_wt == PB_WT_LEN
-                if (pbl_known) then
+                case (10)   ! default_value
                     pbl_s10 = .true.
                     call pb_read_string(in, self%default_value, stat, check_utf8=.true.)
-                end if
-            case default
-                pbl_known = .false.
-            end select
-            if (.not. pbl_known) call pb_keep_unknown(in, pbl_start, pbl_field, pbl_wt, self%unknown_fields, stat)
-            if (stat /= PB_OK) exit
-        end do
+                case default   ! unknown field: in%pos is at its tag
+                    pbl_start = in%pos
+                    call pb_read_tag(in, pbl_field, pbl_wt, stat)
+                    if (stat == PB_OK) call pb_keep_unknown(in, pbl_start, pbl_field, pbl_wt, self%unknown_fields, stat)
+                end select
+                if (stat /= PB_OK) exit
+            end do
+            if (stat == PB_OK) then
+                in%pos = pbl_end
+                in%end_group = pbl_eg
+            end if
+        end if
+        in%ntok = pbl_first - 1
         if (pbl_reuse) then
             if (.not. pbl_s4) then
                 if (allocated(self%name)) deallocate(self%name)
@@ -578,15 +547,20 @@ contains
         class(enum), intent(inout) :: self
         type(pb_input), intent(inout) :: in
         integer, intent(out) :: stat
+        integer, parameter :: pbl_dense(0:127) = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, &
+            0, 2, 0, 0, 0, 0, 0, 0, 0, 3, 0, 0, 0, 0, 0, 0, 0, 4, 0, 0, 0, 0, 0, 5, 0, 0, 0, 0, 0, 0, &
+            0, 0, 0, 6, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, &
+            0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, &
+            0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
         integer(int32) :: pbl_field
-        integer :: pbl_wt, pbl_start
-        logical :: pbl_known
+        integer :: pbl_wt, pbl_start, pbl_first, pbl_last, pbl_i, pbl_end, pbl_eg
+        integer(int64) :: pbl_v
+        integer :: pbl_cnt(6)
         integer :: pbl_sub
         logical :: pbl_reuse
         logical :: pbl_s1
         logical :: pbl_s4
         logical :: pbl_s6
-        integer :: pbl_cnt(2)
         integer :: pbl_c2
         integer :: pbl_c3
         pbl_reuse = in%reuse
@@ -601,82 +575,69 @@ contains
         if (allocated(self%enumvalue) .and. .not. pbl_reuse) pbl_c2 = size(self%enumvalue)
         pbl_c3 = 0
         if (allocated(self%options) .and. .not. pbl_reuse) pbl_c3 = size(self%options)
-        call pb_count_fields(in, [2_int32, 3_int32], [PB_WT_LEN, PB_WT_LEN], pbl_cnt)
-        call enum_value_grow(self%enumvalue, pbl_c2, pbl_cnt(1))
-        call option_grow(self%options, pbl_c3, pbl_cnt(2))
-        stat = PB_OK
-        do while (in%pos <= in%limit)
-            pbl_start = in%pos
-            call pb_read_tag(in, pbl_field, pbl_wt, stat)
-            if (stat /= PB_OK) exit
-            if (pbl_wt == PB_WT_EGROUP) then   ! end of the enclosing group
-                in%end_group = pbl_field
-                exit
-            end if
-            pbl_known = .true.
-            select case (pbl_field)
-            case (1)
-                pbl_known = pbl_wt == PB_WT_LEN
-                if (pbl_known) then
+        pbl_cnt = 0
+        call pb_scan(in, pbl_dense, [integer(int64) ::], [integer ::], pbl_first, pbl_last, pbl_cnt, stat)
+        if (stat == PB_OK) then
+            pbl_end = in%pos
+            pbl_eg = in%end_group
+            in%end_group = 0
+            call enum_value_grow(self%enumvalue, pbl_c2, pbl_cnt(2))
+            call option_grow(self%options, pbl_c3, pbl_cnt(3))
+            do pbl_i = pbl_first, pbl_last
+                in%pos = in%tok_at(pbl_i)
+                pbl_v = in%tok_val(pbl_i)
+                select case (in%tok_slot(pbl_i))
+                case (1)   ! name
                     pbl_s1 = .true.
                     call pb_read_string(in, self%name, stat, check_utf8=.true.)
-                end if
-            case (2)
-                pbl_known = pbl_wt == PB_WT_LEN
-                if (pbl_known) then
+                case (2)   ! enumvalue
                     pbl_c2 = pbl_c2 + 1
                     if (pbl_c2 > size(self%enumvalue)) call enum_value_grow(self%enumvalue, pbl_c2 - 1, max(8, pbl_c2))
                     in%reuse = .true.
-                    call pb_enter_message(in, pbl_sub, stat)
+                    call pb_enter_token(in, pbl_v, pbl_sub, stat)
                     if (stat == PB_OK) then
                         call enum_value_parse_from(self%enumvalue(pbl_c2), in, stat)
                         call pb_leave_message(in, pbl_sub, stat)
                     end if
                     in%reuse = pbl_reuse
-                end if
-            case (3)
-                pbl_known = pbl_wt == PB_WT_LEN
-                if (pbl_known) then
+                case (3)   ! options
                     pbl_c3 = pbl_c3 + 1
                     if (pbl_c3 > size(self%options)) call option_grow(self%options, pbl_c3 - 1, max(8, pbl_c3))
                     in%reuse = .true.
-                    call pb_enter_message(in, pbl_sub, stat)
+                    call pb_enter_token(in, pbl_v, pbl_sub, stat)
                     if (stat == PB_OK) then
                         call option_parse_from(self%options(pbl_c3), in, stat)
                         call pb_leave_message(in, pbl_sub, stat)
                     end if
                     in%reuse = pbl_reuse
-                end if
-            case (4)
-                pbl_known = pbl_wt == PB_WT_LEN
-                if (pbl_known) then
+                case (4)   ! source_context
                     if (.not. allocated(self%source_context)) allocate(self%source_context)
                     in%reuse = pbl_reuse .and. .not. pbl_s4
                     pbl_s4 = .true.
-                    call pb_enter_message(in, pbl_sub, stat)
+                    call pb_enter_token(in, pbl_v, pbl_sub, stat)
                     if (stat == PB_OK) then
                         call self%source_context%parse_from(in, stat)
                         call pb_leave_message(in, pbl_sub, stat)
                     end if
                     in%reuse = pbl_reuse
-                end if
-            case (5)
-                pbl_known = pbl_wt == PB_WT_VARINT
-                if (pbl_known) then
-                    call pb_read_int32(in, self%syntax, stat)
-                end if
-            case (6)
-                pbl_known = pbl_wt == PB_WT_LEN
-                if (pbl_known) then
+                case (5)   ! syntax
+                    self%syntax = int(shifta(ishft(pbl_v, 32), 32), int32)
+                case (6)   ! edition
                     pbl_s6 = .true.
                     call pb_read_string(in, self%edition, stat, check_utf8=.true.)
-                end if
-            case default
-                pbl_known = .false.
-            end select
-            if (.not. pbl_known) call pb_keep_unknown(in, pbl_start, pbl_field, pbl_wt, self%unknown_fields, stat)
-            if (stat /= PB_OK) exit
-        end do
+                case default   ! unknown field: in%pos is at its tag
+                    pbl_start = in%pos
+                    call pb_read_tag(in, pbl_field, pbl_wt, stat)
+                    if (stat == PB_OK) call pb_keep_unknown(in, pbl_start, pbl_field, pbl_wt, self%unknown_fields, stat)
+                end select
+                if (stat /= PB_OK) exit
+            end do
+            if (stat == PB_OK) then
+                in%pos = pbl_end
+                in%end_group = pbl_eg
+            end if
+        end if
+        in%ntok = pbl_first - 1
         if (pbl_reuse) then
             if (.not. pbl_s1) then
                 if (allocated(self%name)) deallocate(self%name)
@@ -742,13 +703,18 @@ contains
         class(enum_value), intent(inout) :: self
         type(pb_input), intent(inout) :: in
         integer, intent(out) :: stat
+        integer, parameter :: pbl_dense(0:127) = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 2, &
+            0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, &
+            0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, &
+            0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, &
+            0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
         integer(int32) :: pbl_field
-        integer :: pbl_wt, pbl_start
-        logical :: pbl_known
+        integer :: pbl_wt, pbl_start, pbl_first, pbl_last, pbl_i, pbl_end, pbl_eg
+        integer(int64) :: pbl_v
+        integer :: pbl_cnt(3)
         integer :: pbl_sub
         logical :: pbl_reuse
         logical :: pbl_s1
-        integer :: pbl_cnt(1)
         integer :: pbl_c3
         pbl_reuse = in%reuse
         if (pbl_reuse) then
@@ -758,49 +724,45 @@ contains
         pbl_s1 = .false.
         pbl_c3 = 0
         if (allocated(self%options) .and. .not. pbl_reuse) pbl_c3 = size(self%options)
-        call pb_count_fields(in, [3_int32], [PB_WT_LEN], pbl_cnt)
-        call option_grow(self%options, pbl_c3, pbl_cnt(1))
-        stat = PB_OK
-        do while (in%pos <= in%limit)
-            pbl_start = in%pos
-            call pb_read_tag(in, pbl_field, pbl_wt, stat)
-            if (stat /= PB_OK) exit
-            if (pbl_wt == PB_WT_EGROUP) then   ! end of the enclosing group
-                in%end_group = pbl_field
-                exit
-            end if
-            pbl_known = .true.
-            select case (pbl_field)
-            case (1)
-                pbl_known = pbl_wt == PB_WT_LEN
-                if (pbl_known) then
+        pbl_cnt = 0
+        call pb_scan(in, pbl_dense, [integer(int64) ::], [integer ::], pbl_first, pbl_last, pbl_cnt, stat)
+        if (stat == PB_OK) then
+            pbl_end = in%pos
+            pbl_eg = in%end_group
+            in%end_group = 0
+            call option_grow(self%options, pbl_c3, pbl_cnt(3))
+            do pbl_i = pbl_first, pbl_last
+                in%pos = in%tok_at(pbl_i)
+                pbl_v = in%tok_val(pbl_i)
+                select case (in%tok_slot(pbl_i))
+                case (1)   ! name
                     pbl_s1 = .true.
                     call pb_read_string(in, self%name, stat, check_utf8=.true.)
-                end if
-            case (2)
-                pbl_known = pbl_wt == PB_WT_VARINT
-                if (pbl_known) then
-                    call pb_read_int32(in, self%number, stat)
-                end if
-            case (3)
-                pbl_known = pbl_wt == PB_WT_LEN
-                if (pbl_known) then
+                case (2)   ! number
+                    self%number = int(shifta(ishft(pbl_v, 32), 32), int32)
+                case (3)   ! options
                     pbl_c3 = pbl_c3 + 1
                     if (pbl_c3 > size(self%options)) call option_grow(self%options, pbl_c3 - 1, max(8, pbl_c3))
                     in%reuse = .true.
-                    call pb_enter_message(in, pbl_sub, stat)
+                    call pb_enter_token(in, pbl_v, pbl_sub, stat)
                     if (stat == PB_OK) then
                         call option_parse_from(self%options(pbl_c3), in, stat)
                         call pb_leave_message(in, pbl_sub, stat)
                     end if
                     in%reuse = pbl_reuse
-                end if
-            case default
-                pbl_known = .false.
-            end select
-            if (.not. pbl_known) call pb_keep_unknown(in, pbl_start, pbl_field, pbl_wt, self%unknown_fields, stat)
-            if (stat /= PB_OK) exit
-        end do
+                case default   ! unknown field: in%pos is at its tag
+                    pbl_start = in%pos
+                    call pb_read_tag(in, pbl_field, pbl_wt, stat)
+                    if (stat == PB_OK) call pb_keep_unknown(in, pbl_start, pbl_field, pbl_wt, self%unknown_fields, stat)
+                end select
+                if (stat /= PB_OK) exit
+            end do
+            if (stat == PB_OK) then
+                in%pos = pbl_end
+                in%end_group = pbl_eg
+            end if
+        end if
+        in%ntok = pbl_first - 1
         if (pbl_reuse) then
             if (.not. pbl_s1) then
                 if (allocated(self%name)) deallocate(self%name)
@@ -845,9 +807,15 @@ contains
         class(option), intent(inout) :: self
         type(pb_input), intent(inout) :: in
         integer, intent(out) :: stat
+        integer, parameter :: pbl_dense(0:127) = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, &
+            0, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, &
+            0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, &
+            0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, &
+            0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
         integer(int32) :: pbl_field
-        integer :: pbl_wt, pbl_start
-        logical :: pbl_known
+        integer :: pbl_wt, pbl_start, pbl_first, pbl_last, pbl_i, pbl_end, pbl_eg
+        integer(int64) :: pbl_v
+        integer :: pbl_cnt(2)
         integer :: pbl_sub
         logical :: pbl_reuse
         logical :: pbl_s1
@@ -858,42 +826,42 @@ contains
         end if
         pbl_s1 = .false.
         pbl_s2 = .false.
-        stat = PB_OK
-        do while (in%pos <= in%limit)
-            pbl_start = in%pos
-            call pb_read_tag(in, pbl_field, pbl_wt, stat)
-            if (stat /= PB_OK) exit
-            if (pbl_wt == PB_WT_EGROUP) then   ! end of the enclosing group
-                in%end_group = pbl_field
-                exit
-            end if
-            pbl_known = .true.
-            select case (pbl_field)
-            case (1)
-                pbl_known = pbl_wt == PB_WT_LEN
-                if (pbl_known) then
+        pbl_cnt = 0
+        call pb_scan(in, pbl_dense, [integer(int64) ::], [integer ::], pbl_first, pbl_last, pbl_cnt, stat)
+        if (stat == PB_OK) then
+            pbl_end = in%pos
+            pbl_eg = in%end_group
+            in%end_group = 0
+            do pbl_i = pbl_first, pbl_last
+                in%pos = in%tok_at(pbl_i)
+                pbl_v = in%tok_val(pbl_i)
+                select case (in%tok_slot(pbl_i))
+                case (1)   ! name
                     pbl_s1 = .true.
                     call pb_read_string(in, self%name, stat, check_utf8=.true.)
-                end if
-            case (2)
-                pbl_known = pbl_wt == PB_WT_LEN
-                if (pbl_known) then
+                case (2)   ! value
                     if (.not. allocated(self%value)) allocate(self%value)
                     in%reuse = pbl_reuse .and. .not. pbl_s2
                     pbl_s2 = .true.
-                    call pb_enter_message(in, pbl_sub, stat)
+                    call pb_enter_token(in, pbl_v, pbl_sub, stat)
                     if (stat == PB_OK) then
                         call self%value%parse_from(in, stat)
                         call pb_leave_message(in, pbl_sub, stat)
                     end if
                     in%reuse = pbl_reuse
-                end if
-            case default
-                pbl_known = .false.
-            end select
-            if (.not. pbl_known) call pb_keep_unknown(in, pbl_start, pbl_field, pbl_wt, self%unknown_fields, stat)
-            if (stat /= PB_OK) exit
-        end do
+                case default   ! unknown field: in%pos is at its tag
+                    pbl_start = in%pos
+                    call pb_read_tag(in, pbl_field, pbl_wt, stat)
+                    if (stat == PB_OK) call pb_keep_unknown(in, pbl_start, pbl_field, pbl_wt, self%unknown_fields, stat)
+                end select
+                if (stat /= PB_OK) exit
+            end do
+            if (stat == PB_OK) then
+                in%pos = pbl_end
+                in%end_group = pbl_eg
+            end if
+        end if
+        in%ntok = pbl_first - 1
         if (pbl_reuse) then
             if (.not. pbl_s1) then
                 if (allocated(self%name)) deallocate(self%name)

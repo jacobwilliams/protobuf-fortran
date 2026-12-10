@@ -208,9 +208,15 @@ contains
         class(all_wkt), intent(inout) :: self
         type(pb_input), intent(inout) :: in
         integer, intent(out) :: stat
+        integer, parameter :: pbl_dense(0:127) = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, &
+            0, 2, 0, 0, 0, 0, 0, 0, 0, 3, 0, 0, 0, 0, 0, 0, 0, 4, 0, 0, 0, 0, 0, 0, 0, 5, 0, 0, 0, 0, &
+            0, 0, 0, 6, 0, 0, 0, 0, 0, 0, 0, 7, 0, 0, 0, 0, 0, 0, 0, 8, 0, 0, 0, 0, 0, 0, 0, 9, 0, 0, &
+            0, 0, 0, 0, 0, 10, 0, 0, 0, 0, 0, 0, 0, 11, 0, 0, 0, 0, 0, 0, 0, 12, 0, 0, 0, 0, 0, 0, 0, &
+            13, 0, 0, 0, 0, 0, 0, 0, 14, 0, 0, 0, 0, 0, 0, 0, 15, 0, 0, 0, 0, 0]
         integer(int32) :: pbl_field
-        integer :: pbl_wt, pbl_start
-        logical :: pbl_known
+        integer :: pbl_wt, pbl_start, pbl_first, pbl_last, pbl_i, pbl_end, pbl_eg
+        integer(int64) :: pbl_v
+        integer :: pbl_cnt(23)
         integer :: pbl_sub
         logical :: pbl_reuse
         logical :: pbl_s1
@@ -234,7 +240,6 @@ contains
         logical :: pbl_s19
         logical :: pbl_s20
         logical :: pbl_s21
-        integer :: pbl_cnt(1)
         integer :: pbl_c23
         pbl_reuse = in%reuse
         if (pbl_reuse) then
@@ -264,316 +269,253 @@ contains
         pbl_s21 = .false.
         pbl_c23 = 0
         if (allocated(self%values) .and. .not. pbl_reuse) pbl_c23 = size(self%values)
-        call pb_count_fields(in, [23_int32], [PB_WT_LEN], pbl_cnt)
-        call value_grow(self%values, pbl_c23, pbl_cnt(1))
-        stat = PB_OK
-        do while (in%pos <= in%limit)
-            pbl_start = in%pos
-            call pb_read_tag(in, pbl_field, pbl_wt, stat)
-            if (stat /= PB_OK) exit
-            if (pbl_wt == PB_WT_EGROUP) then   ! end of the enclosing group
-                in%end_group = pbl_field
-                exit
-            end if
-            pbl_known = .true.
-            select case (pbl_field)
-            case (1)
-                pbl_known = pbl_wt == PB_WT_LEN
-                if (pbl_known) then
+        pbl_cnt = 0
+        call pb_scan(in, pbl_dense, [130_int64, 138_int64, 146_int64, 154_int64, 162_int64, 170_int64, 176_int64, 186_int64],  &
+            [16, 17, 18, 19, 20, 21, 22, 23], pbl_first, pbl_last, pbl_cnt, stat)
+        if (stat == PB_OK) then
+            pbl_end = in%pos
+            pbl_eg = in%end_group
+            in%end_group = 0
+            call value_grow(self%values, pbl_c23, pbl_cnt(23))
+            do pbl_i = pbl_first, pbl_last
+                in%pos = in%tok_at(pbl_i)
+                pbl_v = in%tok_val(pbl_i)
+                select case (in%tok_slot(pbl_i))
+                case (1)   ! any
                     if (.not. allocated(self%any)) allocate(self%any)
                     in%reuse = pbl_reuse .and. .not. pbl_s1
                     pbl_s1 = .true.
-                    call pb_enter_message(in, pbl_sub, stat)
+                    call pb_enter_token(in, pbl_v, pbl_sub, stat)
                     if (stat == PB_OK) then
                         call self%any%parse_from(in, stat)
                         call pb_leave_message(in, pbl_sub, stat)
                     end if
                     in%reuse = pbl_reuse
-                end if
-            case (2)
-                pbl_known = pbl_wt == PB_WT_LEN
-                if (pbl_known) then
+                case (2)   ! duration
                     if (.not. allocated(self%duration)) allocate(self%duration)
                     in%reuse = pbl_reuse .and. .not. pbl_s2
                     pbl_s2 = .true.
-                    call pb_enter_message(in, pbl_sub, stat)
+                    call pb_enter_token(in, pbl_v, pbl_sub, stat)
                     if (stat == PB_OK) then
                         call self%duration%parse_from(in, stat)
                         call pb_leave_message(in, pbl_sub, stat)
                     end if
                     in%reuse = pbl_reuse
-                end if
-            case (3)
-                pbl_known = pbl_wt == PB_WT_LEN
-                if (pbl_known) then
+                case (3)   ! empty
                     if (.not. allocated(self%empty)) allocate(self%empty)
                     in%reuse = pbl_reuse .and. .not. pbl_s3
                     pbl_s3 = .true.
-                    call pb_enter_message(in, pbl_sub, stat)
+                    call pb_enter_token(in, pbl_v, pbl_sub, stat)
                     if (stat == PB_OK) then
                         call self%empty%parse_from(in, stat)
                         call pb_leave_message(in, pbl_sub, stat)
                     end if
                     in%reuse = pbl_reuse
-                end if
-            case (4)
-                pbl_known = pbl_wt == PB_WT_LEN
-                if (pbl_known) then
+                case (4)   ! mask
                     if (.not. allocated(self%mask)) allocate(self%mask)
                     in%reuse = pbl_reuse .and. .not. pbl_s4
                     pbl_s4 = .true.
-                    call pb_enter_message(in, pbl_sub, stat)
+                    call pb_enter_token(in, pbl_v, pbl_sub, stat)
                     if (stat == PB_OK) then
                         call self%mask%parse_from(in, stat)
                         call pb_leave_message(in, pbl_sub, stat)
                     end if
                     in%reuse = pbl_reuse
-                end if
-            case (5)
-                pbl_known = pbl_wt == PB_WT_LEN
-                if (pbl_known) then
+                case (5)   ! st
                     if (.not. allocated(self%st)) allocate(self%st)
                     in%reuse = pbl_reuse .and. .not. pbl_s5
                     pbl_s5 = .true.
-                    call pb_enter_message(in, pbl_sub, stat)
+                    call pb_enter_token(in, pbl_v, pbl_sub, stat)
                     if (stat == PB_OK) then
                         call self%st%parse_from(in, stat)
                         call pb_leave_message(in, pbl_sub, stat)
                     end if
                     in%reuse = pbl_reuse
-                end if
-            case (6)
-                pbl_known = pbl_wt == PB_WT_LEN
-                if (pbl_known) then
+                case (6)   ! val
                     if (.not. allocated(self%val)) allocate(self%val)
                     in%reuse = pbl_reuse .and. .not. pbl_s6
                     pbl_s6 = .true.
-                    call pb_enter_message(in, pbl_sub, stat)
+                    call pb_enter_token(in, pbl_v, pbl_sub, stat)
                     if (stat == PB_OK) then
                         call self%val%parse_from(in, stat)
                         call pb_leave_message(in, pbl_sub, stat)
                     end if
                     in%reuse = pbl_reuse
-                end if
-            case (7)
-                pbl_known = pbl_wt == PB_WT_LEN
-                if (pbl_known) then
+                case (7)   ! list
                     if (.not. allocated(self%list)) allocate(self%list)
                     in%reuse = pbl_reuse .and. .not. pbl_s7
                     pbl_s7 = .true.
-                    call pb_enter_message(in, pbl_sub, stat)
+                    call pb_enter_token(in, pbl_v, pbl_sub, stat)
                     if (stat == PB_OK) then
                         call self%list%parse_from(in, stat)
                         call pb_leave_message(in, pbl_sub, stat)
                     end if
                     in%reuse = pbl_reuse
-                end if
-            case (8)
-                pbl_known = pbl_wt == PB_WT_LEN
-                if (pbl_known) then
+                case (8)   ! time
                     if (.not. allocated(self%time)) allocate(self%time)
                     in%reuse = pbl_reuse .and. .not. pbl_s8
                     pbl_s8 = .true.
-                    call pb_enter_message(in, pbl_sub, stat)
+                    call pb_enter_token(in, pbl_v, pbl_sub, stat)
                     if (stat == PB_OK) then
                         call self%time%parse_from(in, stat)
                         call pb_leave_message(in, pbl_sub, stat)
                     end if
                     in%reuse = pbl_reuse
-                end if
-            case (9)
-                pbl_known = pbl_wt == PB_WT_LEN
-                if (pbl_known) then
+                case (9)   ! d
                     if (.not. allocated(self%d)) allocate(self%d)
                     in%reuse = pbl_reuse .and. .not. pbl_s9
                     pbl_s9 = .true.
-                    call pb_enter_message(in, pbl_sub, stat)
+                    call pb_enter_token(in, pbl_v, pbl_sub, stat)
                     if (stat == PB_OK) then
                         call self%d%parse_from(in, stat)
                         call pb_leave_message(in, pbl_sub, stat)
                     end if
                     in%reuse = pbl_reuse
-                end if
-            case (10)
-                pbl_known = pbl_wt == PB_WT_LEN
-                if (pbl_known) then
+                case (10)   ! f
                     if (.not. allocated(self%f)) allocate(self%f)
                     in%reuse = pbl_reuse .and. .not. pbl_s10
                     pbl_s10 = .true.
-                    call pb_enter_message(in, pbl_sub, stat)
+                    call pb_enter_token(in, pbl_v, pbl_sub, stat)
                     if (stat == PB_OK) then
                         call self%f%parse_from(in, stat)
                         call pb_leave_message(in, pbl_sub, stat)
                     end if
                     in%reuse = pbl_reuse
-                end if
-            case (11)
-                pbl_known = pbl_wt == PB_WT_LEN
-                if (pbl_known) then
+                case (11)   ! i64
                     if (.not. allocated(self%i64)) allocate(self%i64)
                     in%reuse = pbl_reuse .and. .not. pbl_s11
                     pbl_s11 = .true.
-                    call pb_enter_message(in, pbl_sub, stat)
+                    call pb_enter_token(in, pbl_v, pbl_sub, stat)
                     if (stat == PB_OK) then
                         call self%i64%parse_from(in, stat)
                         call pb_leave_message(in, pbl_sub, stat)
                     end if
                     in%reuse = pbl_reuse
-                end if
-            case (12)
-                pbl_known = pbl_wt == PB_WT_LEN
-                if (pbl_known) then
+                case (12)   ! u64
                     if (.not. allocated(self%u64)) allocate(self%u64)
                     in%reuse = pbl_reuse .and. .not. pbl_s12
                     pbl_s12 = .true.
-                    call pb_enter_message(in, pbl_sub, stat)
+                    call pb_enter_token(in, pbl_v, pbl_sub, stat)
                     if (stat == PB_OK) then
                         call self%u64%parse_from(in, stat)
                         call pb_leave_message(in, pbl_sub, stat)
                     end if
                     in%reuse = pbl_reuse
-                end if
-            case (13)
-                pbl_known = pbl_wt == PB_WT_LEN
-                if (pbl_known) then
+                case (13)   ! i32
                     if (.not. allocated(self%i32)) allocate(self%i32)
                     in%reuse = pbl_reuse .and. .not. pbl_s13
                     pbl_s13 = .true.
-                    call pb_enter_message(in, pbl_sub, stat)
+                    call pb_enter_token(in, pbl_v, pbl_sub, stat)
                     if (stat == PB_OK) then
                         call self%i32%parse_from(in, stat)
                         call pb_leave_message(in, pbl_sub, stat)
                     end if
                     in%reuse = pbl_reuse
-                end if
-            case (14)
-                pbl_known = pbl_wt == PB_WT_LEN
-                if (pbl_known) then
+                case (14)   ! u32
                     if (.not. allocated(self%u32)) allocate(self%u32)
                     in%reuse = pbl_reuse .and. .not. pbl_s14
                     pbl_s14 = .true.
-                    call pb_enter_message(in, pbl_sub, stat)
+                    call pb_enter_token(in, pbl_v, pbl_sub, stat)
                     if (stat == PB_OK) then
                         call self%u32%parse_from(in, stat)
                         call pb_leave_message(in, pbl_sub, stat)
                     end if
                     in%reuse = pbl_reuse
-                end if
-            case (15)
-                pbl_known = pbl_wt == PB_WT_LEN
-                if (pbl_known) then
+                case (15)   ! b
                     if (.not. allocated(self%b)) allocate(self%b)
                     in%reuse = pbl_reuse .and. .not. pbl_s15
                     pbl_s15 = .true.
-                    call pb_enter_message(in, pbl_sub, stat)
+                    call pb_enter_token(in, pbl_v, pbl_sub, stat)
                     if (stat == PB_OK) then
                         call self%b%parse_from(in, stat)
                         call pb_leave_message(in, pbl_sub, stat)
                     end if
                     in%reuse = pbl_reuse
-                end if
-            case (16)
-                pbl_known = pbl_wt == PB_WT_LEN
-                if (pbl_known) then
+                case (16)   ! s
                     if (.not. allocated(self%s)) allocate(self%s)
                     in%reuse = pbl_reuse .and. .not. pbl_s16
                     pbl_s16 = .true.
-                    call pb_enter_message(in, pbl_sub, stat)
+                    call pb_enter_token(in, pbl_v, pbl_sub, stat)
                     if (stat == PB_OK) then
                         call self%s%parse_from(in, stat)
                         call pb_leave_message(in, pbl_sub, stat)
                     end if
                     in%reuse = pbl_reuse
-                end if
-            case (17)
-                pbl_known = pbl_wt == PB_WT_LEN
-                if (pbl_known) then
+                case (17)   ! raw
                     if (.not. allocated(self%raw)) allocate(self%raw)
                     in%reuse = pbl_reuse .and. .not. pbl_s17
                     pbl_s17 = .true.
-                    call pb_enter_message(in, pbl_sub, stat)
+                    call pb_enter_token(in, pbl_v, pbl_sub, stat)
                     if (stat == PB_OK) then
                         call self%raw%parse_from(in, stat)
                         call pb_leave_message(in, pbl_sub, stat)
                     end if
                     in%reuse = pbl_reuse
-                end if
-            case (18)
-                pbl_known = pbl_wt == PB_WT_LEN
-                if (pbl_known) then
+                case (18)   ! api
                     if (.not. allocated(self%api)) allocate(self%api)
                     in%reuse = pbl_reuse .and. .not. pbl_s18
                     pbl_s18 = .true.
-                    call pb_enter_message(in, pbl_sub, stat)
+                    call pb_enter_token(in, pbl_v, pbl_sub, stat)
                     if (stat == PB_OK) then
                         call self%api%parse_from(in, stat)
                         call pb_leave_message(in, pbl_sub, stat)
                     end if
                     in%reuse = pbl_reuse
-                end if
-            case (19)
-                pbl_known = pbl_wt == PB_WT_LEN
-                if (pbl_known) then
+                case (19)   ! ty
                     if (.not. allocated(self%ty)) allocate(self%ty)
                     in%reuse = pbl_reuse .and. .not. pbl_s19
                     pbl_s19 = .true.
-                    call pb_enter_message(in, pbl_sub, stat)
+                    call pb_enter_token(in, pbl_v, pbl_sub, stat)
                     if (stat == PB_OK) then
                         call self%ty%parse_from(in, stat)
                         call pb_leave_message(in, pbl_sub, stat)
                     end if
                     in%reuse = pbl_reuse
-                end if
-            case (20)
-                pbl_known = pbl_wt == PB_WT_LEN
-                if (pbl_known) then
+                case (20)   ! en
                     if (.not. allocated(self%en)) allocate(self%en)
                     in%reuse = pbl_reuse .and. .not. pbl_s20
                     pbl_s20 = .true.
-                    call pb_enter_message(in, pbl_sub, stat)
+                    call pb_enter_token(in, pbl_v, pbl_sub, stat)
                     if (stat == PB_OK) then
                         call self%en%parse_from(in, stat)
                         call pb_leave_message(in, pbl_sub, stat)
                     end if
                     in%reuse = pbl_reuse
-                end if
-            case (21)
-                pbl_known = pbl_wt == PB_WT_LEN
-                if (pbl_known) then
+                case (21)   ! ctx
                     if (.not. allocated(self%ctx)) allocate(self%ctx)
                     in%reuse = pbl_reuse .and. .not. pbl_s21
                     pbl_s21 = .true.
-                    call pb_enter_message(in, pbl_sub, stat)
+                    call pb_enter_token(in, pbl_v, pbl_sub, stat)
                     if (stat == PB_OK) then
                         call self%ctx%parse_from(in, stat)
                         call pb_leave_message(in, pbl_sub, stat)
                     end if
                     in%reuse = pbl_reuse
-                end if
-            case (22)
-                pbl_known = pbl_wt == PB_WT_VARINT
-                if (pbl_known) then
-                    call pb_read_int32(in, self%null, stat)
-                end if
-            case (23)
-                pbl_known = pbl_wt == PB_WT_LEN
-                if (pbl_known) then
+                case (22)   ! null
+                    self%null = int(shifta(ishft(pbl_v, 32), 32), int32)
+                case (23)   ! values
                     pbl_c23 = pbl_c23 + 1
                     if (pbl_c23 > size(self%values)) call value_grow(self%values, pbl_c23 - 1, max(8, pbl_c23))
                     in%reuse = .true.
-                    call pb_enter_message(in, pbl_sub, stat)
+                    call pb_enter_token(in, pbl_v, pbl_sub, stat)
                     if (stat == PB_OK) then
                         call self%values(pbl_c23)%parse_from(in, stat)
                         call pb_leave_message(in, pbl_sub, stat)
                     end if
                     in%reuse = pbl_reuse
-                end if
-            case default
-                pbl_known = .false.
-            end select
-            if (.not. pbl_known) call pb_keep_unknown(in, pbl_start, pbl_field, pbl_wt, self%unknown_fields, stat)
-            if (stat /= PB_OK) exit
-        end do
+                case default   ! unknown field: in%pos is at its tag
+                    pbl_start = in%pos
+                    call pb_read_tag(in, pbl_field, pbl_wt, stat)
+                    if (stat == PB_OK) call pb_keep_unknown(in, pbl_start, pbl_field, pbl_wt, self%unknown_fields, stat)
+                end select
+                if (stat /= PB_OK) exit
+            end do
+            if (stat == PB_OK) then
+                in%pos = pbl_end
+                in%end_group = pbl_eg
+            end if
+        end if
+        in%ntok = pbl_first - 1
         if (pbl_reuse) then
             if (.not. pbl_s1) then
                 if (allocated(self%any)) deallocate(self%any)

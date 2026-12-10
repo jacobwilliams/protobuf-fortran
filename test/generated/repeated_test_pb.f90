@@ -214,12 +214,17 @@ contains
         class(packed), intent(inout) :: self
         type(pb_input), intent(inout) :: in
         integer, intent(out) :: stat
+        integer, parameter :: pbl_dense(0:127) = [0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 2, 0, 0, 0, 0, 0, 3, &
+            0, 4, 0, 0, 0, 0, 0, 5, 0, 6, 0, 0, 0, 0, 0, 7, 0, 8, 0, 0, 0, 0, 0, 9, 0, 10, 0, 0, 0, 0, &
+            0, 11, 0, 12, 0, 0, 0, 0, 0, 0, 0, 14, 0, 0, 13, 0, 0, 0, 15, 16, 0, 0, 0, 0, 0, 0, 0, 18, &
+            0, 0, 17, 0, 0, 0, 19, 20, 0, 0, 0, 0, 0, 0, 0, 22, 0, 0, 21, 0, 0, 0, 23, 24, 0, 0, 0, 0, &
+            0, 25, 0, 26, 0, 0, 0, 0, 0, 27, 0, 28, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
         integer(int32) :: pbl_field
-        integer :: pbl_wt, pbl_start
-        logical :: pbl_known
+        integer :: pbl_wt, pbl_start, pbl_first, pbl_last, pbl_i, pbl_end, pbl_eg
+        integer(int64) :: pbl_v
+        integer :: pbl_cnt(28)
         logical :: pbl_reuse
         integer(int32) :: pbl_i32
-        integer(int32) :: pbl_t32
         integer(int64) :: pbl_i64
         real(real32) :: pbl_r32
         real(real64) :: pbl_r64
@@ -270,150 +275,99 @@ contains
         if (allocated(self%b) .and. .not. pbl_reuse) pbl_c13 = size(self%b)
         pbl_c14 = 0
         if (allocated(self%e) .and. .not. pbl_reuse) pbl_c14 = size(self%e)
-        stat = PB_OK
-        do while (in%pos <= in%limit)
-            pbl_start = in%pos
-            call pb_read_tag(in, pbl_field, pbl_wt, stat)
-            if (stat /= PB_OK) exit
-            if (pbl_wt == PB_WT_EGROUP) then   ! end of the enclosing group
-                in%end_group = pbl_field
-                exit
-            end if
-            pbl_known = .true.
-            select case (pbl_field)
-            case (1)
-                if (pbl_wt == PB_WT_LEN) then
-                    call pb_read_packed_int32(in, self%i32, pbl_c1, stat)
-                else if (pbl_wt == PB_WT_VARINT) then
-                    call pb_read_int32(in, pbl_i32, stat)
+        pbl_cnt = 0
+        call pb_scan(in, pbl_dense, [integer(int64) ::], [integer ::], pbl_first, pbl_last, pbl_cnt, stat)
+        if (stat == PB_OK) then
+            pbl_end = in%pos
+            pbl_eg = in%end_group
+            in%end_group = 0
+            do pbl_i = pbl_first, pbl_last
+                in%pos = in%tok_at(pbl_i)
+                pbl_v = in%tok_val(pbl_i)
+                select case (in%tok_slot(pbl_i))
+                case (1)   ! i32
+                    pbl_i32 = int(shifta(ishft(pbl_v, 32), 32), int32)
                     if (stat == PB_OK) call pb_push(self%i32, pbl_c1, pbl_i32)
-                else
-                    pbl_known = .false.
-                end if
-            case (2)
-                if (pbl_wt == PB_WT_LEN) then
-                    call pb_read_packed_int64(in, self%i64, pbl_c2, stat)
-                else if (pbl_wt == PB_WT_VARINT) then
-                    call pb_read_int64(in, pbl_i64, stat)
+                case (2)   ! i32, packed
+                    call pb_read_packed_int32(in, self%i32, pbl_c1, stat)
+                case (3)   ! i64
+                    pbl_i64 = pbl_v
                     if (stat == PB_OK) call pb_push(self%i64, pbl_c2, pbl_i64)
-                else
-                    pbl_known = .false.
-                end if
-            case (3)
-                if (pbl_wt == PB_WT_LEN) then
-                    call pb_read_packed_uint32(in, self%u32, pbl_c3, stat)
-                else if (pbl_wt == PB_WT_VARINT) then
-                    call pb_read_uint32(in, pbl_i64, stat)
+                case (4)   ! i64, packed
+                    call pb_read_packed_int64(in, self%i64, pbl_c2, stat)
+                case (5)   ! u32
+                    pbl_i64 = iand(pbl_v, 4294967295_int64)
                     if (stat == PB_OK) call pb_push(self%u32, pbl_c3, pbl_i64)
-                else
-                    pbl_known = .false.
-                end if
-            case (4)
-                if (pbl_wt == PB_WT_LEN) then
-                    call pb_read_packed_uint64(in, self%u64, pbl_c4, stat)
-                else if (pbl_wt == PB_WT_VARINT) then
-                    call pb_read_uint64(in, pbl_i64, stat)
+                case (6)   ! u32, packed
+                    call pb_read_packed_uint32(in, self%u32, pbl_c3, stat)
+                case (7)   ! u64
+                    pbl_i64 = pbl_v
                     if (stat == PB_OK) call pb_push(self%u64, pbl_c4, pbl_i64)
-                else
-                    pbl_known = .false.
-                end if
-            case (5)
-                if (pbl_wt == PB_WT_LEN) then
-                    call pb_read_packed_sint32(in, self%s32, pbl_c5, stat)
-                else if (pbl_wt == PB_WT_VARINT) then
-                    call pb_read_sint32(in, pbl_i32, stat)
+                case (8)   ! u64, packed
+                    call pb_read_packed_uint64(in, self%u64, pbl_c4, stat)
+                case (9)   ! s32
+                    pbl_i32 = int(ieor(ishft(iand(pbl_v, 4294967295_int64), -1), -iand(pbl_v, 1_int64)), int32)
                     if (stat == PB_OK) call pb_push(self%s32, pbl_c5, pbl_i32)
-                else
-                    pbl_known = .false.
-                end if
-            case (6)
-                if (pbl_wt == PB_WT_LEN) then
-                    call pb_read_packed_sint64(in, self%s64, pbl_c6, stat)
-                else if (pbl_wt == PB_WT_VARINT) then
-                    call pb_read_sint64(in, pbl_i64, stat)
+                case (10)   ! s32, packed
+                    call pb_read_packed_sint32(in, self%s32, pbl_c5, stat)
+                case (11)   ! s64
+                    pbl_i64 = ieor(ishft(pbl_v, -1), -iand(pbl_v, 1_int64))
                     if (stat == PB_OK) call pb_push(self%s64, pbl_c6, pbl_i64)
-                else
-                    pbl_known = .false.
-                end if
-            case (7)
-                if (pbl_wt == PB_WT_LEN) then
-                    call pb_read_packed_fixed32(in, self%f32, pbl_c7, stat)
-                else if (pbl_wt == PB_WT_I32) then
-                    call pb_read_fixed32(in, pbl_t32, stat)
-                    pbl_i64 = pb_u32(pbl_t32)
+                case (12)   ! s64, packed
+                    call pb_read_packed_sint64(in, self%s64, pbl_c6, stat)
+                case (13)   ! f32
+                    pbl_i64 = pbl_v
                     if (stat == PB_OK) call pb_push(self%f32, pbl_c7, pbl_i64)
-                else
-                    pbl_known = .false.
-                end if
-            case (8)
-                if (pbl_wt == PB_WT_LEN) then
-                    call pb_read_packed_fixed64(in, self%f64, pbl_c8, stat)
-                else if (pbl_wt == PB_WT_I64) then
-                    call pb_read_fixed64(in, pbl_i64, stat)
+                case (14)   ! f32, packed
+                    call pb_read_packed_fixed32(in, self%f32, pbl_c7, stat)
+                case (15)   ! f64
+                    pbl_i64 = pbl_v
                     if (stat == PB_OK) call pb_push(self%f64, pbl_c8, pbl_i64)
-                else
-                    pbl_known = .false.
-                end if
-            case (9)
-                if (pbl_wt == PB_WT_LEN) then
-                    call pb_read_packed_sfixed32(in, self%sf32, pbl_c9, stat)
-                else if (pbl_wt == PB_WT_I32) then
-                    call pb_read_fixed32(in, pbl_i32, stat)
+                case (16)   ! f64, packed
+                    call pb_read_packed_fixed64(in, self%f64, pbl_c8, stat)
+                case (17)   ! sf32
+                    pbl_i32 = int(shifta(ishft(pbl_v, 32), 32), int32)
                     if (stat == PB_OK) call pb_push(self%sf32, pbl_c9, pbl_i32)
-                else
-                    pbl_known = .false.
-                end if
-            case (10)
-                if (pbl_wt == PB_WT_LEN) then
-                    call pb_read_packed_fixed64(in, self%sf64, pbl_c10, stat)
-                else if (pbl_wt == PB_WT_I64) then
-                    call pb_read_fixed64(in, pbl_i64, stat)
+                case (18)   ! sf32, packed
+                    call pb_read_packed_sfixed32(in, self%sf32, pbl_c9, stat)
+                case (19)   ! sf64
+                    pbl_i64 = pbl_v
                     if (stat == PB_OK) call pb_push(self%sf64, pbl_c10, pbl_i64)
-                else
-                    pbl_known = .false.
-                end if
-            case (11)
-                if (pbl_wt == PB_WT_LEN) then
-                    call pb_read_packed_float(in, self%flt, pbl_c11, stat)
-                else if (pbl_wt == PB_WT_I32) then
-                    call pb_read_float(in, pbl_r32, stat)
+                case (20)   ! sf64, packed
+                    call pb_read_packed_fixed64(in, self%sf64, pbl_c10, stat)
+                case (21)   ! flt
+                    pbl_r32 = transfer(int(shifta(ishft(pbl_v, 32), 32), int32), 0._real32)
                     if (stat == PB_OK) call pb_push(self%flt, pbl_c11, pbl_r32)
-                else
-                    pbl_known = .false.
-                end if
-            case (12)
-                if (pbl_wt == PB_WT_LEN) then
-                    call pb_read_packed_double(in, self%dbl, pbl_c12, stat)
-                else if (pbl_wt == PB_WT_I64) then
-                    call pb_read_double(in, pbl_r64, stat)
+                case (22)   ! flt, packed
+                    call pb_read_packed_float(in, self%flt, pbl_c11, stat)
+                case (23)   ! dbl
+                    pbl_r64 = transfer(pbl_v, 0._real64)
                     if (stat == PB_OK) call pb_push(self%dbl, pbl_c12, pbl_r64)
-                else
-                    pbl_known = .false.
-                end if
-            case (13)
-                if (pbl_wt == PB_WT_LEN) then
-                    call pb_read_packed_bool(in, self%b, pbl_c13, stat)
-                else if (pbl_wt == PB_WT_VARINT) then
-                    call pb_read_bool(in, pbl_l, stat)
+                case (24)   ! dbl, packed
+                    call pb_read_packed_double(in, self%dbl, pbl_c12, stat)
+                case (25)   ! b
+                    pbl_l = pbl_v /= 0
                     if (stat == PB_OK) call pb_push(self%b, pbl_c13, pbl_l)
-                else
-                    pbl_known = .false.
-                end if
-            case (14)
-                if (pbl_wt == PB_WT_LEN) then
-                    call pb_read_packed_int32(in, self%e, pbl_c14, stat)
-                else if (pbl_wt == PB_WT_VARINT) then
-                    call pb_read_int32(in, pbl_i32, stat)
+                case (26)   ! b, packed
+                    call pb_read_packed_bool(in, self%b, pbl_c13, stat)
+                case (27)   ! e
+                    pbl_i32 = int(shifta(ishft(pbl_v, 32), 32), int32)
                     if (stat == PB_OK) call pb_push(self%e, pbl_c14, pbl_i32)
-                else
-                    pbl_known = .false.
-                end if
-            case default
-                pbl_known = .false.
-            end select
-            if (.not. pbl_known) call pb_keep_unknown(in, pbl_start, pbl_field, pbl_wt, self%unknown_fields, stat)
-            if (stat /= PB_OK) exit
-        end do
+                case (28)   ! e, packed
+                    call pb_read_packed_int32(in, self%e, pbl_c14, stat)
+                case default   ! unknown field: in%pos is at its tag
+                    pbl_start = in%pos
+                    call pb_read_tag(in, pbl_field, pbl_wt, stat)
+                    if (stat == PB_OK) call pb_keep_unknown(in, pbl_start, pbl_field, pbl_wt, self%unknown_fields, stat)
+                end select
+                if (stat /= PB_OK) exit
+            end do
+            if (stat == PB_OK) then
+                in%pos = pbl_end
+                in%end_group = pbl_eg
+            end if
+        end if
+        in%ntok = pbl_first - 1
         call pb_shrink(self%i32, pbl_c1)
         call pb_shrink(self%i64, pbl_c2)
         call pb_shrink(self%u32, pbl_c3)
@@ -578,12 +532,17 @@ contains
         class(unpacked), intent(inout) :: self
         type(pb_input), intent(inout) :: in
         integer, intent(out) :: stat
+        integer, parameter :: pbl_dense(0:127) = [0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 2, 0, 0, 0, 0, 0, 3, &
+            0, 4, 0, 0, 0, 0, 0, 5, 0, 6, 0, 0, 0, 0, 0, 7, 0, 8, 0, 0, 0, 0, 0, 9, 0, 10, 0, 0, 0, 0, &
+            0, 11, 0, 12, 0, 0, 0, 0, 0, 0, 0, 14, 0, 0, 13, 0, 0, 0, 15, 16, 0, 0, 0, 0, 0, 0, 0, 18, &
+            0, 0, 17, 0, 0, 0, 19, 20, 0, 0, 0, 0, 0, 0, 0, 22, 0, 0, 21, 0, 0, 0, 23, 24, 0, 0, 0, 0, &
+            0, 25, 0, 26, 0, 0, 0, 0, 0, 27, 0, 28, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
         integer(int32) :: pbl_field
-        integer :: pbl_wt, pbl_start
-        logical :: pbl_known
+        integer :: pbl_wt, pbl_start, pbl_first, pbl_last, pbl_i, pbl_end, pbl_eg
+        integer(int64) :: pbl_v
+        integer :: pbl_cnt(28)
         logical :: pbl_reuse
         integer(int32) :: pbl_i32
-        integer(int32) :: pbl_t32
         integer(int64) :: pbl_i64
         real(real32) :: pbl_r32
         real(real64) :: pbl_r64
@@ -634,150 +593,99 @@ contains
         if (allocated(self%b) .and. .not. pbl_reuse) pbl_c13 = size(self%b)
         pbl_c14 = 0
         if (allocated(self%e) .and. .not. pbl_reuse) pbl_c14 = size(self%e)
-        stat = PB_OK
-        do while (in%pos <= in%limit)
-            pbl_start = in%pos
-            call pb_read_tag(in, pbl_field, pbl_wt, stat)
-            if (stat /= PB_OK) exit
-            if (pbl_wt == PB_WT_EGROUP) then   ! end of the enclosing group
-                in%end_group = pbl_field
-                exit
-            end if
-            pbl_known = .true.
-            select case (pbl_field)
-            case (1)
-                if (pbl_wt == PB_WT_LEN) then
-                    call pb_read_packed_int32(in, self%i32, pbl_c1, stat)
-                else if (pbl_wt == PB_WT_VARINT) then
-                    call pb_read_int32(in, pbl_i32, stat)
+        pbl_cnt = 0
+        call pb_scan(in, pbl_dense, [integer(int64) ::], [integer ::], pbl_first, pbl_last, pbl_cnt, stat)
+        if (stat == PB_OK) then
+            pbl_end = in%pos
+            pbl_eg = in%end_group
+            in%end_group = 0
+            do pbl_i = pbl_first, pbl_last
+                in%pos = in%tok_at(pbl_i)
+                pbl_v = in%tok_val(pbl_i)
+                select case (in%tok_slot(pbl_i))
+                case (1)   ! i32
+                    pbl_i32 = int(shifta(ishft(pbl_v, 32), 32), int32)
                     if (stat == PB_OK) call pb_push(self%i32, pbl_c1, pbl_i32)
-                else
-                    pbl_known = .false.
-                end if
-            case (2)
-                if (pbl_wt == PB_WT_LEN) then
-                    call pb_read_packed_int64(in, self%i64, pbl_c2, stat)
-                else if (pbl_wt == PB_WT_VARINT) then
-                    call pb_read_int64(in, pbl_i64, stat)
+                case (2)   ! i32, packed
+                    call pb_read_packed_int32(in, self%i32, pbl_c1, stat)
+                case (3)   ! i64
+                    pbl_i64 = pbl_v
                     if (stat == PB_OK) call pb_push(self%i64, pbl_c2, pbl_i64)
-                else
-                    pbl_known = .false.
-                end if
-            case (3)
-                if (pbl_wt == PB_WT_LEN) then
-                    call pb_read_packed_uint32(in, self%u32, pbl_c3, stat)
-                else if (pbl_wt == PB_WT_VARINT) then
-                    call pb_read_uint32(in, pbl_i64, stat)
+                case (4)   ! i64, packed
+                    call pb_read_packed_int64(in, self%i64, pbl_c2, stat)
+                case (5)   ! u32
+                    pbl_i64 = iand(pbl_v, 4294967295_int64)
                     if (stat == PB_OK) call pb_push(self%u32, pbl_c3, pbl_i64)
-                else
-                    pbl_known = .false.
-                end if
-            case (4)
-                if (pbl_wt == PB_WT_LEN) then
-                    call pb_read_packed_uint64(in, self%u64, pbl_c4, stat)
-                else if (pbl_wt == PB_WT_VARINT) then
-                    call pb_read_uint64(in, pbl_i64, stat)
+                case (6)   ! u32, packed
+                    call pb_read_packed_uint32(in, self%u32, pbl_c3, stat)
+                case (7)   ! u64
+                    pbl_i64 = pbl_v
                     if (stat == PB_OK) call pb_push(self%u64, pbl_c4, pbl_i64)
-                else
-                    pbl_known = .false.
-                end if
-            case (5)
-                if (pbl_wt == PB_WT_LEN) then
-                    call pb_read_packed_sint32(in, self%s32, pbl_c5, stat)
-                else if (pbl_wt == PB_WT_VARINT) then
-                    call pb_read_sint32(in, pbl_i32, stat)
+                case (8)   ! u64, packed
+                    call pb_read_packed_uint64(in, self%u64, pbl_c4, stat)
+                case (9)   ! s32
+                    pbl_i32 = int(ieor(ishft(iand(pbl_v, 4294967295_int64), -1), -iand(pbl_v, 1_int64)), int32)
                     if (stat == PB_OK) call pb_push(self%s32, pbl_c5, pbl_i32)
-                else
-                    pbl_known = .false.
-                end if
-            case (6)
-                if (pbl_wt == PB_WT_LEN) then
-                    call pb_read_packed_sint64(in, self%s64, pbl_c6, stat)
-                else if (pbl_wt == PB_WT_VARINT) then
-                    call pb_read_sint64(in, pbl_i64, stat)
+                case (10)   ! s32, packed
+                    call pb_read_packed_sint32(in, self%s32, pbl_c5, stat)
+                case (11)   ! s64
+                    pbl_i64 = ieor(ishft(pbl_v, -1), -iand(pbl_v, 1_int64))
                     if (stat == PB_OK) call pb_push(self%s64, pbl_c6, pbl_i64)
-                else
-                    pbl_known = .false.
-                end if
-            case (7)
-                if (pbl_wt == PB_WT_LEN) then
-                    call pb_read_packed_fixed32(in, self%f32, pbl_c7, stat)
-                else if (pbl_wt == PB_WT_I32) then
-                    call pb_read_fixed32(in, pbl_t32, stat)
-                    pbl_i64 = pb_u32(pbl_t32)
+                case (12)   ! s64, packed
+                    call pb_read_packed_sint64(in, self%s64, pbl_c6, stat)
+                case (13)   ! f32
+                    pbl_i64 = pbl_v
                     if (stat == PB_OK) call pb_push(self%f32, pbl_c7, pbl_i64)
-                else
-                    pbl_known = .false.
-                end if
-            case (8)
-                if (pbl_wt == PB_WT_LEN) then
-                    call pb_read_packed_fixed64(in, self%f64, pbl_c8, stat)
-                else if (pbl_wt == PB_WT_I64) then
-                    call pb_read_fixed64(in, pbl_i64, stat)
+                case (14)   ! f32, packed
+                    call pb_read_packed_fixed32(in, self%f32, pbl_c7, stat)
+                case (15)   ! f64
+                    pbl_i64 = pbl_v
                     if (stat == PB_OK) call pb_push(self%f64, pbl_c8, pbl_i64)
-                else
-                    pbl_known = .false.
-                end if
-            case (9)
-                if (pbl_wt == PB_WT_LEN) then
-                    call pb_read_packed_sfixed32(in, self%sf32, pbl_c9, stat)
-                else if (pbl_wt == PB_WT_I32) then
-                    call pb_read_fixed32(in, pbl_i32, stat)
+                case (16)   ! f64, packed
+                    call pb_read_packed_fixed64(in, self%f64, pbl_c8, stat)
+                case (17)   ! sf32
+                    pbl_i32 = int(shifta(ishft(pbl_v, 32), 32), int32)
                     if (stat == PB_OK) call pb_push(self%sf32, pbl_c9, pbl_i32)
-                else
-                    pbl_known = .false.
-                end if
-            case (10)
-                if (pbl_wt == PB_WT_LEN) then
-                    call pb_read_packed_fixed64(in, self%sf64, pbl_c10, stat)
-                else if (pbl_wt == PB_WT_I64) then
-                    call pb_read_fixed64(in, pbl_i64, stat)
+                case (18)   ! sf32, packed
+                    call pb_read_packed_sfixed32(in, self%sf32, pbl_c9, stat)
+                case (19)   ! sf64
+                    pbl_i64 = pbl_v
                     if (stat == PB_OK) call pb_push(self%sf64, pbl_c10, pbl_i64)
-                else
-                    pbl_known = .false.
-                end if
-            case (11)
-                if (pbl_wt == PB_WT_LEN) then
-                    call pb_read_packed_float(in, self%flt, pbl_c11, stat)
-                else if (pbl_wt == PB_WT_I32) then
-                    call pb_read_float(in, pbl_r32, stat)
+                case (20)   ! sf64, packed
+                    call pb_read_packed_fixed64(in, self%sf64, pbl_c10, stat)
+                case (21)   ! flt
+                    pbl_r32 = transfer(int(shifta(ishft(pbl_v, 32), 32), int32), 0._real32)
                     if (stat == PB_OK) call pb_push(self%flt, pbl_c11, pbl_r32)
-                else
-                    pbl_known = .false.
-                end if
-            case (12)
-                if (pbl_wt == PB_WT_LEN) then
-                    call pb_read_packed_double(in, self%dbl, pbl_c12, stat)
-                else if (pbl_wt == PB_WT_I64) then
-                    call pb_read_double(in, pbl_r64, stat)
+                case (22)   ! flt, packed
+                    call pb_read_packed_float(in, self%flt, pbl_c11, stat)
+                case (23)   ! dbl
+                    pbl_r64 = transfer(pbl_v, 0._real64)
                     if (stat == PB_OK) call pb_push(self%dbl, pbl_c12, pbl_r64)
-                else
-                    pbl_known = .false.
-                end if
-            case (13)
-                if (pbl_wt == PB_WT_LEN) then
-                    call pb_read_packed_bool(in, self%b, pbl_c13, stat)
-                else if (pbl_wt == PB_WT_VARINT) then
-                    call pb_read_bool(in, pbl_l, stat)
+                case (24)   ! dbl, packed
+                    call pb_read_packed_double(in, self%dbl, pbl_c12, stat)
+                case (25)   ! b
+                    pbl_l = pbl_v /= 0
                     if (stat == PB_OK) call pb_push(self%b, pbl_c13, pbl_l)
-                else
-                    pbl_known = .false.
-                end if
-            case (14)
-                if (pbl_wt == PB_WT_LEN) then
-                    call pb_read_packed_int32(in, self%e, pbl_c14, stat)
-                else if (pbl_wt == PB_WT_VARINT) then
-                    call pb_read_int32(in, pbl_i32, stat)
+                case (26)   ! b, packed
+                    call pb_read_packed_bool(in, self%b, pbl_c13, stat)
+                case (27)   ! e
+                    pbl_i32 = int(shifta(ishft(pbl_v, 32), 32), int32)
                     if (stat == PB_OK) call pb_push(self%e, pbl_c14, pbl_i32)
-                else
-                    pbl_known = .false.
-                end if
-            case default
-                pbl_known = .false.
-            end select
-            if (.not. pbl_known) call pb_keep_unknown(in, pbl_start, pbl_field, pbl_wt, self%unknown_fields, stat)
-            if (stat /= PB_OK) exit
-        end do
+                case (28)   ! e, packed
+                    call pb_read_packed_int32(in, self%e, pbl_c14, stat)
+                case default   ! unknown field: in%pos is at its tag
+                    pbl_start = in%pos
+                    call pb_read_tag(in, pbl_field, pbl_wt, stat)
+                    if (stat == PB_OK) call pb_keep_unknown(in, pbl_start, pbl_field, pbl_wt, self%unknown_fields, stat)
+                end select
+                if (stat /= PB_OK) exit
+            end do
+            if (stat == PB_OK) then
+                in%pos = pbl_end
+                in%end_group = pbl_eg
+            end if
+        end if
+        in%ntok = pbl_first - 1
         call pb_shrink(self%i32, pbl_c1)
         call pb_shrink(self%i64, pbl_c2)
         call pb_shrink(self%u32, pbl_c3)
@@ -880,12 +788,17 @@ contains
         class(maps), intent(inout) :: self
         type(pb_input), intent(inout) :: in
         integer, intent(out) :: stat
+        integer, parameter :: pbl_dense(0:127) = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, &
+            0, 2, 0, 0, 0, 0, 0, 0, 0, 3, 0, 0, 0, 0, 0, 0, 0, 4, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, &
+            0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, &
+            0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, &
+            0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
         integer(int32) :: pbl_field
-        integer :: pbl_wt, pbl_start
-        logical :: pbl_known
+        integer :: pbl_wt, pbl_start, pbl_first, pbl_last, pbl_i, pbl_end, pbl_eg
+        integer(int64) :: pbl_v
+        integer :: pbl_cnt(4)
         integer :: pbl_sub
         logical :: pbl_reuse
-        integer :: pbl_cnt(4)
         integer :: pbl_c1
         integer :: pbl_c2
         integer :: pbl_c3
@@ -902,80 +815,73 @@ contains
         if (allocated(self%blobs) .and. .not. pbl_reuse) pbl_c3 = size(self%blobs)
         pbl_c4 = 0
         if (allocated(self%flags) .and. .not. pbl_reuse) pbl_c4 = size(self%flags)
-        call pb_count_fields(in, [1_int32, 2_int32, 3_int32, 4_int32], [PB_WT_LEN, PB_WT_LEN, PB_WT_LEN, PB_WT_LEN], pbl_cnt)
-        call maps_by_id_entry_grow(self%by_id, pbl_c1, pbl_cnt(1))
-        call maps_by_name_entry_grow(self%by_name, pbl_c2, pbl_cnt(2))
-        call maps_blobs_entry_grow(self%blobs, pbl_c3, pbl_cnt(3))
-        call maps_flags_entry_grow(self%flags, pbl_c4, pbl_cnt(4))
-        stat = PB_OK
-        do while (in%pos <= in%limit)
-            pbl_start = in%pos
-            call pb_read_tag(in, pbl_field, pbl_wt, stat)
-            if (stat /= PB_OK) exit
-            if (pbl_wt == PB_WT_EGROUP) then   ! end of the enclosing group
-                in%end_group = pbl_field
-                exit
-            end if
-            pbl_known = .true.
-            select case (pbl_field)
-            case (1)
-                pbl_known = pbl_wt == PB_WT_LEN
-                if (pbl_known) then
+        pbl_cnt = 0
+        call pb_scan(in, pbl_dense, [integer(int64) ::], [integer ::], pbl_first, pbl_last, pbl_cnt, stat)
+        if (stat == PB_OK) then
+            pbl_end = in%pos
+            pbl_eg = in%end_group
+            in%end_group = 0
+            call maps_by_id_entry_grow(self%by_id, pbl_c1, pbl_cnt(1))
+            call maps_by_name_entry_grow(self%by_name, pbl_c2, pbl_cnt(2))
+            call maps_blobs_entry_grow(self%blobs, pbl_c3, pbl_cnt(3))
+            call maps_flags_entry_grow(self%flags, pbl_c4, pbl_cnt(4))
+            do pbl_i = pbl_first, pbl_last
+                in%pos = in%tok_at(pbl_i)
+                pbl_v = in%tok_val(pbl_i)
+                select case (in%tok_slot(pbl_i))
+                case (1)   ! by_id
                     pbl_c1 = pbl_c1 + 1
                     if (pbl_c1 > size(self%by_id)) call maps_by_id_entry_grow(self%by_id, pbl_c1 - 1, max(8, pbl_c1))
                     in%reuse = .true.
-                    call pb_enter_message(in, pbl_sub, stat)
+                    call pb_enter_token(in, pbl_v, pbl_sub, stat)
                     if (stat == PB_OK) then
                         call maps_by_id_entry_parse_from(self%by_id(pbl_c1), in, stat)
                         call pb_leave_message(in, pbl_sub, stat)
                     end if
                     in%reuse = pbl_reuse
-                end if
-            case (2)
-                pbl_known = pbl_wt == PB_WT_LEN
-                if (pbl_known) then
+                case (2)   ! by_name
                     pbl_c2 = pbl_c2 + 1
                     if (pbl_c2 > size(self%by_name)) call maps_by_name_entry_grow(self%by_name, pbl_c2 - 1, max(8, pbl_c2))
                     in%reuse = .true.
-                    call pb_enter_message(in, pbl_sub, stat)
+                    call pb_enter_token(in, pbl_v, pbl_sub, stat)
                     if (stat == PB_OK) then
                         call maps_by_name_entry_parse_from(self%by_name(pbl_c2), in, stat)
                         call pb_leave_message(in, pbl_sub, stat)
                     end if
                     in%reuse = pbl_reuse
-                end if
-            case (3)
-                pbl_known = pbl_wt == PB_WT_LEN
-                if (pbl_known) then
+                case (3)   ! blobs
                     pbl_c3 = pbl_c3 + 1
                     if (pbl_c3 > size(self%blobs)) call maps_blobs_entry_grow(self%blobs, pbl_c3 - 1, max(8, pbl_c3))
                     in%reuse = .true.
-                    call pb_enter_message(in, pbl_sub, stat)
+                    call pb_enter_token(in, pbl_v, pbl_sub, stat)
                     if (stat == PB_OK) then
                         call maps_blobs_entry_parse_from(self%blobs(pbl_c3), in, stat)
                         call pb_leave_message(in, pbl_sub, stat)
                     end if
                     in%reuse = pbl_reuse
-                end if
-            case (4)
-                pbl_known = pbl_wt == PB_WT_LEN
-                if (pbl_known) then
+                case (4)   ! flags
                     pbl_c4 = pbl_c4 + 1
                     if (pbl_c4 > size(self%flags)) call maps_flags_entry_grow(self%flags, pbl_c4 - 1, max(8, pbl_c4))
                     in%reuse = .true.
-                    call pb_enter_message(in, pbl_sub, stat)
+                    call pb_enter_token(in, pbl_v, pbl_sub, stat)
                     if (stat == PB_OK) then
                         call maps_flags_entry_parse_from(self%flags(pbl_c4), in, stat)
                         call pb_leave_message(in, pbl_sub, stat)
                     end if
                     in%reuse = pbl_reuse
-                end if
-            case default
-                pbl_known = .false.
-            end select
-            if (.not. pbl_known) call pb_keep_unknown(in, pbl_start, pbl_field, pbl_wt, self%unknown_fields, stat)
-            if (stat /= PB_OK) exit
-        end do
+                case default   ! unknown field: in%pos is at its tag
+                    pbl_start = in%pos
+                    call pb_read_tag(in, pbl_field, pbl_wt, stat)
+                    if (stat == PB_OK) call pb_keep_unknown(in, pbl_start, pbl_field, pbl_wt, self%unknown_fields, stat)
+                end select
+                if (stat /= PB_OK) exit
+            end do
+            if (stat == PB_OK) then
+                in%pos = pbl_end
+                in%end_group = pbl_eg
+            end if
+        end if
+        in%ntok = pbl_first - 1
         if (pbl_c1 > 1) call maps_by_id_dedupe(self%by_id, pbl_c1)
         if (.not. allocated(self%by_id)) allocate(self%by_id(0))
         if (size(self%by_id) /= pbl_c1) self%by_id = self%by_id(1:pbl_c1)
@@ -1107,9 +1013,15 @@ contains
         class(maps_by_id_entry), intent(inout) :: self
         type(pb_input), intent(inout) :: in
         integer, intent(out) :: stat
+        integer, parameter :: pbl_dense(0:127) = [0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, &
+            0, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, &
+            0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, &
+            0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, &
+            0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
         integer(int32) :: pbl_field
-        integer :: pbl_wt, pbl_start
-        logical :: pbl_known
+        integer :: pbl_wt, pbl_start, pbl_first, pbl_last, pbl_i, pbl_end, pbl_eg
+        integer(int64) :: pbl_v
+        integer :: pbl_cnt(2)
         logical :: pbl_reuse
         logical :: pbl_s2
         pbl_reuse = in%reuse
@@ -1118,34 +1030,34 @@ contains
             if (allocated(self%unknown_fields)) deallocate(self%unknown_fields)
         end if
         pbl_s2 = .false.
-        stat = PB_OK
-        do while (in%pos <= in%limit)
-            pbl_start = in%pos
-            call pb_read_tag(in, pbl_field, pbl_wt, stat)
-            if (stat /= PB_OK) exit
-            if (pbl_wt == PB_WT_EGROUP) then   ! end of the enclosing group
-                in%end_group = pbl_field
-                exit
-            end if
-            pbl_known = .true.
-            select case (pbl_field)
-            case (1)
-                pbl_known = pbl_wt == PB_WT_VARINT
-                if (pbl_known) then
-                    call pb_read_int32(in, self%key, stat)
-                end if
-            case (2)
-                pbl_known = pbl_wt == PB_WT_LEN
-                if (pbl_known) then
+        pbl_cnt = 0
+        call pb_scan(in, pbl_dense, [integer(int64) ::], [integer ::], pbl_first, pbl_last, pbl_cnt, stat)
+        if (stat == PB_OK) then
+            pbl_end = in%pos
+            pbl_eg = in%end_group
+            in%end_group = 0
+            do pbl_i = pbl_first, pbl_last
+                in%pos = in%tok_at(pbl_i)
+                pbl_v = in%tok_val(pbl_i)
+                select case (in%tok_slot(pbl_i))
+                case (1)   ! key
+                    self%key = int(shifta(ishft(pbl_v, 32), 32), int32)
+                case (2)   ! value
                     pbl_s2 = .true.
                     call pb_read_string(in, self%value, stat, check_utf8=.true.)
-                end if
-            case default
-                pbl_known = .false.
-            end select
-            if (.not. pbl_known) call pb_keep_unknown(in, pbl_start, pbl_field, pbl_wt, self%unknown_fields, stat)
-            if (stat /= PB_OK) exit
-        end do
+                case default   ! unknown field: in%pos is at its tag
+                    pbl_start = in%pos
+                    call pb_read_tag(in, pbl_field, pbl_wt, stat)
+                    if (stat == PB_OK) call pb_keep_unknown(in, pbl_start, pbl_field, pbl_wt, self%unknown_fields, stat)
+                end select
+                if (stat /= PB_OK) exit
+            end do
+            if (stat == PB_OK) then
+                in%pos = pbl_end
+                in%end_group = pbl_eg
+            end if
+        end if
+        in%ntok = pbl_first - 1
         if (pbl_reuse) then
             if (.not. pbl_s2) then
                 if (allocated(self%value)) deallocate(self%value)
@@ -1180,9 +1092,15 @@ contains
         class(maps_by_name_entry), intent(inout) :: self
         type(pb_input), intent(inout) :: in
         integer, intent(out) :: stat
+        integer, parameter :: pbl_dense(0:127) = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 2, &
+            0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, &
+            0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, &
+            0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, &
+            0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
         integer(int32) :: pbl_field
-        integer :: pbl_wt, pbl_start
-        logical :: pbl_known
+        integer :: pbl_wt, pbl_start, pbl_first, pbl_last, pbl_i, pbl_end, pbl_eg
+        integer(int64) :: pbl_v
+        integer :: pbl_cnt(2)
         logical :: pbl_reuse
         logical :: pbl_s1
         pbl_reuse = in%reuse
@@ -1191,34 +1109,34 @@ contains
             if (allocated(self%unknown_fields)) deallocate(self%unknown_fields)
         end if
         pbl_s1 = .false.
-        stat = PB_OK
-        do while (in%pos <= in%limit)
-            pbl_start = in%pos
-            call pb_read_tag(in, pbl_field, pbl_wt, stat)
-            if (stat /= PB_OK) exit
-            if (pbl_wt == PB_WT_EGROUP) then   ! end of the enclosing group
-                in%end_group = pbl_field
-                exit
-            end if
-            pbl_known = .true.
-            select case (pbl_field)
-            case (1)
-                pbl_known = pbl_wt == PB_WT_LEN
-                if (pbl_known) then
+        pbl_cnt = 0
+        call pb_scan(in, pbl_dense, [integer(int64) ::], [integer ::], pbl_first, pbl_last, pbl_cnt, stat)
+        if (stat == PB_OK) then
+            pbl_end = in%pos
+            pbl_eg = in%end_group
+            in%end_group = 0
+            do pbl_i = pbl_first, pbl_last
+                in%pos = in%tok_at(pbl_i)
+                pbl_v = in%tok_val(pbl_i)
+                select case (in%tok_slot(pbl_i))
+                case (1)   ! key
                     pbl_s1 = .true.
                     call pb_read_string(in, self%key, stat, check_utf8=.true.)
-                end if
-            case (2)
-                pbl_known = pbl_wt == PB_WT_VARINT
-                if (pbl_known) then
-                    call pb_read_int32(in, self%value, stat)
-                end if
-            case default
-                pbl_known = .false.
-            end select
-            if (.not. pbl_known) call pb_keep_unknown(in, pbl_start, pbl_field, pbl_wt, self%unknown_fields, stat)
-            if (stat /= PB_OK) exit
-        end do
+                case (2)   ! value
+                    self%value = int(shifta(ishft(pbl_v, 32), 32), int32)
+                case default   ! unknown field: in%pos is at its tag
+                    pbl_start = in%pos
+                    call pb_read_tag(in, pbl_field, pbl_wt, stat)
+                    if (stat == PB_OK) call pb_keep_unknown(in, pbl_start, pbl_field, pbl_wt, self%unknown_fields, stat)
+                end select
+                if (stat /= PB_OK) exit
+            end do
+            if (stat == PB_OK) then
+                in%pos = pbl_end
+                in%end_group = pbl_eg
+            end if
+        end if
+        in%ntok = pbl_first - 1
         if (pbl_reuse) then
             if (.not. pbl_s1) then
                 if (allocated(self%key)) deallocate(self%key)
@@ -1253,9 +1171,15 @@ contains
         class(maps_blobs_entry), intent(inout) :: self
         type(pb_input), intent(inout) :: in
         integer, intent(out) :: stat
+        integer, parameter :: pbl_dense(0:127) = [0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, &
+            0, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, &
+            0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, &
+            0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, &
+            0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
         integer(int32) :: pbl_field
-        integer :: pbl_wt, pbl_start
-        logical :: pbl_known
+        integer :: pbl_wt, pbl_start, pbl_first, pbl_last, pbl_i, pbl_end, pbl_eg
+        integer(int64) :: pbl_v
+        integer :: pbl_cnt(2)
         logical :: pbl_reuse
         logical :: pbl_s2
         pbl_reuse = in%reuse
@@ -1264,34 +1188,34 @@ contains
             if (allocated(self%unknown_fields)) deallocate(self%unknown_fields)
         end if
         pbl_s2 = .false.
-        stat = PB_OK
-        do while (in%pos <= in%limit)
-            pbl_start = in%pos
-            call pb_read_tag(in, pbl_field, pbl_wt, stat)
-            if (stat /= PB_OK) exit
-            if (pbl_wt == PB_WT_EGROUP) then   ! end of the enclosing group
-                in%end_group = pbl_field
-                exit
-            end if
-            pbl_known = .true.
-            select case (pbl_field)
-            case (1)
-                pbl_known = pbl_wt == PB_WT_VARINT
-                if (pbl_known) then
-                    call pb_read_int64(in, self%key, stat)
-                end if
-            case (2)
-                pbl_known = pbl_wt == PB_WT_LEN
-                if (pbl_known) then
+        pbl_cnt = 0
+        call pb_scan(in, pbl_dense, [integer(int64) ::], [integer ::], pbl_first, pbl_last, pbl_cnt, stat)
+        if (stat == PB_OK) then
+            pbl_end = in%pos
+            pbl_eg = in%end_group
+            in%end_group = 0
+            do pbl_i = pbl_first, pbl_last
+                in%pos = in%tok_at(pbl_i)
+                pbl_v = in%tok_val(pbl_i)
+                select case (in%tok_slot(pbl_i))
+                case (1)   ! key
+                    self%key = pbl_v
+                case (2)   ! value
                     pbl_s2 = .true.
                     call pb_read_bytes(in, self%value, stat)
-                end if
-            case default
-                pbl_known = .false.
-            end select
-            if (.not. pbl_known) call pb_keep_unknown(in, pbl_start, pbl_field, pbl_wt, self%unknown_fields, stat)
-            if (stat /= PB_OK) exit
-        end do
+                case default   ! unknown field: in%pos is at its tag
+                    pbl_start = in%pos
+                    call pb_read_tag(in, pbl_field, pbl_wt, stat)
+                    if (stat == PB_OK) call pb_keep_unknown(in, pbl_start, pbl_field, pbl_wt, self%unknown_fields, stat)
+                end select
+                if (stat /= PB_OK) exit
+            end do
+            if (stat == PB_OK) then
+                in%pos = pbl_end
+                in%end_group = pbl_eg
+            end if
+        end if
+        in%ntok = pbl_first - 1
         if (pbl_reuse) then
             if (.not. pbl_s2) then
                 if (allocated(self%value)) deallocate(self%value)
@@ -1326,9 +1250,15 @@ contains
         class(maps_flags_entry), intent(inout) :: self
         type(pb_input), intent(inout) :: in
         integer, intent(out) :: stat
+        integer, parameter :: pbl_dense(0:127) = [0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, &
+            2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, &
+            0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, &
+            0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, &
+            0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
         integer(int32) :: pbl_field
-        integer :: pbl_wt, pbl_start
-        logical :: pbl_known
+        integer :: pbl_wt, pbl_start, pbl_first, pbl_last, pbl_i, pbl_end, pbl_eg
+        integer(int64) :: pbl_v
+        integer :: pbl_cnt(2)
         logical :: pbl_reuse
         pbl_reuse = in%reuse
         if (pbl_reuse) then
@@ -1336,33 +1266,33 @@ contains
             self%value = 0
             if (allocated(self%unknown_fields)) deallocate(self%unknown_fields)
         end if
-        stat = PB_OK
-        do while (in%pos <= in%limit)
-            pbl_start = in%pos
-            call pb_read_tag(in, pbl_field, pbl_wt, stat)
-            if (stat /= PB_OK) exit
-            if (pbl_wt == PB_WT_EGROUP) then   ! end of the enclosing group
-                in%end_group = pbl_field
-                exit
+        pbl_cnt = 0
+        call pb_scan(in, pbl_dense, [integer(int64) ::], [integer ::], pbl_first, pbl_last, pbl_cnt, stat)
+        if (stat == PB_OK) then
+            pbl_end = in%pos
+            pbl_eg = in%end_group
+            in%end_group = 0
+            do pbl_i = pbl_first, pbl_last
+                in%pos = in%tok_at(pbl_i)
+                pbl_v = in%tok_val(pbl_i)
+                select case (in%tok_slot(pbl_i))
+                case (1)   ! key
+                    self%key = pbl_v /= 0
+                case (2)   ! value
+                    self%value = transfer(pbl_v, 0._real64)
+                case default   ! unknown field: in%pos is at its tag
+                    pbl_start = in%pos
+                    call pb_read_tag(in, pbl_field, pbl_wt, stat)
+                    if (stat == PB_OK) call pb_keep_unknown(in, pbl_start, pbl_field, pbl_wt, self%unknown_fields, stat)
+                end select
+                if (stat /= PB_OK) exit
+            end do
+            if (stat == PB_OK) then
+                in%pos = pbl_end
+                in%end_group = pbl_eg
             end if
-            pbl_known = .true.
-            select case (pbl_field)
-            case (1)
-                pbl_known = pbl_wt == PB_WT_VARINT
-                if (pbl_known) then
-                    call pb_read_bool(in, self%key, stat)
-                end if
-            case (2)
-                pbl_known = pbl_wt == PB_WT_I64
-                if (pbl_known) then
-                    call pb_read_double(in, self%value, stat)
-                end if
-            case default
-                pbl_known = .false.
-            end select
-            if (.not. pbl_known) call pb_keep_unknown(in, pbl_start, pbl_field, pbl_wt, self%unknown_fields, stat)
-            if (stat /= PB_OK) exit
-        end do
+        end if
+        in%ntok = pbl_first - 1
     end subroutine maps_flags_entry_parse_from
 
     recursive subroutine maps_flags_entry_clear(self)

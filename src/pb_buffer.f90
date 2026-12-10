@@ -35,6 +35,15 @@ module pb_buffer
         !> (repeated fields are refilled from the first element). `parse` sets
         !> it; generated code sets it for each nested message.
         logical :: reuse = .false.
+        !> Fields read by `pb_scan`: a stack of tokens shared by the nested
+        !> messages being parsed, `ntok` in use. For each field, `tok_slot` is
+        !> its slot (0: unknown field); `tok_at` the position after its tag (of
+        !> the tag, for an unknown field); `tok_val` its value: a varint's value,
+        !> a fixed-size value's bits (zero-extended), or for a length-delimited
+        !> field the position of its body times 2**32 plus its length.
+        integer, allocatable :: tok_slot(:), tok_at(:)
+        integer(int64), allocatable :: tok_val(:)
+        integer :: ntok = 0
     contains
         procedure :: init       => input_init
         procedure :: remaining  => input_remaining
@@ -119,6 +128,7 @@ contains
         self%depth = 0
         self%end_group = 0
         self%reuse = .false.
+        self%ntok = 0
     end subroutine input_init
 
     !> Bytes left before the current limit.
