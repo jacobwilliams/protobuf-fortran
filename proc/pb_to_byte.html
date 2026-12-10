@@ -1,0 +1,1306 @@
+<!-- -*- mode: jinja2 -*- -->
+
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+      <meta name="description" content="Protocol Buffers for modern Fortran">
+    <meta name="author" content="Jacob Williams" >
+    <link rel="icon" href="../favicon.png">
+
+    <title>pb_to_byte &ndash; protobuf-fortran</title>
+
+    <!-- Bootstrap -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet"
+          integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"
+            integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz" crossorigin="anonymous"></script>
+    <!-- Font Awesome -->
+    <link href="../css/fontawesome.min.css" rel="stylesheet">
+    <link href="../css/brands.min.css" rel="stylesheet">
+    <link href="../css/regular.min.css" rel="stylesheet">
+    <link href="../css/solid.min.css" rel="stylesheet">
+    <link href="../css/v4-font-face.min.css" rel="stylesheet">
+    <link href="../css/v4-shims.min.css" rel="stylesheet">
+    <!-- MathJax -->
+    <script type="text/x-mathjax-config">
+      MathJax.Hub.Config({
+        TeX: { equationNumbers: { autoNumber: "AMS" } }
+      });
+    </script>
+    <script src="https://cdn.jsdelivr.net/npm/mathjax@2.7.9/MathJax.js?config=TeX-AMS-MML_HTMLorMML" async
+            integrity="sha256-DViIOMYdwlM/axqoGDPeUyf0urLoHMN4QACBKyB58Uw=" crossorigin="anonymous"></script>
+    <!-- Other scripts and stylesheets -->
+    <link href="../css/local.css" rel="stylesheet">
+    <link href="../css/pygments.css" rel="stylesheet">
+    <script src="../js/svg-pan-zoom.min.js"></script>
+  </head>
+
+  <body>
+
+    <!-- Fixed navbar -->
+    <div class="container-fluid mb-sm-4 mb-xl-2">
+      <nav class="navbar navbar-expand-lg navbar-dark bg-dark fixed-top">
+        <div class="container">
+          <a class="navbar-brand" href="../index.html">protobuf-fortran </a>
+          <button type="button" class="navbar-toggler" data-bs-toggle="collapse" data-bs-target="#navbar"
+                  aria-expanded="false" aria-controls="navbar" aria-label="Toggle navigation">
+                  <span class="navbar-toggler-icon">
+          </button>
+
+          <div id="navbar" class="navbar-collapse collapse">
+            <ul class="navbar-nav">
+                  <li class="nav-item">
+                    <a class="nav-link" href="../lists/files.html">Source Files</a>
+                  </li>
+                <li class="nav-item">
+                  <a class="nav-link" href="../lists/modules.html">Modules</a>
+                </li>
+                <li class="nav-item">
+                  <a class="nav-link" href="../lists/procedures.html">Procedures</a>
+                </li>
+                <li class="nav-item">
+                  <a class="nav-link" href="../lists/types.html">Derived Types</a>
+                </li>
+            </ul>
+              <div class="d-flex align-items-end flex-grow-1">
+                <form action="../search.html" role="search" class="ms-auto">
+                  <input type="text" class="form-control" aria-label="Search" placeholder="Search" name="q" id="tipue_search_input" autocomplete="off" required>
+                </form>
+              </div>
+          </div><!--/.nav-collapse -->
+        </div>
+      </nav>
+    </div>
+
+    <div class="container">
+  <div class="row">
+    <h1>pb_to_byte
+      <small>Function</small>
+      
+    </h1>
+      <div class="container p-2 mb-4 bg-light border rounded-3">
+    <div class="row align-items-center justify-content-between" id="info-bar">
+      <div class="col">
+        <ul class="list-inline" style="margin-bottom:0px;display:inline">
+            <li class="list-inline-item" id="meta-license"><i class="fa fa-legal"></i> <a rel="license" href="http://www.freebsd.org/copyright/freebsd-doc-license.html">FreeBSD Documentation License</a></li>
+
+            <li class="list-inline-item" id="statements"><i class="fa fa-list-ol"></i>
+              <a data-bs-toggle="tooltip" data-bs-placement="bottom" data-bs-html="true"
+                 title=" 0.4% of total for procedures.">7 statements</a>
+            </li>
+
+            <li class="list-inline-item" id="source-file">
+              <i class="fa fa-code"></i>
+              <a href="../src/pb_wire.f90"> Source File</a>
+            </li>
+        </ul>
+      </div>
+      <div class="col">
+        <nav aria-label="breadcrumb">
+          <ol class="breadcrumb justify-content-end mb-0">
+                <li class="breadcrumb-item"><a href='../sourcefile/pb_wire.f90.html'>pb_wire.f90</a></li>
+                <li class="breadcrumb-item"><a href='../module/pb_wire.html'>pb_wire</a></li>
+            <li class="breadcrumb-item active" aria-current="page">pb_to_byte</li>
+          </ol>
+        </nav>
+      </div>
+    </div>
+  </div>
+  <script>
+    // Enable Bootstrap tooltips
+    (function () {
+      const tooltipTriggerList = document.querySelectorAll('[data-bs-toggle="tooltip"]')
+      const tooltipList = [...tooltipTriggerList].map(tooltipTriggerEl => new bootstrap.Tooltip(tooltipTriggerEl))
+    })();
+  </script>
+
+  </div>
+  
+  <div class="row">
+    <div class="col-md-3 hidden-xs hidden-sm visible-md visible-lg">
+      <div id="sidebar">
+      <h3>Contents</h3>
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+    <div class="card card-primary">
+      <div class="card-header text-left"><h3 class="card-title">Source Code</h3></div>
+      <div class="list-group">
+        <a class="list-group-item" href="../proc/pb_to_byte.html#src">pb_to_byte</a>
+      </div>
+    </div>
+
+
+  </div>
+
+    </div>
+    
+    <div class="col-md-9" id='text'>
+    <h2>public elemental function pb_to_byte(i)  
+</h2>
+    
+
+    <p>Byte with the given unsigned value (0..255, higher bits ignored).</p>
+
+
+    <h3>Arguments</h3>
+        <table class="table table-striped varlist">
+    <thead>
+      <tr>
+        <th scope="col">Type</th>
+<th scope="col">Intent</th><th scope="col">Optional</th>        <th scope="col">Attributes</th>
+        <th scope="col"></th>
+        <th scope="col">Name</th>
+        <th scope="col"></th>
+    </thead>
+    <tbody>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-i"></span>
+              integer(kind=int64),
+            </td>
+<td>intent(in)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>i</strong></td>
+            <td>
+                
+            </td>
+        </tr>
+    </tbody>
+  </table>
+
+      <h3>Return Value
+        <small>
+          <span class="anchor" id="variable-pb_to_byte"></span>
+          integer(kind=int8)
+        </small>
+      </h3>
+      
+    <br>
+    <div class="card">
+      <div class="card-header">
+  <h3 class="card-title">Called by</h3>
+      </div>
+      <div class="card-body">
+  <div class="depgraph"><?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN"
+ "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
+<!-- Generated by graphviz version 14.1.2 (20260126.1125)
+ -->
+<!-- Title: proc~~pb_to_byte~~CalledByGraph Pages: 1 -->
+<svg id="procpb_to_byteCalledByGraph" width="641pt" height="1084pt"
+ viewBox="0.00 0.00 641.00 1084.00" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<g id="proc~~pb_to_byte~~CalledByGraph" class="graph" transform="scale(0.772876 0.772876) rotate(0) translate(4 1398.27)">
+<title>proc~~pb_to_byte~~CalledByGraph</title>
+<polygon fill="white" stroke="none" points="-4,4 -4,-1398.27 825.37,-1398.27 825.37,4 -4,4"/>
+<!-- proc~pb_to_byte -->
+<g id="proc~~pb_to_byte~~CalledByGraph_node1" class="node">
+<title>proc~pb_to_byte</title>
+<polygon fill="none" stroke="black" points="821.37,-1021.27 752.1,-1021.27 752.1,-997 821.37,-997 821.37,-1021.27"/>
+<text xml:space="preserve" text-anchor="middle" x="786.73" y="-1005.53" font-family="Helvetica,sans-Serif" font-size="10.50">pb_to_byte</text>
+</g>
+<!-- proc~pb_end_message -->
+<g id="proc~~pb_to_byte~~CalledByGraph_node2" class="node">
+<title>proc~pb_end_message</title>
+<g id="a_proc~~pb_to_byte~~CalledByGraph_node2"><a xlink:href="../proc/pb_end_message.html" xlink:title="pb_end_message">
+<polygon fill="#d9534f" stroke="#d9534f" points="716.1,-1175.27 612.33,-1175.27 612.33,-1151 716.1,-1151 716.1,-1175.27"/>
+<text xml:space="preserve" text-anchor="middle" x="664.21" y="-1159.54" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">pb_end_message</text>
+</a>
+</g>
+</g>
+<!-- proc~pb_end_message&#45;&gt;proc~pb_to_byte -->
+<g id="proc~~pb_to_byte~~CalledByGraph_edge1" class="edge">
+<title>proc~pb_end_message&#45;&gt;proc~pb_to_byte</title>
+<path fill="none" stroke="#000000" d="M697.03,-1150.6C703.85,-1146.94 710.63,-1142.47 716.1,-1137.13 747.01,-1107.01 767.65,-1060.18 777.98,-1032.3"/>
+<polygon fill="#000000" stroke="#000000" points="781.22,-1033.63 781.27,-1023.04 774.62,-1031.29 781.22,-1033.63"/>
+</g>
+<!-- proc~pb_write_fixed32 -->
+<g id="proc~~pb_to_byte~~CalledByGraph_node3" class="node">
+<title>proc~pb_write_fixed32</title>
+<g id="a_proc~~pb_to_byte~~CalledByGraph_node3"><a xlink:href="../proc/pb_write_fixed32.html" xlink:title="pb_write_fixed32">
+<polygon fill="#d9534f" stroke="#d9534f" points="714.97,-1021.27 613.45,-1021.27 613.45,-997 714.97,-997 714.97,-1021.27"/>
+<text xml:space="preserve" text-anchor="middle" x="664.21" y="-1005.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">pb_write_fixed32</text>
+</a>
+</g>
+</g>
+<!-- proc~pb_write_fixed32&#45;&gt;proc~pb_to_byte -->
+<g id="proc~~pb_to_byte~~CalledByGraph_edge2" class="edge">
+<title>proc~pb_write_fixed32&#45;&gt;proc~pb_to_byte</title>
+<path fill="none" stroke="#000000" d="M715.28,-1009.13C723.63,-1009.13 732.25,-1009.13 740.48,-1009.13"/>
+<polygon fill="#000000" stroke="#000000" points="740.25,-1012.64 750.25,-1009.14 740.25,-1005.64 740.25,-1012.64"/>
+</g>
+<!-- proc~pb_write_fixed64 -->
+<g id="proc~~pb_to_byte~~CalledByGraph_node4" class="node">
+<title>proc~pb_write_fixed64</title>
+<g id="a_proc~~pb_to_byte~~CalledByGraph_node4"><a xlink:href="../proc/pb_write_fixed64.html" xlink:title="pb_write_fixed64">
+<polygon fill="#d9534f" stroke="#d9534f" points="714.97,-979.27 613.45,-979.27 613.45,-955 714.97,-955 714.97,-979.27"/>
+<text xml:space="preserve" text-anchor="middle" x="664.21" y="-963.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">pb_write_fixed64</text>
+</a>
+</g>
+</g>
+<!-- proc~pb_write_fixed64&#45;&gt;proc~pb_to_byte -->
+<g id="proc~~pb_to_byte~~CalledByGraph_edge3" class="edge">
+<title>proc~pb_write_fixed64&#45;&gt;proc~pb_to_byte</title>
+<path fill="none" stroke="#000000" d="M701.37,-979.74C713.83,-984.08 727.94,-988.99 741,-993.54"/>
+<polygon fill="#000000" stroke="#000000" points="739.64,-996.78 750.24,-996.76 741.94,-990.17 739.64,-996.78"/>
+</g>
+<!-- proc~pb_write_message -->
+<g id="proc~~pb_to_byte~~CalledByGraph_node5" class="node">
+<title>proc~pb_write_message</title>
+<g id="a_proc~~pb_to_byte~~CalledByGraph_node5"><a xlink:href="../proc/pb_write_message.html" xlink:title="pb_write_message">
+<polygon fill="#d9534f" stroke="#d9534f" points="421.18,-1310.27 311.41,-1310.27 311.41,-1286 421.18,-1286 421.18,-1310.27"/>
+<text xml:space="preserve" text-anchor="middle" x="366.3" y="-1294.54" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">pb_write_message</text>
+</a>
+</g>
+</g>
+<!-- proc~pb_write_message&#45;&gt;proc~pb_to_byte -->
+<g id="proc~~pb_to_byte~~CalledByGraph_edge4" class="edge">
+<title>proc~pb_write_message&#45;&gt;proc~pb_to_byte</title>
+<path fill="none" stroke="#000000" d="M399.98,-1285.52C413.29,-1279.92 428.61,-1272.84 441.81,-1265.13 475.65,-1245.38 686.46,-1084.96 760.26,-1028.61"/>
+<polygon fill="#000000" stroke="#000000" points="762.32,-1031.44 768.14,-1022.59 758.07,-1025.88 762.32,-1031.44"/>
+</g>
+<!-- proc~pb_write_length -->
+<g id="proc~~pb_to_byte~~CalledByGraph_node15" class="node">
+<title>proc~pb_write_length</title>
+<g id="a_proc~~pb_to_byte~~CalledByGraph_node15"><a xlink:href="../proc/pb_write_length.html" xlink:title="pb_write_length">
+<polygon fill="#d9534f" stroke="#d9534f" points="574.83,-940.27 479.31,-940.27 479.31,-916 574.83,-916 574.83,-940.27"/>
+<text xml:space="preserve" text-anchor="middle" x="527.07" y="-924.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">pb_write_length</text>
+</a>
+</g>
+</g>
+<!-- proc~pb_write_message&#45;&gt;proc~pb_write_length -->
+<g id="proc~~pb_to_byte~~CalledByGraph_edge60" class="edge">
+<title>proc~pb_write_message&#45;&gt;proc~pb_write_length</title>
+<path fill="none" stroke="#000000" d="M421.47,-1286.74C429.12,-1283.13 436.26,-1278.38 441.81,-1272.13 491.08,-1216.66 460.25,-1181.22 477.81,-1109.13 491.72,-1052.04 510.04,-985.37 519.61,-951.09"/>
+<polygon fill="#000000" stroke="#000000" points="522.87,-952.41 522.2,-941.84 516.13,-950.52 522.87,-952.41"/>
+</g>
+<!-- proc~pb_write_tag -->
+<g id="proc~~pb_to_byte~~CalledByGraph_node22" class="node">
+<title>proc~pb_write_tag</title>
+<g id="a_proc~~pb_to_byte~~CalledByGraph_node22"><a xlink:href="../proc/pb_write_tag.html" xlink:title="pb_write_tag">
+<polygon fill="#d9534f" stroke="#d9534f" points="566.58,-1331.27 487.56,-1331.27 487.56,-1307 566.58,-1307 566.58,-1331.27"/>
+<text xml:space="preserve" text-anchor="middle" x="527.07" y="-1315.54" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">pb_write_tag</text>
+</a>
+</g>
+</g>
+<!-- proc~pb_write_message&#45;&gt;proc~pb_write_tag -->
+<g id="proc~~pb_to_byte~~CalledByGraph_edge78" class="edge">
+<title>proc~pb_write_message&#45;&gt;proc~pb_write_tag</title>
+<path fill="none" stroke="#000000" d="M421.5,-1305.3C439.18,-1307.64 458.73,-1310.23 476.09,-1312.52"/>
+<polygon fill="#000000" stroke="#000000" points="475.27,-1315.95 485.64,-1313.79 476.19,-1309.01 475.27,-1315.95"/>
+</g>
+<!-- proc~pb_write_varint -->
+<g id="proc~~pb_to_byte~~CalledByGraph_node6" class="node">
+<title>proc~pb_write_varint</title>
+<g id="a_proc~~pb_to_byte~~CalledByGraph_node6"><a xlink:href="../proc/pb_write_varint.html" xlink:title="pb_write_varint">
+<polygon fill="#d9534f" stroke="#d9534f" points="710.47,-234.27 617.95,-234.27 617.95,-210 710.47,-210 710.47,-234.27"/>
+<text xml:space="preserve" text-anchor="middle" x="664.21" y="-218.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">pb_write_varint</text>
+</a>
+</g>
+</g>
+<!-- proc~pb_write_varint&#45;&gt;proc~pb_to_byte -->
+<g id="proc~~pb_to_byte~~CalledByGraph_edge5" class="edge">
+<title>proc~pb_write_varint&#45;&gt;proc~pb_to_byte</title>
+<path fill="none" stroke="#000000" d="M667.11,-234.5C680.72,-323.36 763.61,-864.68 782.09,-985.32"/>
+<polygon fill="#000000" stroke="#000000" points="778.6,-985.65 783.57,-995.01 785.52,-984.59 778.6,-985.65"/>
+</g>
+<!-- proc~pb_add_unknown_varint -->
+<g id="proc~~pb_to_byte~~CalledByGraph_node7" class="node">
+<title>proc~pb_add_unknown_varint</title>
+<g id="a_proc~~pb_to_byte~~CalledByGraph_node7"><a xlink:href="../proc/pb_add_unknown_varint.html" xlink:title="pb_add_unknown_varint">
+<polygon fill="#d9534f" stroke="#d9534f" points="436.18,-1394.27 296.41,-1394.27 296.41,-1370 436.18,-1370 436.18,-1394.27"/>
+<text xml:space="preserve" text-anchor="middle" x="366.3" y="-1378.54" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">pb_add_unknown_varint</text>
+</a>
+</g>
+</g>
+<!-- proc~pb_add_unknown_varint&#45;&gt;proc~pb_write_varint -->
+<g id="proc~~pb_to_byte~~CalledByGraph_edge14" class="edge">
+<title>proc~pb_add_unknown_varint&#45;&gt;proc~pb_write_varint</title>
+<path fill="none" stroke="#000000" d="M436.49,-1387.97C483.09,-1387.78 542.09,-1378.78 576.33,-1340.13 585.76,-1329.49 650.36,-406.8 661.56,-245.92"/>
+<polygon fill="#000000" stroke="#000000" points="665.05,-246.29 662.25,-236.07 658.06,-245.81 665.05,-246.29"/>
+</g>
+<!-- proc~pb_add_unknown_varint&#45;&gt;proc~pb_write_tag -->
+<g id="proc~~pb_to_byte~~CalledByGraph_edge76" class="edge">
+<title>proc~pb_add_unknown_varint&#45;&gt;proc~pb_write_tag</title>
+<path fill="none" stroke="#000000" d="M417.03,-1369.53C425.39,-1367.01 433.91,-1364.19 441.81,-1361.13 459.4,-1354.34 478.25,-1345.14 493.65,-1337.08"/>
+<polygon fill="#000000" stroke="#000000" points="495.19,-1340.23 502.37,-1332.44 491.9,-1334.05 495.19,-1340.23"/>
+</g>
+<!-- proc~pb_write_double -->
+<g id="proc~~pb_to_byte~~CalledByGraph_node8" class="node">
+<title>proc~pb_write_double</title>
+<g id="a_proc~~pb_to_byte~~CalledByGraph_node8"><a xlink:href="../proc/pb_write_double.html" xlink:title="pb_write_double">
+<polygon fill="#d9534f" stroke="#d9534f" points="576.33,-482.27 477.81,-482.27 477.81,-458 576.33,-458 576.33,-482.27"/>
+<text xml:space="preserve" text-anchor="middle" x="527.07" y="-466.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">pb_write_double</text>
+</a>
+</g>
+</g>
+<!-- proc~pb_write_double&#45;&gt;proc~pb_write_fixed64 -->
+<g id="proc~~pb_to_byte~~CalledByGraph_edge11" class="edge">
+<title>proc~pb_write_double&#45;&gt;proc~pb_write_fixed64</title>
+<path fill="none" stroke="#000000" d="M560.77,-482.54C566.71,-486.12 572.3,-490.6 576.33,-496.13 629.59,-569.25 655.08,-858.28 661.53,-943.42"/>
+<polygon fill="#000000" stroke="#000000" points="658.02,-943.43 662.25,-953.15 665,-942.92 658.02,-943.43"/>
+</g>
+<!-- proc~pb_write_fixed32_field -->
+<g id="proc~~pb_to_byte~~CalledByGraph_node9" class="node">
+<title>proc~pb_write_fixed32_field</title>
+<g id="a_proc~~pb_to_byte~~CalledByGraph_node9"><a xlink:href="../proc/pb_write_fixed32_field.html" xlink:title="pb_write_fixed32_field">
+<polygon fill="#d9534f" stroke="#d9534f" points="431.31,-1230.27 301.29,-1230.27 301.29,-1206 431.31,-1206 431.31,-1230.27"/>
+<text xml:space="preserve" text-anchor="middle" x="366.3" y="-1214.54" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">pb_write_fixed32_field</text>
+</a>
+</g>
+</g>
+<!-- proc~pb_write_fixed32_field&#45;&gt;proc~pb_write_fixed32 -->
+<g id="proc~~pb_to_byte~~CalledByGraph_edge6" class="edge">
+<title>proc~pb_write_fixed32_field&#45;&gt;proc~pb_write_fixed32</title>
+<path fill="none" stroke="#000000" d="M429.44,-1205.59C433.91,-1203.24 438.1,-1200.45 441.81,-1197.13 473.34,-1169 449.56,-1140.56 477.81,-1109.13 499.01,-1085.56 576.54,-1048.04 624.37,-1026.29"/>
+<polygon fill="#000000" stroke="#000000" points="625.63,-1029.56 633.3,-1022.26 622.75,-1023.18 625.63,-1029.56"/>
+</g>
+<!-- proc~pb_write_key -->
+<g id="proc~~pb_to_byte~~CalledByGraph_node14" class="node">
+<title>proc~pb_write_key</title>
+<g id="a_proc~~pb_to_byte~~CalledByGraph_node14"><a xlink:href="../proc/pb_write_key.html" xlink:title="pb_write_key">
+<polygon fill="#d9534f" stroke="#d9534f" points="567.33,-562.27 486.81,-562.27 486.81,-538 567.33,-538 567.33,-562.27"/>
+<text xml:space="preserve" text-anchor="middle" x="527.07" y="-546.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">pb_write_key</text>
+</a>
+</g>
+</g>
+<!-- proc~pb_write_fixed32_field&#45;&gt;proc~pb_write_key -->
+<g id="proc~~pb_to_byte~~CalledByGraph_edge34" class="edge">
+<title>proc~pb_write_fixed32_field&#45;&gt;proc~pb_write_key</title>
+<path fill="none" stroke="#000000" d="M431.56,-1206.02C435.38,-1203.56 438.86,-1200.62 441.81,-1197.13 489.73,-1140.47 468.19,-938.72 477.81,-865.13 492.09,-755.94 513.34,-626.12 522.09,-573.76"/>
+<polygon fill="#000000" stroke="#000000" points="525.49,-574.64 523.69,-564.2 518.58,-573.49 525.49,-574.64"/>
+</g>
+<!-- proc~pb_write_fixed64_field -->
+<g id="proc~~pb_to_byte~~CalledByGraph_node10" class="node">
+<title>proc~pb_write_fixed64_field</title>
+<g id="a_proc~~pb_to_byte~~CalledByGraph_node10"><a xlink:href="../proc/pb_write_fixed64_field.html" xlink:title="pb_write_fixed64_field">
+<polygon fill="#d9534f" stroke="#d9534f" points="431.31,-276.27 301.29,-276.27 301.29,-252 431.31,-252 431.31,-276.27"/>
+<text xml:space="preserve" text-anchor="middle" x="366.3" y="-260.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">pb_write_fixed64_field</text>
+</a>
+</g>
+</g>
+<!-- proc~pb_write_fixed64_field&#45;&gt;proc~pb_write_fixed64 -->
+<g id="proc~~pb_to_byte~~CalledByGraph_edge12" class="edge">
+<title>proc~pb_write_fixed64_field&#45;&gt;proc~pb_write_fixed64</title>
+<path fill="none" stroke="#000000" d="M425.4,-276.67C431.16,-279.03 436.75,-281.82 441.81,-285.13 520.7,-336.74 537.32,-363.31 576.33,-449.13 656.76,-626.1 663.49,-867.52 663.49,-943.35"/>
+<polygon fill="#000000" stroke="#000000" points="659.99,-943.27 663.44,-953.29 666.99,-943.3 659.99,-943.27"/>
+</g>
+<!-- proc~pb_write_fixed64_field&#45;&gt;proc~pb_write_key -->
+<g id="proc~~pb_to_byte~~CalledByGraph_edge35" class="edge">
+<title>proc~pb_write_fixed64_field&#45;&gt;proc~pb_write_key</title>
+<path fill="none" stroke="#000000" d="M431.65,-276.69C435.39,-279.05 438.84,-281.84 441.81,-285.13 504.11,-354.11 439.12,-406.63 477.81,-491.13 484.35,-505.42 495.21,-519.15 504.97,-529.76"/>
+<polygon fill="#000000" stroke="#000000" points="502.29,-532.02 511.74,-536.8 507.33,-527.17 502.29,-532.02"/>
+</g>
+<!-- proc~pb_write_float -->
+<g id="proc~~pb_to_byte~~CalledByGraph_node11" class="node">
+<title>proc~pb_write_float</title>
+<g id="a_proc~~pb_to_byte~~CalledByGraph_node11"><a xlink:href="../proc/pb_write_float.html" xlink:title="pb_write_float">
+<polygon fill="#d9534f" stroke="#d9534f" points="569.95,-898.27 484.18,-898.27 484.18,-874 569.95,-874 569.95,-898.27"/>
+<text xml:space="preserve" text-anchor="middle" x="527.07" y="-882.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">pb_write_float</text>
+</a>
+</g>
+</g>
+<!-- proc~pb_write_float&#45;&gt;proc~pb_write_fixed32 -->
+<g id="proc~~pb_to_byte~~CalledByGraph_edge7" class="edge">
+<title>proc~pb_write_float&#45;&gt;proc~pb_write_fixed32</title>
+<path fill="none" stroke="#000000" d="M564.74,-898.51C568.96,-900.93 572.96,-903.79 576.33,-907.13 604.3,-934.88 584.1,-960.65 612.33,-988.13 613.06,-988.85 613.83,-989.54 614.61,-990.21"/>
+<polygon fill="#000000" stroke="#000000" points="612.33,-992.89 622.55,-995.7 616.31,-987.13 612.33,-992.89"/>
+</g>
+<!-- proc~pb_write_int32 -->
+<g id="proc~~pb_to_byte~~CalledByGraph_node12" class="node">
+<title>proc~pb_write_int32</title>
+<g id="a_proc~~pb_to_byte~~CalledByGraph_node12"><a xlink:href="../proc/pb_write_int32.html" xlink:title="pb_write_int32">
+<polygon fill="#d9534f" stroke="#d9534f" points="571.45,-150.27 482.68,-150.27 482.68,-126 571.45,-126 571.45,-150.27"/>
+<text xml:space="preserve" text-anchor="middle" x="527.07" y="-134.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">pb_write_int32</text>
+</a>
+</g>
+</g>
+<!-- proc~pb_write_int32&#45;&gt;proc~pb_write_varint -->
+<g id="proc~~pb_to_byte~~CalledByGraph_edge15" class="edge">
+<title>proc~pb_write_int32&#45;&gt;proc~pb_write_varint</title>
+<path fill="none" stroke="#000000" d="M559.71,-150.72C565.35,-153.3 571.09,-156.14 576.33,-159.13 598.86,-172 622.58,-189.5 639.53,-202.8"/>
+<polygon fill="#000000" stroke="#000000" points="637.01,-205.27 647.02,-208.75 641.37,-199.79 637.01,-205.27"/>
+</g>
+<!-- proc~pb_write_int64 -->
+<g id="proc~~pb_to_byte~~CalledByGraph_node13" class="node">
+<title>proc~pb_write_int64</title>
+<g id="a_proc~~pb_to_byte~~CalledByGraph_node13"><a xlink:href="../proc/pb_write_int64.html" xlink:title="pb_write_int64">
+<polygon fill="#d9534f" stroke="#d9534f" points="571.45,-108.27 482.68,-108.27 482.68,-84 571.45,-84 571.45,-108.27"/>
+<text xml:space="preserve" text-anchor="middle" x="527.07" y="-92.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">pb_write_int64</text>
+</a>
+</g>
+</g>
+<!-- proc~pb_write_int64&#45;&gt;proc~pb_write_varint -->
+<g id="proc~~pb_to_byte~~CalledByGraph_edge16" class="edge">
+<title>proc~pb_write_int64&#45;&gt;proc~pb_write_varint</title>
+<path fill="none" stroke="#000000" d="M562.42,-108.67C567.3,-111.13 572.09,-113.95 576.33,-117.13 607.29,-140.43 634.2,-176.89 649.56,-200.14"/>
+<polygon fill="#000000" stroke="#000000" points="646.42,-201.73 654.78,-208.23 652.31,-197.93 646.42,-201.73"/>
+</g>
+<!-- proc~pb_write_key&#45;&gt;proc~pb_write_varint -->
+<g id="proc~~pb_to_byte~~CalledByGraph_edge17" class="edge">
+<title>proc~pb_write_key&#45;&gt;proc~pb_write_varint</title>
+<path fill="none" stroke="#000000" d="M540.73,-537.58C551.5,-526.28 566.7,-508.8 576.33,-491.13 622.35,-406.7 648.82,-293.93 658.71,-245.66"/>
+<polygon fill="#000000" stroke="#000000" points="662.1,-246.56 660.62,-236.07 655.24,-245.19 662.1,-246.56"/>
+</g>
+<!-- proc~pb_write_length&#45;&gt;proc~pb_write_varint -->
+<g id="proc~~pb_to_byte~~CalledByGraph_edge18" class="edge">
+<title>proc~pb_write_length&#45;&gt;proc~pb_write_varint</title>
+<path fill="none" stroke="#000000" d="M567.13,-915.71C570.64,-913.33 573.81,-910.5 576.33,-907.13 656.99,-799.53 663,-354.37 663.26,-246"/>
+<polygon fill="#000000" stroke="#000000" points="666.76,-246.27 663.26,-236.27 659.76,-246.26 666.76,-246.27"/>
+</g>
+<!-- proc~pb_write_packed_fixed32 -->
+<g id="proc~~pb_to_byte~~CalledByGraph_node16" class="node">
+<title>proc~pb_write_packed_fixed32</title>
+<g id="a_proc~~pb_to_byte~~CalledByGraph_node16"><a xlink:href="../proc/pb_write_packed_fixed32.html" xlink:title="pb_write_packed_fixed32">
+<polygon fill="#d9534f" stroke="#d9534f" points="439.18,-1066.27 293.41,-1066.27 293.41,-1042 439.18,-1042 439.18,-1066.27"/>
+<text xml:space="preserve" text-anchor="middle" x="366.3" y="-1050.54" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">pb_write_packed_fixed32</text>
+</a>
+</g>
+</g>
+<!-- proc~pb_write_packed_fixed32&#45;&gt;proc~pb_write_fixed32 -->
+<g id="proc~~pb_to_byte~~CalledByGraph_edge8" class="edge">
+<title>proc~pb_write_packed_fixed32&#45;&gt;proc~pb_write_fixed32</title>
+<path fill="none" stroke="#000000" d="M439.45,-1044.3C479.76,-1038.67 530.88,-1031.32 576.33,-1024.13 584.64,-1022.82 593.38,-1021.38 601.98,-1019.93"/>
+<polygon fill="#000000" stroke="#000000" points="602.41,-1023.41 611.68,-1018.28 601.24,-1016.51 602.41,-1023.41"/>
+</g>
+<!-- proc~pb_write_packed_fixed32&#45;&gt;proc~pb_write_key -->
+<g id="proc~~pb_to_byte~~CalledByGraph_edge41" class="edge">
+<title>proc~pb_write_packed_fixed32&#45;&gt;proc~pb_write_key</title>
+<path fill="none" stroke="#000000" d="M431.65,-1041.59C435.39,-1039.22 438.84,-1036.43 441.81,-1033.13 457.57,-1015.68 508.95,-668.17 522.67,-573.68"/>
+<polygon fill="#000000" stroke="#000000" points="526.1,-574.43 524.07,-564.03 519.17,-573.43 526.1,-574.43"/>
+</g>
+<!-- proc~pb_write_packed_fixed32&#45;&gt;proc~pb_write_length -->
+<g id="proc~~pb_to_byte~~CalledByGraph_edge63" class="edge">
+<title>proc~pb_write_packed_fixed32&#45;&gt;proc~pb_write_length</title>
+<path fill="none" stroke="#000000" d="M425.43,-1041.66C431.19,-1039.29 436.77,-1036.47 441.81,-1033.13 473.92,-1011.88 499.6,-974.49 513.83,-950.54"/>
+<polygon fill="#000000" stroke="#000000" points="516.85,-952.31 518.79,-941.9 510.77,-948.83 516.85,-952.31"/>
+</g>
+<!-- proc~pb_write_packed_fixed64 -->
+<g id="proc~~pb_to_byte~~CalledByGraph_node17" class="node">
+<title>proc~pb_write_packed_fixed64</title>
+<g id="a_proc~~pb_to_byte~~CalledByGraph_node17"><a xlink:href="../proc/pb_write_packed_fixed64.html" xlink:title="pb_write_packed_fixed64">
+<polygon fill="#d9534f" stroke="#d9534f" points="439.18,-982.27 293.41,-982.27 293.41,-958 439.18,-958 439.18,-982.27"/>
+<text xml:space="preserve" text-anchor="middle" x="366.3" y="-966.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">pb_write_packed_fixed64</text>
+</a>
+</g>
+</g>
+<!-- proc~pb_write_packed_fixed64&#45;&gt;proc~pb_write_fixed64 -->
+<g id="proc~~pb_to_byte~~CalledByGraph_edge13" class="edge">
+<title>proc~pb_write_packed_fixed64&#45;&gt;proc~pb_write_fixed64</title>
+<path fill="none" stroke="#000000" d="M439.31,-969.4C489.1,-968.9 554.62,-968.24 601.91,-967.76"/>
+<polygon fill="#000000" stroke="#000000" points="601.74,-971.26 611.7,-967.66 601.67,-964.26 601.74,-971.26"/>
+</g>
+<!-- proc~pb_write_packed_fixed64&#45;&gt;proc~pb_write_key -->
+<g id="proc~~pb_to_byte~~CalledByGraph_edge42" class="edge">
+<title>proc~pb_write_packed_fixed64&#45;&gt;proc~pb_write_key</title>
+<path fill="none" stroke="#000000" d="M431.17,-957.68C435.08,-955.29 438.69,-952.47 441.81,-949.13 468.01,-921.13 510.21,-654.77 522.57,-573.54"/>
+<polygon fill="#000000" stroke="#000000" points="526,-574.26 524.03,-563.85 519.07,-573.21 526,-574.26"/>
+</g>
+<!-- proc~pb_write_packed_fixed64&#45;&gt;proc~pb_write_length -->
+<g id="proc~~pb_to_byte~~CalledByGraph_edge64" class="edge">
+<title>proc~pb_write_packed_fixed64&#45;&gt;proc~pb_write_length</title>
+<path fill="none" stroke="#000000" d="M414.94,-957.53C431.73,-953.09 450.79,-948.05 468.33,-943.41"/>
+<polygon fill="#000000" stroke="#000000" points="468.78,-946.91 477.55,-940.97 466.99,-940.14 468.78,-946.91"/>
+</g>
+<!-- proc~pb_write_packed_sfixed32 -->
+<g id="proc~~pb_to_byte~~CalledByGraph_node18" class="node">
+<title>proc~pb_write_packed_sfixed32</title>
+<g id="a_proc~~pb_to_byte~~CalledByGraph_node18"><a xlink:href="../proc/pb_write_packed_sfixed32.html" xlink:title="pb_write_packed_sfixed32">
+<polygon fill="#d9534f" stroke="#d9534f" points="441.81,-1024.27 290.79,-1024.27 290.79,-1000 441.81,-1000 441.81,-1024.27"/>
+<text xml:space="preserve" text-anchor="middle" x="366.3" y="-1008.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">pb_write_packed_sfixed32</text>
+</a>
+</g>
+</g>
+<!-- proc~pb_write_packed_sfixed32&#45;&gt;proc~pb_write_fixed32 -->
+<g id="proc~~pb_to_byte~~CalledByGraph_edge9" class="edge">
+<title>proc~pb_write_packed_sfixed32&#45;&gt;proc~pb_write_fixed32</title>
+<path fill="none" stroke="#000000" d="M441.97,-1011.38C491.38,-1010.88 555.36,-1010.23 601.81,-1009.76"/>
+<polygon fill="#000000" stroke="#000000" points="601.74,-1013.26 611.7,-1009.66 601.67,-1006.26 601.74,-1013.26"/>
+</g>
+<!-- proc~pb_write_packed_sfixed32&#45;&gt;proc~pb_write_key -->
+<g id="proc~~pb_to_byte~~CalledByGraph_edge46" class="edge">
+<title>proc~pb_write_packed_sfixed32&#45;&gt;proc~pb_write_key</title>
+<path fill="none" stroke="#000000" d="M431.59,-999.53C435.35,-997.18 438.81,-994.4 441.81,-991.13 470.57,-959.8 511.54,-661.32 522.99,-574.01"/>
+<polygon fill="#000000" stroke="#000000" points="526.45,-574.59 524.27,-564.22 519.5,-573.68 526.45,-574.59"/>
+</g>
+<!-- proc~pb_write_packed_sfixed32&#45;&gt;proc~pb_write_length -->
+<g id="proc~~pb_to_byte~~CalledByGraph_edge68" class="edge">
+<title>proc~pb_write_packed_sfixed32&#45;&gt;proc~pb_write_length</title>
+<path fill="none" stroke="#000000" d="M421.11,-999.54C428.22,-997.14 435.3,-994.35 441.81,-991.13 465.03,-979.68 488.37,-961.59 504.58,-947.73"/>
+<polygon fill="#000000" stroke="#000000" points="506.44,-950.75 511.66,-941.53 501.83,-945.48 506.44,-950.75"/>
+</g>
+<!-- proc~pb_write_sfixed32_field -->
+<g id="proc~~pb_to_byte~~CalledByGraph_node19" class="node">
+<title>proc~pb_write_sfixed32_field</title>
+<g id="a_proc~~pb_to_byte~~CalledByGraph_node19"><a xlink:href="../proc/pb_write_sfixed32_field.html" xlink:title="pb_write_sfixed32_field">
+<polygon fill="#d9534f" stroke="#d9534f" points="433.93,-360.27 298.66,-360.27 298.66,-336 433.93,-336 433.93,-360.27"/>
+<text xml:space="preserve" text-anchor="middle" x="366.3" y="-344.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">pb_write_sfixed32_field</text>
+</a>
+</g>
+</g>
+<!-- proc~pb_write_sfixed32_field&#45;&gt;proc~pb_write_fixed32 -->
+<g id="proc~~pb_to_byte~~CalledByGraph_edge10" class="edge">
+<title>proc~pb_write_sfixed32_field&#45;&gt;proc~pb_write_fixed32</title>
+<path fill="none" stroke="#000000" d="M422.55,-360.65C429.69,-364.1 436.39,-368.51 441.81,-374.13 479.56,-413.32 440.7,-451.35 477.81,-491.13 509.82,-525.46 548.29,-491.51 576.33,-529.13 637.47,-611.17 552.15,-905.39 612.33,-988.13 612.56,-988.45 612.8,-988.77 613.04,-989.08"/>
+<polygon fill="#000000" stroke="#000000" points="610.57,-991.56 620.3,-995.75 615.31,-986.41 610.57,-991.56"/>
+</g>
+<!-- proc~pb_write_sfixed32_field&#45;&gt;proc~pb_write_key -->
+<g id="proc~~pb_to_byte~~CalledByGraph_edge51" class="edge">
+<title>proc~pb_write_sfixed32_field&#45;&gt;proc~pb_write_key</title>
+<path fill="none" stroke="#000000" d="M423.62,-360.72C430.43,-364.16 436.76,-368.55 441.81,-374.13 487.8,-424.98 435.99,-469.81 477.81,-524.13 479.77,-526.68 482.05,-529.01 484.54,-531.13"/>
+<polygon fill="#000000" stroke="#000000" points="482.18,-533.75 492.36,-536.69 486.24,-528.04 482.18,-533.75"/>
+</g>
+<!-- proc~pb_write_sint32 -->
+<g id="proc~~pb_to_byte~~CalledByGraph_node20" class="node">
+<title>proc~pb_write_sint32</title>
+<g id="a_proc~~pb_to_byte~~CalledByGraph_node20"><a xlink:href="../proc/pb_write_sint32.html" xlink:title="pb_write_sint32">
+<polygon fill="#d9534f" stroke="#d9534f" points="574.08,-234.27 480.06,-234.27 480.06,-210 574.08,-210 574.08,-234.27"/>
+<text xml:space="preserve" text-anchor="middle" x="527.07" y="-218.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">pb_write_sint32</text>
+</a>
+</g>
+</g>
+<!-- proc~pb_write_sint32&#45;&gt;proc~pb_write_varint -->
+<g id="proc~~pb_to_byte~~CalledByGraph_edge19" class="edge">
+<title>proc~pb_write_sint32&#45;&gt;proc~pb_write_varint</title>
+<path fill="none" stroke="#000000" d="M574.58,-222.13C584.78,-222.13 595.7,-222.13 606.26,-222.13"/>
+<polygon fill="#000000" stroke="#000000" points="606.02,-225.64 616.02,-222.14 606.02,-218.64 606.02,-225.64"/>
+</g>
+<!-- proc~pb_write_sint64 -->
+<g id="proc~~pb_to_byte~~CalledByGraph_node21" class="node">
+<title>proc~pb_write_sint64</title>
+<g id="a_proc~~pb_to_byte~~CalledByGraph_node21"><a xlink:href="../proc/pb_write_sint64.html" xlink:title="pb_write_sint64">
+<polygon fill="#d9534f" stroke="#d9534f" points="574.08,-192.27 480.06,-192.27 480.06,-168 574.08,-168 574.08,-192.27"/>
+<text xml:space="preserve" text-anchor="middle" x="527.07" y="-176.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">pb_write_sint64</text>
+</a>
+</g>
+</g>
+<!-- proc~pb_write_sint64&#45;&gt;proc~pb_write_varint -->
+<g id="proc~~pb_to_byte~~CalledByGraph_edge20" class="edge">
+<title>proc~pb_write_sint64&#45;&gt;proc~pb_write_varint</title>
+<path fill="none" stroke="#000000" d="M568.62,-192.74C582.25,-196.97 597.64,-201.75 611.98,-206.21"/>
+<polygon fill="#000000" stroke="#000000" points="610.66,-209.47 621.25,-209.09 612.74,-202.78 610.66,-209.47"/>
+</g>
+<!-- proc~pb_write_tag&#45;&gt;proc~pb_write_varint -->
+<g id="proc~~pb_to_byte~~CalledByGraph_edge21" class="edge">
+<title>proc~pb_write_tag&#45;&gt;proc~pb_write_varint</title>
+<path fill="none" stroke="#000000" d="M529.74,-1306.68C536.03,-1259.82 558.78,-1089.59 576.33,-949.13 610.88,-672.66 649.96,-336.67 660.49,-245.76"/>
+<polygon fill="#000000" stroke="#000000" points="663.93,-246.43 661.6,-236.09 656.98,-245.62 663.93,-246.43"/>
+</g>
+<!-- proc~pb_write_uint32 -->
+<g id="proc~~pb_to_byte~~CalledByGraph_node23" class="node">
+<title>proc~pb_write_uint32</title>
+<g id="a_proc~~pb_to_byte~~CalledByGraph_node23"><a xlink:href="../proc/pb_write_uint32.html" xlink:title="pb_write_uint32">
+<polygon fill="#d9534f" stroke="#d9534f" points="574.83,-66.27 479.31,-66.27 479.31,-42 574.83,-42 574.83,-66.27"/>
+<text xml:space="preserve" text-anchor="middle" x="527.07" y="-50.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">pb_write_uint32</text>
+</a>
+</g>
+</g>
+<!-- proc~pb_write_uint32&#45;&gt;proc~pb_write_varint -->
+<g id="proc~~pb_to_byte~~CalledByGraph_edge22" class="edge">
+<title>proc~pb_write_uint32&#45;&gt;proc~pb_write_varint</title>
+<path fill="none" stroke="#000000" d="M563.89,-66.62C568.35,-69.04 572.63,-71.87 576.33,-75.13 615.9,-110.1 642.47,-167.58 654.97,-199.31"/>
+<polygon fill="#000000" stroke="#000000" points="651.58,-200.23 658.4,-208.33 658.12,-197.74 651.58,-200.23"/>
+</g>
+<!-- proc~pb_write_uint64 -->
+<g id="proc~~pb_to_byte~~CalledByGraph_node24" class="node">
+<title>proc~pb_write_uint64</title>
+<g id="a_proc~~pb_to_byte~~CalledByGraph_node24"><a xlink:href="../proc/pb_write_uint64.html" xlink:title="pb_write_uint64">
+<polygon fill="#d9534f" stroke="#d9534f" points="574.83,-24.27 479.31,-24.27 479.31,0 574.83,0 574.83,-24.27"/>
+<text xml:space="preserve" text-anchor="middle" x="527.07" y="-8.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">pb_write_uint64</text>
+</a>
+</g>
+</g>
+<!-- proc~pb_write_uint64&#45;&gt;proc~pb_write_varint -->
+<g id="proc~~pb_to_byte~~CalledByGraph_edge23" class="edge">
+<title>proc~pb_write_uint64&#45;&gt;proc~pb_write_varint</title>
+<path fill="none" stroke="#000000" d="M564.7,-24.55C568.93,-26.97 572.94,-29.81 576.33,-33.13 624.62,-80.44 648.74,-159.62 658.22,-198.76"/>
+<polygon fill="#000000" stroke="#000000" points="654.76,-199.33 660.41,-208.29 661.58,-197.76 654.76,-199.33"/>
+</g>
+<!-- proc~pb_begin_message -->
+<g id="proc~~pb_to_byte~~CalledByGraph_node25" class="node">
+<title>proc~pb_begin_message</title>
+<g id="a_proc~~pb_to_byte~~CalledByGraph_node25"><a xlink:href="../proc/pb_begin_message.html" xlink:title="pb_begin_message">
+<polygon fill="#d9534f" stroke="#d9534f" points="423.06,-482.27 309.54,-482.27 309.54,-458 423.06,-458 423.06,-482.27"/>
+<text xml:space="preserve" text-anchor="middle" x="366.3" y="-466.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">pb_begin_message</text>
+</a>
+</g>
+</g>
+<!-- proc~pb_begin_message&#45;&gt;proc~pb_write_key -->
+<g id="proc~~pb_to_byte~~CalledByGraph_edge30" class="edge">
+<title>proc~pb_begin_message&#45;&gt;proc~pb_write_key</title>
+<path fill="none" stroke="#000000" d="M410.88,-482.68C421.3,-486.39 432.18,-490.9 441.81,-496.13 459.61,-505.82 460.83,-513.07 477.81,-524.13 482.05,-526.9 486.61,-529.64 491.18,-532.24"/>
+<polygon fill="#000000" stroke="#000000" points="489.29,-535.19 499.73,-536.95 492.66,-529.06 489.29,-535.19"/>
+</g>
+<!-- proc~pb_write_abytes -->
+<g id="proc~~pb_to_byte~~CalledByGraph_node26" class="node">
+<title>proc~pb_write_abytes</title>
+<g id="a_proc~~pb_to_byte~~CalledByGraph_node26"><a xlink:href="../proc/pb_write_abytes.html" xlink:title="pb_write_abytes">
+<polygon fill="#d9534f" stroke="#d9534f" points="254.04,-1188.27 157.02,-1188.27 157.02,-1164 254.04,-1164 254.04,-1188.27"/>
+<text xml:space="preserve" text-anchor="middle" x="205.53" y="-1172.54" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">pb_write_abytes</text>
+</a>
+</g>
+</g>
+<!-- proc~pb_write_abytes&#45;&gt;proc~pb_write_length -->
+<g id="proc~~pb_to_byte~~CalledByGraph_edge57" class="edge">
+<title>proc~pb_write_abytes&#45;&gt;proc~pb_write_length</title>
+<path fill="none" stroke="#000000" d="M217.9,-1188.56C232.87,-1203.9 260.81,-1229.16 290.79,-1239.13 354.48,-1260.31 388.5,-1279.92 441.81,-1239.13 443.29,-1238.01 500.47,-1024.07 519.78,-951.72"/>
+<polygon fill="#000000" stroke="#000000" points="523.15,-952.69 522.34,-942.12 516.38,-950.88 523.15,-952.69"/>
+</g>
+<!-- proc~pb_write_bytes -->
+<g id="proc~~pb_to_byte~~CalledByGraph_node29" class="node">
+<title>proc~pb_write_bytes</title>
+<g id="a_proc~~pb_to_byte~~CalledByGraph_node29"><a xlink:href="../proc/pb_write_bytes.html" xlink:title="pb_write_bytes">
+<polygon fill="#d9534f" stroke="#d9534f" points="411.43,-1188.27 321.16,-1188.27 321.16,-1164 411.43,-1164 411.43,-1188.27"/>
+<text xml:space="preserve" text-anchor="middle" x="366.3" y="-1172.54" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">pb_write_bytes</text>
+</a>
+</g>
+</g>
+<!-- proc~pb_write_abytes&#45;&gt;proc~pb_write_bytes -->
+<g id="proc~~pb_to_byte~~CalledByGraph_edge83" class="edge">
+<title>proc~pb_write_abytes&#45;&gt;proc~pb_write_bytes</title>
+<path fill="none" stroke="#000000" d="M254.17,-1176.13C271.56,-1176.13 291.38,-1176.13 309.43,-1176.13"/>
+<polygon fill="#000000" stroke="#000000" points="309.17,-1179.64 319.17,-1176.14 309.17,-1172.64 309.17,-1179.64"/>
+</g>
+<!-- proc~pb_write_astring -->
+<g id="proc~~pb_to_byte~~CalledByGraph_node27" class="node">
+<title>proc~pb_write_astring</title>
+<g id="a_proc~~pb_to_byte~~CalledByGraph_node27"><a xlink:href="../proc/pb_write_astring.html" xlink:title="pb_write_astring">
+<polygon fill="#d9534f" stroke="#d9534f" points="254.79,-1108.27 156.27,-1108.27 156.27,-1084 254.79,-1084 254.79,-1108.27"/>
+<text xml:space="preserve" text-anchor="middle" x="205.53" y="-1092.54" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">pb_write_astring</text>
+</a>
+</g>
+</g>
+<!-- proc~pb_write_astring&#45;&gt;proc~pb_write_length -->
+<g id="proc~~pb_to_byte~~CalledByGraph_edge58" class="edge">
+<title>proc~pb_write_astring&#45;&gt;proc~pb_write_length</title>
+<path fill="none" stroke="#000000" d="M233.82,-1108.68C280.57,-1128.11 377.14,-1159.11 441.81,-1117.13 471.27,-1098.01 504.88,-997.85 519.12,-951.59"/>
+<polygon fill="#000000" stroke="#000000" points="522.47,-952.61 522.01,-942.03 515.77,-950.58 522.47,-952.61"/>
+</g>
+<!-- proc~pb_write_string -->
+<g id="proc~~pb_to_byte~~CalledByGraph_node47" class="node">
+<title>proc~pb_write_string</title>
+<g id="a_proc~~pb_to_byte~~CalledByGraph_node47"><a xlink:href="../proc/pb_write_string.html" xlink:title="pb_write_string">
+<polygon fill="#d9534f" stroke="#d9534f" points="412.18,-1108.27 320.41,-1108.27 320.41,-1084 412.18,-1084 412.18,-1108.27"/>
+<text xml:space="preserve" text-anchor="middle" x="366.3" y="-1092.54" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">pb_write_string</text>
+</a>
+</g>
+</g>
+<!-- proc~pb_write_astring&#45;&gt;proc~pb_write_string -->
+<g id="proc~~pb_to_byte~~CalledByGraph_edge84" class="edge">
+<title>proc~pb_write_astring&#45;&gt;proc~pb_write_string</title>
+<path fill="none" stroke="#000000" d="M255.03,-1096.13C272.01,-1096.13 291.23,-1096.13 308.8,-1096.13"/>
+<polygon fill="#000000" stroke="#000000" points="308.56,-1099.64 318.56,-1096.14 308.56,-1092.64 308.56,-1099.64"/>
+</g>
+<!-- proc~pb_write_bool_field -->
+<g id="proc~~pb_to_byte~~CalledByGraph_node28" class="node">
+<title>proc~pb_write_bool_field</title>
+<g id="a_proc~~pb_to_byte~~CalledByGraph_node28"><a xlink:href="../proc/pb_write_bool_field.html" xlink:title="pb_write_bool_field">
+<polygon fill="#d9534f" stroke="#d9534f" points="423.06,-440.27 309.54,-440.27 309.54,-416 423.06,-416 423.06,-440.27"/>
+<text xml:space="preserve" text-anchor="middle" x="366.3" y="-424.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">pb_write_bool_field</text>
+</a>
+</g>
+</g>
+<!-- proc~pb_write_bool_field&#45;&gt;proc~pb_write_key -->
+<g id="proc~~pb_to_byte~~CalledByGraph_edge31" class="edge">
+<title>proc~pb_write_bool_field&#45;&gt;proc~pb_write_key</title>
+<path fill="none" stroke="#000000" d="M423.27,-438.16C429.97,-440.97 436.36,-444.55 441.81,-449.13 470.11,-472.93 452.28,-497.39 477.81,-524.13 480.34,-526.79 483.2,-529.23 486.23,-531.46"/>
+<polygon fill="#000000" stroke="#000000" points="484.13,-534.27 494.43,-536.73 487.91,-528.38 484.13,-534.27"/>
+</g>
+<!-- proc~pb_write_bytes&#45;&gt;proc~pb_write_length -->
+<g id="proc~~pb_to_byte~~CalledByGraph_edge59" class="edge">
+<title>proc~pb_write_bytes&#45;&gt;proc~pb_write_length</title>
+<path fill="none" stroke="#000000" d="M411.84,-1167.57C422.71,-1163.72 433.56,-1158.16 441.81,-1150.13 456.74,-1135.6 500.66,-1005.52 518.45,-951.5"/>
+<polygon fill="#000000" stroke="#000000" points="521.75,-952.66 521.54,-942.07 515.1,-950.48 521.75,-952.66"/>
+</g>
+<!-- proc~pb_write_bytes_field -->
+<g id="proc~~pb_to_byte~~CalledByGraph_node30" class="node">
+<title>proc~pb_write_bytes_field</title>
+<g id="a_proc~~pb_to_byte~~CalledByGraph_node30"><a xlink:href="../proc/pb_write_bytes_field.html" xlink:title="pb_write_bytes_field">
+<polygon fill="#d9534f" stroke="#d9534f" points="119.52,-855.27 0.75,-855.27 0.75,-831 119.52,-831 119.52,-855.27"/>
+<text xml:space="preserve" text-anchor="middle" x="60.13" y="-839.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">pb_write_bytes_field</text>
+</a>
+</g>
+</g>
+<!-- proc~pb_write_bytes_field&#45;&gt;proc~pb_write_key -->
+<g id="proc~~pb_to_byte~~CalledByGraph_edge32" class="edge">
+<title>proc~pb_write_bytes_field&#45;&gt;proc~pb_write_key</title>
+<path fill="none" stroke="#000000" d="M74.52,-830.66C86.99,-818.75 105.78,-800.01 120.27,-782.13 205.69,-676.82 171.07,-592.82 290.79,-529.13 352.56,-496.28 436.49,-516.54 485.61,-533.71"/>
+<polygon fill="#000000" stroke="#000000" points="484.12,-536.89 494.71,-537.02 486.5,-530.31 484.12,-536.89"/>
+</g>
+<!-- proc~pb_write_bytes_field&#45;&gt;proc~pb_write_abytes -->
+<g id="proc~~pb_to_byte~~CalledByGraph_edge81" class="edge">
+<title>proc~pb_write_bytes_field&#45;&gt;proc~pb_write_abytes</title>
+<path fill="none" stroke="#000000" d="M63.79,-855.52C72.68,-895.4 103.8,-1023.3 156.27,-1117.13 163.94,-1130.85 174.88,-1144.54 184.4,-1155.27"/>
+<polygon fill="#000000" stroke="#000000" points="181.61,-1157.4 190.95,-1162.41 186.77,-1152.67 181.61,-1157.4"/>
+</g>
+<!-- proc~pb_write_double_field -->
+<g id="proc~~pb_to_byte~~CalledByGraph_node31" class="node">
+<title>proc~pb_write_double_field</title>
+<g id="a_proc~~pb_to_byte~~CalledByGraph_node31"><a xlink:href="../proc/pb_write_double_field.html" xlink:title="pb_write_double_field">
+<polygon fill="#d9534f" stroke="#d9534f" points="429.81,-318.27 302.79,-318.27 302.79,-294 429.81,-294 429.81,-318.27"/>
+<text xml:space="preserve" text-anchor="middle" x="366.3" y="-302.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">pb_write_double_field</text>
+</a>
+</g>
+</g>
+<!-- proc~pb_write_double_field&#45;&gt;proc~pb_write_double -->
+<g id="proc~~pb_to_byte~~CalledByGraph_edge24" class="edge">
+<title>proc~pb_write_double_field&#45;&gt;proc~pb_write_double</title>
+<path fill="none" stroke="#000000" d="M427.83,-318.75C432.8,-321.09 437.55,-323.85 441.81,-327.13 482.29,-358.33 507.12,-414.93 518.56,-446.77"/>
+<polygon fill="#000000" stroke="#000000" points="515.25,-447.89 521.8,-456.22 521.87,-445.62 515.25,-447.89"/>
+</g>
+<!-- proc~pb_write_double_field&#45;&gt;proc~pb_write_key -->
+<g id="proc~~pb_to_byte~~CalledByGraph_edge33" class="edge">
+<title>proc~pb_write_double_field&#45;&gt;proc~pb_write_key</title>
+<path fill="none" stroke="#000000" d="M430.1,-318C434.42,-320.51 438.4,-323.52 441.81,-327.13 493.01,-381.43 445.29,-423.97 477.81,-491.13 484.66,-505.28 495.54,-519 505.23,-529.64"/>
+<polygon fill="#000000" stroke="#000000" points="502.52,-531.86 511.94,-536.7 507.59,-527.04 502.52,-531.86"/>
+</g>
+<!-- proc~pb_write_float_field -->
+<g id="proc~~pb_to_byte~~CalledByGraph_node32" class="node">
+<title>proc~pb_write_float_field</title>
+<g id="a_proc~~pb_to_byte~~CalledByGraph_node32"><a xlink:href="../proc/pb_write_float_field.html" xlink:title="pb_write_float_field">
+<polygon fill="#d9534f" stroke="#d9534f" points="423.43,-604.27 309.16,-604.27 309.16,-580 423.43,-580 423.43,-604.27"/>
+<text xml:space="preserve" text-anchor="middle" x="366.3" y="-588.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">pb_write_float_field</text>
+</a>
+</g>
+</g>
+<!-- proc~pb_write_float_field&#45;&gt;proc~pb_write_float -->
+<g id="proc~~pb_to_byte~~CalledByGraph_edge26" class="edge">
+<title>proc~pb_write_float_field&#45;&gt;proc~pb_write_float</title>
+<path fill="none" stroke="#000000" d="M423.93,-601.42C430.53,-604.35 436.71,-608.16 441.81,-613.13 512.66,-682.26 524.25,-809.49 525.92,-862.25"/>
+<polygon fill="#000000" stroke="#000000" points="522.42,-862.26 526.13,-872.19 529.42,-862.12 522.42,-862.26"/>
+</g>
+<!-- proc~pb_write_float_field&#45;&gt;proc~pb_write_key -->
+<g id="proc~~pb_to_byte~~CalledByGraph_edge36" class="edge">
+<title>proc~pb_write_float_field&#45;&gt;proc~pb_write_key</title>
+<path fill="none" stroke="#000000" d="M414.94,-579.53C434.03,-574.48 456.05,-568.66 475.43,-563.53"/>
+<polygon fill="#000000" stroke="#000000" points="476.25,-566.93 485.03,-560.99 474.46,-560.17 476.25,-566.93"/>
+</g>
+<!-- proc~pb_write_group -->
+<g id="proc~~pb_to_byte~~CalledByGraph_node33" class="node">
+<title>proc~pb_write_group</title>
+<g id="a_proc~~pb_to_byte~~CalledByGraph_node33"><a xlink:href="../proc/pb_write_group.html" xlink:title="pb_write_group">
+<polygon fill="#d9534f" stroke="#d9534f" points="412.56,-1352.27 320.04,-1352.27 320.04,-1328 412.56,-1328 412.56,-1352.27"/>
+<text xml:space="preserve" text-anchor="middle" x="366.3" y="-1336.54" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">pb_write_group</text>
+</a>
+</g>
+</g>
+<!-- proc~pb_write_group&#45;&gt;proc~pb_write_tag -->
+<g id="proc~~pb_to_byte~~CalledByGraph_edge77" class="edge">
+<title>proc~pb_write_group&#45;&gt;proc~pb_write_tag</title>
+<path fill="none" stroke="#000000" d="M412.8,-1334.12C432.58,-1331.5 455.81,-1328.43 476.07,-1325.75"/>
+<polygon fill="#000000" stroke="#000000" points="476.33,-1329.24 485.79,-1324.46 475.42,-1322.3 476.33,-1329.24"/>
+</g>
+<!-- proc~pb_write_int32_field -->
+<g id="proc~~pb_to_byte~~CalledByGraph_node34" class="node">
+<title>proc~pb_write_int32_field</title>
+<g id="a_proc~~pb_to_byte~~CalledByGraph_node34"><a xlink:href="../proc/pb_write_int32_field.html" xlink:title="pb_write_int32_field">
+<polygon fill="#d9534f" stroke="#d9534f" points="424.93,-150.27 307.66,-150.27 307.66,-126 424.93,-126 424.93,-150.27"/>
+<text xml:space="preserve" text-anchor="middle" x="366.3" y="-134.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">pb_write_int32_field</text>
+</a>
+</g>
+</g>
+<!-- proc~pb_write_int32_field&#45;&gt;proc~pb_write_int32 -->
+<g id="proc~~pb_to_byte~~CalledByGraph_edge28" class="edge">
+<title>proc~pb_write_int32_field&#45;&gt;proc~pb_write_int32</title>
+<path fill="none" stroke="#000000" d="M425.07,-138.13C440.19,-138.13 456.44,-138.13 471.39,-138.13"/>
+<polygon fill="#000000" stroke="#000000" points="471.02,-141.64 481.02,-138.14 471.02,-134.64 471.02,-141.64"/>
+</g>
+<!-- proc~pb_write_int32_field&#45;&gt;proc~pb_write_key -->
+<g id="proc~~pb_to_byte~~CalledByGraph_edge37" class="edge">
+<title>proc~pb_write_int32_field&#45;&gt;proc~pb_write_key</title>
+<path fill="none" stroke="#000000" d="M425.24,-146.72C431.54,-149.76 437.3,-153.8 441.81,-159.13 489.73,-215.8 449.13,-422.69 477.81,-491.13 483.8,-505.44 494.42,-519.01 504.18,-529.52"/>
+<polygon fill="#000000" stroke="#000000" points="501.5,-531.79 510.99,-536.5 506.51,-526.9 501.5,-531.79"/>
+</g>
+<!-- proc~pb_write_int64_field -->
+<g id="proc~~pb_to_byte~~CalledByGraph_node35" class="node">
+<title>proc~pb_write_int64_field</title>
+<g id="a_proc~~pb_to_byte~~CalledByGraph_node35"><a xlink:href="../proc/pb_write_int64_field.html" xlink:title="pb_write_int64_field">
+<polygon fill="#d9534f" stroke="#d9534f" points="424.93,-108.27 307.66,-108.27 307.66,-84 424.93,-84 424.93,-108.27"/>
+<text xml:space="preserve" text-anchor="middle" x="366.3" y="-92.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">pb_write_int64_field</text>
+</a>
+</g>
+</g>
+<!-- proc~pb_write_int64_field&#45;&gt;proc~pb_write_int64 -->
+<g id="proc~~pb_to_byte~~CalledByGraph_edge29" class="edge">
+<title>proc~pb_write_int64_field&#45;&gt;proc~pb_write_int64</title>
+<path fill="none" stroke="#000000" d="M425.07,-96.13C440.19,-96.13 456.44,-96.13 471.39,-96.13"/>
+<polygon fill="#000000" stroke="#000000" points="471.02,-99.64 481.02,-96.14 471.02,-92.64 471.02,-99.64"/>
+</g>
+<!-- proc~pb_write_int64_field&#45;&gt;proc~pb_write_key -->
+<g id="proc~~pb_to_byte~~CalledByGraph_edge38" class="edge">
+<title>proc~pb_write_int64_field&#45;&gt;proc~pb_write_key</title>
+<path fill="none" stroke="#000000" d="M425.3,-104.67C431.59,-107.72 437.33,-111.77 441.81,-117.13 495.34,-181.21 446.01,-413.93 477.81,-491.13 483.72,-505.47 494.33,-519.05 504.1,-529.55"/>
+<polygon fill="#000000" stroke="#000000" points="501.43,-531.83 510.93,-536.52 506.43,-526.93 501.43,-531.83"/>
+</g>
+<!-- proc~pb_write_packed_bool -->
+<g id="proc~~pb_to_byte~~CalledByGraph_node36" class="node">
+<title>proc~pb_write_packed_bool</title>
+<g id="a_proc~~pb_to_byte~~CalledByGraph_node36"><a xlink:href="../proc/pb_write_packed_bool.html" xlink:title="pb_write_packed_bool">
+<polygon fill="#d9534f" stroke="#d9534f" points="430.93,-814.27 301.66,-814.27 301.66,-790 430.93,-790 430.93,-814.27"/>
+<text xml:space="preserve" text-anchor="middle" x="366.3" y="-798.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">pb_write_packed_bool</text>
+</a>
+</g>
+</g>
+<!-- proc~pb_write_packed_bool&#45;&gt;proc~pb_write_key -->
+<g id="proc~~pb_to_byte~~CalledByGraph_edge39" class="edge">
+<title>proc~pb_write_packed_bool&#45;&gt;proc~pb_write_key</title>
+<path fill="none" stroke="#000000" d="M429.95,-789.55C434.24,-787.21 438.26,-784.43 441.81,-781.13 502.73,-724.62 519.72,-620.5 524.37,-573.84"/>
+<polygon fill="#000000" stroke="#000000" points="527.84,-574.31 525.23,-564.04 520.87,-573.7 527.84,-574.31"/>
+</g>
+<!-- proc~pb_write_packed_bool&#45;&gt;proc~pb_write_length -->
+<g id="proc~~pb_to_byte~~CalledByGraph_edge61" class="edge">
+<title>proc~pb_write_packed_bool&#45;&gt;proc~pb_write_length</title>
+<path fill="none" stroke="#000000" d="M429.38,-814.74C433.86,-817.08 438.07,-819.85 441.81,-823.13 472.34,-849.93 449.17,-878.33 477.81,-907.13 478.41,-907.74 479.04,-908.33 479.68,-908.91"/>
+<polygon fill="#000000" stroke="#000000" points="477.48,-911.64 487.64,-914.63 481.57,-905.95 477.48,-911.64"/>
+</g>
+<!-- proc~pb_write_packed_double -->
+<g id="proc~~pb_to_byte~~CalledByGraph_node37" class="node">
+<title>proc~pb_write_packed_double</title>
+<g id="a_proc~~pb_to_byte~~CalledByGraph_node37"><a xlink:href="../proc/pb_write_packed_double.html" xlink:title="pb_write_packed_double">
+<polygon fill="#d9534f" stroke="#d9534f" points="437.68,-562.27 294.91,-562.27 294.91,-538 437.68,-538 437.68,-562.27"/>
+<text xml:space="preserve" text-anchor="middle" x="366.3" y="-546.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">pb_write_packed_double</text>
+</a>
+</g>
+</g>
+<!-- proc~pb_write_packed_double&#45;&gt;proc~pb_write_double -->
+<g id="proc~~pb_to_byte~~CalledByGraph_edge25" class="edge">
+<title>proc~pb_write_packed_double&#45;&gt;proc~pb_write_double</title>
+<path fill="none" stroke="#000000" d="M392.11,-537.63C418.71,-524.23 461.16,-502.84 491.14,-487.74"/>
+<polygon fill="#000000" stroke="#000000" points="492.47,-490.99 499.82,-483.36 489.32,-484.73 492.47,-490.99"/>
+</g>
+<!-- proc~pb_write_packed_double&#45;&gt;proc~pb_write_key -->
+<g id="proc~~pb_to_byte~~CalledByGraph_edge40" class="edge">
+<title>proc~pb_write_packed_double&#45;&gt;proc~pb_write_key</title>
+<path fill="none" stroke="#000000" d="M437.86,-550.13C450.41,-550.13 463.26,-550.13 475.12,-550.13"/>
+<polygon fill="#000000" stroke="#000000" points="475.1,-553.64 485.1,-550.14 475.1,-546.64 475.1,-553.64"/>
+</g>
+<!-- proc~pb_write_packed_double&#45;&gt;proc~pb_write_length -->
+<g id="proc~~pb_to_byte~~CalledByGraph_edge62" class="edge">
+<title>proc~pb_write_packed_double&#45;&gt;proc~pb_write_length</title>
+<path fill="none" stroke="#000000" d="M432.23,-562.69C435.79,-565.06 439.03,-567.85 441.81,-571.13 538.73,-685.87 388.9,-786.09 477.81,-907.13 478.04,-907.45 478.28,-907.77 478.53,-908.07"/>
+<polygon fill="#000000" stroke="#000000" points="476.09,-910.58 485.83,-914.74 480.81,-905.42 476.09,-910.58"/>
+</g>
+<!-- proc~pb_write_packed_float -->
+<g id="proc~~pb_to_byte~~CalledByGraph_node38" class="node">
+<title>proc~pb_write_packed_float</title>
+<g id="a_proc~~pb_to_byte~~CalledByGraph_node38"><a xlink:href="../proc/pb_write_packed_float.html" xlink:title="pb_write_packed_float">
+<polygon fill="#d9534f" stroke="#d9534f" points="431.31,-940.27 301.29,-940.27 301.29,-916 431.31,-916 431.31,-940.27"/>
+<text xml:space="preserve" text-anchor="middle" x="366.3" y="-924.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">pb_write_packed_float</text>
+</a>
+</g>
+</g>
+<!-- proc~pb_write_packed_float&#45;&gt;proc~pb_write_float -->
+<g id="proc~~pb_to_byte~~CalledByGraph_edge27" class="edge">
+<title>proc~pb_write_packed_float&#45;&gt;proc~pb_write_float</title>
+<path fill="none" stroke="#000000" d="M414.94,-915.53C433.18,-910.71 454.09,-905.18 472.82,-900.22"/>
+<polygon fill="#000000" stroke="#000000" points="473.63,-903.63 482.4,-897.69 471.84,-896.86 473.63,-903.63"/>
+</g>
+<!-- proc~pb_write_packed_float&#45;&gt;proc~pb_write_key -->
+<g id="proc~~pb_to_byte~~CalledByGraph_edge43" class="edge">
+<title>proc~pb_write_packed_float&#45;&gt;proc~pb_write_key</title>
+<path fill="none" stroke="#000000" d="M431.08,-915.59C435.01,-913.23 438.65,-910.43 441.81,-907.13 488.46,-858.44 515.59,-645.98 523.57,-574.05"/>
+<polygon fill="#000000" stroke="#000000" points="527.04,-574.5 524.64,-564.18 520.08,-573.75 527.04,-574.5"/>
+</g>
+<!-- proc~pb_write_packed_float&#45;&gt;proc~pb_write_length -->
+<g id="proc~~pb_to_byte~~CalledByGraph_edge65" class="edge">
+<title>proc~pb_write_packed_float&#45;&gt;proc~pb_write_length</title>
+<path fill="none" stroke="#000000" d="M431.42,-928.13C443.55,-928.13 456.18,-928.13 468.1,-928.13"/>
+<polygon fill="#000000" stroke="#000000" points="467.77,-931.64 477.77,-928.14 467.77,-924.64 467.77,-931.64"/>
+</g>
+<!-- proc~pb_write_packed_int32 -->
+<g id="proc~~pb_to_byte~~CalledByGraph_node39" class="node">
+<title>proc~pb_write_packed_int32</title>
+<g id="a_proc~~pb_to_byte~~CalledByGraph_node39"><a xlink:href="../proc/pb_write_packed_int32.html" xlink:title="pb_write_packed_int32">
+<polygon fill="#d9534f" stroke="#d9534f" points="432.81,-772.27 299.79,-772.27 299.79,-748 432.81,-748 432.81,-772.27"/>
+<text xml:space="preserve" text-anchor="middle" x="366.3" y="-756.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">pb_write_packed_int32</text>
+</a>
+</g>
+</g>
+<!-- proc~pb_write_packed_int32&#45;&gt;proc~pb_write_key -->
+<g id="proc~~pb_to_byte~~CalledByGraph_edge44" class="edge">
+<title>proc~pb_write_packed_int32&#45;&gt;proc~pb_write_key</title>
+<path fill="none" stroke="#000000" d="M428.97,-747.65C433.59,-745.29 437.95,-742.48 441.81,-739.13 492.92,-694.93 514.41,-613.65 522.22,-573.64"/>
+<polygon fill="#000000" stroke="#000000" points="525.64,-574.37 523.98,-563.91 518.75,-573.12 525.64,-574.37"/>
+</g>
+<!-- proc~pb_write_packed_int32&#45;&gt;proc~pb_write_length -->
+<g id="proc~~pb_to_byte~~CalledByGraph_edge66" class="edge">
+<title>proc~pb_write_packed_int32&#45;&gt;proc~pb_write_length</title>
+<path fill="none" stroke="#000000" d="M430.56,-772.64C434.66,-775.01 438.48,-777.81 441.81,-781.13 483.07,-822.24 439.44,-863.32 477.81,-907.13 478.26,-907.65 478.73,-908.15 479.21,-908.65"/>
+<polygon fill="#000000" stroke="#000000" points="476.79,-911.2 486.8,-914.67 481.14,-905.71 476.79,-911.2"/>
+</g>
+<!-- proc~pb_write_packed_int64 -->
+<g id="proc~~pb_to_byte~~CalledByGraph_node40" class="node">
+<title>proc~pb_write_packed_int64</title>
+<g id="a_proc~~pb_to_byte~~CalledByGraph_node40"><a xlink:href="../proc/pb_write_packed_int64.html" xlink:title="pb_write_packed_int64">
+<polygon fill="#d9534f" stroke="#d9534f" points="432.81,-898.27 299.79,-898.27 299.79,-874 432.81,-874 432.81,-898.27"/>
+<text xml:space="preserve" text-anchor="middle" x="366.3" y="-882.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">pb_write_packed_int64</text>
+</a>
+</g>
+</g>
+<!-- proc~pb_write_packed_int64&#45;&gt;proc~pb_write_key -->
+<g id="proc~~pb_to_byte~~CalledByGraph_edge45" class="edge">
+<title>proc~pb_write_packed_int64&#45;&gt;proc~pb_write_key</title>
+<path fill="none" stroke="#000000" d="M430.63,-873.69C434.71,-871.31 438.51,-868.48 441.81,-865.13 483.37,-823.02 513.24,-639.67 522.8,-573.8"/>
+<polygon fill="#000000" stroke="#000000" points="526.23,-574.49 524.18,-564.1 519.3,-573.51 526.23,-574.49"/>
+</g>
+<!-- proc~pb_write_packed_int64&#45;&gt;proc~pb_write_length -->
+<g id="proc~~pb_to_byte~~CalledByGraph_edge67" class="edge">
+<title>proc~pb_write_packed_int64&#45;&gt;proc~pb_write_length</title>
+<path fill="none" stroke="#000000" d="M414.94,-898.74C431.73,-903.18 450.79,-908.22 468.33,-912.86"/>
+<polygon fill="#000000" stroke="#000000" points="466.99,-916.13 477.55,-915.3 468.78,-909.36 466.99,-916.13"/>
+</g>
+<!-- proc~pb_write_packed_sint32 -->
+<g id="proc~~pb_to_byte~~CalledByGraph_node41" class="node">
+<title>proc~pb_write_packed_sint32</title>
+<g id="a_proc~~pb_to_byte~~CalledByGraph_node41"><a xlink:href="../proc/pb_write_packed_sint32.html" xlink:title="pb_write_packed_sint32">
+<polygon fill="#d9534f" stroke="#d9534f" points="435.43,-730.27 297.16,-730.27 297.16,-706 435.43,-706 435.43,-730.27"/>
+<text xml:space="preserve" text-anchor="middle" x="366.3" y="-714.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">pb_write_packed_sint32</text>
+</a>
+</g>
+</g>
+<!-- proc~pb_write_packed_sint32&#45;&gt;proc~pb_write_key -->
+<g id="proc~~pb_to_byte~~CalledByGraph_edge47" class="edge">
+<title>proc~pb_write_packed_sint32&#45;&gt;proc~pb_write_key</title>
+<path fill="none" stroke="#000000" d="M427.87,-705.58C432.84,-703.23 437.57,-700.44 441.81,-697.13 483.33,-664.74 507.98,-605.77 519.06,-573.23"/>
+<polygon fill="#000000" stroke="#000000" points="522.3,-574.57 522.06,-563.98 515.64,-572.41 522.3,-574.57"/>
+</g>
+<!-- proc~pb_write_packed_sint32&#45;&gt;proc~pb_write_length -->
+<g id="proc~~pb_to_byte~~CalledByGraph_edge69" class="edge">
+<title>proc~pb_write_packed_sint32&#45;&gt;proc~pb_write_length</title>
+<path fill="none" stroke="#000000" d="M431.16,-730.6C435.07,-732.99 438.68,-735.8 441.81,-739.13 494.06,-794.82 429.45,-848.03 477.81,-907.13 478.24,-907.67 478.69,-908.18 479.16,-908.69"/>
+<polygon fill="#000000" stroke="#000000" points="476.66,-911.16 486.6,-914.83 481.12,-905.76 476.66,-911.16"/>
+</g>
+<!-- proc~pb_write_packed_sint64 -->
+<g id="proc~~pb_to_byte~~CalledByGraph_node42" class="node">
+<title>proc~pb_write_packed_sint64</title>
+<g id="a_proc~~pb_to_byte~~CalledByGraph_node42"><a xlink:href="../proc/pb_write_packed_sint64.html" xlink:title="pb_write_packed_sint64">
+<polygon fill="#d9534f" stroke="#d9534f" points="435.43,-688.27 297.16,-688.27 297.16,-664 435.43,-664 435.43,-688.27"/>
+<text xml:space="preserve" text-anchor="middle" x="366.3" y="-672.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">pb_write_packed_sint64</text>
+</a>
+</g>
+</g>
+<!-- proc~pb_write_packed_sint64&#45;&gt;proc~pb_write_key -->
+<g id="proc~~pb_to_byte~~CalledByGraph_edge48" class="edge">
+<title>proc~pb_write_packed_sint64&#45;&gt;proc~pb_write_key</title>
+<path fill="none" stroke="#000000" d="M425.43,-663.66C431.19,-661.29 436.77,-658.47 441.81,-655.13 473.92,-633.88 499.6,-596.49 513.83,-572.54"/>
+<polygon fill="#000000" stroke="#000000" points="516.85,-574.31 518.79,-563.9 510.77,-570.83 516.85,-574.31"/>
+</g>
+<!-- proc~pb_write_packed_sint64&#45;&gt;proc~pb_write_length -->
+<g id="proc~~pb_to_byte~~CalledByGraph_edge70" class="edge">
+<title>proc~pb_write_packed_sint64&#45;&gt;proc~pb_write_length</title>
+<path fill="none" stroke="#000000" d="M431.66,-688.67C435.4,-691.04 438.84,-693.84 441.81,-697.13 505.17,-767.51 419.37,-832.62 477.81,-907.13 478.05,-907.45 478.3,-907.75 478.56,-908.05"/>
+<polygon fill="#000000" stroke="#000000" points="476.2,-910.64 486.02,-914.6 480.81,-905.38 476.2,-910.64"/>
+</g>
+<!-- proc~pb_write_packed_uint32 -->
+<g id="proc~~pb_to_byte~~CalledByGraph_node43" class="node">
+<title>proc~pb_write_packed_uint32</title>
+<g id="a_proc~~pb_to_byte~~CalledByGraph_node43"><a xlink:href="../proc/pb_write_packed_uint32.html" xlink:title="pb_write_packed_uint32">
+<polygon fill="#d9534f" stroke="#d9534f" points="436.18,-646.27 296.41,-646.27 296.41,-622 436.18,-622 436.18,-646.27"/>
+<text xml:space="preserve" text-anchor="middle" x="366.3" y="-630.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">pb_write_packed_uint32</text>
+</a>
+</g>
+</g>
+<!-- proc~pb_write_packed_uint32&#45;&gt;proc~pb_write_key -->
+<g id="proc~~pb_to_byte~~CalledByGraph_edge49" class="edge">
+<title>proc~pb_write_packed_uint32&#45;&gt;proc~pb_write_key</title>
+<path fill="none" stroke="#000000" d="M421.11,-621.54C428.22,-619.14 435.3,-616.35 441.81,-613.13 465.03,-601.68 488.37,-583.59 504.58,-569.73"/>
+<polygon fill="#000000" stroke="#000000" points="506.44,-572.75 511.66,-563.53 501.83,-567.48 506.44,-572.75"/>
+</g>
+<!-- proc~pb_write_packed_uint32&#45;&gt;proc~pb_write_length -->
+<g id="proc~~pb_to_byte~~CalledByGraph_edge71" class="edge">
+<title>proc~pb_write_packed_uint32&#45;&gt;proc~pb_write_length</title>
+<path fill="none" stroke="#000000" d="M431.77,-646.58C435.48,-648.97 438.89,-651.8 441.81,-655.13 516.32,-740.27 409.24,-817.15 477.81,-907.13 478.05,-907.45 478.29,-907.76 478.54,-908.06"/>
+<polygon fill="#000000" stroke="#000000" points="476.15,-910.62 485.94,-914.67 480.81,-905.39 476.15,-910.62"/>
+</g>
+<!-- proc~pb_write_packed_uint64 -->
+<g id="proc~~pb_to_byte~~CalledByGraph_node44" class="node">
+<title>proc~pb_write_packed_uint64</title>
+<g id="a_proc~~pb_to_byte~~CalledByGraph_node44"><a xlink:href="../proc/pb_write_packed_uint64.html" xlink:title="pb_write_packed_uint64">
+<polygon fill="#d9534f" stroke="#d9534f" points="436.18,-856.27 296.41,-856.27 296.41,-832 436.18,-832 436.18,-856.27"/>
+<text xml:space="preserve" text-anchor="middle" x="366.3" y="-840.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">pb_write_packed_uint64</text>
+</a>
+</g>
+</g>
+<!-- proc~pb_write_packed_uint64&#45;&gt;proc~pb_write_key -->
+<g id="proc~~pb_to_byte~~CalledByGraph_edge50" class="edge">
+<title>proc~pb_write_packed_uint64&#45;&gt;proc~pb_write_key</title>
+<path fill="none" stroke="#000000" d="M430.48,-831.55C434.6,-829.2 438.44,-826.42 441.81,-823.13 512.66,-754.01 524.25,-626.78 525.92,-574.02"/>
+<polygon fill="#000000" stroke="#000000" points="529.42,-574.15 526.13,-564.08 522.42,-574.01 529.42,-574.15"/>
+</g>
+<!-- proc~pb_write_packed_uint64&#45;&gt;proc~pb_write_length -->
+<g id="proc~~pb_to_byte~~CalledByGraph_edge72" class="edge">
+<title>proc~pb_write_packed_uint64&#45;&gt;proc~pb_write_length</title>
+<path fill="none" stroke="#000000" d="M424.94,-856.63C430.86,-859 436.6,-861.81 441.81,-865.13 462.53,-878.37 458.04,-892.53 477.81,-907.13 479.14,-908.12 480.53,-909.07 481.95,-909.98"/>
+<polygon fill="#000000" stroke="#000000" points="480.02,-912.92 490.45,-914.79 483.47,-906.82 480.02,-912.92"/>
+</g>
+<!-- proc~pb_write_sint32_field -->
+<g id="proc~~pb_to_byte~~CalledByGraph_node45" class="node">
+<title>proc~pb_write_sint32_field</title>
+<g id="a_proc~~pb_to_byte~~CalledByGraph_node45"><a xlink:href="../proc/pb_write_sint32_field.html" xlink:title="pb_write_sint32_field">
+<polygon fill="#d9534f" stroke="#d9534f" points="427.56,-234.27 305.04,-234.27 305.04,-210 427.56,-210 427.56,-234.27"/>
+<text xml:space="preserve" text-anchor="middle" x="366.3" y="-218.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">pb_write_sint32_field</text>
+</a>
+</g>
+</g>
+<!-- proc~pb_write_sint32_field&#45;&gt;proc~pb_write_key -->
+<g id="proc~~pb_to_byte~~CalledByGraph_edge52" class="edge">
+<title>proc~pb_write_sint32_field&#45;&gt;proc~pb_write_key</title>
+<path fill="none" stroke="#000000" d="M427.94,-232.34C433.15,-235.15 437.91,-238.69 441.81,-243.13 515.26,-326.86 432.92,-389.21 477.81,-491.13 484.06,-505.33 494.7,-518.89 504.4,-529.42"/>
+<polygon fill="#000000" stroke="#000000" points="501.7,-531.66 511.16,-536.42 506.73,-526.8 501.7,-531.66"/>
+</g>
+<!-- proc~pb_write_sint32_field&#45;&gt;proc~pb_write_sint32 -->
+<g id="proc~~pb_to_byte~~CalledByGraph_edge74" class="edge">
+<title>proc~pb_write_sint32_field&#45;&gt;proc~pb_write_sint32</title>
+<path fill="none" stroke="#000000" d="M427.78,-222.13C441.06,-222.13 455.1,-222.13 468.27,-222.13"/>
+<polygon fill="#000000" stroke="#000000" points="468.08,-225.64 478.08,-222.14 468.08,-218.64 468.08,-225.64"/>
+</g>
+<!-- proc~pb_write_sint64_field -->
+<g id="proc~~pb_to_byte~~CalledByGraph_node46" class="node">
+<title>proc~pb_write_sint64_field</title>
+<g id="a_proc~~pb_to_byte~~CalledByGraph_node46"><a xlink:href="../proc/pb_write_sint64_field.html" xlink:title="pb_write_sint64_field">
+<polygon fill="#d9534f" stroke="#d9534f" points="427.56,-192.27 305.04,-192.27 305.04,-168 427.56,-168 427.56,-192.27"/>
+<text xml:space="preserve" text-anchor="middle" x="366.3" y="-176.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">pb_write_sint64_field</text>
+</a>
+</g>
+</g>
+<!-- proc~pb_write_sint64_field&#45;&gt;proc~pb_write_key -->
+<g id="proc~~pb_to_byte~~CalledByGraph_edge53" class="edge">
+<title>proc~pb_write_sint64_field&#45;&gt;proc~pb_write_key</title>
+<path fill="none" stroke="#000000" d="M428.03,-190.26C433.23,-193.09 437.96,-196.65 441.81,-201.13 526.45,-299.65 426.69,-371.74 477.81,-491.13 483.91,-505.39 494.54,-518.96 504.27,-529.48"/>
+<polygon fill="#000000" stroke="#000000" points="501.58,-531.73 511.06,-536.47 506.6,-526.86 501.58,-531.73"/>
+</g>
+<!-- proc~pb_write_sint64_field&#45;&gt;proc~pb_write_sint64 -->
+<g id="proc~~pb_to_byte~~CalledByGraph_edge75" class="edge">
+<title>proc~pb_write_sint64_field&#45;&gt;proc~pb_write_sint64</title>
+<path fill="none" stroke="#000000" d="M427.78,-180.13C441.06,-180.13 455.1,-180.13 468.27,-180.13"/>
+<polygon fill="#000000" stroke="#000000" points="468.08,-183.64 478.08,-180.14 468.08,-176.64 468.08,-183.64"/>
+</g>
+<!-- proc~pb_write_string&#45;&gt;proc~pb_write_length -->
+<g id="proc~~pb_to_byte~~CalledByGraph_edge73" class="edge">
+<title>proc~pb_write_string&#45;&gt;proc~pb_write_length</title>
+<path fill="none" stroke="#000000" d="M412.51,-1089.38C422.88,-1086.28 433.33,-1081.75 441.81,-1075.13 483.33,-1042.74 507.98,-983.77 519.06,-951.23"/>
+<polygon fill="#000000" stroke="#000000" points="522.3,-952.57 522.06,-941.98 515.64,-950.41 522.3,-952.57"/>
+</g>
+<!-- proc~pb_write_string_field -->
+<g id="proc~~pb_to_byte~~CalledByGraph_node48" class="node">
+<title>proc~pb_write_string_field</title>
+<g id="a_proc~~pb_to_byte~~CalledByGraph_node48"><a xlink:href="../proc/pb_write_string_field.html" xlink:title="pb_write_string_field">
+<polygon fill="#d9534f" stroke="#d9534f" points="120.27,-773.27 0,-773.27 0,-749 120.27,-749 120.27,-773.27"/>
+<text xml:space="preserve" text-anchor="middle" x="60.13" y="-757.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">pb_write_string_field</text>
+</a>
+</g>
+</g>
+<!-- proc~pb_write_string_field&#45;&gt;proc~pb_write_key -->
+<g id="proc~~pb_to_byte~~CalledByGraph_edge54" class="edge">
+<title>proc~pb_write_string_field&#45;&gt;proc~pb_write_key</title>
+<path fill="none" stroke="#000000" d="M62.76,-748.72C68.6,-708.31 91.68,-578.42 156.27,-496.13 200.53,-439.74 222.14,-427.79 290.79,-407.13 355.06,-387.8 387.82,-367.26 441.81,-407.13 485.57,-439.46 443.28,-482.09 477.81,-524.13 479.91,-526.69 482.32,-529.02 484.93,-531.16"/>
+<polygon fill="#000000" stroke="#000000" points="482.89,-534 493.11,-536.79 486.86,-528.24 482.89,-534"/>
+</g>
+<!-- proc~pb_write_string_field&#45;&gt;proc~pb_write_astring -->
+<g id="proc~~pb_to_byte~~CalledByGraph_edge82" class="edge">
+<title>proc~pb_write_string_field&#45;&gt;proc~pb_write_astring</title>
+<path fill="none" stroke="#000000" d="M76.83,-773.6C90.15,-784.95 108.86,-802.84 120.27,-822.13 170.03,-906.27 193.03,-1022.58 201.05,-1072.18"/>
+<polygon fill="#000000" stroke="#000000" points="197.59,-1072.71 202.58,-1082.05 204.5,-1071.64 197.59,-1072.71"/>
+</g>
+<!-- proc~pb_write_uint32_field -->
+<g id="proc~~pb_to_byte~~CalledByGraph_node49" class="node">
+<title>proc~pb_write_uint32_field</title>
+<g id="a_proc~~pb_to_byte~~CalledByGraph_node49"><a xlink:href="../proc/pb_write_uint32_field.html" xlink:title="pb_write_uint32_field">
+<polygon fill="#d9534f" stroke="#d9534f" points="428.31,-66.27 304.29,-66.27 304.29,-42 428.31,-42 428.31,-66.27"/>
+<text xml:space="preserve" text-anchor="middle" x="366.3" y="-50.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">pb_write_uint32_field</text>
+</a>
+</g>
+</g>
+<!-- proc~pb_write_uint32_field&#45;&gt;proc~pb_write_key -->
+<g id="proc~~pb_to_byte~~CalledByGraph_edge55" class="edge">
+<title>proc~pb_write_uint32_field&#45;&gt;proc~pb_write_key</title>
+<path fill="none" stroke="#000000" d="M428.56,-64.31C433.58,-67.13 438.13,-70.68 441.81,-75.13 500.96,-146.63 442.88,-405.17 477.81,-491.13 483.65,-505.5 494.25,-519.08 504.04,-529.58"/>
+<polygon fill="#000000" stroke="#000000" points="501.38,-531.86 510.88,-536.54 506.37,-526.96 501.38,-531.86"/>
+</g>
+<!-- proc~pb_write_uint32_field&#45;&gt;proc~pb_write_uint32 -->
+<g id="proc~~pb_to_byte~~CalledByGraph_edge79" class="edge">
+<title>proc~pb_write_uint32_field&#45;&gt;proc~pb_write_uint32</title>
+<path fill="none" stroke="#000000" d="M428.68,-54.13C441.51,-54.13 455,-54.13 467.72,-54.13"/>
+<polygon fill="#000000" stroke="#000000" points="467.62,-57.64 477.62,-54.14 467.62,-50.64 467.62,-57.64"/>
+</g>
+<!-- proc~pb_write_uint64_field -->
+<g id="proc~~pb_to_byte~~CalledByGraph_node50" class="node">
+<title>proc~pb_write_uint64_field</title>
+<g id="a_proc~~pb_to_byte~~CalledByGraph_node50"><a xlink:href="../proc/pb_write_uint64_field.html" xlink:title="pb_write_uint64_field">
+<polygon fill="#d9534f" stroke="#d9534f" points="428.31,-24.27 304.29,-24.27 304.29,0 428.31,0 428.31,-24.27"/>
+<text xml:space="preserve" text-anchor="middle" x="366.3" y="-8.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">pb_write_uint64_field</text>
+</a>
+</g>
+</g>
+<!-- proc~pb_write_uint64_field&#45;&gt;proc~pb_write_key -->
+<g id="proc~~pb_to_byte~~CalledByGraph_edge56" class="edge">
+<title>proc~pb_write_uint64_field&#45;&gt;proc~pb_write_key</title>
+<path fill="none" stroke="#000000" d="M428.6,-22.28C433.61,-25.11 438.14,-28.67 441.81,-33.13 506.58,-112.05 439.75,-396.4 477.81,-491.13 483.59,-505.52 494.19,-519.1 503.99,-529.6"/>
+<polygon fill="#000000" stroke="#000000" points="501.33,-531.89 510.84,-536.56 506.32,-526.98 501.33,-531.89"/>
+</g>
+<!-- proc~pb_write_uint64_field&#45;&gt;proc~pb_write_uint64 -->
+<g id="proc~~pb_to_byte~~CalledByGraph_edge80" class="edge">
+<title>proc~pb_write_uint64_field&#45;&gt;proc~pb_write_uint64</title>
+<path fill="none" stroke="#000000" d="M428.68,-12.13C441.51,-12.13 455,-12.13 467.72,-12.13"/>
+<polygon fill="#000000" stroke="#000000" points="467.62,-15.64 477.62,-12.14 467.62,-8.64 467.62,-15.64"/>
+</g>
+</g>
+</svg>
+</div>                <script>
+                  var panprocpb_to_byteCalledByGraph = svgPanZoom('#procpb_to_byteCalledByGraph',
+                    {zoomEnabled: true, controlIconsEnabled: true, fit: true, center: true,}
+                  );
+                </script>          <div>
+            <a type="button" class="graph-help" data-bs-toggle="modal" href="#CalledByGraph-help-text">Help</a>
+          </div>
+          <div class="modal fade" id="CalledByGraph-help-text" tabindex="-1" role="dialog">
+            <div class="modal-dialog modal-lg" role="document">
+              <div class="modal-content">
+                <div class="modal-header">
+                  <h4 class="modal-title" id="-graph-help-label">Graph Key</h4>
+                  <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+<p>Nodes of different colours represent the following: </p>
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN"
+ "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
+<!-- Generated by graphviz version 14.1.2 (20260126.1125)
+ -->
+<!-- Title: Graph Key Pages: 1 -->
+<svg width="641pt" height="28pt"
+ viewBox="0.00 0.00 641.00 28.00" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<g id="graph0" class="graph" transform="scale(0.873868 0.873868) rotate(0) translate(4 28.27)">
+<title>Graph Key</title>
+<polygon fill="white" stroke="none" points="-4,4 -4,-28.27 729.52,-28.27 729.52,4 -4,4"/>
+<!-- Subroutine -->
+<g id="node1" class="node">
+<title>Subroutine</title>
+<polygon fill="#d9534f" stroke="#d9534f" points="69.27,-24.27 0,-24.27 0,0 69.27,0 69.27,-24.27"/>
+<text xml:space="preserve" text-anchor="middle" x="34.63" y="-8.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">Subroutine</text>
+</g>
+<!-- Function -->
+<g id="node2" class="node">
+<title>Function</title>
+<polygon fill="#d94e8f" stroke="#d94e8f" points="143.89,-24.27 87.38,-24.27 87.38,0 143.89,0 143.89,-24.27"/>
+<text xml:space="preserve" text-anchor="middle" x="115.63" y="-8.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">Function</text>
+</g>
+<!-- Interface -->
+<g id="node3" class="node">
+<title>Interface</title>
+<polygon fill="#a7506f" stroke="#a7506f" points="221.39,-24.27 161.88,-24.27 161.88,0 221.39,0 221.39,-24.27"/>
+<text xml:space="preserve" text-anchor="middle" x="191.63" y="-8.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">Interface</text>
+</g>
+<!-- Type Bound Procedure -->
+<g id="node4" class="node">
+<title>Type Bound Procedure</title>
+<polygon fill="#a7506f" stroke="#a7506f" points="368.27,-24.27 239,-24.27 239,0 368.27,0 368.27,-24.27"/>
+<text xml:space="preserve" text-anchor="middle" x="303.63" y="-8.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">Type Bound Procedure</text>
+</g>
+<!-- Unknown Procedure Type -->
+<g id="node5" class="node">
+<title>Unknown Procedure Type</title>
+<polygon fill="#777777" stroke="#777777" points="529.39,-24.27 385.88,-24.27 385.88,0 529.39,0 529.39,-24.27"/>
+<text xml:space="preserve" text-anchor="middle" x="457.63" y="-8.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">Unknown Procedure Type</text>
+</g>
+<!-- Program -->
+<g id="node6" class="node">
+<title>Program</title>
+<polygon fill="#f0ad4e" stroke="#f0ad4e" points="603.89,-24.27 547.38,-24.27 547.38,0 603.89,0 603.89,-24.27"/>
+<text xml:space="preserve" text-anchor="middle" x="575.63" y="-8.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">Program</text>
+</g>
+<!-- This Page&#39;s Entity -->
+<g id="node7" class="node">
+<title>This Page&#39;s Entity</title>
+<polygon fill="none" stroke="black" points="725.52,-24.27 621.75,-24.27 621.75,0 725.52,0 725.52,-24.27"/>
+<text xml:space="preserve" text-anchor="middle" x="673.63" y="-8.53" font-family="Helvetica,sans-Serif" font-size="10.50">This Page&#39;s Entity</text>
+</g>
+</g>
+</svg>
+
+<p>Solid arrows point from a procedure to one which it calls. Dashed 
+arrows point from an interface to procedures which implement that interface.
+This could include the module procedures in a generic interface or the
+implementation in a submodule of an interface in a parent module.
+</p>
+ </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <br>
+
+
+    
+    
+
+    
+    
+
+
+
+    
+    <section>
+    <h2><span class="anchor" id="src"></span>Source Code</h2>
+    <div class="hl codehilite"><pre><span></span><span class="w">    </span><span class="k">elemental </span><span class="kt">integer</span><span class="p">(</span><span class="n">int8</span><span class="p">)</span><span class="w"> </span><span class="k">function </span><span class="n">pb_to_byte</span><span class="p">(</span><span class="n">i</span><span class="p">)</span><span class="w"></span>
+<span class="w">        </span><span class="kt">integer</span><span class="p">(</span><span class="n">int64</span><span class="p">),</span><span class="w"> </span><span class="k">intent</span><span class="p">(</span><span class="n">in</span><span class="p">)</span><span class="w"> </span><span class="kd">::</span><span class="w"> </span><span class="n">i</span><span class="w"></span>
+<span class="w">        </span><span class="kt">integer</span><span class="p">(</span><span class="n">int64</span><span class="p">)</span><span class="w"> </span><span class="kd">::</span><span class="w"> </span><span class="n">u</span><span class="w"></span>
+<span class="w">        </span><span class="n">u</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb">iand</span><span class="p">(</span><span class="n">i</span><span class="p">,</span><span class="w"> </span><span class="mi">255_int64</span><span class="p">)</span><span class="w"></span>
+<span class="w">        </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">u</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="mi">127</span><span class="p">)</span><span class="w"> </span><span class="n">u</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">u</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="mi">256</span><span class="w"></span>
+<span class="w">        </span><span class="n">pb_to_byte</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb">int</span><span class="p">(</span><span class="n">u</span><span class="p">,</span><span class="w"> </span><span class="n">int8</span><span class="p">)</span><span class="w"></span>
+<span class="w">    </span><span class="k">end function </span><span class="n">pb_to_byte</span><span class="w"></span>
+</pre></div>
+
+    </section>
+    <br>
+    
+    </div>
+  </div>
+
+      <hr>
+    </div> <!-- /container -->
+    <footer>
+      <div class="container">
+        <div class="row justify-content-between">
+          <div class="col">
+            <p>
+              protobuf-fortran
+ was developed by Jacob Williams<br>              &copy; 2026 <a rel="license" href="http://www.freebsd.org/copyright/freebsd-doc-license.html">FreeBSD Documentation License</a>
+</p>
+          </div>
+          <div class="col">
+            <p class="text-end">
+              Documentation generated by
+              <a href="https://github.com/Fortran-FOSS-Programmers/ford">FORD</a>
+            </p>
+          </div>
+        </div>
+        <br>
+      </div> <!-- /container -->
+    </footer>
+  </body>
+</html>

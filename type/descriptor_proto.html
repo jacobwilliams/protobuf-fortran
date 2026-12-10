@@ -1,0 +1,1773 @@
+<!-- -*- mode: jinja2 -*- -->
+
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+      <meta name="description" content="Protocol Buffers for modern Fortran">
+    <meta name="author" content="Jacob Williams" >
+    <link rel="icon" href="../favicon.png">
+
+    <title>descriptor_proto &ndash; protobuf-fortran </title>
+
+    <!-- Bootstrap -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet"
+          integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"
+            integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz" crossorigin="anonymous"></script>
+    <!-- Font Awesome -->
+    <link href="../css/fontawesome.min.css" rel="stylesheet">
+    <link href="../css/brands.min.css" rel="stylesheet">
+    <link href="../css/regular.min.css" rel="stylesheet">
+    <link href="../css/solid.min.css" rel="stylesheet">
+    <link href="../css/v4-font-face.min.css" rel="stylesheet">
+    <link href="../css/v4-shims.min.css" rel="stylesheet">
+    <!-- MathJax -->
+    <script type="text/x-mathjax-config">
+      MathJax.Hub.Config({
+        TeX: { equationNumbers: { autoNumber: "AMS" } }
+      });
+    </script>
+    <script src="https://cdn.jsdelivr.net/npm/mathjax@2.7.9/MathJax.js?config=TeX-AMS-MML_HTMLorMML" async
+            integrity="sha256-DViIOMYdwlM/axqoGDPeUyf0urLoHMN4QACBKyB58Uw=" crossorigin="anonymous"></script>
+    <!-- Other scripts and stylesheets -->
+    <link href="../css/local.css" rel="stylesheet">
+    <link href="../css/pygments.css" rel="stylesheet">
+    <script src="../js/svg-pan-zoom.min.js"></script>
+  </head>
+
+  <body>
+
+    <!-- Fixed navbar -->
+    <div class="container-fluid mb-sm-4 mb-xl-2">
+      <nav class="navbar navbar-expand-lg navbar-dark bg-dark fixed-top">
+        <div class="container">
+          <a class="navbar-brand" href="../index.html">protobuf-fortran </a>
+          <button type="button" class="navbar-toggler" data-bs-toggle="collapse" data-bs-target="#navbar"
+                  aria-expanded="false" aria-controls="navbar" aria-label="Toggle navigation">
+                  <span class="navbar-toggler-icon">
+          </button>
+
+          <div id="navbar" class="navbar-collapse collapse">
+            <ul class="navbar-nav">
+                  <li class="nav-item">
+                    <a class="nav-link" href="../lists/files.html">Source Files</a>
+                  </li>
+                <li class="nav-item">
+                  <a class="nav-link" href="../lists/modules.html">Modules</a>
+                </li>
+                <li class="nav-item">
+                  <a class="nav-link" href="../lists/procedures.html">Procedures</a>
+                </li>
+                <li class="nav-item">
+                  <a class="nav-link" href="../lists/types.html">Derived Types</a>
+                </li>
+            </ul>
+              <div class="d-flex align-items-end flex-grow-1">
+                <form action="../search.html" role="search" class="ms-auto">
+                  <input type="text" class="form-control" aria-label="Search" placeholder="Search" name="q" id="tipue_search_input" autocomplete="off" required>
+                </form>
+              </div>
+          </div><!--/.nav-collapse -->
+        </div>
+      </nav>
+    </div>
+
+    <div class="container">
+  <div class="row">
+    <h1>descriptor_proto
+      <small>Derived Type</small>
+      
+    </h1>
+      <div class="container p-2 mb-4 bg-light border rounded-3">
+    <div class="row align-items-center justify-content-between" id="info-bar">
+      <div class="col">
+        <ul class="list-inline" style="margin-bottom:0px;display:inline">
+            <li class="list-inline-item" id="meta-license"><i class="fa fa-legal"></i> <a rel="license" href="http://www.freebsd.org/copyright/freebsd-doc-license.html">FreeBSD Documentation License</a></li>
+
+            <li class="list-inline-item" id="statements"><i class="fa fa-list-ol"></i>
+              <a data-bs-toggle="tooltip" data-bs-placement="bottom" data-bs-html="true"
+                 title="<p> 2.3% of total for derived types.</p>Including implementation: 453 statements,  3.7% of total for derived types.">21 statements</a>
+            </li>
+
+            <li class="list-inline-item" id="source-file">
+              <i class="fa fa-code"></i>
+              <a href="../src/descriptor_pb.f90"> Source File</a>
+            </li>
+        </ul>
+      </div>
+      <div class="col">
+        <nav aria-label="breadcrumb">
+          <ol class="breadcrumb justify-content-end mb-0">
+                <li class="breadcrumb-item"><a href='../sourcefile/descriptor_pb.f90.html'>descriptor_pb.f90</a></li>
+                <li class="breadcrumb-item"><a href='../module/google_protobuf_descriptor_pb.html'>google_protobuf_descriptor_pb</a></li>
+            <li class="breadcrumb-item active" aria-current="page">descriptor_proto</li>
+          </ol>
+        </nav>
+      </div>
+    </div>
+  </div>
+  <script>
+    // Enable Bootstrap tooltips
+    (function () {
+      const tooltipTriggerList = document.querySelectorAll('[data-bs-toggle="tooltip"]')
+      const tooltipList = [...tooltipTriggerList].map(tooltipTriggerEl => new bootstrap.Tooltip(tooltipTriggerEl))
+    })();
+  </script>
+
+  </div>
+  
+  <div class="row">
+    <div class="col-md-3 hidden-xs hidden-sm visible-md visible-lg">
+      <div id="sidebar">
+      <h3>Contents</h3>
+  
+      <div class="card mb-4">
+      <a data-bs-toggle="collapse" href="#vars-0"
+         aria-expanded="false" aria-controls="vars-0">
+         <h4 class="card-header bg-primary text-white">Variables</h4>
+      </a>
+      <div id="vars-0" class="collapse">
+        <div class="list-group list-group-flush">
+            <a class="list-group-item" href="../type/descriptor_proto.html#variable-unknown_fields">unknown_fields</a>
+            <a class="list-group-item" href="../type/descriptor_proto.html#variable-name~14">name</a>
+            <a class="list-group-item" href="../type/descriptor_proto.html#variable-has_name~8">has_name</a>
+            <a class="list-group-item" href="../type/descriptor_proto.html#variable-field~5">field</a>
+            <a class="list-group-item" href="../type/descriptor_proto.html#variable-extension">extension</a>
+            <a class="list-group-item" href="../type/descriptor_proto.html#variable-nested_type">nested_type</a>
+            <a class="list-group-item" href="../type/descriptor_proto.html#variable-enum_type~2">enum_type</a>
+            <a class="list-group-item" href="../type/descriptor_proto.html#variable-extension_range">extension_range</a>
+            <a class="list-group-item" href="../type/descriptor_proto.html#variable-oneof_decl">oneof_decl</a>
+            <a class="list-group-item" href="../type/descriptor_proto.html#variable-options~12">options</a>
+            <a class="list-group-item" href="../type/descriptor_proto.html#variable-reserved_range~2">reserved_range</a>
+            <a class="list-group-item" href="../type/descriptor_proto.html#variable-reserved_name~2">reserved_name</a>
+            <a class="list-group-item" href="../type/descriptor_proto.html#variable-visibility~2">visibility</a>
+            <a class="list-group-item" href="../type/descriptor_proto.html#variable-has_visibility~2">has_visibility</a>
+        </div>
+      </div>
+    </div>
+
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+      <div class="card mb-4">
+      <a data-bs-toggle="collapse" href="#boundprocs-0"
+         aria-expanded="false" aria-controls="boundprocs-0">
+         <h4 class="card-header bg-primary text-white">Type-Bound Procedures</h4>
+      </a>
+      <div id="boundprocs-0" class="collapse">
+        <div class="list-group list-group-flush">
+            <a class="list-group-item" href="../type/descriptor_proto.html#boundprocedure-serialize">serialize</a>
+            <a class="list-group-item" href="../type/descriptor_proto.html#boundprocedure-parse">parse</a>
+            <a class="list-group-item" href="../type/descriptor_proto.html#boundprocedure-serialize_to~48">serialize_to</a>
+            <a class="list-group-item" href="../type/descriptor_proto.html#boundprocedure-parse_from~48">parse_from</a>
+            <a class="list-group-item" href="../type/descriptor_proto.html#boundprocedure-byte_size~48">byte_size</a>
+            <a class="list-group-item" href="../type/descriptor_proto.html#boundprocedure-clear~48">clear</a>
+            <a class="list-group-item" href="../type/descriptor_proto.html#boundprocedure-is_initialized~20">is_initialized</a>
+        </div>
+      </div>
+    </div>
+
+  
+  
+    <div class="card card-primary">
+      <div class="card-header text-left"><h3 class="card-title">Source Code</h3></div>
+      <div class="list-group">
+        <a class="list-group-item" href="../type/descriptor_proto.html#src">descriptor_proto</a>
+      </div>
+    </div>
+
+
+  </div>
+
+    </div>
+    
+    <div class="col-md-9" id='text'>
+      <h2 id="type-def-statement">
+        type, public, extends(<a href='pb_message.html'>pb_message</a>) :: descriptor_proto</h2>
+    <p>google.protobuf.DescriptorProto</p>
+<br>      <div class="card">
+        <div class="card-header">
+          <h3 class="card-title">Inherits</h3>
+        </div>
+        <div class="card-body">
+          <div class="depgraph"><?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN"
+ "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
+<!-- Generated by graphviz version 14.1.2 (20260126.1125)
+ -->
+<!-- Title: type~~descriptor_proto~~InheritsGraph Pages: 1 -->
+<svg id="typedescriptor_protoInheritsGraph" width="641pt" height="267pt"
+ viewBox="0.00 0.00 641.00 267.00" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<g id="type~~descriptor_proto~~InheritsGraph" class="graph" transform="scale(0.309819 0.309819) rotate(0) translate(4 857.3)">
+<title>type~~descriptor_proto~~InheritsGraph</title>
+<polygon fill="white" stroke="none" points="-4,4 -4,-857.3 2064.95,-857.3 2064.95,4 -4,4"/>
+<!-- type~descriptor_proto -->
+<g id="type~~descriptor_proto~~InheritsGraph_node1" class="node">
+<title>type~descriptor_proto</title>
+<polygon fill="none" stroke="black" points="2060.95,-645.71 1962.43,-645.71 1962.43,-621.44 2060.95,-621.44 2060.95,-645.71"/>
+<text xml:space="preserve" text-anchor="middle" x="2011.69" y="-629.97" font-family="Helvetica,sans-Serif" font-size="10.50">descriptor_proto</text>
+</g>
+<!-- type~descriptor_proto&#45;&gt;type~descriptor_proto -->
+<g id="type~~descriptor_proto~~InheritsGraph_edge2" class="edge">
+<title>type~descriptor_proto&#45;&gt;type~descriptor_proto</title>
+<path fill="none" stroke="#000000" stroke-dasharray="5,2" d="M2029.15,-645.95C2034.84,-654.85 2029.02,-663.71 2011.69,-663.71 2002.21,-663.71 1996.18,-661.06 1993.58,-657.2"/>
+<polygon fill="#000000" stroke="#000000" points="1997.06,-657.65 1994.14,-647.46 1990.08,-657.25 1997.06,-657.65"/>
+<text xml:space="preserve" text-anchor="middle" x="2011.69" y="-665.93" font-family="Helvetica,sans-Serif" font-size="9.50">nested_type</text>
+</g>
+<!-- type~descriptor_proto_extension_range -->
+<g id="type~~descriptor_proto~~InheritsGraph_node2" class="node">
+<title>type~descriptor_proto_extension_range</title>
+<g id="a_type~~descriptor_proto~~InheritsGraph_node2"><a xlink:href="../type/descriptor_proto_extension_range.html" xlink:title="descriptor_proto_extension_range">
+<polygon fill="#5cb85c" stroke="#5cb85c" points="1494.64,-817.71 1303.12,-817.71 1303.12,-793.44 1494.64,-793.44 1494.64,-817.71"/>
+<text xml:space="preserve" text-anchor="middle" x="1398.88" y="-801.97" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">descriptor_proto_extension_range</text>
+</a>
+</g>
+</g>
+<!-- type~descriptor_proto&#45;&gt;type~descriptor_proto_extension_range -->
+<g id="type~~descriptor_proto~~InheritsGraph_edge4" class="edge">
+<title>type~descriptor_proto&#45;&gt;type~descriptor_proto_extension_range</title>
+<path fill="none" stroke="#000000" stroke-dasharray="5,2" d="M2008.56,-646C2001.68,-681.75 1976.41,-784.89 1908.3,-825.57"/>
+<path fill="none" stroke="#000000" stroke-dasharray="5,2" d="M1906.3,-825.57C1885.56,-837.97 1876.3,-821.88 1852.18,-820.32 1733.83,-812.66 1597.79,-808.91 1506.07,-807.11"/>
+<polygon fill="#000000" stroke="#000000" points="1506.4,-803.62 1496.34,-806.93 1506.27,-810.62 1506.4,-803.62"/>
+<text xml:space="preserve" text-anchor="middle" x="1784.92" y="-822.55" font-family="Helvetica,sans-Serif" font-size="9.50">extension_range</text>
+</g>
+<!-- type~descriptor_proto_reserved_range -->
+<g id="type~~descriptor_proto~~InheritsGraph_node3" class="node">
+<title>type~descriptor_proto_reserved_range</title>
+<g id="a_type~~descriptor_proto~~InheritsGraph_node3"><a xlink:href="../type/descriptor_proto_reserved_range.html" xlink:title="descriptor_proto_reserved_range">
+<polygon fill="#5cb85c" stroke="#5cb85c" points="1699.66,-722.71 1512.64,-722.71 1512.64,-698.44 1699.66,-698.44 1699.66,-722.71"/>
+<text xml:space="preserve" text-anchor="middle" x="1606.15" y="-706.97" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">descriptor_proto_reserved_range</text>
+</a>
+</g>
+</g>
+<!-- type~descriptor_proto&#45;&gt;type~descriptor_proto_reserved_range -->
+<g id="type~~descriptor_proto~~InheritsGraph_edge7" class="edge">
+<title>type~descriptor_proto&#45;&gt;type~descriptor_proto_reserved_range</title>
+<path fill="none" stroke="#000000" stroke-dasharray="5,2" d="M1979.99,-646.14C1948.47,-658.49 1897.73,-676.86 1852.18,-686.57 1806.51,-696.31 1755.2,-702.11 1711.38,-705.56"/>
+<polygon fill="#000000" stroke="#000000" points="1711.33,-702.05 1701.63,-706.29 1711.86,-709.03 1711.33,-702.05"/>
+<text xml:space="preserve" text-anchor="middle" x="1907.3" y="-684.36" font-family="Helvetica,sans-Serif" font-size="9.50">reserved_range</text>
+</g>
+<!-- type~enum_descriptor_proto -->
+<g id="type~~descriptor_proto~~InheritsGraph_node4" class="node">
+<title>type~enum_descriptor_proto</title>
+<g id="a_type~~descriptor_proto~~InheritsGraph_node4"><a xlink:href="../type/enum_descriptor_proto.html" xlink:title="enum_descriptor_proto">
+<polygon fill="#5cb85c" stroke="#5cb85c" points="1852.18,-135.71 1717.66,-135.71 1717.66,-111.44 1852.18,-111.44 1852.18,-135.71"/>
+<text xml:space="preserve" text-anchor="middle" x="1784.92" y="-119.97" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">enum_descriptor_proto</text>
+</a>
+</g>
+</g>
+<!-- type~descriptor_proto&#45;&gt;type~enum_descriptor_proto -->
+<g id="type~~descriptor_proto~~InheritsGraph_edge3" class="edge">
+<title>type~descriptor_proto&#45;&gt;type~enum_descriptor_proto</title>
+<path fill="none" stroke="#000000" stroke-dasharray="5,2" d="M2005.13,-620.96C1975.41,-553.52 1835.05,-235.04 1796.01,-146.48"/>
+<polygon fill="#000000" stroke="#000000" points="1799.33,-145.32 1792.09,-137.58 1792.92,-148.14 1799.33,-145.32"/>
+<text xml:space="preserve" text-anchor="middle" x="1907.3" y="-485.1" font-family="Helvetica,sans-Serif" font-size="9.50">enum_type</text>
+</g>
+<!-- type~field_descriptor_proto -->
+<g id="type~~descriptor_proto~~InheritsGraph_node5" class="node">
+<title>type~field_descriptor_proto</title>
+<g id="a_type~~descriptor_proto~~InheritsGraph_node5"><a xlink:href="../type/field_descriptor_proto.html" xlink:title="field_descriptor_proto">
+<polygon fill="#5cb85c" stroke="#5cb85c" points="1462.39,-644.71 1335.37,-644.71 1335.37,-620.44 1462.39,-620.44 1462.39,-644.71"/>
+<text xml:space="preserve" text-anchor="middle" x="1398.88" y="-628.97" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">field_descriptor_proto</text>
+</a>
+</g>
+</g>
+<!-- type~descriptor_proto&#45;&gt;type~field_descriptor_proto -->
+<g id="type~~descriptor_proto~~InheritsGraph_edge1" class="edge">
+<title>type~descriptor_proto&#45;&gt;type~field_descriptor_proto</title>
+<path fill="none" stroke="#000000" stroke-dasharray="5,2" d="M1906.3,-633.57C1752.6,-631.9 1572.65,-632.04 1473.98,-632.3"/>
+<polygon fill="#000000" stroke="#000000" points="1474.15,-628.8 1464.16,-632.33 1474.17,-635.8 1474.15,-628.8"/>
+<text xml:space="preserve" text-anchor="middle" x="1784.92" y="-635.25" font-family="Helvetica,sans-Serif" font-size="9.50">field, extension</text>
+</g>
+<!-- type~message_options -->
+<g id="type~~descriptor_proto~~InheritsGraph_node6" class="node">
+<title>type~message_options</title>
+<g id="a_type~~descriptor_proto~~InheritsGraph_node6"><a xlink:href="../type/message_options.html" xlink:title="message_options">
+<polygon fill="#5cb85c" stroke="#5cb85c" points="988.22,-654.71 884.45,-654.71 884.45,-630.44 988.22,-630.44 988.22,-654.71"/>
+<text xml:space="preserve" text-anchor="middle" x="936.34" y="-638.97" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">message_options</text>
+</a>
+</g>
+</g>
+<!-- type~descriptor_proto&#45;&gt;type~message_options -->
+<g id="type~~descriptor_proto~~InheritsGraph_edge6" class="edge">
+<title>type~descriptor_proto&#45;&gt;type~message_options</title>
+<path fill="none" stroke="#000000" stroke-dasharray="5,2" d="M1906.3,-633.57C1881.35,-634.22 1876.89,-645.03 1852.18,-648.57 1694.86,-671.09 1653.56,-652.46 1494.64,-653.57 1409.52,-654.17 1388.23,-654.85 1303.12,-653.57 1196.54,-651.97 1072.55,-647.74 999.75,-645.02"/>
+<polygon fill="#000000" stroke="#000000" points="1000.16,-641.53 990.03,-644.65 999.89,-648.53 1000.16,-641.53"/>
+<text xml:space="preserve" text-anchor="middle" x="1606.15" y="-661.91" font-family="Helvetica,sans-Serif" font-size="9.50">options</text>
+</g>
+<!-- type~oneof_descriptor_proto -->
+<g id="type~~descriptor_proto~~InheritsGraph_node7" class="node">
+<title>type~oneof_descriptor_proto</title>
+<g id="a_type~~descriptor_proto~~InheritsGraph_node7"><a xlink:href="../type/oneof_descriptor_proto.html" xlink:title="oneof_descriptor_proto">
+<polygon fill="#5cb85c" stroke="#5cb85c" points="1466.14,-434.71 1331.62,-434.71 1331.62,-410.44 1466.14,-410.44 1466.14,-434.71"/>
+<text xml:space="preserve" text-anchor="middle" x="1398.88" y="-418.97" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">oneof_descriptor_proto</text>
+</a>
+</g>
+</g>
+<!-- type~descriptor_proto&#45;&gt;type~oneof_descriptor_proto -->
+<g id="type~~descriptor_proto~~InheritsGraph_edge5" class="edge">
+<title>type~descriptor_proto&#45;&gt;type~oneof_descriptor_proto</title>
+<path fill="none" stroke="#000000" stroke-dasharray="5,2" d="M1961.99,-633.8C1945,-633.82 1925.81,-633.78 1908.3,-633.57"/>
+<path fill="none" stroke="#000000" stroke-dasharray="5,2" d="M1906.3,-633.57C1881.16,-633.28 1552.86,-489.87 1438.69,-439.68"/>
+<polygon fill="#000000" stroke="#000000" points="1440.28,-436.55 1429.71,-435.73 1437.46,-442.96 1440.28,-436.55"/>
+<text xml:space="preserve" text-anchor="middle" x="1784.92" y="-616.54" font-family="Helvetica,sans-Serif" font-size="9.50">oneof_decl</text>
+</g>
+<!-- type~pb_message -->
+<g id="type~~descriptor_proto~~InheritsGraph_node8" class="node">
+<title>type~pb_message</title>
+<g id="a_type~~descriptor_proto~~InheritsGraph_node8"><a xlink:href="../type/pb_message.html" xlink:title="pb_message">
+<polygon fill="#5cb85c" stroke="#5cb85c" points="78.27,-645.71 0,-645.71 0,-621.44 78.27,-621.44 78.27,-645.71"/>
+<text xml:space="preserve" text-anchor="middle" x="39.13" y="-629.97" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">pb_message</text>
+</a>
+</g>
+</g>
+<!-- type~descriptor_proto&#45;&gt;type~pb_message -->
+<g id="type~~descriptor_proto~~InheritsGraph_edge9" class="edge">
+<title>type~descriptor_proto&#45;&gt;type~pb_message</title>
+<path fill="none" stroke="#000000" d="M1906.3,-825.57C1885.88,-838.56 1876.33,-829.99 1852.18,-831.57 1543.63,-851.74 1465.33,-828.3 1156.61,-845.57"/>
+</g>
+<!-- type~pb_string -->
+<g id="type~~descriptor_proto~~InheritsGraph_node9" class="node">
+<title>type~pb_string</title>
+<g id="a_type~~descriptor_proto~~InheritsGraph_node9"><a xlink:href="../type/pb_string.html" xlink:title="pb_string">
+<polygon fill="#5cb85c" stroke="#5cb85c" points="1429.01,-30.71 1368.74,-30.71 1368.74,-6.44 1429.01,-6.44 1429.01,-30.71"/>
+<text xml:space="preserve" text-anchor="middle" x="1398.88" y="-14.97" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">pb_string</text>
+</a>
+</g>
+</g>
+<!-- type~descriptor_proto&#45;&gt;type~pb_string -->
+<g id="type~~descriptor_proto~~InheritsGraph_edge8" class="edge">
+<title>type~descriptor_proto&#45;&gt;type~pb_string</title>
+<path fill="none" stroke="#000000" stroke-dasharray="5,2" d="M2011.01,-621.29C2011.98,-556.55 2007.91,-251.81 1852.18,-91.32 1741.92,22.3 1529.66,3.21 1440.69,-10.91"/>
+<polygon fill="#000000" stroke="#000000" points="1440.26,-7.43 1430.96,-12.52 1441.4,-14.34 1440.26,-7.43"/>
+<text xml:space="preserve" text-anchor="middle" x="1784.92" y="-93.55" font-family="Helvetica,sans-Serif" font-size="9.50">reserved_name</text>
+</g>
+<!-- type~descriptor_proto_extension_range&#45;&gt;type~pb_message -->
+<g id="type~~descriptor_proto~~InheritsGraph_edge11" class="edge">
+<title>type~descriptor_proto_extension_range&#45;&gt;type~pb_message</title>
+<path fill="none" stroke="#000000" d="M1345.08,-818.18C1296.46,-828.87 1222.15,-842.88 1156.61,-845.57"/>
+<path fill="none" stroke="#000000" d="M1154.61,-845.57C781.68,-860.88 677.51,-862.24 319.54,-756.57 269.59,-741.83 258.84,-732.94 209.4,-716.57"/>
+</g>
+<!-- type~extension_range_options -->
+<g id="type~~descriptor_proto~~InheritsGraph_node13" class="node">
+<title>type~extension_range_options</title>
+<g id="a_type~~descriptor_proto~~InheritsGraph_node13"><a xlink:href="../type/extension_range_options.html" xlink:title="extension_range_options">
+<polygon fill="#5cb85c" stroke="#5cb85c" points="1008.1,-781.71 864.58,-781.71 864.58,-757.44 1008.1,-757.44 1008.1,-781.71"/>
+<text xml:space="preserve" text-anchor="middle" x="936.34" y="-765.97" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">extension_range_options</text>
+</a>
+</g>
+</g>
+<!-- type~descriptor_proto_extension_range&#45;&gt;type~extension_range_options -->
+<g id="type~~descriptor_proto~~InheritsGraph_edge10" class="edge">
+<title>type~descriptor_proto_extension_range&#45;&gt;type~extension_range_options</title>
+<path fill="none" stroke="#000000" stroke-dasharray="5,2" d="M1302.74,-798.13C1219.26,-791.61 1099.13,-782.22 1019.7,-776.01"/>
+<polygon fill="#000000" stroke="#000000" points="1020.04,-772.53 1009.8,-775.24 1019.5,-779.5 1020.04,-772.53"/>
+<text xml:space="preserve" text-anchor="middle" x="1155.61" y="-798.14" font-family="Helvetica,sans-Serif" font-size="9.50">options</text>
+</g>
+<!-- type~descriptor_proto_reserved_range&#45;&gt;type~pb_message -->
+<g id="type~~descriptor_proto~~InheritsGraph_edge12" class="edge">
+<title>type~descriptor_proto_reserved_range&#45;&gt;type~pb_message</title>
+<path fill="none" stroke="#000000" d="M1512.19,-708.15C1383.13,-705.34 1142.38,-702.1 937.34,-710.57"/>
+</g>
+<!-- type~enum_descriptor_proto&#45;&gt;type~pb_message -->
+<g id="type~~descriptor_proto~~InheritsGraph_edge17" class="edge">
+<title>type~enum_descriptor_proto&#45;&gt;type~pb_message</title>
+<path fill="none" stroke="#000000" d="M1731.59,-111.02C1726.85,-109.62 1722.15,-108.13 1717.66,-106.57 1709.39,-103.7 1708.18,-100.56 1699.66,-98.57 1408.06,-30.42 1324.76,-59.82 1026.1,-81.57 986.34,-84.47 976.83,-89.05 937.34,-94.57"/>
+<path fill="none" stroke="#000000" d="M935.34,-94.57C903.08,-99 895.86,-104.52 864.58,-113.57 834.35,-122.32 827.91,-128.88 796.95,-134.57"/>
+<path fill="none" stroke="#000000" d="M794.95,-134.57C724.19,-147.59 709.11,-162.54 644.19,-193.57"/>
+<path fill="none" stroke="#000000" d="M642.19,-193.57C530.23,-247.09 547.69,-333.51 431.3,-376.57"/>
+<path fill="none" stroke="#000000" d="M429.3,-376.57C265.56,-437.15 242.62,-493.14 115.27,-612.57 106.3,-620.98 109.52,-632.52 97.27,-633.57"/>
+<path fill="none" stroke="#000000" d="M96.27,-633.57C94.2,-633.65 92.1,-633.71 89.97,-633.76"/>
+<polygon fill="#000000" stroke="#000000" points="89.95,-630.26 80,-633.92 90.06,-637.26 89.95,-630.26"/>
+</g>
+<!-- type~enum_descriptor_proto&#45;&gt;type~pb_string -->
+<g id="type~~descriptor_proto~~InheritsGraph_edge16" class="edge">
+<title>type~enum_descriptor_proto&#45;&gt;type~pb_string</title>
+<path fill="none" stroke="#000000" stroke-dasharray="5,2" d="M1775.54,-111.24C1762.06,-92.55 1733.57,-57.59 1699.66,-42.32 1654.45,-21.96 1511.32,-18.74 1440.45,-18.43"/>
+<polygon fill="#000000" stroke="#000000" points="1440.83,-14.93 1430.82,-18.41 1440.82,-21.93 1440.83,-14.93"/>
+<text xml:space="preserve" text-anchor="middle" x="1606.15" y="-44.55" font-family="Helvetica,sans-Serif" font-size="9.50">reserved_name</text>
+</g>
+<!-- type~enum_descriptor_proto_enum_reserved_range -->
+<g id="type~~descriptor_proto~~InheritsGraph_node10" class="node">
+<title>type~enum_descriptor_proto_enum_reserved_range</title>
+<g id="a_type~~descriptor_proto~~InheritsGraph_node10"><a xlink:href="../type/enum_descriptor_proto_enum_reserved_range.html" xlink:title="enum_descriptor_proto_enum_reserved_range">
+<polygon fill="#5cb85c" stroke="#5cb85c" points="1285.12,-106.71 1026.1,-106.71 1026.1,-82.44 1285.12,-82.44 1285.12,-106.71"/>
+<text xml:space="preserve" text-anchor="middle" x="1155.61" y="-90.97" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">enum_descriptor_proto_enum_reserved_range</text>
+</a>
+</g>
+</g>
+<!-- type~enum_descriptor_proto&#45;&gt;type~enum_descriptor_proto_enum_reserved_range -->
+<g id="type~~descriptor_proto~~InheritsGraph_edge15" class="edge">
+<title>type~enum_descriptor_proto&#45;&gt;type~enum_descriptor_proto_enum_reserved_range</title>
+<path fill="none" stroke="#000000" stroke-dasharray="5,2" d="M1717.28,-114.93C1711.33,-114.32 1705.39,-113.77 1699.66,-113.32 1563.07,-102.68 1406.67,-98.07 1296.91,-96.09"/>
+<polygon fill="#000000" stroke="#000000" points="1297.01,-92.59 1286.95,-95.91 1296.89,-99.59 1297.01,-92.59"/>
+<text xml:space="preserve" text-anchor="middle" x="1606.15" y="-115.55" font-family="Helvetica,sans-Serif" font-size="9.50">reserved_range</text>
+</g>
+<!-- type~enum_options -->
+<g id="type~~descriptor_proto~~InheritsGraph_node11" class="node">
+<title>type~enum_options</title>
+<g id="a_type~~descriptor_proto~~InheritsGraph_node11"><a xlink:href="../type/enum_options.html" xlink:title="enum_options">
+<polygon fill="#5cb85c" stroke="#5cb85c" points="979.6,-188.71 893.08,-188.71 893.08,-164.44 979.6,-164.44 979.6,-188.71"/>
+<text xml:space="preserve" text-anchor="middle" x="936.34" y="-172.97" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">enum_options</text>
+</a>
+</g>
+</g>
+<!-- type~enum_descriptor_proto&#45;&gt;type~enum_options -->
+<g id="type~~descriptor_proto~~InheritsGraph_edge14" class="edge">
+<title>type~enum_descriptor_proto&#45;&gt;type~enum_options</title>
+<path fill="none" stroke="#000000" stroke-dasharray="5,2" d="M1756.06,-136.18C1739.93,-142.87 1719.04,-150.53 1699.66,-154.57 1438.85,-208.94 1117.07,-191.43 991.3,-181.45"/>
+<polygon fill="#000000" stroke="#000000" points="991.86,-177.98 981.61,-180.66 991.29,-184.96 991.86,-177.98"/>
+<text xml:space="preserve" text-anchor="middle" x="1398.88" y="-194.19" font-family="Helvetica,sans-Serif" font-size="9.50">options</text>
+</g>
+<!-- type~enum_value_descriptor_proto -->
+<g id="type~~descriptor_proto~~InheritsGraph_node12" class="node">
+<title>type~enum_value_descriptor_proto</title>
+<g id="a_type~~descriptor_proto~~InheritsGraph_node12"><a xlink:href="../type/enum_value_descriptor_proto.html" xlink:title="enum_value_descriptor_proto">
+<polygon fill="#5cb85c" stroke="#5cb85c" points="1483.39,-157.71 1314.37,-157.71 1314.37,-133.44 1483.39,-133.44 1483.39,-157.71"/>
+<text xml:space="preserve" text-anchor="middle" x="1398.88" y="-141.97" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">enum_value_descriptor_proto</text>
+</a>
+</g>
+</g>
+<!-- type~enum_descriptor_proto&#45;&gt;type~enum_value_descriptor_proto -->
+<g id="type~~descriptor_proto~~InheritsGraph_edge13" class="edge">
+<title>type~enum_descriptor_proto&#45;&gt;type~enum_value_descriptor_proto</title>
+<path fill="none" stroke="#000000" stroke-dasharray="5,2" d="M1717.46,-127.38C1656.05,-130.9 1564.12,-136.16 1494.94,-140.13"/>
+<polygon fill="#000000" stroke="#000000" points="1494.91,-136.62 1485.12,-140.69 1495.31,-143.61 1494.91,-136.62"/>
+<text xml:space="preserve" text-anchor="middle" x="1606.15" y="-141.3" font-family="Helvetica,sans-Serif" font-size="9.50">value</text>
+</g>
+<!-- type~field_descriptor_proto&#45;&gt;type~pb_message -->
+<g id="type~~descriptor_proto~~InheritsGraph_edge19" class="edge">
+<title>type~field_descriptor_proto&#45;&gt;type~pb_message</title>
+<path fill="none" stroke="#000000" d="M1335,-643.38C1211.27,-664.63 947.24,-709.86 937.34,-710.57"/>
+<path fill="none" stroke="#000000" d="M935.34,-710.57C873.89,-713.11 855.66,-692.21 796.95,-710.57"/>
+</g>
+<!-- type~field_options -->
+<g id="type~~descriptor_proto~~InheritsGraph_node15" class="node">
+<title>type~field_options</title>
+<g id="a_type~~descriptor_proto~~InheritsGraph_node15"><a xlink:href="../type/field_options.html" xlink:title="field_options">
+<polygon fill="#5cb85c" stroke="#5cb85c" points="975.85,-585.71 896.83,-585.71 896.83,-561.44 975.85,-561.44 975.85,-585.71"/>
+<text xml:space="preserve" text-anchor="middle" x="936.34" y="-569.97" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">field_options</text>
+</a>
+</g>
+</g>
+<!-- type~field_descriptor_proto&#45;&gt;type~field_options -->
+<g id="type~~descriptor_proto~~InheritsGraph_edge18" class="edge">
+<title>type~field_descriptor_proto&#45;&gt;type~field_options</title>
+<path fill="none" stroke="#000000" stroke-dasharray="5,2" d="M1335.29,-624.55C1242.98,-612.73 1072.14,-590.84 987.53,-580"/>
+<polygon fill="#000000" stroke="#000000" points="988.04,-576.54 977.68,-578.74 987.15,-583.48 988.04,-576.54"/>
+<text xml:space="preserve" text-anchor="middle" x="1155.61" y="-618.97" font-family="Helvetica,sans-Serif" font-size="9.50">options</text>
+</g>
+<!-- type~message_options&#45;&gt;type~pb_message -->
+<g id="type~~descriptor_proto~~InheritsGraph_edge22" class="edge">
+<title>type~message_options&#45;&gt;type~pb_message</title>
+<path fill="none" stroke="#000000" d="M916.59,-655.19C899.06,-666.58 871.85,-683.26 846.58,-694.57 825.43,-704.04 819.07,-703.65 796.95,-710.57"/>
+<path fill="none" stroke="#000000" d="M794.95,-710.57C773.08,-717.41 766.88,-716.78 745.33,-724.57 699.06,-741.29 693.38,-770.88 644.19,-769.57"/>
+<path fill="none" stroke="#000000" d="M642.19,-769.57C594.04,-768.29 588.23,-740.38 541.06,-730.57 468.84,-715.55 279.55,-739.4 209.4,-716.57"/>
+</g>
+<!-- type~feature_set -->
+<g id="type~~descriptor_proto~~InheritsGraph_node14" class="node">
+<title>type~feature_set</title>
+<g id="a_type~~descriptor_proto~~InheritsGraph_node14"><a xlink:href="../type/feature_set.html" xlink:title="feature_set">
+<polygon fill="#5cb85c" stroke="#5cb85c" points="678.58,-388.71 607.81,-388.71 607.81,-364.44 678.58,-364.44 678.58,-388.71"/>
+<text xml:space="preserve" text-anchor="middle" x="643.19" y="-372.97" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">feature_set</text>
+</a>
+</g>
+</g>
+<!-- type~message_options&#45;&gt;type~feature_set -->
+<g id="type~~descriptor_proto~~InheritsGraph_edge20" class="edge">
+<title>type~message_options&#45;&gt;type~feature_set</title>
+<path fill="none" stroke="#000000" stroke-dasharray="5,2" d="M905.84,-630.04C890.93,-622.12 874.03,-610.36 864.58,-594.57 844.81,-561.55 872.14,-451.1 846.58,-422.32 807.76,-378.62 736.86,-371.94 690.12,-372.9"/>
+<polygon fill="#000000" stroke="#000000" points="690.19,-369.4 680.31,-373.24 690.43,-376.4 690.19,-369.4"/>
+<text xml:space="preserve" text-anchor="middle" x="795.95" y="-424.55" font-family="Helvetica,sans-Serif" font-size="9.50">features</text>
+</g>
+<!-- type~uninterpreted_option -->
+<g id="type~~descriptor_proto~~InheritsGraph_node17" class="node">
+<title>type~uninterpreted_option</title>
+<g id="a_type~~descriptor_proto~~InheritsGraph_node17"><a xlink:href="../type/uninterpreted_option.html" xlink:title="uninterpreted_option">
+<polygon fill="#5cb85c" stroke="#5cb85c" points="704.83,-586.71 581.56,-586.71 581.56,-562.44 704.83,-562.44 704.83,-586.71"/>
+<text xml:space="preserve" text-anchor="middle" x="643.19" y="-570.97" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">uninterpreted_option</text>
+</a>
+</g>
+</g>
+<!-- type~message_options&#45;&gt;type~uninterpreted_option -->
+<g id="type~~descriptor_proto~~InheritsGraph_edge21" class="edge">
+<title>type~message_options&#45;&gt;type~uninterpreted_option</title>
+<path fill="none" stroke="#000000" stroke-dasharray="5,2" d="M918.35,-629.99C901.2,-618.04 873.47,-600.68 846.58,-592.32 804.73,-579.32 755.84,-574.75 716.59,-573.5"/>
+<polygon fill="#000000" stroke="#000000" points="716.86,-570.01 706.78,-573.26 716.69,-577.01 716.86,-570.01"/>
+<text xml:space="preserve" text-anchor="middle" x="795.95" y="-594.55" font-family="Helvetica,sans-Serif" font-size="9.50">uninterpreted_option</text>
+</g>
+<!-- type~oneof_descriptor_proto&#45;&gt;type~pb_message -->
+<g id="type~~descriptor_proto~~InheritsGraph_edge24" class="edge">
+<title>type~oneof_descriptor_proto&#45;&gt;type~pb_message</title>
+<path fill="none" stroke="#000000" d="M1331.29,-424.24C1189.02,-427.01 845.03,-429.43 559.06,-397.57 501.87,-391.2 485.4,-356.96 431.3,-376.57"/>
+</g>
+<!-- type~oneof_options -->
+<g id="type~~descriptor_proto~~InheritsGraph_node16" class="node">
+<title>type~oneof_options</title>
+<g id="a_type~~descriptor_proto~~InheritsGraph_node16"><a xlink:href="../type/oneof_options.html" xlink:title="oneof_options">
+<polygon fill="#5cb85c" stroke="#5cb85c" points="979.6,-331.71 893.08,-331.71 893.08,-307.44 979.6,-307.44 979.6,-331.71"/>
+<text xml:space="preserve" text-anchor="middle" x="936.34" y="-315.97" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">oneof_options</text>
+</a>
+</g>
+</g>
+<!-- type~oneof_descriptor_proto&#45;&gt;type~oneof_options -->
+<g id="type~~descriptor_proto~~InheritsGraph_edge23" class="edge">
+<title>type~oneof_descriptor_proto&#45;&gt;type~oneof_options</title>
+<path fill="none" stroke="#000000" stroke-dasharray="5,2" d="M1341.67,-409.98C1323.61,-405.94 1303.52,-401.44 1285.12,-397.32 1180.89,-374 1059.08,-346.77 990.8,-331.52"/>
+<polygon fill="#000000" stroke="#000000" points="991.9,-328.18 981.38,-329.41 990.38,-335.01 991.9,-328.18"/>
+<text xml:space="preserve" text-anchor="middle" x="1155.61" y="-399.55" font-family="Helvetica,sans-Serif" font-size="9.50">options</text>
+</g>
+<!-- type~enum_descriptor_proto_enum_reserved_range&#45;&gt;type~pb_message -->
+<g id="type~~descriptor_proto~~InheritsGraph_edge25" class="edge">
+<title>type~enum_descriptor_proto_enum_reserved_range&#45;&gt;type~pb_message</title>
+<path fill="none" stroke="#000000" d="M1025.81,-88.69C996.62,-88.98 965.83,-90.59 937.34,-94.57"/>
+</g>
+<!-- type~enum_options&#45;&gt;type~pb_message -->
+<g id="type~~descriptor_proto~~InheritsGraph_edge28" class="edge">
+<title>type~enum_options&#45;&gt;type~pb_message</title>
+<path fill="none" stroke="#000000" d="M892.88,-164.59C883.51,-161.77 873.67,-158.68 864.58,-155.57 834.8,-145.38 827.91,-128.88 796.95,-134.57"/>
+</g>
+<!-- type~enum_options&#45;&gt;type~feature_set -->
+<g id="type~~descriptor_proto~~InheritsGraph_edge26" class="edge">
+<title>type~enum_options&#45;&gt;type~feature_set</title>
+<path fill="none" stroke="#000000" stroke-dasharray="5,2" d="M921.01,-189.2C904.28,-203.29 875.24,-225.77 846.58,-238.57 804.38,-257.42 777.36,-229 745.33,-262.32 716.08,-292.75 756.32,-324.89 727.33,-355.57 717.67,-365.8 703.8,-371.34 690.16,-374.26"/>
+<polygon fill="#000000" stroke="#000000" points="689.63,-370.79 680.34,-375.89 690.78,-377.7 689.63,-370.79"/>
+<text xml:space="preserve" text-anchor="middle" x="795.95" y="-264.55" font-family="Helvetica,sans-Serif" font-size="9.50">features</text>
+</g>
+<!-- type~enum_options&#45;&gt;type~uninterpreted_option -->
+<g id="type~~descriptor_proto~~InheritsGraph_edge27" class="edge">
+<title>type~enum_options&#45;&gt;type~uninterpreted_option</title>
+<path fill="none" stroke="#000000" stroke-dasharray="5,2" d="M925.79,-188.9C910,-210.01 878.8,-255.05 864.58,-298.57 852.85,-334.47 871.97,-439.61 846.58,-467.57 815.7,-501.57 786.61,-468.17 745.33,-488.32 712.42,-504.39 681.45,-533.68 662.66,-553.62"/>
+<polygon fill="#000000" stroke="#000000" points="660.13,-551.2 655.94,-560.94 665.28,-555.94 660.13,-551.2"/>
+<text xml:space="preserve" text-anchor="middle" x="795.95" y="-490.55" font-family="Helvetica,sans-Serif" font-size="9.50">uninterpreted_option</text>
+</g>
+<!-- type~enum_value_descriptor_proto&#45;&gt;type~pb_message -->
+<g id="type~~descriptor_proto~~InheritsGraph_edge30" class="edge">
+<title>type~enum_value_descriptor_proto&#45;&gt;type~pb_message</title>
+<path fill="none" stroke="#000000" d="M1313.97,-138.05C1238.54,-131.03 1124.77,-119.83 1026.1,-107.57 986.53,-102.65 976.83,-89.06 937.34,-94.57"/>
+</g>
+<!-- type~enum_value_options -->
+<g id="type~~descriptor_proto~~InheritsGraph_node18" class="node">
+<title>type~enum_value_options</title>
+<g id="a_type~~descriptor_proto~~InheritsGraph_node18"><a xlink:href="../type/enum_value_options.html" xlink:title="enum_value_options">
+<polygon fill="#5cb85c" stroke="#5cb85c" points="996.85,-146.71 875.83,-146.71 875.83,-122.44 996.85,-122.44 996.85,-146.71"/>
+<text xml:space="preserve" text-anchor="middle" x="936.34" y="-130.97" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">enum_value_options</text>
+</a>
+</g>
+</g>
+<!-- type~enum_value_descriptor_proto&#45;&gt;type~enum_value_options -->
+<g id="type~~descriptor_proto~~InheritsGraph_edge29" class="edge">
+<title>type~enum_value_descriptor_proto&#45;&gt;type~enum_value_options</title>
+<path fill="none" stroke="#000000" stroke-dasharray="5,2" d="M1313.95,-143.57C1226.48,-141.48 1090.9,-138.24 1008.51,-136.27"/>
+<polygon fill="#000000" stroke="#000000" points="1008.84,-132.78 998.76,-136.04 1008.67,-139.78 1008.84,-132.78"/>
+<text xml:space="preserve" text-anchor="middle" x="1155.61" y="-144.85" font-family="Helvetica,sans-Serif" font-size="9.50">options</text>
+</g>
+<!-- type~extension_range_options&#45;&gt;type~pb_message -->
+<g id="type~~descriptor_proto~~InheritsGraph_edge34" class="edge">
+<title>type~extension_range_options&#45;&gt;type~pb_message</title>
+<path fill="none" stroke="#000000" d="M864.15,-769.62C805.2,-769.65 719.26,-769.67 644.19,-769.57"/>
+</g>
+<!-- type~extension_range_options&#45;&gt;type~feature_set -->
+<g id="type~~descriptor_proto~~InheritsGraph_edge33" class="edge">
+<title>type~extension_range_options&#45;&gt;type~feature_set</title>
+<path fill="none" stroke="#000000" stroke-dasharray="5,2" d="M928.84,-757.3C915.93,-733.94 884.98,-682.62 846.58,-651.32 808.01,-619.89 778.8,-640.39 745.33,-603.57 729.44,-586.1 736.36,-575.4 727.33,-553.57 703.89,-496.92 672.15,-432.12 655.49,-398.85"/>
+<polygon fill="#000000" stroke="#000000" points="658.75,-397.55 651.13,-390.19 652.49,-400.7 658.75,-397.55"/>
+<text xml:space="preserve" text-anchor="middle" x="795.95" y="-653.55" font-family="Helvetica,sans-Serif" font-size="9.50">features</text>
+</g>
+<!-- type~extension_range_options&#45;&gt;type~uninterpreted_option -->
+<g id="type~~descriptor_proto~~InheritsGraph_edge31" class="edge">
+<title>type~extension_range_options&#45;&gt;type~uninterpreted_option</title>
+<path fill="none" stroke="#000000" stroke-dasharray="5,2" d="M893.21,-756.94C844.99,-741.99 769.55,-716.93 745.33,-699.57 706.1,-671.46 673.72,-624.3 656.84,-596.64"/>
+<polygon fill="#000000" stroke="#000000" points="660.05,-595.18 651.92,-588.38 654.03,-598.76 660.05,-595.18"/>
+<text xml:space="preserve" text-anchor="middle" x="795.95" y="-743.15" font-family="Helvetica,sans-Serif" font-size="9.50">uninterpreted_option</text>
+</g>
+<!-- type~extension_range_options_declaration_2 -->
+<g id="type~~descriptor_proto~~InheritsGraph_node19" class="node">
+<title>type~extension_range_options_declaration_2</title>
+<g id="a_type~~descriptor_proto~~InheritsGraph_node19"><a xlink:href="../type/extension_range_options_declaration_2.html" xlink:title="extension_range_options_declaration_2">
+<polygon fill="#5cb85c" stroke="#5cb85c" points="541.06,-755.71 319.54,-755.71 319.54,-731.44 541.06,-731.44 541.06,-755.71"/>
+<text xml:space="preserve" text-anchor="middle" x="430.3" y="-739.97" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">extension_range_options_declaration_2</text>
+</a>
+</g>
+</g>
+<!-- type~extension_range_options&#45;&gt;type~extension_range_options_declaration_2 -->
+<g id="type~~descriptor_proto~~InheritsGraph_edge32" class="edge">
+<title>type~extension_range_options&#45;&gt;type~extension_range_options_declaration_2</title>
+<path fill="none" stroke="#000000" stroke-dasharray="5,2" d="M864.24,-781.79C858.28,-782.51 852.33,-783.12 846.58,-783.57 719.18,-793.56 673.36,-840.72 559.06,-783.57 549.74,-778.91 550.99,-771.04 543.48,-762.93"/>
+<polygon fill="#000000" stroke="#000000" points="545.93,-760.4 535.88,-757.05 541.65,-765.94 545.93,-760.4"/>
+<text xml:space="preserve" text-anchor="middle" x="795.95" y="-801.84" font-family="Helvetica,sans-Serif" font-size="9.50">declaration</text>
+</g>
+<!-- type~feature_set&#45;&gt;type~pb_message -->
+<g id="type~~descriptor_proto~~InheritsGraph_edge35" class="edge">
+<title>type~feature_set&#45;&gt;type~pb_message</title>
+<path fill="none" stroke="#000000" d="M607.35,-369.51C564.48,-362.4 490.16,-355.23 431.3,-376.57"/>
+</g>
+<!-- type~field_options&#45;&gt;type~pb_message -->
+<g id="type~~descriptor_proto~~InheritsGraph_edge40" class="edge">
+<title>type~field_options&#45;&gt;type~pb_message</title>
+<path fill="none" stroke="#000000" d="M915.33,-586.15C900.89,-595.46 881.1,-608.72 864.58,-621.57 856.13,-628.15 856.52,-633.6 846.58,-637.57 675.09,-706.1 611.03,-609.12 431.3,-651.57"/>
+</g>
+<!-- type~field_options&#45;&gt;type~feature_set -->
+<g id="type~~descriptor_proto~~InheritsGraph_edge37" class="edge">
+<title>type~field_options&#45;&gt;type~feature_set</title>
+<path fill="none" stroke="#000000" stroke-dasharray="5,2" d="M934.58,-561.19C931.51,-523.47 916.58,-409.75 846.58,-363.32 821.82,-346.9 741.77,-357.88 690.08,-367.28"/>
+<polygon fill="#000000" stroke="#000000" points="689.55,-363.82 680.36,-369.09 690.83,-370.7 689.55,-363.82"/>
+<text xml:space="preserve" text-anchor="middle" x="795.95" y="-365.55" font-family="Helvetica,sans-Serif" font-size="9.50">features</text>
+</g>
+<!-- type~field_options&#45;&gt;type~uninterpreted_option -->
+<g id="type~~descriptor_proto~~InheritsGraph_edge39" class="edge">
+<title>type~field_options&#45;&gt;type~uninterpreted_option</title>
+<path fill="none" stroke="#000000" stroke-dasharray="5,2" d="M896.64,-565.45C881.15,-562.59 863.09,-559.73 846.58,-558.32 801.74,-554.5 790.19,-554.74 745.33,-558.32 735.97,-559.07 726.16,-560.2 716.49,-561.52"/>
+<polygon fill="#000000" stroke="#000000" points="716.13,-558.04 706.74,-562.94 717.14,-564.97 716.13,-558.04"/>
+<text xml:space="preserve" text-anchor="middle" x="795.95" y="-560.55" font-family="Helvetica,sans-Serif" font-size="9.50">uninterpreted_option</text>
+</g>
+<!-- type~field_options_edition_default -->
+<g id="type~~descriptor_proto~~InheritsGraph_node20" class="node">
+<title>type~field_options_edition_default</title>
+<g id="a_type~~descriptor_proto~~InheritsGraph_node20"><a xlink:href="../type/field_options_edition_default.html" xlink:title="field_options_edition_default">
+<polygon fill="#5cb85c" stroke="#5cb85c" points="512.18,-701.71 348.41,-701.71 348.41,-677.44 512.18,-677.44 512.18,-701.71"/>
+<text xml:space="preserve" text-anchor="middle" x="430.3" y="-685.97" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">field_options_edition_default</text>
+</a>
+</g>
+</g>
+<!-- type~field_options&#45;&gt;type~field_options_edition_default -->
+<g id="type~~descriptor_proto~~InheritsGraph_edge36" class="edge">
+<title>type~field_options&#45;&gt;type~field_options_edition_default</title>
+<path fill="none" stroke="#000000" stroke-dasharray="5,2" d="M910.1,-586.04C895.26,-594.41 877.02,-606.63 864.58,-621.57 851.85,-636.87 862.88,-651.15 846.58,-662.57 820.81,-680.62 637.82,-686.61 523.51,-688.59"/>
+<polygon fill="#000000" stroke="#000000" points="523.78,-685.09 513.84,-688.75 523.9,-692.09 523.78,-685.09"/>
+<text xml:space="preserve" text-anchor="middle" x="795.95" y="-681.75" font-family="Helvetica,sans-Serif" font-size="9.50">edition_defaults</text>
+</g>
+<!-- type~field_options_feature_support -->
+<g id="type~~descriptor_proto~~InheritsGraph_node21" class="node">
+<title>type~field_options_feature_support</title>
+<g id="a_type~~descriptor_proto~~InheritsGraph_node21"><a xlink:href="../type/field_options_feature_support.html" xlink:title="field_options_feature_support">
+<polygon fill="#5cb85c" stroke="#5cb85c" points="727.33,-346.71 559.06,-346.71 559.06,-322.44 727.33,-322.44 727.33,-346.71"/>
+<text xml:space="preserve" text-anchor="middle" x="643.19" y="-330.97" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">field_options_feature_support</text>
+</a>
+</g>
+</g>
+<!-- type~field_options&#45;&gt;type~field_options_feature_support -->
+<g id="type~~descriptor_proto~~InheritsGraph_edge38" class="edge">
+<title>type~field_options&#45;&gt;type~field_options_feature_support</title>
+<path fill="none" stroke="#000000" stroke-dasharray="5,2" d="M935.09,-561.07C933.53,-520.66 922.54,-393.1 846.58,-339.32 804.89,-309.81 745.3,-312.27 701.57,-319.92"/>
+<polygon fill="#000000" stroke="#000000" points="701.2,-316.43 692.02,-321.74 702.5,-323.31 701.2,-316.43"/>
+<text xml:space="preserve" text-anchor="middle" x="795.95" y="-341.55" font-family="Helvetica,sans-Serif" font-size="9.50">feature_support</text>
+</g>
+<!-- type~oneof_options&#45;&gt;type~pb_message -->
+<g id="type~~descriptor_proto~~InheritsGraph_edge43" class="edge">
+<title>type~oneof_options&#45;&gt;type~pb_message</title>
+<path fill="none" stroke="#000000" d="M929.74,-306.99C918.18,-282.76 889.16,-230 846.58,-207.57 806.69,-186.56 684.78,-173.95 644.19,-193.57"/>
+</g>
+<!-- type~oneof_options&#45;&gt;type~feature_set -->
+<g id="type~~descriptor_proto~~InheritsGraph_edge41" class="edge">
+<title>type~oneof_options&#45;&gt;type~feature_set</title>
+<path fill="none" stroke="#000000" stroke-dasharray="5,2" d="M911.93,-306.99C873.18,-288.07 795.07,-258.27 745.33,-295.32 722.92,-312.02 747.51,-336.24 727.33,-355.57 717.25,-365.23 703.41,-370.63 689.9,-373.59"/>
+<polygon fill="#000000" stroke="#000000" points="689.47,-370.12 680.22,-375.29 690.68,-377.01 689.47,-370.12"/>
+<text xml:space="preserve" text-anchor="middle" x="795.95" y="-297.55" font-family="Helvetica,sans-Serif" font-size="9.50">features</text>
+</g>
+<!-- type~oneof_options&#45;&gt;type~uninterpreted_option -->
+<g id="type~~descriptor_proto~~InheritsGraph_edge42" class="edge">
+<title>type~oneof_options&#45;&gt;type~uninterpreted_option</title>
+<path fill="none" stroke="#000000" stroke-dasharray="5,2" d="M932.67,-332.15C925.1,-364.82 900.47,-453.19 846.58,-501.57 840.56,-506.98 749.91,-538.53 692,-558.34"/>
+<polygon fill="#000000" stroke="#000000" points="691,-554.98 682.67,-561.53 693.27,-561.61 691,-554.98"/>
+<text xml:space="preserve" text-anchor="middle" x="795.95" y="-541.22" font-family="Helvetica,sans-Serif" font-size="9.50">uninterpreted_option</text>
+</g>
+<!-- type~uninterpreted_option&#45;&gt;type~pb_message -->
+<g id="type~~descriptor_proto~~InheritsGraph_edge45" class="edge">
+<title>type~uninterpreted_option&#45;&gt;type~pb_message</title>
+<path fill="none" stroke="#000000" d="M624.85,-587.05C605.41,-600.42 572.48,-621.24 541.06,-632.57 494.49,-649.36 479.48,-640.19 431.3,-651.57"/>
+<path fill="none" stroke="#000000" d="M429.3,-651.57C381.26,-662.92 366.95,-654.82 319.54,-668.57 268.26,-683.45 260.18,-733.1 209.4,-716.57"/>
+<path fill="none" stroke="#000000" d="M207.4,-716.57C160.47,-701.29 152.14,-687.38 115.27,-654.57 106.09,-646.4 109.52,-632.52 97.27,-633.57"/>
+</g>
+<!-- type~uninterpreted_option_name_part -->
+<g id="type~~descriptor_proto~~InheritsGraph_node22" class="node">
+<title>type~uninterpreted_option_name_part</title>
+<g id="a_type~~descriptor_proto~~InheritsGraph_node22"><a xlink:href="../type/uninterpreted_option_name_part.html" xlink:title="uninterpreted_option_name_part">
+<polygon fill="#5cb85c" stroke="#5cb85c" points="301.54,-645.71 115.27,-645.71 115.27,-621.44 301.54,-621.44 301.54,-645.71"/>
+<text xml:space="preserve" text-anchor="middle" x="208.4" y="-629.97" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">uninterpreted_option_name_part</text>
+</a>
+</g>
+</g>
+<!-- type~uninterpreted_option&#45;&gt;type~uninterpreted_option_name_part -->
+<g id="type~~descriptor_proto~~InheritsGraph_edge44" class="edge">
+<title>type~uninterpreted_option&#45;&gt;type~uninterpreted_option_name_part</title>
+<path fill="none" stroke="#000000" stroke-dasharray="5,2" d="M581.1,-582.9C511.6,-592.37 396.92,-608.01 313.29,-619.41"/>
+<polygon fill="#000000" stroke="#000000" points="312.9,-615.93 303.47,-620.75 313.85,-622.87 312.9,-615.93"/>
+<text xml:space="preserve" text-anchor="middle" x="430.3" y="-619.97" font-family="Helvetica,sans-Serif" font-size="9.50">name</text>
+</g>
+<!-- type~enum_value_options&#45;&gt;type~pb_message -->
+<g id="type~~descriptor_proto~~InheritsGraph_edge49" class="edge">
+<title>type~enum_value_options&#45;&gt;type~pb_message</title>
+<path fill="none" stroke="#000000" d="M875.65,-129.86C851.09,-129.14 822.47,-129.88 796.95,-134.57"/>
+</g>
+<!-- type~enum_value_options&#45;&gt;type~feature_set -->
+<g id="type~~descriptor_proto~~InheritsGraph_edge46" class="edge">
+<title>type~enum_value_options&#45;&gt;type~feature_set</title>
+<path fill="none" stroke="#000000" stroke-dasharray="5,2" d="M876.52,-147.07C872.19,-149.43 868.13,-152.24 864.58,-155.57 847.66,-171.45 864.17,-189.44 846.58,-204.57 811.76,-234.53 776.74,-191.81 745.33,-225.32 705.37,-267.96 766.32,-312.04 727.33,-355.57 717.77,-366.25 703.64,-371.86 689.74,-374.72"/>
+<polygon fill="#000000" stroke="#000000" points="689.55,-371.2 680.22,-376.22 690.64,-378.12 689.55,-371.2"/>
+<text xml:space="preserve" text-anchor="middle" x="795.95" y="-227.55" font-family="Helvetica,sans-Serif" font-size="9.50">features</text>
+</g>
+<!-- type~enum_value_options&#45;&gt;type~uninterpreted_option -->
+<g id="type~~descriptor_proto~~InheritsGraph_edge48" class="edge">
+<title>type~enum_value_options&#45;&gt;type~uninterpreted_option</title>
+<path fill="none" stroke="#000000" stroke-dasharray="5,2" d="M875.4,-146.04C871.31,-148.63 867.62,-151.77 864.58,-155.57 825.97,-203.96 887.24,-386.89 846.58,-433.57 816.41,-468.21 784.8,-430.83 745.33,-454.32 704.98,-478.34 673.16,-524.43 656.65,-552.05"/>
+<polygon fill="#000000" stroke="#000000" points="653.64,-550.26 651.66,-560.67 659.7,-553.77 653.64,-550.26"/>
+<text xml:space="preserve" text-anchor="middle" x="795.95" y="-456.55" font-family="Helvetica,sans-Serif" font-size="9.50">uninterpreted_option</text>
+</g>
+<!-- type~enum_value_options&#45;&gt;type~field_options_feature_support -->
+<g id="type~~descriptor_proto~~InheritsGraph_edge47" class="edge">
+<title>type~enum_value_options&#45;&gt;type~field_options_feature_support</title>
+<path fill="none" stroke="#000000" stroke-dasharray="5,2" d="M875.59,-142.75C835.71,-150.55 783.75,-165.43 745.33,-193.32 701.86,-224.89 669.92,-280.91 654.51,-312.07"/>
+<polygon fill="#000000" stroke="#000000" points="651.41,-310.44 650.24,-320.97 657.72,-313.47 651.41,-310.44"/>
+<text xml:space="preserve" text-anchor="middle" x="795.95" y="-195.55" font-family="Helvetica,sans-Serif" font-size="9.50">feature_support</text>
+</g>
+<!-- type~extension_range_options_declaration_2&#45;&gt;type~pb_message -->
+<g id="type~~descriptor_proto~~InheritsGraph_edge50" class="edge">
+<title>type~extension_range_options_declaration_2&#45;&gt;type~pb_message</title>
+<path fill="none" stroke="#000000" d="M319.28,-738.42C283.6,-734.55 244.24,-727.91 209.4,-716.57"/>
+</g>
+<!-- type~field_options_edition_default&#45;&gt;type~pb_message -->
+<g id="type~~descriptor_proto~~InheritsGraph_edge51" class="edge">
+<title>type~field_options_edition_default&#45;&gt;type~pb_message</title>
+<path fill="none" stroke="#000000" d="M347.92,-701.19C288.12,-709.47 216.15,-718.77 209.4,-716.57"/>
+</g>
+<!-- type~field_options_feature_support&#45;&gt;type~pb_message -->
+<g id="type~~descriptor_proto~~InheritsGraph_edge52" class="edge">
+<title>type~field_options_feature_support&#45;&gt;type~pb_message</title>
+<path fill="none" stroke="#000000" d="M558.75,-345.23C519.33,-351.76 472.1,-361.78 431.3,-376.57"/>
+</g>
+<!-- type~uninterpreted_option_name_part&#45;&gt;type~pb_message -->
+<g id="type~~descriptor_proto~~InheritsGraph_edge53" class="edge">
+<title>type~uninterpreted_option_name_part&#45;&gt;type~pb_message</title>
+<path fill="none" stroke="#000000" d="M114.82,-632.42C108.87,-632.7 102.99,-633.08 97.27,-633.57"/>
+</g>
+</g>
+</svg>
+</div>                <script>
+                  var pantypedescriptor_protoInheritsGraph = svgPanZoom('#typedescriptor_protoInheritsGraph',
+                    {zoomEnabled: true, controlIconsEnabled: true, fit: true, center: true,}
+                  );
+                </script>          <div>
+            <a type="button" class="graph-help" data-bs-toggle="modal" href="#InheritsGraph-help-text">Help</a>
+          </div>
+          <div class="modal fade" id="InheritsGraph-help-text" tabindex="-1" role="dialog">
+            <div class="modal-dialog modal-lg" role="document">
+              <div class="modal-content">
+                <div class="modal-header">
+                  <h4 class="modal-title" id="-graph-help-label">Graph Key</h4>
+                  <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+<p>Nodes of different colours represent the following: </p>
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN"
+ "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
+<!-- Generated by graphviz version 14.1.2 (20260126.1125)
+ -->
+<!-- Title: Graph Key Pages: 1 -->
+<svg width="184pt" height="32pt"
+ viewBox="0.00 0.00 184.00 32.00" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<g id="graph0" class="graph" transform="scale(1 1) rotate(0) translate(4 28.27)">
+<title>Graph Key</title>
+<polygon fill="white" stroke="none" points="-4,4 -4,-28.27 179.88,-28.27 179.88,4 -4,4"/>
+<!-- Type -->
+<g id="node1" class="node">
+<title>Type</title>
+<polygon fill="#5cb85c" stroke="#5cb85c" points="54,-24.27 0,-24.27 0,0 54,0 54,-24.27"/>
+<text xml:space="preserve" text-anchor="middle" x="27" y="-8.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">Type</text>
+</g>
+<!-- This Page&#39;s Entity -->
+<g id="node2" class="node">
+<title>This Page&#39;s Entity</title>
+<polygon fill="none" stroke="black" points="175.88,-24.27 72.12,-24.27 72.12,0 175.88,0 175.88,-24.27"/>
+<text xml:space="preserve" text-anchor="middle" x="124" y="-8.53" font-family="Helvetica,sans-Serif" font-size="10.50">This Page&#39;s Entity</text>
+</g>
+</g>
+</svg>
+
+<p>Solid arrows point from a derived type to the parent type which it
+extends. Dashed arrows point from a derived type to the other
+types it contains as a components, with a label listing the name(s) of
+said component(s).
+</p>
+ </div>
+            </div>
+          </div>
+        </div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-header">
+          <h3 class="card-title">Inherited by</h3>
+        </div>
+        <div class="card-body">
+          <div class="depgraph"><?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN"
+ "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
+<!-- Generated by graphviz version 14.1.2 (20260126.1125)
+ -->
+<!-- Title: type~~descriptor_proto~~InheritedByGraph Pages: 1 -->
+<svg id="typedescriptor_protoInheritedByGraph" width="641pt" height="79pt"
+ viewBox="0.00 0.00 641.00 79.00" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<g id="type~~descriptor_proto~~InheritedByGraph" class="graph" transform="scale(0.956274 0.956274) rotate(0) translate(4 78.52)">
+<title>type~~descriptor_proto~~InheritedByGraph</title>
+<polygon fill="white" stroke="none" points="-4,4 -4,-78.52 666.31,-78.52 666.31,4 -4,4"/>
+<!-- type~descriptor_proto -->
+<g id="type~~descriptor_proto~~InheritedByGraph_node1" class="node">
+<title>type~descriptor_proto</title>
+<polygon fill="none" stroke="black" points="98.52,-45.27 0,-45.27 0,-21 98.52,-21 98.52,-45.27"/>
+<text xml:space="preserve" text-anchor="middle" x="49.26" y="-29.53" font-family="Helvetica,sans-Serif" font-size="10.50">descriptor_proto</text>
+</g>
+<!-- type~descriptor_proto&#45;&gt;type~descriptor_proto -->
+<g id="type~~descriptor_proto~~InheritedByGraph_edge1" class="edge">
+<title>type~descriptor_proto&#45;&gt;type~descriptor_proto</title>
+<path fill="none" stroke="#000000" stroke-dasharray="5,2" d="M66.29,-45.52C71.83,-54.41 66.15,-63.27 49.26,-63.27 40.02,-63.27 34.14,-60.62 31.61,-56.76"/>
+<polygon fill="#000000" stroke="#000000" points="35.09,-57.21 32.15,-47.03 28.1,-56.82 35.09,-57.21"/>
+<text xml:space="preserve" text-anchor="middle" x="49.26" y="-65.49" font-family="Helvetica,sans-Serif" font-size="9.50">nested_type</text>
+</g>
+<!-- type~file_descriptor_proto -->
+<g id="type~~descriptor_proto~~InheritedByGraph_node2" class="node">
+<title>type~file_descriptor_proto</title>
+<g id="a_type~~descriptor_proto~~InheritedByGraph_node2"><a xlink:href="../type/file_descriptor_proto.html" xlink:title="file_descriptor_proto">
+<polygon fill="#5cb85c" stroke="#5cb85c" points="323.79,-45.27 203.52,-45.27 203.52,-21 323.79,-21 323.79,-45.27"/>
+<text xml:space="preserve" text-anchor="middle" x="263.65" y="-29.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">file_descriptor_proto</text>
+</a>
+</g>
+</g>
+<!-- type~file_descriptor_proto&#45;&gt;type~descriptor_proto -->
+<g id="type~~descriptor_proto~~InheritedByGraph_edge2" class="edge">
+<title>type~file_descriptor_proto&#45;&gt;type~descriptor_proto</title>
+<path fill="none" stroke="#000000" stroke-dasharray="5,2" d="M203.21,-33.13C174.17,-33.13 139.31,-33.13 110.21,-33.13"/>
+<polygon fill="#000000" stroke="#000000" points="110.47,-29.64 100.47,-33.14 110.47,-36.64 110.47,-29.64"/>
+<text xml:space="preserve" text-anchor="middle" x="151.02" y="-35.36" font-family="Helvetica,sans-Serif" font-size="9.50">message_type</text>
+</g>
+<!-- type~code_generator_request -->
+<g id="type~~descriptor_proto~~InheritedByGraph_node3" class="node">
+<title>type~code_generator_request</title>
+<g id="a_type~~descriptor_proto~~InheritedByGraph_node3"><a xlink:href="../type/code_generator_request.html" xlink:title="code_generator_request">
+<polygon fill="#5cb85c" stroke="#5cb85c" points="662.31,-66.27 521.04,-66.27 521.04,-42 662.31,-42 662.31,-66.27"/>
+<text xml:space="preserve" text-anchor="middle" x="591.67" y="-50.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">code_generator_request</text>
+</a>
+</g>
+</g>
+<!-- type~code_generator_request&#45;&gt;type~file_descriptor_proto -->
+<g id="type~~descriptor_proto~~InheritedByGraph_edge3" class="edge">
+<title>type~code_generator_request&#45;&gt;type~file_descriptor_proto</title>
+<path fill="none" stroke="#000000" stroke-dasharray="5,2" d="M520.74,-49.63C466.06,-46.11 390.38,-41.23 335.48,-37.7"/>
+<polygon fill="#000000" stroke="#000000" points="335.81,-34.21 325.61,-37.06 335.36,-41.2 335.81,-34.21"/>
+<text xml:space="preserve" text-anchor="middle" x="422.41" y="-50.15" font-family="Helvetica,sans-Serif" font-size="9.50">proto_file, source_file_descriptors</text>
+</g>
+<!-- type~file_descriptor_set -->
+<g id="type~~descriptor_proto~~InheritedByGraph_node4" class="node">
+<title>type~file_descriptor_set</title>
+<g id="a_type~~descriptor_proto~~InheritedByGraph_node4"><a xlink:href="../type/file_descriptor_set.html" xlink:title="file_descriptor_set">
+<polygon fill="#5cb85c" stroke="#5cb85c" points="645.81,-24.27 537.54,-24.27 537.54,0 645.81,0 645.81,-24.27"/>
+<text xml:space="preserve" text-anchor="middle" x="591.67" y="-8.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">file_descriptor_set</text>
+</a>
+</g>
+</g>
+<!-- type~file_descriptor_set&#45;&gt;type~file_descriptor_proto -->
+<g id="type~~descriptor_proto~~InheritedByGraph_edge4" class="edge">
+<title>type~file_descriptor_set&#45;&gt;type~file_descriptor_proto</title>
+<path fill="none" stroke="#000000" stroke-dasharray="5,2" d="M537.18,-13.07C486.72,-14.28 409,-16.98 341.79,-22.88 339.62,-23.08 337.42,-23.28 335.19,-23.5"/>
+<polygon fill="#000000" stroke="#000000" points="335.05,-20 325.48,-24.55 335.8,-26.96 335.05,-20"/>
+<text xml:space="preserve" text-anchor="middle" x="422.41" y="-25.11" font-family="Helvetica,sans-Serif" font-size="9.50">file</text>
+</g>
+</g>
+</svg>
+</div>                <script>
+                  var pantypedescriptor_protoInheritedByGraph = svgPanZoom('#typedescriptor_protoInheritedByGraph',
+                    {zoomEnabled: true, controlIconsEnabled: true, fit: true, center: true,}
+                  );
+                </script>          <div>
+            <a type="button" class="graph-help" data-bs-toggle="modal" href="#InheritedByGraph-help-text">Help</a>
+          </div>
+          <div class="modal fade" id="InheritedByGraph-help-text" tabindex="-1" role="dialog">
+            <div class="modal-dialog modal-lg" role="document">
+              <div class="modal-content">
+                <div class="modal-header">
+                  <h4 class="modal-title" id="-graph-help-label">Graph Key</h4>
+                  <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+<p>Nodes of different colours represent the following: </p>
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN"
+ "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
+<!-- Generated by graphviz version 14.1.2 (20260126.1125)
+ -->
+<!-- Title: Graph Key Pages: 1 -->
+<svg width="184pt" height="32pt"
+ viewBox="0.00 0.00 184.00 32.00" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<g id="graph0" class="graph" transform="scale(1 1) rotate(0) translate(4 28.27)">
+<title>Graph Key</title>
+<polygon fill="white" stroke="none" points="-4,4 -4,-28.27 179.88,-28.27 179.88,4 -4,4"/>
+<!-- Type -->
+<g id="node1" class="node">
+<title>Type</title>
+<polygon fill="#5cb85c" stroke="#5cb85c" points="54,-24.27 0,-24.27 0,0 54,0 54,-24.27"/>
+<text xml:space="preserve" text-anchor="middle" x="27" y="-8.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">Type</text>
+</g>
+<!-- This Page&#39;s Entity -->
+<g id="node2" class="node">
+<title>This Page&#39;s Entity</title>
+<polygon fill="none" stroke="black" points="175.88,-24.27 72.12,-24.27 72.12,0 175.88,0 175.88,-24.27"/>
+<text xml:space="preserve" text-anchor="middle" x="124" y="-8.53" font-family="Helvetica,sans-Serif" font-size="10.50">This Page&#39;s Entity</text>
+</g>
+</g>
+</svg>
+
+<p>Solid arrows point from a derived type to the parent type which it
+extends. Dashed arrows point from a derived type to the other
+types it contains as a components, with a label listing the name(s) of
+said component(s).
+</p>
+ </div>
+            </div>
+          </div>
+        </div>
+        </div>
+      </div>
+    <br>
+
+    <section>
+    <h2>Components</h2>
+      <table class="table table-striped varlist">
+    <thead>
+      <tr>
+        <th scope="col">Type</th>
+<th scope="col">Visibility</th>        <th scope="col">Attributes</th>
+        <th scope="col"></th>
+        <th scope="col">Name</th>
+<th></th><th scope="col">Initial</th>        <th scope="col"></th>
+    </thead>
+    <tbody>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-unknown_fields"></span>
+              integer(kind=int8),
+            </td>
+              <td>public,</td>
+            <td>
+              allocatable
+            </td>
+            <td>::</td>
+            <td><strong>unknown_fields</strong>(:)</td>
+                <td></td>
+                <td></td>
+            <td>
+                <p>Raw bytes of fields this message did not recognise, kept on round trip.</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-name~14"></span>
+              character(len=:),
+            </td>
+              <td>public,</td>
+            <td>
+              allocatable
+            </td>
+            <td>::</td>
+            <td><strong>name</strong></td>
+                <td></td>
+                <td></td>
+            <td>
+                <p>name = 1</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-has_name~8"></span>
+              logical,
+            </td>
+              <td>public</td>
+            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>has_name</strong></td>
+<td> =</td>
+                <td>.false.</td>
+            <td>
+                
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-field~5"></span>
+              type(<a href='field_descriptor_proto.html'>field_descriptor_proto</a>),
+            </td>
+              <td>public,</td>
+            <td>
+              allocatable
+            </td>
+            <td>::</td>
+            <td><strong>field</strong>(:)</td>
+                <td></td>
+                <td></td>
+            <td>
+                <p>field = 2</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-extension"></span>
+              type(<a href='field_descriptor_proto.html'>field_descriptor_proto</a>),
+            </td>
+              <td>public,</td>
+            <td>
+              allocatable
+            </td>
+            <td>::</td>
+            <td><strong>extension</strong>(:)</td>
+                <td></td>
+                <td></td>
+            <td>
+                <p>extension = 6</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-nested_type"></span>
+              type(<a href='descriptor_proto.html'>descriptor_proto</a>),
+            </td>
+              <td>public,</td>
+            <td>
+              allocatable
+            </td>
+            <td>::</td>
+            <td><strong>nested_type</strong>(:)</td>
+                <td></td>
+                <td></td>
+            <td>
+                <p>nested_type = 3</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-enum_type~2"></span>
+              type(<a href='enum_descriptor_proto.html'>enum_descriptor_proto</a>),
+            </td>
+              <td>public,</td>
+            <td>
+              allocatable
+            </td>
+            <td>::</td>
+            <td><strong>enum_type</strong>(:)</td>
+                <td></td>
+                <td></td>
+            <td>
+                <p>enum_type = 4</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-extension_range"></span>
+              type(<a href='descriptor_proto_extension_range.html'>descriptor_proto_extension_range</a>),
+            </td>
+              <td>public,</td>
+            <td>
+              allocatable
+            </td>
+            <td>::</td>
+            <td><strong>extension_range</strong>(:)</td>
+                <td></td>
+                <td></td>
+            <td>
+                <p>extension_range = 5</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-oneof_decl"></span>
+              type(<a href='oneof_descriptor_proto.html'>oneof_descriptor_proto</a>),
+            </td>
+              <td>public,</td>
+            <td>
+              allocatable
+            </td>
+            <td>::</td>
+            <td><strong>oneof_decl</strong>(:)</td>
+                <td></td>
+                <td></td>
+            <td>
+                <p>oneof_decl = 8</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-options~12"></span>
+              type(<a href='message_options.html'>message_options</a>),
+            </td>
+              <td>public,</td>
+            <td>
+              allocatable
+            </td>
+            <td>::</td>
+            <td><strong>options</strong></td>
+                <td></td>
+                <td></td>
+            <td>
+                <p>options = 7</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-reserved_range~2"></span>
+              type(<a href='descriptor_proto_reserved_range.html'>descriptor_proto_reserved_range</a>),
+            </td>
+              <td>public,</td>
+            <td>
+              allocatable
+            </td>
+            <td>::</td>
+            <td><strong>reserved_range</strong>(:)</td>
+                <td></td>
+                <td></td>
+            <td>
+                <p>reserved_range = 9</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-reserved_name~2"></span>
+              type(<a href='pb_string.html'>pb_string</a>),
+            </td>
+              <td>public,</td>
+            <td>
+              allocatable
+            </td>
+            <td>::</td>
+            <td><strong>reserved_name</strong>(:)</td>
+                <td></td>
+                <td></td>
+            <td>
+                <p>reserved_name = 10</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-visibility~2"></span>
+              integer(kind=int32),
+            </td>
+              <td>public</td>
+            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>visibility</strong></td>
+<td> =</td>
+                <td>0</td>
+            <td>
+                <p>visibility = 11</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-has_visibility~2"></span>
+              logical,
+            </td>
+              <td>public</td>
+            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>has_visibility</strong></td>
+<td> =</td>
+                <td>.false.</td>
+            <td>
+                
+            </td>
+        </tr>
+    </tbody>
+  </table>
+
+    </section>
+    <br>
+    
+
+
+      <section>
+        <h2>Type-Bound Procedures</h2>
+          <div class="row">
+              <div class="card mt-3">
+    <div class="card-header codesum">
+      <span class="anchor" id="boundprocedure-serialize"></span>
+      <h3>
+          procedure, public ::
+  <strong>serialize</strong> => message_serialize
+        
+      </h3>
+    </div>
+      <ul class="list-group">
+          <li class="list-group-item">
+                    <h3>
+    private  function message_serialize(self) result(bytes)  
+</h3>
+
+  <p>Encode <code>self</code> to a new byte array.</p>
+
+  <h4>Arguments</h4>
+      <table class="table table-striped varlist">
+    <thead>
+      <tr>
+        <th scope="col">Type</th>
+<th scope="col">Intent</th><th scope="col">Optional</th>        <th scope="col">Attributes</th>
+        <th scope="col"></th>
+        <th scope="col">Name</th>
+        <th scope="col"></th>
+    </thead>
+    <tbody>
+        <tr>
+            <td>
+              <span class="anchor" ></span>
+              class(<a href='pb_message.html'>pb_message</a>),
+            </td>
+<td>intent(in)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>self</strong></td>
+            <td>
+                
+            </td>
+        </tr>
+    </tbody>
+  </table>
+
+    <h4>
+    Return Value
+    <small>integer(kind=int8), allocatable, (:)</small>
+    </h4>
+    
+
+          </li>
+      </ul>
+  </div>
+
+          </div>
+          <div class="row">
+              <div class="card mt-3">
+    <div class="card-header codesum">
+      <span class="anchor" id="boundprocedure-parse"></span>
+      <h3>
+          procedure, public ::
+  <strong>parse</strong> => message_parse
+        
+      </h3>
+    </div>
+      <ul class="list-group">
+          <li class="list-group-item">
+                    <h3>
+    private  subroutine message_parse(self, bytes, stat, errmsg, partial)  
+</h3>
+
+  <p>Replace <code>self</code> with the message in <code>bytes</code>: the result is that of
+<code>clear()</code> followed by parsing, but storage <code>self</code> already holds is
+reused (see <code>pb_input%reuse</code>). Unless <code>partial</code> is true, a
+missing <code>required</code> field (proto2) is an error, PB_ERR_MISSING_REQUIRED,
+and <code>errmsg</code> names it; the parsed fields are kept either way.</p>
+
+  <h4>Arguments</h4>
+      <table class="table table-striped varlist">
+    <thead>
+      <tr>
+        <th scope="col">Type</th>
+<th scope="col">Intent</th><th scope="col">Optional</th>        <th scope="col">Attributes</th>
+        <th scope="col"></th>
+        <th scope="col">Name</th>
+        <th scope="col"></th>
+    </thead>
+    <tbody>
+        <tr>
+            <td>
+              <span class="anchor" ></span>
+              class(<a href='pb_message.html'>pb_message</a>),
+            </td>
+<td>intent(inout)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>self</strong></td>
+            <td>
+                
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" ></span>
+              integer(kind=int8),
+            </td>
+<td>intent(in)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>bytes</strong>(:)</td>
+            <td>
+                
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" ></span>
+              integer,
+            </td>
+<td>intent(out)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>stat</strong></td>
+            <td>
+                
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" ></span>
+              character(len=:),
+            </td>
+<td>intent(out),</td>
+              <td>optional,</td>            <td>
+              allocatable
+            </td>
+            <td>::</td>
+            <td><strong>errmsg</strong></td>
+            <td>
+                
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" ></span>
+              logical,
+            </td>
+<td>intent(in),</td>
+              <td>optional</td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>partial</strong></td>
+            <td>
+                
+            </td>
+        </tr>
+    </tbody>
+  </table>
+
+
+          </li>
+      </ul>
+  </div>
+
+          </div>
+          <div class="row">
+              <div class="card mt-3">
+    <div class="card-header codesum">
+      <span class="anchor" id="boundprocedure-serialize_to~48"></span>
+      <h3>
+          procedure, public ::
+  <strong>serialize_to</strong> => descriptor_proto_serialize_to
+        
+      </h3>
+    </div>
+      <ul class="list-group">
+          <li class="list-group-item">
+                    <h3>
+    private recursive subroutine descriptor_proto_serialize_to(self, out)  
+</h3>
+
+  
+
+  <h4>Arguments</h4>
+      <table class="table table-striped varlist">
+    <thead>
+      <tr>
+        <th scope="col">Type</th>
+<th scope="col">Intent</th><th scope="col">Optional</th>        <th scope="col">Attributes</th>
+        <th scope="col"></th>
+        <th scope="col">Name</th>
+        <th scope="col"></th>
+    </thead>
+    <tbody>
+        <tr>
+            <td>
+              <span class="anchor" ></span>
+              class(<a href='descriptor_proto.html'>descriptor_proto</a>),
+            </td>
+<td>intent(in)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>self</strong></td>
+            <td>
+                
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" ></span>
+              type(<a href='pb_output.html'>pb_output</a>),
+            </td>
+<td>intent(inout)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>out</strong></td>
+            <td>
+                
+            </td>
+        </tr>
+    </tbody>
+  </table>
+
+
+          </li>
+      </ul>
+  </div>
+
+          </div>
+          <div class="row">
+              <div class="card mt-3">
+    <div class="card-header codesum">
+      <span class="anchor" id="boundprocedure-parse_from~48"></span>
+      <h3>
+          procedure, public ::
+  <strong>parse_from</strong> => descriptor_proto_parse_from
+        
+      </h3>
+    </div>
+      <ul class="list-group">
+          <li class="list-group-item">
+                    <h3>
+    private recursive subroutine descriptor_proto_parse_from(self, in, stat)  
+</h3>
+
+  
+
+  <h4>Arguments</h4>
+      <table class="table table-striped varlist">
+    <thead>
+      <tr>
+        <th scope="col">Type</th>
+<th scope="col">Intent</th><th scope="col">Optional</th>        <th scope="col">Attributes</th>
+        <th scope="col"></th>
+        <th scope="col">Name</th>
+        <th scope="col"></th>
+    </thead>
+    <tbody>
+        <tr>
+            <td>
+              <span class="anchor" ></span>
+              class(<a href='descriptor_proto.html'>descriptor_proto</a>),
+            </td>
+<td>intent(inout)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>self</strong></td>
+            <td>
+                
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" ></span>
+              type(<a href='pb_input.html'>pb_input</a>),
+            </td>
+<td>intent(inout)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>in</strong></td>
+            <td>
+                
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" ></span>
+              integer,
+            </td>
+<td>intent(out)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>stat</strong></td>
+            <td>
+                
+            </td>
+        </tr>
+    </tbody>
+  </table>
+
+
+          </li>
+      </ul>
+  </div>
+
+          </div>
+          <div class="row">
+              <div class="card mt-3">
+    <div class="card-header codesum">
+      <span class="anchor" id="boundprocedure-byte_size~48"></span>
+      <h3>
+          procedure, public ::
+  <strong>byte_size</strong> => descriptor_proto_byte_size
+        
+      </h3>
+    </div>
+      <ul class="list-group">
+          <li class="list-group-item">
+                    <h3>
+    private recursive function descriptor_proto_byte_size(self) result(pbl_n)  
+</h3>
+
+  
+
+  <h4>Arguments</h4>
+      <table class="table table-striped varlist">
+    <thead>
+      <tr>
+        <th scope="col">Type</th>
+<th scope="col">Intent</th><th scope="col">Optional</th>        <th scope="col">Attributes</th>
+        <th scope="col"></th>
+        <th scope="col">Name</th>
+        <th scope="col"></th>
+    </thead>
+    <tbody>
+        <tr>
+            <td>
+              <span class="anchor" ></span>
+              class(<a href='descriptor_proto.html'>descriptor_proto</a>),
+            </td>
+<td>intent(in)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>self</strong></td>
+            <td>
+                
+            </td>
+        </tr>
+    </tbody>
+  </table>
+
+    <h4>
+    Return Value
+    <small>integer</small>
+    </h4>
+    
+
+          </li>
+      </ul>
+  </div>
+
+          </div>
+          <div class="row">
+              <div class="card mt-3">
+    <div class="card-header codesum">
+      <span class="anchor" id="boundprocedure-clear~48"></span>
+      <h3>
+          procedure, public ::
+  <strong>clear</strong> => descriptor_proto_clear
+        
+      </h3>
+    </div>
+      <ul class="list-group">
+          <li class="list-group-item">
+                    <h3>
+    private recursive subroutine descriptor_proto_clear(self)  
+</h3>
+
+  
+
+  <h4>Arguments</h4>
+      <table class="table table-striped varlist">
+    <thead>
+      <tr>
+        <th scope="col">Type</th>
+<th scope="col">Intent</th><th scope="col">Optional</th>        <th scope="col">Attributes</th>
+        <th scope="col"></th>
+        <th scope="col">Name</th>
+        <th scope="col"></th>
+    </thead>
+    <tbody>
+        <tr>
+            <td>
+              <span class="anchor" ></span>
+              class(<a href='descriptor_proto.html'>descriptor_proto</a>),
+            </td>
+<td>intent(inout)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>self</strong></td>
+            <td>
+                
+            </td>
+        </tr>
+    </tbody>
+  </table>
+
+
+          </li>
+      </ul>
+  </div>
+
+          </div>
+          <div class="row">
+              <div class="card mt-3">
+    <div class="card-header codesum">
+      <span class="anchor" id="boundprocedure-is_initialized~20"></span>
+      <h3>
+          procedure, public ::
+  <strong>is_initialized</strong> => descriptor_proto_is_initialized
+        
+      </h3>
+    </div>
+      <ul class="list-group">
+          <li class="list-group-item">
+                    <h3>
+    private recursive function descriptor_proto_is_initialized(self, missing) result(pbl_ok)  
+</h3>
+
+  <p>True when every required field, here and in contained messages, is present;
+otherwise <code>missing</code> names the first one that is not.</p>
+
+  <h4>Arguments</h4>
+      <table class="table table-striped varlist">
+    <thead>
+      <tr>
+        <th scope="col">Type</th>
+<th scope="col">Intent</th><th scope="col">Optional</th>        <th scope="col">Attributes</th>
+        <th scope="col"></th>
+        <th scope="col">Name</th>
+        <th scope="col"></th>
+    </thead>
+    <tbody>
+        <tr>
+            <td>
+              <span class="anchor" ></span>
+              class(<a href='descriptor_proto.html'>descriptor_proto</a>),
+            </td>
+<td>intent(in)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>self</strong></td>
+            <td>
+                
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" ></span>
+              character(len=:),
+            </td>
+<td>intent(out),</td>
+              <td>optional,</td>            <td>
+              allocatable
+            </td>
+            <td>::</td>
+            <td><strong>missing</strong></td>
+            <td>
+                
+            </td>
+        </tr>
+    </tbody>
+  </table>
+
+    <h4>
+    Return Value
+    <small>logical</small>
+    </h4>
+    
+
+          </li>
+      </ul>
+  </div>
+
+          </div>
+      </section>
+
+    <section>
+    <h3><span class="anchor" id="src"></span>Source Code</h3>
+    <div class="hl codehilite"><pre><span></span><span class="w">    </span><span class="k">type</span><span class="p">,</span><span class="w"> </span><span class="k">extends</span><span class="p">(</span><span class="n">pb_message</span><span class="p">),</span><span class="w"> </span><span class="k">public</span><span class="w"> </span><span class="kd">::</span><span class="w"> </span><span class="n">descriptor_proto</span><span class="w"></span>
+<span class="w">        </span><span class="kt">character</span><span class="p">(</span><span class="nb">len</span><span class="o">=</span><span class="p">:),</span><span class="w"> </span><span class="k">allocatable</span><span class="w"> </span><span class="kd">::</span><span class="w"> </span><span class="n">name</span><span class="w">  </span><span class="c">!! name = 1</span>
+<span class="w">        </span><span class="kt">logical</span><span class="w"> </span><span class="kd">::</span><span class="w"> </span><span class="n">has_name</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">.</span><span class="n">false</span><span class="p">.</span><span class="w"></span>
+<span class="w">        </span><span class="k">type</span><span class="p">(</span><span class="n">field_descriptor_proto</span><span class="p">),</span><span class="w"> </span><span class="k">allocatable</span><span class="w"> </span><span class="kd">::</span><span class="w"> </span><span class="n">field</span><span class="p">(:)</span><span class="w">  </span><span class="c">!! field = 2</span>
+<span class="w">        </span><span class="k">type</span><span class="p">(</span><span class="n">field_descriptor_proto</span><span class="p">),</span><span class="w"> </span><span class="k">allocatable</span><span class="w"> </span><span class="kd">::</span><span class="w"> </span><span class="n">extension</span><span class="p">(:)</span><span class="w">  </span><span class="c">!! extension = 6</span>
+<span class="w">        </span><span class="k">type</span><span class="p">(</span><span class="n">descriptor_proto</span><span class="p">),</span><span class="w"> </span><span class="k">allocatable</span><span class="w"> </span><span class="kd">::</span><span class="w"> </span><span class="n">nested_type</span><span class="p">(:)</span><span class="w">  </span><span class="c">!! nested_type = 3</span>
+<span class="w">        </span><span class="k">type</span><span class="p">(</span><span class="n">enum_descriptor_proto</span><span class="p">),</span><span class="w"> </span><span class="k">allocatable</span><span class="w"> </span><span class="kd">::</span><span class="w"> </span><span class="n">enum_type</span><span class="p">(:)</span><span class="w">  </span><span class="c">!! enum_type = 4</span>
+<span class="w">        </span><span class="k">type</span><span class="p">(</span><span class="n">descriptor_proto_extension_range</span><span class="p">),</span><span class="w"> </span><span class="k">allocatable</span><span class="w"> </span><span class="kd">::</span><span class="w"> </span><span class="n">extension_range</span><span class="p">(:)</span><span class="w">  </span><span class="c">!! extension_range = 5</span>
+<span class="w">        </span><span class="k">type</span><span class="p">(</span><span class="n">oneof_descriptor_proto</span><span class="p">),</span><span class="w"> </span><span class="k">allocatable</span><span class="w"> </span><span class="kd">::</span><span class="w"> </span><span class="n">oneof_decl</span><span class="p">(:)</span><span class="w">  </span><span class="c">!! oneof_decl = 8</span>
+<span class="w">        </span><span class="k">type</span><span class="p">(</span><span class="n">message_options</span><span class="p">),</span><span class="w"> </span><span class="k">allocatable</span><span class="w"> </span><span class="kd">::</span><span class="w"> </span><span class="k">options</span><span class="w">  </span><span class="c">!! options = 7</span>
+<span class="w">        </span><span class="k">type</span><span class="p">(</span><span class="n">descriptor_proto_reserved_range</span><span class="p">),</span><span class="w"> </span><span class="k">allocatable</span><span class="w"> </span><span class="kd">::</span><span class="w"> </span><span class="n">reserved_range</span><span class="p">(:)</span><span class="w">  </span><span class="c">!! reserved_range = 9</span>
+<span class="w">        </span><span class="k">type</span><span class="p">(</span><span class="n">pb_string</span><span class="p">),</span><span class="w"> </span><span class="k">allocatable</span><span class="w"> </span><span class="kd">::</span><span class="w"> </span><span class="n">reserved_name</span><span class="p">(:)</span><span class="w">  </span><span class="c">!! reserved_name = 10</span>
+<span class="w">        </span><span class="kt">integer</span><span class="p">(</span><span class="n">int32</span><span class="p">)</span><span class="w"> </span><span class="kd">::</span><span class="w"> </span><span class="n">visibility</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="w">  </span><span class="c">!! visibility = 11</span>
+<span class="w">        </span><span class="kt">logical</span><span class="w"> </span><span class="kd">::</span><span class="w"> </span><span class="n">has_visibility</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">.</span><span class="n">false</span><span class="p">.</span><span class="w"></span>
+<span class="w">    </span><span class="k">contains</span>
+<span class="k">        procedure</span><span class="w"> </span><span class="kd">::</span><span class="w"> </span><span class="n">serialize_to</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="n">descriptor_proto_serialize_to</span><span class="w"></span>
+<span class="w">        </span><span class="k">procedure</span><span class="w"> </span><span class="kd">::</span><span class="w"> </span><span class="n">parse_from</span><span class="w">   </span><span class="o">=&gt;</span><span class="w"> </span><span class="n">descriptor_proto_parse_from</span><span class="w"></span>
+<span class="w">        </span><span class="k">procedure</span><span class="w"> </span><span class="kd">::</span><span class="w"> </span><span class="n">byte_size</span><span class="w">    </span><span class="o">=&gt;</span><span class="w"> </span><span class="n">descriptor_proto_byte_size</span><span class="w"></span>
+<span class="w">        </span><span class="k">procedure</span><span class="w"> </span><span class="kd">::</span><span class="w"> </span><span class="n">clear</span><span class="w">        </span><span class="o">=&gt;</span><span class="w"> </span><span class="n">descriptor_proto_clear</span><span class="w"></span>
+<span class="w">        </span><span class="k">procedure</span><span class="w"> </span><span class="kd">::</span><span class="w"> </span><span class="n">is_initialized</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="n">descriptor_proto_is_initialized</span><span class="w"></span>
+<span class="w">    </span><span class="k">end type </span><span class="n">descriptor_proto</span><span class="w"></span>
+</pre></div>
+
+    </section>
+    
+    </div>
+  </div>
+
+      <hr>
+    </div> <!-- /container -->
+    <footer>
+      <div class="container">
+        <div class="row justify-content-between">
+          <div class="col">
+            <p>
+              protobuf-fortran
+ was developed by Jacob Williams<br>              &copy; 2026 <a rel="license" href="http://www.freebsd.org/copyright/freebsd-doc-license.html">FreeBSD Documentation License</a>
+</p>
+          </div>
+          <div class="col">
+            <p class="text-end">
+              Documentation generated by
+              <a href="https://github.com/Fortran-FOSS-Programmers/ford">FORD</a>
+            </p>
+          </div>
+        </div>
+        <br>
+      </div> <!-- /container -->
+    </footer>
+  </body>
+</html>

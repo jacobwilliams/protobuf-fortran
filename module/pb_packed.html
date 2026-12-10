@@ -1,0 +1,2609 @@
+<!-- -*- mode: jinja2 -*- -->
+
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+      <meta name="description" content="Protocol Buffers for modern Fortran">
+    <meta name="author" content="Jacob Williams" >
+    <link rel="icon" href="../favicon.png">
+
+    <title>pb_packed &ndash; protobuf-fortran</title>
+
+    <!-- Bootstrap -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet"
+          integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"
+            integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz" crossorigin="anonymous"></script>
+    <!-- Font Awesome -->
+    <link href="../css/fontawesome.min.css" rel="stylesheet">
+    <link href="../css/brands.min.css" rel="stylesheet">
+    <link href="../css/regular.min.css" rel="stylesheet">
+    <link href="../css/solid.min.css" rel="stylesheet">
+    <link href="../css/v4-font-face.min.css" rel="stylesheet">
+    <link href="../css/v4-shims.min.css" rel="stylesheet">
+    <!-- MathJax -->
+    <script type="text/x-mathjax-config">
+      MathJax.Hub.Config({
+        TeX: { equationNumbers: { autoNumber: "AMS" } }
+      });
+    </script>
+    <script src="https://cdn.jsdelivr.net/npm/mathjax@2.7.9/MathJax.js?config=TeX-AMS-MML_HTMLorMML" async
+            integrity="sha256-DViIOMYdwlM/axqoGDPeUyf0urLoHMN4QACBKyB58Uw=" crossorigin="anonymous"></script>
+    <!-- Other scripts and stylesheets -->
+    <link href="../css/local.css" rel="stylesheet">
+    <link href="../css/pygments.css" rel="stylesheet">
+    <script src="../js/svg-pan-zoom.min.js"></script>
+  </head>
+
+  <body>
+
+    <!-- Fixed navbar -->
+    <div class="container-fluid mb-sm-4 mb-xl-2">
+      <nav class="navbar navbar-expand-lg navbar-dark bg-dark fixed-top">
+        <div class="container">
+          <a class="navbar-brand" href="../index.html">protobuf-fortran </a>
+          <button type="button" class="navbar-toggler" data-bs-toggle="collapse" data-bs-target="#navbar"
+                  aria-expanded="false" aria-controls="navbar" aria-label="Toggle navigation">
+                  <span class="navbar-toggler-icon">
+          </button>
+
+          <div id="navbar" class="navbar-collapse collapse">
+            <ul class="navbar-nav">
+                  <li class="nav-item">
+                    <a class="nav-link" href="../lists/files.html">Source Files</a>
+                  </li>
+                <li class="nav-item">
+                  <a class="nav-link" href="../lists/modules.html">Modules</a>
+                </li>
+                <li class="nav-item">
+                  <a class="nav-link" href="../lists/procedures.html">Procedures</a>
+                </li>
+                <li class="nav-item">
+                  <a class="nav-link" href="../lists/types.html">Derived Types</a>
+                </li>
+            </ul>
+              <div class="d-flex align-items-end flex-grow-1">
+                <form action="../search.html" role="search" class="ms-auto">
+                  <input type="text" class="form-control" aria-label="Search" placeholder="Search" name="q" id="tipue_search_input" autocomplete="off" required>
+                </form>
+              </div>
+          </div><!--/.nav-collapse -->
+        </div>
+      </nav>
+    </div>
+
+    <div class="container">
+  <div class="row">
+    <h1>pb_packed
+      <small>Module</small>
+      
+    </h1>
+      <div class="container p-2 mb-4 bg-light border rounded-3">
+    <div class="row align-items-center justify-content-between" id="info-bar">
+      <div class="col">
+        <ul class="list-inline" style="margin-bottom:0px;display:inline">
+            <li class="list-inline-item" id="meta-license"><i class="fa fa-legal"></i> <a rel="license" href="http://www.freebsd.org/copyright/freebsd-doc-license.html">FreeBSD Documentation License</a></li>
+
+            <li class="list-inline-item" id="statements"><i class="fa fa-list-ol"></i>
+              <a data-bs-toggle="tooltip" data-bs-placement="bottom" data-bs-html="true"
+                 title=" 5.5% of total for modules and submodules.">680 statements</a>
+            </li>
+
+            <li class="list-inline-item" id="source-file">
+              <i class="fa fa-code"></i>
+              <a href="../src/pb_packed.f90"> Source File</a>
+            </li>
+        </ul>
+      </div>
+      <div class="col">
+        <nav aria-label="breadcrumb">
+          <ol class="breadcrumb justify-content-end mb-0">
+                <li class="breadcrumb-item"><a href='../sourcefile/pb_packed.f90.html'>pb_packed.f90</a></li>
+            <li class="breadcrumb-item active" aria-current="page">pb_packed</li>
+          </ol>
+        </nav>
+      </div>
+    </div>
+  </div>
+  <script>
+    // Enable Bootstrap tooltips
+    (function () {
+      const tooltipTriggerList = document.querySelectorAll('[data-bs-toggle="tooltip"]')
+      const tooltipList = [...tooltipTriggerList].map(tooltipTriggerEl => new bootstrap.Tooltip(tooltipTriggerEl))
+    })();
+  </script>
+
+  </div>
+
+  <div class="row">
+    <div class="col-md-3">
+        <div id="sidebar">
+      <h3>Contents</h3>
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+      <div class="card mb-4">
+      <a data-bs-toggle="collapse" href="#subs-0"
+         aria-expanded="false" aria-controls="subs-0">
+         <h4 class="card-header bg-primary text-white">Subroutines</h4>
+      </a>
+      <div id="subs-0" class="collapse">
+        <div class="list-group list-group-flush">
+            <a class="list-group-item" href="../module/pb_packed.html#proc-pb_read_packed_int32">pb_read_packed_int32</a>
+            <a class="list-group-item" href="../module/pb_packed.html#proc-pb_read_packed_int64">pb_read_packed_int64</a>
+            <a class="list-group-item" href="../module/pb_packed.html#proc-pb_read_packed_uint32">pb_read_packed_uint32</a>
+            <a class="list-group-item" href="../module/pb_packed.html#proc-pb_read_packed_uint64">pb_read_packed_uint64</a>
+            <a class="list-group-item" href="../module/pb_packed.html#proc-pb_read_packed_sint32">pb_read_packed_sint32</a>
+            <a class="list-group-item" href="../module/pb_packed.html#proc-pb_read_packed_sint64">pb_read_packed_sint64</a>
+            <a class="list-group-item" href="../module/pb_packed.html#proc-pb_read_packed_bool">pb_read_packed_bool</a>
+            <a class="list-group-item" href="../module/pb_packed.html#proc-pb_read_packed_fixed32">pb_read_packed_fixed32</a>
+            <a class="list-group-item" href="../module/pb_packed.html#proc-pb_read_packed_sfixed32">pb_read_packed_sfixed32</a>
+            <a class="list-group-item" href="../module/pb_packed.html#proc-pb_read_packed_float">pb_read_packed_float</a>
+            <a class="list-group-item" href="../module/pb_packed.html#proc-pb_read_packed_fixed64">pb_read_packed_fixed64</a>
+            <a class="list-group-item" href="../module/pb_packed.html#proc-pb_read_packed_double">pb_read_packed_double</a>
+            <a class="list-group-item" href="../module/pb_packed.html#proc-pb_write_packed_int32">pb_write_packed_int32</a>
+            <a class="list-group-item" href="../module/pb_packed.html#proc-pb_write_packed_int64">pb_write_packed_int64</a>
+            <a class="list-group-item" href="../module/pb_packed.html#proc-pb_write_packed_uint32">pb_write_packed_uint32</a>
+            <a class="list-group-item" href="../module/pb_packed.html#proc-pb_write_packed_uint64">pb_write_packed_uint64</a>
+            <a class="list-group-item" href="../module/pb_packed.html#proc-pb_write_packed_sint32">pb_write_packed_sint32</a>
+            <a class="list-group-item" href="../module/pb_packed.html#proc-pb_write_packed_sint64">pb_write_packed_sint64</a>
+            <a class="list-group-item" href="../module/pb_packed.html#proc-pb_write_packed_bool">pb_write_packed_bool</a>
+            <a class="list-group-item" href="../module/pb_packed.html#proc-pb_write_packed_fixed32">pb_write_packed_fixed32</a>
+            <a class="list-group-item" href="../module/pb_packed.html#proc-pb_write_packed_sfixed32">pb_write_packed_sfixed32</a>
+            <a class="list-group-item" href="../module/pb_packed.html#proc-pb_write_packed_float">pb_write_packed_float</a>
+            <a class="list-group-item" href="../module/pb_packed.html#proc-pb_write_packed_fixed64">pb_write_packed_fixed64</a>
+            <a class="list-group-item" href="../module/pb_packed.html#proc-pb_write_packed_double">pb_write_packed_double</a>
+        </div>
+      </div>
+    </div>
+
+  
+  
+  
+  
+  
+  
+  
+
+
+  </div>
+
+    </div>
+
+    <div class="col-md-9" id='text'>
+      <p>Readers for packed repeated scalar fields: the whole run is decoded into
+the array in one go, which is allocated once at its final size.</p>
+<p>Each <code>pb_read_packed_&lt;type&gt;(in, a, n, stat)</code> reads a length prefix and the
+values after it, appending them to <code>a(1:n)</code> and advancing <code>n</code>. As with
+<code>pb_push</code>, <code>size(a)</code> may exceed <code>n</code> until <code>pb_shrink</code> is called.</p>
+<p>Each <code>pb_write_packed_&lt;type&gt;(out, key, a)</code> writes a whole packed field: the
+key (<code>field*8 + 2</code>), the length and the values; nothing if <code>a</code> is empty. The
+buffer is grown once for the whole run.</p>
+<br>          <div class="card mb-4">
+      <h3 class="card-header card-title bg-light">Uses</h3>
+      <div class="card-body">
+        <ul class="list-group list-group-flush">
+            <li class="list-group-item">
+              <ul class="list-inline">
+                  <li class="list-inline-item"><a href='pb_wire.html'>pb_wire</a></li>
+                  <li class="list-inline-item"><a href='pb_buffer.html'>pb_buffer</a></li>
+                  <li class="list-inline-item"><a href='pb_kinds.html'>pb_kinds</a></li>
+              </ul>
+            </li>
+            <li class="list-group-item">
+              <div class="depgraph"><?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN"
+ "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
+<!-- Generated by graphviz version 14.1.2 (20260126.1125)
+ -->
+<!-- Title: module~~pb_packed~~UsesGraph Pages: 1 -->
+<svg id="modulepb_packedUsesGraph" width="489pt" height="72pt"
+ viewBox="0.00 0.00 489.00 72.00" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<g id="module~~pb_packed~~UsesGraph" class="graph" transform="scale(1 1) rotate(0) translate(4 68.39)">
+<title>module~~pb_packed~~UsesGraph</title>
+<polygon fill="white" stroke="none" points="-4,4 -4,-68.39 485.08,-68.39 485.08,4 -4,4"/>
+<!-- module~pb_packed -->
+<g id="module~~pb_packed~~UsesGraph_node1" class="node">
+<title>module~pb_packed</title>
+<polygon fill="none" stroke="black" points="481.08,-56.49 411.81,-56.49 411.81,-32.22 481.08,-32.22 481.08,-56.49"/>
+<text xml:space="preserve" text-anchor="middle" x="446.44" y="-40.76" font-family="Helvetica,sans-Serif" font-size="10.50">pb_packed</text>
+</g>
+<!-- module~pb_buffer -->
+<g id="module~~pb_packed~~UsesGraph_node2" class="node">
+<title>module~pb_buffer</title>
+<g id="a_module~~pb_packed~~UsesGraph_node2"><a xlink:href="../module/pb_buffer.html" xlink:title="pb_buffer">
+<polygon fill="#337ab7" stroke="#337ab7" points="285.81,-36.49 223.29,-36.49 223.29,-12.22 285.81,-12.22 285.81,-36.49"/>
+<text xml:space="preserve" text-anchor="middle" x="254.55" y="-20.76" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">pb_buffer</text>
+</a>
+</g>
+</g>
+<!-- module~pb_packed&#45;&gt;module~pb_buffer -->
+<g id="module~~pb_packed~~UsesGraph_edge1" class="edge">
+<title>module~pb_packed&#45;&gt;module~pb_buffer</title>
+<path fill="none" stroke="#000000" stroke-dasharray="5,2" d="M411.72,-55C393.57,-59.81 370.67,-64.43 349.81,-64.36"/>
+<path fill="none" stroke="#000000" stroke-dasharray="5,2" d="M347.81,-64.36C324.46,-64.27 300.33,-53.36 282.6,-42.95"/>
+<polygon fill="#000000" stroke="#000000" points="284.59,-40.07 274.24,-37.77 280.9,-46.01 284.59,-40.07"/>
+</g>
+<!-- module~pb_kinds -->
+<g id="module~~pb_packed~~UsesGraph_node3" class="node">
+<title>module~pb_kinds</title>
+<g id="a_module~~pb_packed~~UsesGraph_node3"><a xlink:href="../module/pb_kinds.html" xlink:title="pb_kinds">
+<polygon fill="#337ab7" stroke="#337ab7" points="187.29,-36.49 129.27,-36.49 129.27,-12.22 187.29,-12.22 187.29,-36.49"/>
+<text xml:space="preserve" text-anchor="middle" x="158.28" y="-20.76" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">pb_kinds</text>
+</a>
+</g>
+</g>
+<!-- module~pb_packed&#45;&gt;module~pb_kinds -->
+<g id="module~~pb_packed~~UsesGraph_edge2" class="edge">
+<title>module~pb_packed&#45;&gt;module~pb_kinds</title>
+<path fill="none" stroke="#000000" stroke-dasharray="5,2" d="M347.81,-64.36C291.83,-64.16 277.74,-58.35 223.29,-45.36 215.16,-43.41 206.57,-40.92 198.42,-38.33"/>
+<polygon fill="#000000" stroke="#000000" points="199.7,-35.07 189.11,-35.26 197.51,-41.71 199.7,-35.07"/>
+</g>
+<!-- module~pb_wire -->
+<g id="module~~pb_packed~~UsesGraph_node4" class="node">
+<title>module~pb_wire</title>
+<g id="a_module~~pb_packed~~UsesGraph_node4"><a xlink:href="../module/pb_wire.html" xlink:title="pb_wire">
+<polygon fill="#337ab7" stroke="#337ab7" points="375.81,-36.49 321.81,-36.49 321.81,-12.22 375.81,-12.22 375.81,-36.49"/>
+<text xml:space="preserve" text-anchor="middle" x="348.81" y="-20.76" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">pb_wire</text>
+</a>
+</g>
+</g>
+<!-- module~pb_packed&#45;&gt;module~pb_wire -->
+<g id="module~~pb_packed~~UsesGraph_edge3" class="edge">
+<title>module~pb_packed&#45;&gt;module~pb_wire</title>
+<path fill="none" stroke="#000000" stroke-dasharray="5,2" d="M411.46,-37.25C403.67,-35.62 395.34,-33.88 387.41,-32.22"/>
+<polygon fill="#000000" stroke="#000000" points="388.16,-28.8 377.65,-30.18 386.73,-35.65 388.16,-28.8"/>
+</g>
+<!-- module~pb_buffer&#45;&gt;module~pb_kinds -->
+<g id="module~~pb_packed~~UsesGraph_edge4" class="edge">
+<title>module~pb_buffer&#45;&gt;module~pb_kinds</title>
+<path fill="none" stroke="#000000" stroke-dasharray="5,2" d="M222.94,-24.36C215.29,-24.36 206.96,-24.36 198.93,-24.36"/>
+<polygon fill="#000000" stroke="#000000" points="199.01,-20.86 189.01,-24.36 199.01,-27.86 199.01,-20.86"/>
+</g>
+<!-- iso_fortran_env -->
+<g id="module~~pb_packed~~UsesGraph_node5" class="node">
+<title>iso_fortran_env</title>
+<g id="a_module~~pb_packed~~UsesGraph_node5"><a xlink:href="http://fortranwiki.org/fortran/show/iso_fortran_env" xlink:title="iso_fortran_env">
+<polygon fill="#337ab7" stroke="#337ab7" points="93.27,-36.49 0,-36.49 0,-12.22 93.27,-12.22 93.27,-36.49"/>
+<text xml:space="preserve" text-anchor="middle" x="46.63" y="-20.76" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">iso_fortran_env</text>
+</a>
+</g>
+</g>
+<!-- module~pb_kinds&#45;&gt;iso_fortran_env -->
+<g id="module~~pb_packed~~UsesGraph_edge5" class="edge">
+<title>module~pb_kinds&#45;&gt;iso_fortran_env</title>
+<path fill="none" stroke="#000000" stroke-dasharray="5,2" d="M129.04,-24.36C121.63,-24.36 113.36,-24.36 105,-24.36"/>
+<polygon fill="#000000" stroke="#000000" points="105.15,-20.86 95.15,-24.36 105.15,-27.86 105.15,-20.86"/>
+</g>
+<!-- module~pb_wire&#45;&gt;module~pb_buffer -->
+<g id="module~~pb_packed~~UsesGraph_edge6" class="edge">
+<title>module~pb_wire&#45;&gt;module~pb_buffer</title>
+<path fill="none" stroke="#000000" stroke-dasharray="5,2" d="M321.62,-24.36C314.09,-24.36 305.68,-24.36 297.45,-24.36"/>
+<polygon fill="#000000" stroke="#000000" points="297.56,-20.86 287.56,-24.36 297.56,-27.86 297.56,-20.86"/>
+</g>
+<!-- module~pb_wire&#45;&gt;module~pb_kinds -->
+<g id="module~~pb_packed~~UsesGraph_edge7" class="edge">
+<title>module~pb_wire&#45;&gt;module~pb_kinds</title>
+<path fill="none" stroke="#000000" stroke-dasharray="5,2" d="M321.44,-13.3C310.61,-9.32 297.81,-5.33 285.81,-3.36 258.39,1.16 250.73,1.03 223.29,-3.36 215.03,-4.67 206.39,-6.9 198.23,-9.41"/>
+<polygon fill="#000000" stroke="#000000" points="197.31,-6.03 188.91,-12.49 199.51,-12.68 197.31,-6.03"/>
+</g>
+</g>
+</svg>
+</div>          <div>
+            <a type="button" class="graph-help" data-bs-toggle="modal" href="#UsesGraph-help-text">Help</a>
+          </div>
+          <div class="modal fade" id="UsesGraph-help-text" tabindex="-1" role="dialog">
+            <div class="modal-dialog modal-lg" role="document">
+              <div class="modal-content">
+                <div class="modal-header">
+                  <h4 class="modal-title" id="-graph-help-label">Graph Key</h4>
+                  <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+<p>Nodes of different colours represent the following: </p>
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN"
+ "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
+<!-- Generated by graphviz version 14.1.2 (20260126.1125)
+ -->
+<!-- Title: Graph Key Pages: 1 -->
+<svg width="511pt" height="32pt"
+ viewBox="0.00 0.00 511.00 32.00" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<g id="graph0" class="graph" transform="scale(1 1) rotate(0) translate(4 28.27)">
+<title>Graph Key</title>
+<polygon fill="white" stroke="none" points="-4,4 -4,-28.27 506.88,-28.27 506.88,4 -4,4"/>
+<!-- Module -->
+<g id="node1" class="node">
+<title>Module</title>
+<polygon fill="#337ab7" stroke="#337ab7" points="54,-24.27 0,-24.27 0,0 54,0 54,-24.27"/>
+<text xml:space="preserve" text-anchor="middle" x="27" y="-8.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">Module</text>
+</g>
+<!-- Submodule -->
+<g id="node2" class="node">
+<title>Submodule</title>
+<polygon fill="#5bc0de" stroke="#5bc0de" points="144.13,-24.27 71.87,-24.27 71.87,0 144.13,0 144.13,-24.27"/>
+<text xml:space="preserve" text-anchor="middle" x="108" y="-8.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">Submodule</text>
+</g>
+<!-- Subroutine -->
+<g id="node3" class="node">
+<title>Subroutine</title>
+<polygon fill="#d9534f" stroke="#d9534f" points="231.63,-24.27 162.37,-24.27 162.37,0 231.63,0 231.63,-24.27"/>
+<text xml:space="preserve" text-anchor="middle" x="197" y="-8.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">Subroutine</text>
+</g>
+<!-- Function -->
+<g id="node4" class="node">
+<title>Function</title>
+<polygon fill="#d94e8f" stroke="#d94e8f" points="306.26,-24.27 249.74,-24.27 249.74,0 306.26,0 306.26,-24.27"/>
+<text xml:space="preserve" text-anchor="middle" x="278" y="-8.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">Function</text>
+</g>
+<!-- Program -->
+<g id="node5" class="node">
+<title>Program</title>
+<polygon fill="#f0ad4e" stroke="#f0ad4e" points="381.26,-24.27 324.74,-24.27 324.74,0 381.26,0 381.26,-24.27"/>
+<text xml:space="preserve" text-anchor="middle" x="353" y="-8.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">Program</text>
+</g>
+<!-- This Page&#39;s Entity -->
+<g id="node6" class="node">
+<title>This Page&#39;s Entity</title>
+<polygon fill="none" stroke="black" points="502.88,-24.27 399.12,-24.27 399.12,0 502.88,0 502.88,-24.27"/>
+<text xml:space="preserve" text-anchor="middle" x="451" y="-8.53" font-family="Helvetica,sans-Serif" font-size="10.50">This Page&#39;s Entity</text>
+</g>
+</g>
+</svg>
+
+<p>Solid arrows point from a submodule to the (sub)module which it is
+descended from. Dashed arrows point from a module or program unit to 
+modules which it uses.
+</p>
+ </div>
+            </div>
+          </div>
+        </div>
+            </li>
+        </ul>
+      </div>
+    </div>
+
+          <div class="card">
+      <h3 class="card-header card-title bg-light">Used by</h3>
+      <div class="card-body">
+        <ul class="list-group list-group-flush">
+            <li class="list-group-item">
+              <div class="depgraph"><?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN"
+ "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
+<!-- Generated by graphviz version 14.1.2 (20260126.1125)
+ -->
+<!-- Title: module~~pb_packed~~UsedByGraph Pages: 1 -->
+<svg id="modulepb_packedUsedByGraph" width="641pt" height="381pt"
+ viewBox="0.00 0.00 641.00 381.00" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<g id="module~~pb_packed~~UsedByGraph" class="graph" transform="scale(0.760741 0.760741) rotate(0) translate(4 496.79)">
+<title>module~~pb_packed~~UsedByGraph</title>
+<polygon fill="white" stroke="none" points="-4,4 -4,-496.79 838.6,-496.79 838.6,4 -4,4"/>
+<!-- module~pb_packed -->
+<g id="module~~pb_packed~~UsedByGraph_node1" class="node">
+<title>module~pb_packed</title>
+<polygon fill="none" stroke="black" points="69.27,-255.27 0,-255.27 0,-231 69.27,-231 69.27,-255.27"/>
+<text xml:space="preserve" text-anchor="middle" x="34.63" y="-239.53" font-family="Helvetica,sans-Serif" font-size="10.50">pb_packed</text>
+</g>
+<!-- module~pb_runtime -->
+<g id="module~~pb_packed~~UsedByGraph_node2" class="node">
+<title>module~pb_runtime</title>
+<g id="a_module~~pb_packed~~UsedByGraph_node2"><a xlink:href="../module/pb_runtime.html" xlink:title="pb_runtime">
+<polygon fill="#337ab7" stroke="#337ab7" points="177.54,-255.27 105.27,-255.27 105.27,-231 177.54,-231 177.54,-255.27"/>
+<text xml:space="preserve" text-anchor="middle" x="141.41" y="-239.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">pb_runtime</text>
+</a>
+</g>
+</g>
+<!-- module~pb_runtime&#45;&gt;module~pb_packed -->
+<g id="module~~pb_packed~~UsedByGraph_edge1" class="edge">
+<title>module~pb_runtime&#45;&gt;module~pb_packed</title>
+<path fill="none" stroke="#000000" stroke-dasharray="5,2" d="M104.93,-243.13C97.28,-243.13 89.08,-243.13 81.1,-243.13"/>
+<polygon fill="#000000" stroke="#000000" points="81.16,-239.64 71.16,-243.14 81.16,-246.64 81.16,-239.64"/>
+</g>
+<!-- module~google_protobuf_any_pb -->
+<g id="module~~pb_packed~~UsedByGraph_node3" class="node">
+<title>module~google_protobuf_any_pb</title>
+<g id="a_module~~pb_packed~~UsedByGraph_node3"><a xlink:href="../module/google_protobuf_any_pb.html" xlink:title="google_protobuf_any_pb">
+<polygon fill="#337ab7" stroke="#337ab7" points="385.56,-356.27 243.54,-356.27 243.54,-332 385.56,-332 385.56,-356.27"/>
+<text xml:space="preserve" text-anchor="middle" x="314.55" y="-340.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">google_protobuf_any_pb</text>
+</a>
+</g>
+</g>
+<!-- module~google_protobuf_any_pb&#45;&gt;module~pb_runtime -->
+<g id="module~~pb_packed~~UsedByGraph_edge2" class="edge">
+<title>module~google_protobuf_any_pb&#45;&gt;module~pb_runtime</title>
+<path fill="none" stroke="#000000" stroke-dasharray="5,2" d="M244.27,-331.54C233.58,-328.08 222.96,-323.7 213.54,-318.13 190.67,-304.64 170.47,-281.69 157.5,-264.72"/>
+<polygon fill="#000000" stroke="#000000" points="160.38,-262.73 151.63,-256.76 154.75,-266.89 160.38,-262.73"/>
+</g>
+<!-- module~google_protobuf_api_pb -->
+<g id="module~~pb_packed~~UsedByGraph_node4" class="node">
+<title>module~google_protobuf_api_pb</title>
+<g id="a_module~~pb_packed~~UsedByGraph_node4"><a xlink:href="../module/google_protobuf_api_pb.html" xlink:title="google_protobuf_api_pb">
+<polygon fill="#337ab7" stroke="#337ab7" points="834.6,-446.27 695.58,-446.27 695.58,-422 834.6,-422 834.6,-446.27"/>
+<text xml:space="preserve" text-anchor="middle" x="765.09" y="-430.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">google_protobuf_api_pb</text>
+</a>
+</g>
+</g>
+<!-- module~google_protobuf_api_pb&#45;&gt;module~pb_runtime -->
+<g id="module~~pb_packed~~UsedByGraph_edge3" class="edge">
+<title>module~google_protobuf_api_pb&#45;&gt;module~pb_runtime</title>
+<path fill="none" stroke="#000000" stroke-dasharray="5,2" d="M554.57,-464.13C402.83,-468.64 334.94,-536.27 213.54,-445.13 156.57,-402.37 145.03,-310.48 142.83,-266.94"/>
+<polygon fill="#000000" stroke="#000000" points="146.33,-266.94 142.47,-257.07 139.34,-267.19 146.33,-266.94"/>
+</g>
+<!-- module~google_protobuf_source_context_pb -->
+<g id="module~~pb_packed~~UsedByGraph_node10" class="node">
+<title>module~google_protobuf_source_context_pb</title>
+<g id="a_module~~pb_packed~~UsedByGraph_node10"><a xlink:href="../module/google_protobuf_source_context_pb.html" xlink:title="google_protobuf_source_context_pb">
+<polygon fill="#337ab7" stroke="#337ab7" points="415.56,-436.27 213.54,-436.27 213.54,-412 415.56,-412 415.56,-436.27"/>
+<text xml:space="preserve" text-anchor="middle" x="314.55" y="-420.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">google_protobuf_source_context_pb</text>
+</a>
+</g>
+</g>
+<!-- module~google_protobuf_api_pb&#45;&gt;module~google_protobuf_source_context_pb -->
+<g id="module~~pb_packed~~UsedByGraph_edge16" class="edge">
+<title>module~google_protobuf_api_pb&#45;&gt;module~google_protobuf_source_context_pb</title>
+<path fill="none" stroke="#000000" stroke-dasharray="5,2" d="M702.66,-446.76C661.53,-454.29 606.06,-462.66 556.57,-464.13"/>
+<path fill="none" stroke="#000000" stroke-dasharray="5,2" d="M554.57,-464.13C490.72,-466.03 418.53,-451.61 370.36,-439.56"/>
+<polygon fill="#000000" stroke="#000000" points="371.27,-436.18 360.71,-437.09 369.53,-442.96 371.27,-436.18"/>
+</g>
+<!-- module~google_protobuf_type_pb -->
+<g id="module~~pb_packed~~UsedByGraph_node13" class="node">
+<title>module~google_protobuf_type_pb</title>
+<g id="a_module~~pb_packed~~UsedByGraph_node13"><a xlink:href="../module/google_protobuf_type_pb.html" xlink:title="google_protobuf_type_pb">
+<polygon fill="#337ab7" stroke="#337ab7" points="628.46,-416.27 482.69,-416.27 482.69,-392 628.46,-392 628.46,-416.27"/>
+<text xml:space="preserve" text-anchor="middle" x="555.57" y="-400.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">google_protobuf_type_pb</text>
+</a>
+</g>
+</g>
+<!-- module~google_protobuf_api_pb&#45;&gt;module~google_protobuf_type_pb -->
+<g id="module~~pb_packed~~UsedByGraph_edge18" class="edge">
+<title>module~google_protobuf_api_pb&#45;&gt;module~google_protobuf_type_pb</title>
+<path fill="none" stroke="#000000" stroke-dasharray="5,2" d="M695.28,-424.19C677.59,-421.63 658.37,-418.85 640.04,-416.2"/>
+<polygon fill="#000000" stroke="#000000" points="640.65,-412.75 630.25,-414.79 639.65,-419.68 640.65,-412.75"/>
+</g>
+<!-- module~google_protobuf_compiler_plugin_pb -->
+<g id="module~~pb_packed~~UsedByGraph_node5" class="node">
+<title>module~google_protobuf_compiler_plugin_pb</title>
+<g id="a_module~~pb_packed~~UsedByGraph_node5"><a xlink:href="../module/google_protobuf_compiler_plugin_pb.html" xlink:title="google_protobuf_compiler_plugin_pb">
+<polygon fill="#337ab7" stroke="#337ab7" points="659.58,-296.27 451.56,-296.27 451.56,-272 659.58,-272 659.58,-296.27"/>
+<text xml:space="preserve" text-anchor="middle" x="555.57" y="-280.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">google_protobuf_compiler_plugin_pb</text>
+</a>
+</g>
+</g>
+<!-- module~google_protobuf_compiler_plugin_pb&#45;&gt;module~pb_runtime -->
+<g id="module~~pb_packed~~UsedByGraph_edge4" class="edge">
+<title>module~google_protobuf_compiler_plugin_pb&#45;&gt;module~pb_runtime</title>
+<path fill="none" stroke="#000000" stroke-dasharray="5,2" d="M469.89,-296.73C399.86,-304.24 298.5,-308.34 213.54,-285.13 196.89,-280.59 180.18,-271.04 167.14,-262.19"/>
+<polygon fill="#000000" stroke="#000000" points="169.36,-259.47 159.18,-256.53 165.3,-265.18 169.36,-259.47"/>
+</g>
+<!-- module~google_protobuf_descriptor_pb -->
+<g id="module~~pb_packed~~UsedByGraph_node6" class="node">
+<title>module~google_protobuf_descriptor_pb</title>
+<g id="a_module~~pb_packed~~UsedByGraph_node6"><a xlink:href="../module/google_protobuf_descriptor_pb.html" xlink:title="google_protobuf_descriptor_pb">
+<polygon fill="#337ab7" stroke="#337ab7" points="402.81,-276.27 226.29,-276.27 226.29,-252 402.81,-252 402.81,-276.27"/>
+<text xml:space="preserve" text-anchor="middle" x="314.55" y="-260.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">google_protobuf_descriptor_pb</text>
+</a>
+</g>
+</g>
+<!-- module~google_protobuf_compiler_plugin_pb&#45;&gt;module~google_protobuf_descriptor_pb -->
+<g id="module~~pb_packed~~UsedByGraph_edge15" class="edge">
+<title>module~google_protobuf_compiler_plugin_pb&#45;&gt;module~google_protobuf_descriptor_pb</title>
+<path fill="none" stroke="#000000" stroke-dasharray="5,2" d="M451.12,-275.48C438.85,-274.45 426.36,-273.41 414.16,-272.39"/>
+<polygon fill="#000000" stroke="#000000" points="414.82,-268.93 404.56,-271.58 414.24,-275.91 414.82,-268.93"/>
+</g>
+<!-- module~google_protobuf_descriptor_pb&#45;&gt;module~pb_runtime -->
+<g id="module~~pb_packed~~UsedByGraph_edge5" class="edge">
+<title>module~google_protobuf_descriptor_pb&#45;&gt;module~pb_runtime</title>
+<path fill="none" stroke="#000000" stroke-dasharray="5,2" d="M225.97,-253.39C213.14,-251.81 200.37,-250.25 188.82,-248.83"/>
+<polygon fill="#000000" stroke="#000000" points="189.56,-245.4 179.21,-247.65 188.71,-252.34 189.56,-245.4"/>
+</g>
+<!-- module~google_protobuf_duration_pb -->
+<g id="module~~pb_packed~~UsedByGraph_node7" class="node">
+<title>module~google_protobuf_duration_pb</title>
+<g id="a_module~~pb_packed~~UsedByGraph_node7"><a xlink:href="../module/google_protobuf_duration_pb.html" xlink:title="google_protobuf_duration_pb">
+<polygon fill="#337ab7" stroke="#337ab7" points="398.31,-234.27 230.79,-234.27 230.79,-210 398.31,-210 398.31,-234.27"/>
+<text xml:space="preserve" text-anchor="middle" x="314.55" y="-218.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">google_protobuf_duration_pb</text>
+</a>
+</g>
+</g>
+<!-- module~google_protobuf_duration_pb&#45;&gt;module~pb_runtime -->
+<g id="module~~pb_packed~~UsedByGraph_edge6" class="edge">
+<title>module~google_protobuf_duration_pb&#45;&gt;module~pb_runtime</title>
+<path fill="none" stroke="#000000" stroke-dasharray="5,2" d="M230.48,-232.33C216.27,-234.07 201.96,-235.83 189.13,-237.4"/>
+<polygon fill="#000000" stroke="#000000" points="188.81,-233.91 179.32,-238.61 189.67,-240.86 188.81,-233.91"/>
+</g>
+<!-- module~google_protobuf_empty_pb -->
+<g id="module~~pb_packed~~UsedByGraph_node8" class="node">
+<title>module~google_protobuf_empty_pb</title>
+<g id="a_module~~pb_packed~~UsedByGraph_node8"><a xlink:href="../module/google_protobuf_empty_pb.html" xlink:title="google_protobuf_empty_pb">
+<polygon fill="#337ab7" stroke="#337ab7" points="392.69,-192.27 236.42,-192.27 236.42,-168 392.69,-168 392.69,-192.27"/>
+<text xml:space="preserve" text-anchor="middle" x="314.55" y="-176.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">google_protobuf_empty_pb</text>
+</a>
+</g>
+</g>
+<!-- module~google_protobuf_empty_pb&#45;&gt;module~pb_runtime -->
+<g id="module~~pb_packed~~UsedByGraph_edge7" class="edge">
+<title>module~google_protobuf_empty_pb&#45;&gt;module~pb_runtime</title>
+<path fill="none" stroke="#000000" stroke-dasharray="5,2" d="M239.83,-192.74C230.84,-195.11 221.89,-197.89 213.54,-201.13 198.24,-207.07 182.41,-216.09 169.58,-224.25"/>
+<polygon fill="#000000" stroke="#000000" points="167.7,-221.3 161.26,-229.71 171.54,-227.15 167.7,-221.3"/>
+</g>
+<!-- module~google_protobuf_field_mask_pb -->
+<g id="module~~pb_packed~~UsedByGraph_node9" class="node">
+<title>module~google_protobuf_field_mask_pb</title>
+<g id="a_module~~pb_packed~~UsedByGraph_node9"><a xlink:href="../module/google_protobuf_field_mask_pb.html" xlink:title="google_protobuf_field_mask_pb">
+<polygon fill="#337ab7" stroke="#337ab7" points="404.31,-150.27 224.79,-150.27 224.79,-126 404.31,-126 404.31,-150.27"/>
+<text xml:space="preserve" text-anchor="middle" x="314.55" y="-134.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">google_protobuf_field_mask_pb</text>
+</a>
+</g>
+</g>
+<!-- module~google_protobuf_field_mask_pb&#45;&gt;module~pb_runtime -->
+<g id="module~~pb_packed~~UsedByGraph_edge8" class="edge">
+<title>module~google_protobuf_field_mask_pb&#45;&gt;module~pb_runtime</title>
+<path fill="none" stroke="#000000" stroke-dasharray="5,2" d="M231.07,-150.76C224.95,-153.1 219.03,-155.86 213.54,-159.13 188.22,-174.23 167.58,-201.64 155.18,-221.04"/>
+<polygon fill="#000000" stroke="#000000" points="152.35,-218.96 150.1,-229.31 158.32,-222.62 152.35,-218.96"/>
+</g>
+<!-- module~google_protobuf_source_context_pb&#45;&gt;module~pb_runtime -->
+<g id="module~~pb_packed~~UsedByGraph_edge9" class="edge">
+<title>module~google_protobuf_source_context_pb&#45;&gt;module~pb_runtime</title>
+<path fill="none" stroke="#000000" stroke-dasharray="5,2" d="M236.09,-411.6C227.94,-408.13 220.21,-403.72 213.54,-398.13 172.51,-363.75 153.95,-300.63 146.59,-266.5"/>
+<polygon fill="#000000" stroke="#000000" points="150.05,-265.96 144.66,-256.84 143.19,-267.33 150.05,-265.96"/>
+</g>
+<!-- module~google_protobuf_struct_pb -->
+<g id="module~~pb_packed~~UsedByGraph_node11" class="node">
+<title>module~google_protobuf_struct_pb</title>
+<g id="a_module~~pb_packed~~UsedByGraph_node11"><a xlink:href="../module/google_protobuf_struct_pb.html" xlink:title="google_protobuf_struct_pb">
+<polygon fill="#337ab7" stroke="#337ab7" points="390.81,-108.27 238.29,-108.27 238.29,-84 390.81,-84 390.81,-108.27"/>
+<text xml:space="preserve" text-anchor="middle" x="314.55" y="-92.54" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">google_protobuf_struct_pb</text>
+</a>
+</g>
+</g>
+<!-- module~google_protobuf_struct_pb&#45;&gt;module~pb_runtime -->
+<g id="module~~pb_packed~~UsedByGraph_edge10" class="edge">
+<title>module~google_protobuf_struct_pb&#45;&gt;module~pb_runtime</title>
+<path fill="none" stroke="#000000" stroke-dasharray="5,2" d="M237.91,-104.69C229.2,-107.74 220.84,-111.79 213.54,-117.14 178.44,-142.83 158.28,-191.4 148.91,-220.16"/>
+<polygon fill="#000000" stroke="#000000" points="145.67,-218.77 146.08,-229.35 152.36,-220.82 145.67,-218.77"/>
+</g>
+<!-- module~google_protobuf_timestamp_pb -->
+<g id="module~~pb_packed~~UsedByGraph_node12" class="node">
+<title>module~google_protobuf_timestamp_pb</title>
+<g id="a_module~~pb_packed~~UsedByGraph_node12"><a xlink:href="../module/google_protobuf_timestamp_pb.html" xlink:title="google_protobuf_timestamp_pb">
+<polygon fill="#337ab7" stroke="#337ab7" points="404.31,-66.27 224.79,-66.27 224.79,-42 404.31,-42 404.31,-66.27"/>
+<text xml:space="preserve" text-anchor="middle" x="314.55" y="-50.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">google_protobuf_timestamp_pb</text>
+</a>
+</g>
+</g>
+<!-- module~google_protobuf_timestamp_pb&#45;&gt;module~pb_runtime -->
+<g id="module~~pb_packed~~UsedByGraph_edge11" class="edge">
+<title>module~google_protobuf_timestamp_pb&#45;&gt;module~pb_runtime</title>
+<path fill="none" stroke="#000000" stroke-dasharray="5,2" d="M226.47,-66.68C221.87,-69.07 217.51,-71.87 213.54,-75.14 168.5,-112.21 151.45,-182.89 145.42,-219.64"/>
+<polygon fill="#000000" stroke="#000000" points="142.01,-218.8 144,-229.2 148.93,-219.83 142.01,-218.8"/>
+</g>
+<!-- module~google_protobuf_type_pb&#45;&gt;module~pb_runtime -->
+<g id="module~~pb_packed~~UsedByGraph_edge12" class="edge">
+<title>module~google_protobuf_type_pb&#45;&gt;module~pb_runtime</title>
+<path fill="none" stroke="#000000" stroke-dasharray="5,2" d="M482.37,-403.34C395.65,-401.13 256.45,-393.15 213.54,-365.13 178.33,-342.15 158.37,-295.21 149.03,-266.72"/>
+<polygon fill="#000000" stroke="#000000" points="152.39,-265.75 146.11,-257.22 145.7,-267.8 152.39,-265.75"/>
+</g>
+<!-- module~google_protobuf_type_pb&#45;&gt;module~google_protobuf_any_pb -->
+<g id="module~~pb_packed~~UsedByGraph_edge14" class="edge">
+<title>module~google_protobuf_type_pb&#45;&gt;module~google_protobuf_any_pb</title>
+<path fill="none" stroke="#000000" stroke-dasharray="5,2" d="M504.46,-391.56C467.26,-382.22 416.31,-369.43 376.7,-359.49"/>
+<polygon fill="#000000" stroke="#000000" points="377.61,-356.11 367.06,-357.06 375.91,-362.89 377.61,-356.11"/>
+</g>
+<!-- module~google_protobuf_type_pb&#45;&gt;module~google_protobuf_source_context_pb -->
+<g id="module~~pb_packed~~UsedByGraph_edge17" class="edge">
+<title>module~google_protobuf_type_pb&#45;&gt;module~google_protobuf_source_context_pb</title>
+<path fill="none" stroke="#000000" stroke-dasharray="5,2" d="M482.21,-410.19C464.83,-411.64 445.87,-413.23 427.17,-414.8"/>
+<polygon fill="#000000" stroke="#000000" points="427.07,-411.29 417.4,-415.61 427.65,-418.27 427.07,-411.29"/>
+</g>
+<!-- module~google_protobuf_wrappers_pb -->
+<g id="module~~pb_packed~~UsedByGraph_node14" class="node">
+<title>module~google_protobuf_wrappers_pb</title>
+<g id="a_module~~pb_packed~~UsedByGraph_node14"><a xlink:href="../module/google_protobuf_wrappers_pb.html" xlink:title="google_protobuf_wrappers_pb">
+<polygon fill="#337ab7" stroke="#337ab7" points="400.56,-24.27 228.54,-24.27 228.54,0 400.56,0 400.56,-24.27"/>
+<text xml:space="preserve" text-anchor="middle" x="314.55" y="-8.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">google_protobuf_wrappers_pb</text>
+</a>
+</g>
+</g>
+<!-- module~google_protobuf_wrappers_pb&#45;&gt;module~pb_runtime -->
+<g id="module~~pb_packed~~UsedByGraph_edge13" class="edge">
+<title>module~google_protobuf_wrappers_pb&#45;&gt;module~pb_runtime</title>
+<path fill="none" stroke="#000000" stroke-dasharray="5,2" d="M228.07,-23.33C222.83,-26.02 217.92,-29.25 213.54,-33.13 158.37,-82.07 145.93,-175.38 143.17,-219.24"/>
+<polygon fill="#000000" stroke="#000000" points="139.68,-219.01 142.68,-229.18 146.67,-219.36 139.68,-219.01"/>
+</g>
+</g>
+</svg>
+</div>                <script>
+                  var panmodulepb_packedUsedByGraph = svgPanZoom('#modulepb_packedUsedByGraph',
+                    {zoomEnabled: true, controlIconsEnabled: true, fit: true, center: true,}
+                  );
+                </script>          <div>
+            <a type="button" class="graph-help" data-bs-toggle="modal" href="#UsedByGraph-help-text">Help</a>
+          </div>
+          <div class="modal fade" id="UsedByGraph-help-text" tabindex="-1" role="dialog">
+            <div class="modal-dialog modal-lg" role="document">
+              <div class="modal-content">
+                <div class="modal-header">
+                  <h4 class="modal-title" id="-graph-help-label">Graph Key</h4>
+                  <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+<p>Nodes of different colours represent the following: </p>
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN"
+ "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
+<!-- Generated by graphviz version 14.1.2 (20260126.1125)
+ -->
+<!-- Title: Graph Key Pages: 1 -->
+<svg width="511pt" height="32pt"
+ viewBox="0.00 0.00 511.00 32.00" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<g id="graph0" class="graph" transform="scale(1 1) rotate(0) translate(4 28.27)">
+<title>Graph Key</title>
+<polygon fill="white" stroke="none" points="-4,4 -4,-28.27 506.88,-28.27 506.88,4 -4,4"/>
+<!-- Module -->
+<g id="node1" class="node">
+<title>Module</title>
+<polygon fill="#337ab7" stroke="#337ab7" points="54,-24.27 0,-24.27 0,0 54,0 54,-24.27"/>
+<text xml:space="preserve" text-anchor="middle" x="27" y="-8.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">Module</text>
+</g>
+<!-- Submodule -->
+<g id="node2" class="node">
+<title>Submodule</title>
+<polygon fill="#5bc0de" stroke="#5bc0de" points="144.13,-24.27 71.87,-24.27 71.87,0 144.13,0 144.13,-24.27"/>
+<text xml:space="preserve" text-anchor="middle" x="108" y="-8.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">Submodule</text>
+</g>
+<!-- Subroutine -->
+<g id="node3" class="node">
+<title>Subroutine</title>
+<polygon fill="#d9534f" stroke="#d9534f" points="231.63,-24.27 162.37,-24.27 162.37,0 231.63,0 231.63,-24.27"/>
+<text xml:space="preserve" text-anchor="middle" x="197" y="-8.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">Subroutine</text>
+</g>
+<!-- Function -->
+<g id="node4" class="node">
+<title>Function</title>
+<polygon fill="#d94e8f" stroke="#d94e8f" points="306.26,-24.27 249.74,-24.27 249.74,0 306.26,0 306.26,-24.27"/>
+<text xml:space="preserve" text-anchor="middle" x="278" y="-8.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">Function</text>
+</g>
+<!-- Program -->
+<g id="node5" class="node">
+<title>Program</title>
+<polygon fill="#f0ad4e" stroke="#f0ad4e" points="381.26,-24.27 324.74,-24.27 324.74,0 381.26,0 381.26,-24.27"/>
+<text xml:space="preserve" text-anchor="middle" x="353" y="-8.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">Program</text>
+</g>
+<!-- This Page&#39;s Entity -->
+<g id="node6" class="node">
+<title>This Page&#39;s Entity</title>
+<polygon fill="none" stroke="black" points="502.88,-24.27 399.12,-24.27 399.12,0 502.88,0 502.88,-24.27"/>
+<text xml:space="preserve" text-anchor="middle" x="451" y="-8.53" font-family="Helvetica,sans-Serif" font-size="10.50">This Page&#39;s Entity</text>
+</g>
+</g>
+</svg>
+
+<p>Solid arrows point from a submodule to the (sub)module which it is
+descended from. Dashed arrows point from a module or program unit to 
+modules which it uses.
+</p>
+ </div>
+            </div>
+          </div>
+        </div>
+            </li>
+        </ul>
+      </div>
+    </div>
+
+      <br>
+
+
+
+
+
+
+
+
+        <section>
+          <h2>Subroutines</h2>
+              <div class="card">
+    <div class="card-header codesum"><span class="anchor" id="proc-pb_read_packed_int32"></span> <h3>public pure subroutine <a href='../proc/pb_read_packed_int32.html'>pb_read_packed_int32</a>(in, a, n, stat)  
+</h3></div>
+    <div class="card-body">
+          
+  
+
+  <h4>Arguments</h4>
+      <table class="table table-striped varlist">
+    <thead>
+      <tr>
+        <th scope="col">Type</th>
+<th scope="col">Intent</th><th scope="col">Optional</th>        <th scope="col">Attributes</th>
+        <th scope="col"></th>
+        <th scope="col">Name</th>
+        <th scope="col"></th>
+    </thead>
+    <tbody>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-in~82"></span>
+              type(<a href='../type/pb_input.html'>pb_input</a>),
+            </td>
+<td>intent(inout)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>in</strong></td>
+            <td>
+
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-a~27"></span>
+              integer(kind=int32),
+            </td>
+<td>intent(inout),</td>
+              <td></td>            <td>
+              allocatable
+            </td>
+            <td>::</td>
+            <td><strong>a</strong>(:)</td>
+            <td>
+
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-n~49"></span>
+              integer,
+            </td>
+<td>intent(inout)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>n</strong></td>
+            <td>
+
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-stat~85"></span>
+              integer,
+            </td>
+<td>intent(out)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>stat</strong></td>
+            <td>
+
+            </td>
+        </tr>
+    </tbody>
+  </table>
+
+
+    </div>
+  </div>
+
+              <div class="card">
+    <div class="card-header codesum"><span class="anchor" id="proc-pb_read_packed_int64"></span> <h3>public pure subroutine <a href='../proc/pb_read_packed_int64.html'>pb_read_packed_int64</a>(in, a, n, stat)  
+</h3></div>
+    <div class="card-body">
+          
+  
+
+  <h4>Arguments</h4>
+      <table class="table table-striped varlist">
+    <thead>
+      <tr>
+        <th scope="col">Type</th>
+<th scope="col">Intent</th><th scope="col">Optional</th>        <th scope="col">Attributes</th>
+        <th scope="col"></th>
+        <th scope="col">Name</th>
+        <th scope="col"></th>
+    </thead>
+    <tbody>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-in~83"></span>
+              type(<a href='../type/pb_input.html'>pb_input</a>),
+            </td>
+<td>intent(inout)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>in</strong></td>
+            <td>
+
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-a~28"></span>
+              integer(kind=int64),
+            </td>
+<td>intent(inout),</td>
+              <td></td>            <td>
+              allocatable
+            </td>
+            <td>::</td>
+            <td><strong>a</strong>(:)</td>
+            <td>
+
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-n~50"></span>
+              integer,
+            </td>
+<td>intent(inout)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>n</strong></td>
+            <td>
+
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-stat~86"></span>
+              integer,
+            </td>
+<td>intent(out)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>stat</strong></td>
+            <td>
+
+            </td>
+        </tr>
+    </tbody>
+  </table>
+
+
+    </div>
+  </div>
+
+              <div class="card">
+    <div class="card-header codesum"><span class="anchor" id="proc-pb_read_packed_uint32"></span> <h3>public pure subroutine <a href='../proc/pb_read_packed_uint32.html'>pb_read_packed_uint32</a>(in, a, n, stat)  
+</h3></div>
+    <div class="card-body">
+          
+  
+
+  <h4>Arguments</h4>
+      <table class="table table-striped varlist">
+    <thead>
+      <tr>
+        <th scope="col">Type</th>
+<th scope="col">Intent</th><th scope="col">Optional</th>        <th scope="col">Attributes</th>
+        <th scope="col"></th>
+        <th scope="col">Name</th>
+        <th scope="col"></th>
+    </thead>
+    <tbody>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-in~84"></span>
+              type(<a href='../type/pb_input.html'>pb_input</a>),
+            </td>
+<td>intent(inout)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>in</strong></td>
+            <td>
+
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-a~29"></span>
+              integer(kind=int64),
+            </td>
+<td>intent(inout),</td>
+              <td></td>            <td>
+              allocatable
+            </td>
+            <td>::</td>
+            <td><strong>a</strong>(:)</td>
+            <td>
+
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-n~51"></span>
+              integer,
+            </td>
+<td>intent(inout)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>n</strong></td>
+            <td>
+
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-stat~87"></span>
+              integer,
+            </td>
+<td>intent(out)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>stat</strong></td>
+            <td>
+
+            </td>
+        </tr>
+    </tbody>
+  </table>
+
+
+    </div>
+  </div>
+
+              <div class="card">
+    <div class="card-header codesum"><span class="anchor" id="proc-pb_read_packed_uint64"></span> <h3>public pure subroutine <a href='../proc/pb_read_packed_uint64.html'>pb_read_packed_uint64</a>(in, a, n, stat)  
+</h3></div>
+    <div class="card-body">
+          
+  
+
+  <h4>Arguments</h4>
+      <table class="table table-striped varlist">
+    <thead>
+      <tr>
+        <th scope="col">Type</th>
+<th scope="col">Intent</th><th scope="col">Optional</th>        <th scope="col">Attributes</th>
+        <th scope="col"></th>
+        <th scope="col">Name</th>
+        <th scope="col"></th>
+    </thead>
+    <tbody>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-in~85"></span>
+              type(<a href='../type/pb_input.html'>pb_input</a>),
+            </td>
+<td>intent(inout)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>in</strong></td>
+            <td>
+
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-a~30"></span>
+              integer(kind=int64),
+            </td>
+<td>intent(inout),</td>
+              <td></td>            <td>
+              allocatable
+            </td>
+            <td>::</td>
+            <td><strong>a</strong>(:)</td>
+            <td>
+
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-n~52"></span>
+              integer,
+            </td>
+<td>intent(inout)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>n</strong></td>
+            <td>
+
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-stat~88"></span>
+              integer,
+            </td>
+<td>intent(out)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>stat</strong></td>
+            <td>
+
+            </td>
+        </tr>
+    </tbody>
+  </table>
+
+
+    </div>
+  </div>
+
+              <div class="card">
+    <div class="card-header codesum"><span class="anchor" id="proc-pb_read_packed_sint32"></span> <h3>public pure subroutine <a href='../proc/pb_read_packed_sint32.html'>pb_read_packed_sint32</a>(in, a, n, stat)  
+</h3></div>
+    <div class="card-body">
+          
+  
+
+  <h4>Arguments</h4>
+      <table class="table table-striped varlist">
+    <thead>
+      <tr>
+        <th scope="col">Type</th>
+<th scope="col">Intent</th><th scope="col">Optional</th>        <th scope="col">Attributes</th>
+        <th scope="col"></th>
+        <th scope="col">Name</th>
+        <th scope="col"></th>
+    </thead>
+    <tbody>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-in~86"></span>
+              type(<a href='../type/pb_input.html'>pb_input</a>),
+            </td>
+<td>intent(inout)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>in</strong></td>
+            <td>
+
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-a~31"></span>
+              integer(kind=int32),
+            </td>
+<td>intent(inout),</td>
+              <td></td>            <td>
+              allocatable
+            </td>
+            <td>::</td>
+            <td><strong>a</strong>(:)</td>
+            <td>
+
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-n~53"></span>
+              integer,
+            </td>
+<td>intent(inout)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>n</strong></td>
+            <td>
+
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-stat~89"></span>
+              integer,
+            </td>
+<td>intent(out)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>stat</strong></td>
+            <td>
+
+            </td>
+        </tr>
+    </tbody>
+  </table>
+
+
+    </div>
+  </div>
+
+              <div class="card">
+    <div class="card-header codesum"><span class="anchor" id="proc-pb_read_packed_sint64"></span> <h3>public pure subroutine <a href='../proc/pb_read_packed_sint64.html'>pb_read_packed_sint64</a>(in, a, n, stat)  
+</h3></div>
+    <div class="card-body">
+          
+  
+
+  <h4>Arguments</h4>
+      <table class="table table-striped varlist">
+    <thead>
+      <tr>
+        <th scope="col">Type</th>
+<th scope="col">Intent</th><th scope="col">Optional</th>        <th scope="col">Attributes</th>
+        <th scope="col"></th>
+        <th scope="col">Name</th>
+        <th scope="col"></th>
+    </thead>
+    <tbody>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-in~87"></span>
+              type(<a href='../type/pb_input.html'>pb_input</a>),
+            </td>
+<td>intent(inout)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>in</strong></td>
+            <td>
+
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-a~32"></span>
+              integer(kind=int64),
+            </td>
+<td>intent(inout),</td>
+              <td></td>            <td>
+              allocatable
+            </td>
+            <td>::</td>
+            <td><strong>a</strong>(:)</td>
+            <td>
+
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-n~54"></span>
+              integer,
+            </td>
+<td>intent(inout)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>n</strong></td>
+            <td>
+
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-stat~90"></span>
+              integer,
+            </td>
+<td>intent(out)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>stat</strong></td>
+            <td>
+
+            </td>
+        </tr>
+    </tbody>
+  </table>
+
+
+    </div>
+  </div>
+
+              <div class="card">
+    <div class="card-header codesum"><span class="anchor" id="proc-pb_read_packed_bool"></span> <h3>public pure subroutine <a href='../proc/pb_read_packed_bool.html'>pb_read_packed_bool</a>(in, a, n, stat)  
+</h3></div>
+    <div class="card-body">
+          
+  
+
+  <h4>Arguments</h4>
+      <table class="table table-striped varlist">
+    <thead>
+      <tr>
+        <th scope="col">Type</th>
+<th scope="col">Intent</th><th scope="col">Optional</th>        <th scope="col">Attributes</th>
+        <th scope="col"></th>
+        <th scope="col">Name</th>
+        <th scope="col"></th>
+    </thead>
+    <tbody>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-in~88"></span>
+              type(<a href='../type/pb_input.html'>pb_input</a>),
+            </td>
+<td>intent(inout)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>in</strong></td>
+            <td>
+
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-a~33"></span>
+              logical,
+            </td>
+<td>intent(inout),</td>
+              <td></td>            <td>
+              allocatable
+            </td>
+            <td>::</td>
+            <td><strong>a</strong>(:)</td>
+            <td>
+
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-n~55"></span>
+              integer,
+            </td>
+<td>intent(inout)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>n</strong></td>
+            <td>
+
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-stat~91"></span>
+              integer,
+            </td>
+<td>intent(out)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>stat</strong></td>
+            <td>
+
+            </td>
+        </tr>
+    </tbody>
+  </table>
+
+
+    </div>
+  </div>
+
+              <div class="card">
+    <div class="card-header codesum"><span class="anchor" id="proc-pb_read_packed_fixed32"></span> <h3>public pure subroutine <a href='../proc/pb_read_packed_fixed32.html'>pb_read_packed_fixed32</a>(in, a, n, stat)  
+</h3></div>
+    <div class="card-body">
+          
+  
+
+  <h4>Arguments</h4>
+      <table class="table table-striped varlist">
+    <thead>
+      <tr>
+        <th scope="col">Type</th>
+<th scope="col">Intent</th><th scope="col">Optional</th>        <th scope="col">Attributes</th>
+        <th scope="col"></th>
+        <th scope="col">Name</th>
+        <th scope="col"></th>
+    </thead>
+    <tbody>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-in~89"></span>
+              type(<a href='../type/pb_input.html'>pb_input</a>),
+            </td>
+<td>intent(inout)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>in</strong></td>
+            <td>
+
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-a~34"></span>
+              integer(kind=int64),
+            </td>
+<td>intent(inout),</td>
+              <td></td>            <td>
+              allocatable
+            </td>
+            <td>::</td>
+            <td><strong>a</strong>(:)</td>
+            <td>
+
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-n~56"></span>
+              integer,
+            </td>
+<td>intent(inout)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>n</strong></td>
+            <td>
+
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-stat~92"></span>
+              integer,
+            </td>
+<td>intent(out)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>stat</strong></td>
+            <td>
+
+            </td>
+        </tr>
+    </tbody>
+  </table>
+
+
+    </div>
+  </div>
+
+              <div class="card">
+    <div class="card-header codesum"><span class="anchor" id="proc-pb_read_packed_sfixed32"></span> <h3>public pure subroutine <a href='../proc/pb_read_packed_sfixed32.html'>pb_read_packed_sfixed32</a>(in, a, n, stat)  
+</h3></div>
+    <div class="card-body">
+          
+  
+
+  <h4>Arguments</h4>
+      <table class="table table-striped varlist">
+    <thead>
+      <tr>
+        <th scope="col">Type</th>
+<th scope="col">Intent</th><th scope="col">Optional</th>        <th scope="col">Attributes</th>
+        <th scope="col"></th>
+        <th scope="col">Name</th>
+        <th scope="col"></th>
+    </thead>
+    <tbody>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-in~90"></span>
+              type(<a href='../type/pb_input.html'>pb_input</a>),
+            </td>
+<td>intent(inout)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>in</strong></td>
+            <td>
+
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-a~35"></span>
+              integer(kind=int32),
+            </td>
+<td>intent(inout),</td>
+              <td></td>            <td>
+              allocatable
+            </td>
+            <td>::</td>
+            <td><strong>a</strong>(:)</td>
+            <td>
+
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-n~57"></span>
+              integer,
+            </td>
+<td>intent(inout)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>n</strong></td>
+            <td>
+
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-stat~93"></span>
+              integer,
+            </td>
+<td>intent(out)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>stat</strong></td>
+            <td>
+
+            </td>
+        </tr>
+    </tbody>
+  </table>
+
+
+    </div>
+  </div>
+
+              <div class="card">
+    <div class="card-header codesum"><span class="anchor" id="proc-pb_read_packed_float"></span> <h3>public pure subroutine <a href='../proc/pb_read_packed_float.html'>pb_read_packed_float</a>(in, a, n, stat)  
+</h3></div>
+    <div class="card-body">
+          
+  
+
+  <h4>Arguments</h4>
+      <table class="table table-striped varlist">
+    <thead>
+      <tr>
+        <th scope="col">Type</th>
+<th scope="col">Intent</th><th scope="col">Optional</th>        <th scope="col">Attributes</th>
+        <th scope="col"></th>
+        <th scope="col">Name</th>
+        <th scope="col"></th>
+    </thead>
+    <tbody>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-in~91"></span>
+              type(<a href='../type/pb_input.html'>pb_input</a>),
+            </td>
+<td>intent(inout)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>in</strong></td>
+            <td>
+
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-a~36"></span>
+              real(kind=real32),
+            </td>
+<td>intent(inout),</td>
+              <td></td>            <td>
+              allocatable
+            </td>
+            <td>::</td>
+            <td><strong>a</strong>(:)</td>
+            <td>
+
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-n~58"></span>
+              integer,
+            </td>
+<td>intent(inout)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>n</strong></td>
+            <td>
+
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-stat~94"></span>
+              integer,
+            </td>
+<td>intent(out)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>stat</strong></td>
+            <td>
+
+            </td>
+        </tr>
+    </tbody>
+  </table>
+
+
+    </div>
+  </div>
+
+              <div class="card">
+    <div class="card-header codesum"><span class="anchor" id="proc-pb_read_packed_fixed64"></span> <h3>public pure subroutine <a href='../proc/pb_read_packed_fixed64.html'>pb_read_packed_fixed64</a>(in, a, n, stat)  
+</h3></div>
+    <div class="card-body">
+          
+  
+
+  <h4>Arguments</h4>
+      <table class="table table-striped varlist">
+    <thead>
+      <tr>
+        <th scope="col">Type</th>
+<th scope="col">Intent</th><th scope="col">Optional</th>        <th scope="col">Attributes</th>
+        <th scope="col"></th>
+        <th scope="col">Name</th>
+        <th scope="col"></th>
+    </thead>
+    <tbody>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-in~92"></span>
+              type(<a href='../type/pb_input.html'>pb_input</a>),
+            </td>
+<td>intent(inout)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>in</strong></td>
+            <td>
+
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-a~37"></span>
+              integer(kind=int64),
+            </td>
+<td>intent(inout),</td>
+              <td></td>            <td>
+              allocatable
+            </td>
+            <td>::</td>
+            <td><strong>a</strong>(:)</td>
+            <td>
+
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-n~59"></span>
+              integer,
+            </td>
+<td>intent(inout)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>n</strong></td>
+            <td>
+
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-stat~95"></span>
+              integer,
+            </td>
+<td>intent(out)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>stat</strong></td>
+            <td>
+
+            </td>
+        </tr>
+    </tbody>
+  </table>
+
+
+    </div>
+  </div>
+
+              <div class="card">
+    <div class="card-header codesum"><span class="anchor" id="proc-pb_read_packed_double"></span> <h3>public pure subroutine <a href='../proc/pb_read_packed_double.html'>pb_read_packed_double</a>(in, a, n, stat)  
+</h3></div>
+    <div class="card-body">
+          
+  
+
+  <h4>Arguments</h4>
+      <table class="table table-striped varlist">
+    <thead>
+      <tr>
+        <th scope="col">Type</th>
+<th scope="col">Intent</th><th scope="col">Optional</th>        <th scope="col">Attributes</th>
+        <th scope="col"></th>
+        <th scope="col">Name</th>
+        <th scope="col"></th>
+    </thead>
+    <tbody>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-in~93"></span>
+              type(<a href='../type/pb_input.html'>pb_input</a>),
+            </td>
+<td>intent(inout)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>in</strong></td>
+            <td>
+
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-a~38"></span>
+              real(kind=real64),
+            </td>
+<td>intent(inout),</td>
+              <td></td>            <td>
+              allocatable
+            </td>
+            <td>::</td>
+            <td><strong>a</strong>(:)</td>
+            <td>
+
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-n~60"></span>
+              integer,
+            </td>
+<td>intent(inout)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>n</strong></td>
+            <td>
+
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-stat~96"></span>
+              integer,
+            </td>
+<td>intent(out)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>stat</strong></td>
+            <td>
+
+            </td>
+        </tr>
+    </tbody>
+  </table>
+
+
+    </div>
+  </div>
+
+              <div class="card">
+    <div class="card-header codesum"><span class="anchor" id="proc-pb_write_packed_int32"></span> <h3>public pure subroutine <a href='../proc/pb_write_packed_int32.html'>pb_write_packed_int32</a>(out, key, a)  
+</h3></div>
+    <div class="card-body">
+          
+  
+
+  <h4>Arguments</h4>
+      <table class="table table-striped varlist">
+    <thead>
+      <tr>
+        <th scope="col">Type</th>
+<th scope="col">Intent</th><th scope="col">Optional</th>        <th scope="col">Attributes</th>
+        <th scope="col"></th>
+        <th scope="col">Name</th>
+        <th scope="col"></th>
+    </thead>
+    <tbody>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-out~97"></span>
+              type(<a href='../type/pb_output.html'>pb_output</a>),
+            </td>
+<td>intent(inout)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>out</strong></td>
+            <td>
+
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-key~18"></span>
+              integer(kind=int64),
+            </td>
+<td>intent(in)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>key</strong></td>
+            <td>
+
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-a~39"></span>
+              integer(kind=int32),
+            </td>
+<td>intent(in)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>a</strong>(:)</td>
+            <td>
+
+            </td>
+        </tr>
+    </tbody>
+  </table>
+
+
+    </div>
+  </div>
+
+              <div class="card">
+    <div class="card-header codesum"><span class="anchor" id="proc-pb_write_packed_int64"></span> <h3>public pure subroutine <a href='../proc/pb_write_packed_int64.html'>pb_write_packed_int64</a>(out, key, a)  
+</h3></div>
+    <div class="card-body">
+          
+  
+
+  <h4>Arguments</h4>
+      <table class="table table-striped varlist">
+    <thead>
+      <tr>
+        <th scope="col">Type</th>
+<th scope="col">Intent</th><th scope="col">Optional</th>        <th scope="col">Attributes</th>
+        <th scope="col"></th>
+        <th scope="col">Name</th>
+        <th scope="col"></th>
+    </thead>
+    <tbody>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-out~98"></span>
+              type(<a href='../type/pb_output.html'>pb_output</a>),
+            </td>
+<td>intent(inout)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>out</strong></td>
+            <td>
+
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-key~19"></span>
+              integer(kind=int64),
+            </td>
+<td>intent(in)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>key</strong></td>
+            <td>
+
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-a~40"></span>
+              integer(kind=int64),
+            </td>
+<td>intent(in)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>a</strong>(:)</td>
+            <td>
+
+            </td>
+        </tr>
+    </tbody>
+  </table>
+
+
+    </div>
+  </div>
+
+              <div class="card">
+    <div class="card-header codesum"><span class="anchor" id="proc-pb_write_packed_uint32"></span> <h3>public pure subroutine <a href='../proc/pb_write_packed_uint32.html'>pb_write_packed_uint32</a>(out, key, a)  
+</h3></div>
+    <div class="card-body">
+          
+  
+
+  <h4>Arguments</h4>
+      <table class="table table-striped varlist">
+    <thead>
+      <tr>
+        <th scope="col">Type</th>
+<th scope="col">Intent</th><th scope="col">Optional</th>        <th scope="col">Attributes</th>
+        <th scope="col"></th>
+        <th scope="col">Name</th>
+        <th scope="col"></th>
+    </thead>
+    <tbody>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-out~99"></span>
+              type(<a href='../type/pb_output.html'>pb_output</a>),
+            </td>
+<td>intent(inout)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>out</strong></td>
+            <td>
+
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-key~20"></span>
+              integer(kind=int64),
+            </td>
+<td>intent(in)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>key</strong></td>
+            <td>
+
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-a~41"></span>
+              integer(kind=int64),
+            </td>
+<td>intent(in)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>a</strong>(:)</td>
+            <td>
+
+            </td>
+        </tr>
+    </tbody>
+  </table>
+
+
+    </div>
+  </div>
+
+              <div class="card">
+    <div class="card-header codesum"><span class="anchor" id="proc-pb_write_packed_uint64"></span> <h3>public pure subroutine <a href='../proc/pb_write_packed_uint64.html'>pb_write_packed_uint64</a>(out, key, a)  
+</h3></div>
+    <div class="card-body">
+          
+  
+
+  <h4>Arguments</h4>
+      <table class="table table-striped varlist">
+    <thead>
+      <tr>
+        <th scope="col">Type</th>
+<th scope="col">Intent</th><th scope="col">Optional</th>        <th scope="col">Attributes</th>
+        <th scope="col"></th>
+        <th scope="col">Name</th>
+        <th scope="col"></th>
+    </thead>
+    <tbody>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-out~100"></span>
+              type(<a href='../type/pb_output.html'>pb_output</a>),
+            </td>
+<td>intent(inout)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>out</strong></td>
+            <td>
+
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-key~21"></span>
+              integer(kind=int64),
+            </td>
+<td>intent(in)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>key</strong></td>
+            <td>
+
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-a~42"></span>
+              integer(kind=int64),
+            </td>
+<td>intent(in)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>a</strong>(:)</td>
+            <td>
+
+            </td>
+        </tr>
+    </tbody>
+  </table>
+
+
+    </div>
+  </div>
+
+              <div class="card">
+    <div class="card-header codesum"><span class="anchor" id="proc-pb_write_packed_sint32"></span> <h3>public pure subroutine <a href='../proc/pb_write_packed_sint32.html'>pb_write_packed_sint32</a>(out, key, a)  
+</h3></div>
+    <div class="card-body">
+          
+  
+
+  <h4>Arguments</h4>
+      <table class="table table-striped varlist">
+    <thead>
+      <tr>
+        <th scope="col">Type</th>
+<th scope="col">Intent</th><th scope="col">Optional</th>        <th scope="col">Attributes</th>
+        <th scope="col"></th>
+        <th scope="col">Name</th>
+        <th scope="col"></th>
+    </thead>
+    <tbody>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-out~101"></span>
+              type(<a href='../type/pb_output.html'>pb_output</a>),
+            </td>
+<td>intent(inout)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>out</strong></td>
+            <td>
+
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-key~22"></span>
+              integer(kind=int64),
+            </td>
+<td>intent(in)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>key</strong></td>
+            <td>
+
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-a~43"></span>
+              integer(kind=int32),
+            </td>
+<td>intent(in)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>a</strong>(:)</td>
+            <td>
+
+            </td>
+        </tr>
+    </tbody>
+  </table>
+
+
+    </div>
+  </div>
+
+              <div class="card">
+    <div class="card-header codesum"><span class="anchor" id="proc-pb_write_packed_sint64"></span> <h3>public pure subroutine <a href='../proc/pb_write_packed_sint64.html'>pb_write_packed_sint64</a>(out, key, a)  
+</h3></div>
+    <div class="card-body">
+          
+  
+
+  <h4>Arguments</h4>
+      <table class="table table-striped varlist">
+    <thead>
+      <tr>
+        <th scope="col">Type</th>
+<th scope="col">Intent</th><th scope="col">Optional</th>        <th scope="col">Attributes</th>
+        <th scope="col"></th>
+        <th scope="col">Name</th>
+        <th scope="col"></th>
+    </thead>
+    <tbody>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-out~102"></span>
+              type(<a href='../type/pb_output.html'>pb_output</a>),
+            </td>
+<td>intent(inout)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>out</strong></td>
+            <td>
+
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-key~23"></span>
+              integer(kind=int64),
+            </td>
+<td>intent(in)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>key</strong></td>
+            <td>
+
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-a~44"></span>
+              integer(kind=int64),
+            </td>
+<td>intent(in)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>a</strong>(:)</td>
+            <td>
+
+            </td>
+        </tr>
+    </tbody>
+  </table>
+
+
+    </div>
+  </div>
+
+              <div class="card">
+    <div class="card-header codesum"><span class="anchor" id="proc-pb_write_packed_bool"></span> <h3>public pure subroutine <a href='../proc/pb_write_packed_bool.html'>pb_write_packed_bool</a>(out, key, a)  
+</h3></div>
+    <div class="card-body">
+          
+  
+
+  <h4>Arguments</h4>
+      <table class="table table-striped varlist">
+    <thead>
+      <tr>
+        <th scope="col">Type</th>
+<th scope="col">Intent</th><th scope="col">Optional</th>        <th scope="col">Attributes</th>
+        <th scope="col"></th>
+        <th scope="col">Name</th>
+        <th scope="col"></th>
+    </thead>
+    <tbody>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-out~103"></span>
+              type(<a href='../type/pb_output.html'>pb_output</a>),
+            </td>
+<td>intent(inout)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>out</strong></td>
+            <td>
+
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-key~24"></span>
+              integer(kind=int64),
+            </td>
+<td>intent(in)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>key</strong></td>
+            <td>
+
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-a~45"></span>
+              logical,
+            </td>
+<td>intent(in)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>a</strong>(:)</td>
+            <td>
+
+            </td>
+        </tr>
+    </tbody>
+  </table>
+
+
+    </div>
+  </div>
+
+              <div class="card">
+    <div class="card-header codesum"><span class="anchor" id="proc-pb_write_packed_fixed32"></span> <h3>public pure subroutine <a href='../proc/pb_write_packed_fixed32.html'>pb_write_packed_fixed32</a>(out, key, a)  
+</h3></div>
+    <div class="card-body">
+          
+  
+
+  <h4>Arguments</h4>
+      <table class="table table-striped varlist">
+    <thead>
+      <tr>
+        <th scope="col">Type</th>
+<th scope="col">Intent</th><th scope="col">Optional</th>        <th scope="col">Attributes</th>
+        <th scope="col"></th>
+        <th scope="col">Name</th>
+        <th scope="col"></th>
+    </thead>
+    <tbody>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-out~104"></span>
+              type(<a href='../type/pb_output.html'>pb_output</a>),
+            </td>
+<td>intent(inout)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>out</strong></td>
+            <td>
+
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-key~25"></span>
+              integer(kind=int64),
+            </td>
+<td>intent(in)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>key</strong></td>
+            <td>
+
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-a~46"></span>
+              integer(kind=int64),
+            </td>
+<td>intent(in)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>a</strong>(:)</td>
+            <td>
+
+            </td>
+        </tr>
+    </tbody>
+  </table>
+
+
+    </div>
+  </div>
+
+              <div class="card">
+    <div class="card-header codesum"><span class="anchor" id="proc-pb_write_packed_sfixed32"></span> <h3>public pure subroutine <a href='../proc/pb_write_packed_sfixed32.html'>pb_write_packed_sfixed32</a>(out, key, a)  
+</h3></div>
+    <div class="card-body">
+          
+  
+
+  <h4>Arguments</h4>
+      <table class="table table-striped varlist">
+    <thead>
+      <tr>
+        <th scope="col">Type</th>
+<th scope="col">Intent</th><th scope="col">Optional</th>        <th scope="col">Attributes</th>
+        <th scope="col"></th>
+        <th scope="col">Name</th>
+        <th scope="col"></th>
+    </thead>
+    <tbody>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-out~105"></span>
+              type(<a href='../type/pb_output.html'>pb_output</a>),
+            </td>
+<td>intent(inout)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>out</strong></td>
+            <td>
+
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-key~26"></span>
+              integer(kind=int64),
+            </td>
+<td>intent(in)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>key</strong></td>
+            <td>
+
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-a~47"></span>
+              integer(kind=int32),
+            </td>
+<td>intent(in)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>a</strong>(:)</td>
+            <td>
+
+            </td>
+        </tr>
+    </tbody>
+  </table>
+
+
+    </div>
+  </div>
+
+              <div class="card">
+    <div class="card-header codesum"><span class="anchor" id="proc-pb_write_packed_float"></span> <h3>public pure subroutine <a href='../proc/pb_write_packed_float.html'>pb_write_packed_float</a>(out, key, a)  
+</h3></div>
+    <div class="card-body">
+          
+  
+
+  <h4>Arguments</h4>
+      <table class="table table-striped varlist">
+    <thead>
+      <tr>
+        <th scope="col">Type</th>
+<th scope="col">Intent</th><th scope="col">Optional</th>        <th scope="col">Attributes</th>
+        <th scope="col"></th>
+        <th scope="col">Name</th>
+        <th scope="col"></th>
+    </thead>
+    <tbody>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-out~106"></span>
+              type(<a href='../type/pb_output.html'>pb_output</a>),
+            </td>
+<td>intent(inout)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>out</strong></td>
+            <td>
+
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-key~27"></span>
+              integer(kind=int64),
+            </td>
+<td>intent(in)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>key</strong></td>
+            <td>
+
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-a~48"></span>
+              real(kind=real32),
+            </td>
+<td>intent(in)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>a</strong>(:)</td>
+            <td>
+
+            </td>
+        </tr>
+    </tbody>
+  </table>
+
+
+    </div>
+  </div>
+
+              <div class="card">
+    <div class="card-header codesum"><span class="anchor" id="proc-pb_write_packed_fixed64"></span> <h3>public pure subroutine <a href='../proc/pb_write_packed_fixed64.html'>pb_write_packed_fixed64</a>(out, key, a)  
+</h3></div>
+    <div class="card-body">
+          
+  
+
+  <h4>Arguments</h4>
+      <table class="table table-striped varlist">
+    <thead>
+      <tr>
+        <th scope="col">Type</th>
+<th scope="col">Intent</th><th scope="col">Optional</th>        <th scope="col">Attributes</th>
+        <th scope="col"></th>
+        <th scope="col">Name</th>
+        <th scope="col"></th>
+    </thead>
+    <tbody>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-out~107"></span>
+              type(<a href='../type/pb_output.html'>pb_output</a>),
+            </td>
+<td>intent(inout)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>out</strong></td>
+            <td>
+
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-key~28"></span>
+              integer(kind=int64),
+            </td>
+<td>intent(in)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>key</strong></td>
+            <td>
+
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-a~49"></span>
+              integer(kind=int64),
+            </td>
+<td>intent(in)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>a</strong>(:)</td>
+            <td>
+
+            </td>
+        </tr>
+    </tbody>
+  </table>
+
+
+    </div>
+  </div>
+
+              <div class="card">
+    <div class="card-header codesum"><span class="anchor" id="proc-pb_write_packed_double"></span> <h3>public pure subroutine <a href='../proc/pb_write_packed_double.html'>pb_write_packed_double</a>(out, key, a)  
+</h3></div>
+    <div class="card-body">
+          
+  
+
+  <h4>Arguments</h4>
+      <table class="table table-striped varlist">
+    <thead>
+      <tr>
+        <th scope="col">Type</th>
+<th scope="col">Intent</th><th scope="col">Optional</th>        <th scope="col">Attributes</th>
+        <th scope="col"></th>
+        <th scope="col">Name</th>
+        <th scope="col"></th>
+    </thead>
+    <tbody>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-out~108"></span>
+              type(<a href='../type/pb_output.html'>pb_output</a>),
+            </td>
+<td>intent(inout)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>out</strong></td>
+            <td>
+
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-key~29"></span>
+              integer(kind=int64),
+            </td>
+<td>intent(in)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>key</strong></td>
+            <td>
+
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-a~50"></span>
+              real(kind=real64),
+            </td>
+<td>intent(in)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>a</strong>(:)</td>
+            <td>
+
+            </td>
+        </tr>
+    </tbody>
+  </table>
+
+
+    </div>
+  </div>
+
+        </section>
+        <br>
+
+
+
+    </div>
+  </div>
+
+      <hr>
+    </div> <!-- /container -->
+    <footer>
+      <div class="container">
+        <div class="row justify-content-between">
+          <div class="col">
+            <p>
+              protobuf-fortran
+ was developed by Jacob Williams<br>              &copy; 2026 <a rel="license" href="http://www.freebsd.org/copyright/freebsd-doc-license.html">FreeBSD Documentation License</a>
+</p>
+          </div>
+          <div class="col">
+            <p class="text-end">
+              Documentation generated by
+              <a href="https://github.com/Fortran-FOSS-Programmers/ford">FORD</a>
+            </p>
+          </div>
+        </div>
+        <br>
+      </div> <!-- /container -->
+    </footer>
+  </body>
+</html>

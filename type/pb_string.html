@@ -1,0 +1,510 @@
+<!-- -*- mode: jinja2 -*- -->
+
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+      <meta name="description" content="Protocol Buffers for modern Fortran">
+    <meta name="author" content="Jacob Williams" >
+    <link rel="icon" href="../favicon.png">
+
+    <title>pb_string &ndash; protobuf-fortran </title>
+
+    <!-- Bootstrap -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet"
+          integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"
+            integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz" crossorigin="anonymous"></script>
+    <!-- Font Awesome -->
+    <link href="../css/fontawesome.min.css" rel="stylesheet">
+    <link href="../css/brands.min.css" rel="stylesheet">
+    <link href="../css/regular.min.css" rel="stylesheet">
+    <link href="../css/solid.min.css" rel="stylesheet">
+    <link href="../css/v4-font-face.min.css" rel="stylesheet">
+    <link href="../css/v4-shims.min.css" rel="stylesheet">
+    <!-- MathJax -->
+    <script type="text/x-mathjax-config">
+      MathJax.Hub.Config({
+        TeX: { equationNumbers: { autoNumber: "AMS" } }
+      });
+    </script>
+    <script src="https://cdn.jsdelivr.net/npm/mathjax@2.7.9/MathJax.js?config=TeX-AMS-MML_HTMLorMML" async
+            integrity="sha256-DViIOMYdwlM/axqoGDPeUyf0urLoHMN4QACBKyB58Uw=" crossorigin="anonymous"></script>
+    <!-- Other scripts and stylesheets -->
+    <link href="../css/local.css" rel="stylesheet">
+    <link href="../css/pygments.css" rel="stylesheet">
+    <script src="../js/svg-pan-zoom.min.js"></script>
+  </head>
+
+  <body>
+
+    <!-- Fixed navbar -->
+    <div class="container-fluid mb-sm-4 mb-xl-2">
+      <nav class="navbar navbar-expand-lg navbar-dark bg-dark fixed-top">
+        <div class="container">
+          <a class="navbar-brand" href="../index.html">protobuf-fortran </a>
+          <button type="button" class="navbar-toggler" data-bs-toggle="collapse" data-bs-target="#navbar"
+                  aria-expanded="false" aria-controls="navbar" aria-label="Toggle navigation">
+                  <span class="navbar-toggler-icon">
+          </button>
+
+          <div id="navbar" class="navbar-collapse collapse">
+            <ul class="navbar-nav">
+                  <li class="nav-item">
+                    <a class="nav-link" href="../lists/files.html">Source Files</a>
+                  </li>
+                <li class="nav-item">
+                  <a class="nav-link" href="../lists/modules.html">Modules</a>
+                </li>
+                <li class="nav-item">
+                  <a class="nav-link" href="../lists/procedures.html">Procedures</a>
+                </li>
+                <li class="nav-item">
+                  <a class="nav-link" href="../lists/types.html">Derived Types</a>
+                </li>
+            </ul>
+              <div class="d-flex align-items-end flex-grow-1">
+                <form action="../search.html" role="search" class="ms-auto">
+                  <input type="text" class="form-control" aria-label="Search" placeholder="Search" name="q" id="tipue_search_input" autocomplete="off" required>
+                </form>
+              </div>
+          </div><!--/.nav-collapse -->
+        </div>
+      </nav>
+    </div>
+
+    <div class="container">
+  <div class="row">
+    <h1>pb_string
+      <small>Derived Type</small>
+      
+    </h1>
+      <div class="container p-2 mb-4 bg-light border rounded-3">
+    <div class="row align-items-center justify-content-between" id="info-bar">
+      <div class="col">
+        <ul class="list-inline" style="margin-bottom:0px;display:inline">
+            <li class="list-inline-item" id="meta-license"><i class="fa fa-legal"></i> <a rel="license" href="http://www.freebsd.org/copyright/freebsd-doc-license.html">FreeBSD Documentation License</a></li>
+
+            <li class="list-inline-item" id="statements"><i class="fa fa-list-ol"></i>
+              <a data-bs-toggle="tooltip" data-bs-placement="bottom" data-bs-html="true"
+                 title="<p> 0.3% of total for derived types.</p>Including implementation: 3 statements,  0.0% of total for derived types.">3 statements</a>
+            </li>
+
+            <li class="list-inline-item" id="source-file">
+              <i class="fa fa-code"></i>
+              <a href="../src/pb_repeated.f90"> Source File</a>
+            </li>
+        </ul>
+      </div>
+      <div class="col">
+        <nav aria-label="breadcrumb">
+          <ol class="breadcrumb justify-content-end mb-0">
+                <li class="breadcrumb-item"><a href='../sourcefile/pb_repeated.f90.html'>pb_repeated.f90</a></li>
+                <li class="breadcrumb-item"><a href='../module/pb_repeated.html'>pb_repeated</a></li>
+            <li class="breadcrumb-item active" aria-current="page">pb_string</li>
+          </ol>
+        </nav>
+      </div>
+    </div>
+  </div>
+  <script>
+    // Enable Bootstrap tooltips
+    (function () {
+      const tooltipTriggerList = document.querySelectorAll('[data-bs-toggle="tooltip"]')
+      const tooltipList = [...tooltipTriggerList].map(tooltipTriggerEl => new bootstrap.Tooltip(tooltipTriggerEl))
+    })();
+  </script>
+
+  </div>
+  
+  <div class="row">
+    <div class="col-md-3 hidden-xs hidden-sm visible-md visible-lg">
+      <div id="sidebar">
+      <h3>Contents</h3>
+  
+      <div class="card mb-4">
+      <a data-bs-toggle="collapse" href="#vars-0"
+         aria-expanded="false" aria-controls="vars-0">
+         <h4 class="card-header bg-primary text-white">Variables</h4>
+      </a>
+      <div id="vars-0" class="collapse">
+        <div class="list-group list-group-flush">
+            <a class="list-group-item" href="../type/pb_string.html#variable-s~9">s</a>
+        </div>
+      </div>
+    </div>
+
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+    <div class="card card-primary">
+      <div class="card-header text-left"><h3 class="card-title">Source Code</h3></div>
+      <div class="list-group">
+        <a class="list-group-item" href="../type/pb_string.html#src">pb_string</a>
+      </div>
+    </div>
+
+
+  </div>
+
+    </div>
+    
+    <div class="col-md-9" id='text'>
+      <h2 id="type-def-statement">
+        type, public :: pb_string</h2>
+    <p>Element of a repeated <code>string</code> field.</p>
+<br>      <div class="card">
+        <div class="card-header">
+          <h3 class="card-title">Inherited by</h3>
+        </div>
+        <div class="card-body">
+          <div class="depgraph"><?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN"
+ "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
+<!-- Generated by graphviz version 14.1.2 (20260126.1125)
+ -->
+<!-- Title: type~~pb_string~~InheritedByGraph Pages: 1 -->
+<svg id="typepb_stringInheritedByGraph" width="641pt" height="138pt"
+ viewBox="0.00 0.00 641.00 138.00" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<g id="type~~pb_string~~InheritedByGraph" class="graph" transform="scale(0.504089 0.504089) rotate(0) translate(4 269.05)">
+<title>type~~pb_string~~InheritedByGraph</title>
+<polygon fill="white" stroke="none" points="-4,4 -4,-269.05 1267.6,-269.05 1267.6,4 -4,4"/>
+<!-- type~pb_string -->
+<g id="type~~pb_string~~InheritedByGraph_node1" class="node">
+<title>type~pb_string</title>
+<polygon fill="none" stroke="black" points="60.27,-108.27 0,-108.27 0,-84 60.27,-84 60.27,-108.27"/>
+<text xml:space="preserve" text-anchor="middle" x="30.13" y="-92.54" font-family="Helvetica,sans-Serif" font-size="10.50">pb_string</text>
+</g>
+<!-- type~code_generator_request -->
+<g id="type~~pb_string~~InheritedByGraph_node2" class="node">
+<title>type~code_generator_request</title>
+<g id="a_type~~pb_string~~InheritedByGraph_node2"><a xlink:href="../type/code_generator_request.html" xlink:title="code_generator_request">
+<polygon fill="#5cb85c" stroke="#5cb85c" points="1263.6,-245.27 1122.33,-245.27 1122.33,-221 1263.6,-221 1263.6,-245.27"/>
+<text xml:space="preserve" text-anchor="middle" x="1192.96" y="-229.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">code_generator_request</text>
+</a>
+</g>
+</g>
+<!-- type~code_generator_request&#45;&gt;type~pb_string -->
+<g id="type~~pb_string~~InheritedByGraph_edge2" class="edge">
+<title>type~code_generator_request&#45;&gt;type~pb_string</title>
+<path fill="none" stroke="#000000" stroke-dasharray="5,2" d="M1121.86,-237.55C972.9,-246.21 613.87,-263.23 313.4,-247.13"/>
+<text xml:space="preserve" text-anchor="middle" x="634.42" y="-256.02" font-family="Helvetica,sans-Serif" font-size="9.50">file_to_generate</text>
+</g>
+<!-- type~file_descriptor_proto -->
+<g id="type~~pb_string~~InheritedByGraph_node6" class="node">
+<title>type~file_descriptor_proto</title>
+<g id="a_type~~pb_string~~InheritedByGraph_node6"><a xlink:href="../type/file_descriptor_proto.html" xlink:title="file_descriptor_proto">
+<polygon fill="#5cb85c" stroke="#5cb85c" points="925.08,-170.27 804.81,-170.27 804.81,-146 925.08,-146 925.08,-170.27"/>
+<text xml:space="preserve" text-anchor="middle" x="864.94" y="-154.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">file_descriptor_proto</text>
+</a>
+</g>
+</g>
+<!-- type~code_generator_request&#45;&gt;type~file_descriptor_proto -->
+<g id="type~~pb_string~~InheritedByGraph_edge12" class="edge">
+<title>type~code_generator_request&#45;&gt;type~file_descriptor_proto</title>
+<path fill="none" stroke="#000000" stroke-dasharray="5,2" d="M1137.4,-220.58C1080.74,-207.55 992.1,-187.16 931.64,-173.25"/>
+<polygon fill="#000000" stroke="#000000" points="932.7,-169.9 922.17,-171.07 931.13,-176.72 932.7,-169.9"/>
+<text xml:space="preserve" text-anchor="middle" x="1023.7" y="-213.2" font-family="Helvetica,sans-Serif" font-size="9.50">proto_file, source_file_descriptors</text>
+</g>
+<!-- type~descriptor_proto -->
+<g id="type~~pb_string~~InheritedByGraph_node3" class="node">
+<title>type~descriptor_proto</title>
+<g id="a_type~~pb_string~~InheritedByGraph_node3"><a xlink:href="../type/descriptor_proto.html" xlink:title="descriptor_proto">
+<polygon fill="#5cb85c" stroke="#5cb85c" points="683.68,-170.27 585.16,-170.27 585.16,-146 683.68,-146 683.68,-170.27"/>
+<text xml:space="preserve" text-anchor="middle" x="634.42" y="-154.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">descriptor_proto</text>
+</a>
+</g>
+</g>
+<!-- type~descriptor_proto&#45;&gt;type~pb_string -->
+<g id="type~~pb_string~~InheritedByGraph_edge5" class="edge">
+<title>type~descriptor_proto&#45;&gt;type~pb_string</title>
+<path fill="none" stroke="#000000" stroke-dasharray="5,2" d="M584.95,-166.02C466.26,-185.15 169.25,-231.81 149.39,-223.13"/>
+<path fill="none" stroke="#000000" stroke-dasharray="5,2" d="M147.39,-223.13C99.2,-200.57 61.82,-147.98 43.51,-118.03"/>
+<polygon fill="#000000" stroke="#000000" points="46.73,-116.59 38.62,-109.77 40.7,-120.16 46.73,-116.59"/>
+<text xml:space="preserve" text-anchor="middle" x="312.4" y="-219.3" font-family="Helvetica,sans-Serif" font-size="9.50">reserved_name</text>
+</g>
+<!-- type~descriptor_proto&#45;&gt;type~descriptor_proto -->
+<g id="type~~pb_string~~InheritedByGraph_edge8" class="edge">
+<title>type~descriptor_proto&#45;&gt;type~descriptor_proto</title>
+<path fill="none" stroke="#000000" stroke-dasharray="5,2" d="M653.02,-170.52C659.07,-179.41 652.88,-188.27 634.42,-188.27 624.34,-188.27 617.91,-185.62 615.15,-181.76"/>
+<polygon fill="#000000" stroke="#000000" points="618.63,-182.22 615.74,-172.03 611.64,-181.8 618.63,-182.22"/>
+<text xml:space="preserve" text-anchor="middle" x="634.42" y="-190.49" font-family="Helvetica,sans-Serif" font-size="9.50">nested_type</text>
+</g>
+<!-- type~enum_descriptor_proto -->
+<g id="type~~pb_string~~InheritedByGraph_node4" class="node">
+<title>type~enum_descriptor_proto</title>
+<g id="a_type~~pb_string~~InheritedByGraph_node4"><a xlink:href="../type/enum_descriptor_proto.html" xlink:title="enum_descriptor_proto">
+<polygon fill="#5cb85c" stroke="#5cb85c" points="379.66,-150.27 245.14,-150.27 245.14,-126 379.66,-126 379.66,-150.27"/>
+<text xml:space="preserve" text-anchor="middle" x="312.4" y="-134.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">enum_descriptor_proto</text>
+</a>
+</g>
+</g>
+<!-- type~descriptor_proto&#45;&gt;type~enum_descriptor_proto -->
+<g id="type~~pb_string~~InheritedByGraph_edge10" class="edge">
+<title>type~descriptor_proto&#45;&gt;type~enum_descriptor_proto</title>
+<path fill="none" stroke="#000000" stroke-dasharray="5,2" d="M584.82,-155.1C533.49,-151.89 451.79,-146.78 391.42,-143.01"/>
+<polygon fill="#000000" stroke="#000000" points="391.74,-139.52 381.54,-142.39 391.3,-146.51 391.74,-139.52"/>
+<text xml:space="preserve" text-anchor="middle" x="485.41" y="-156.04" font-family="Helvetica,sans-Serif" font-size="9.50">enum_type</text>
+</g>
+<!-- type~enum_descriptor_proto&#45;&gt;type~pb_string -->
+<g id="type~~pb_string~~InheritedByGraph_edge4" class="edge">
+<title>type~enum_descriptor_proto&#45;&gt;type~pb_string</title>
+<path fill="none" stroke="#000000" stroke-dasharray="5,2" d="M244.78,-133.85C197.85,-130 133.74,-123.06 78.27,-111.14 76.01,-110.65 73.7,-110.1 71.38,-109.5"/>
+<polygon fill="#000000" stroke="#000000" points="72.6,-106.21 62.03,-106.87 70.7,-112.95 72.6,-106.21"/>
+<text xml:space="preserve" text-anchor="middle" x="148.39" y="-133.51" font-family="Helvetica,sans-Serif" font-size="9.50">reserved_name</text>
+</g>
+<!-- type~field_mask -->
+<g id="type~~pb_string~~InheritedByGraph_node5" class="node">
+<title>type~field_mask</title>
+<g id="a_type~~pb_string~~InheritedByGraph_node5"><a xlink:href="../type/field_mask.html" xlink:title="field_mask">
+<polygon fill="#5cb85c" stroke="#5cb85c" points="346.66,-66.27 278.14,-66.27 278.14,-42 346.66,-42 346.66,-66.27"/>
+<text xml:space="preserve" text-anchor="middle" x="312.4" y="-50.54" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">field_mask</text>
+</a>
+</g>
+</g>
+<!-- type~field_mask&#45;&gt;type~pb_string -->
+<g id="type~~pb_string~~InheritedByGraph_edge7" class="edge">
+<title>type~field_mask&#45;&gt;type~pb_string</title>
+<path fill="none" stroke="#000000" stroke-dasharray="5,2" d="M277.86,-55.89C232.26,-58.74 148.34,-65.69 78.27,-80.89 76,-81.38 73.69,-81.93 71.37,-82.54"/>
+<polygon fill="#000000" stroke="#000000" points="70.67,-79.1 62.01,-85.21 72.59,-85.83 70.67,-79.1"/>
+<text xml:space="preserve" text-anchor="middle" x="148.39" y="-83.11" font-family="Helvetica,sans-Serif" font-size="9.50">paths</text>
+</g>
+<!-- type~file_descriptor_proto&#45;&gt;type~pb_string -->
+<g id="type~~pb_string~~InheritedByGraph_edge3" class="edge">
+<title>type~file_descriptor_proto&#45;&gt;type~pb_string</title>
+<path fill="none" stroke="#000000" stroke-dasharray="5,2" d="M827.71,-170.69C792.16,-182.44 736.18,-199.45 686.31,-208.13 563.4,-229.54 529.63,-209.1 406.29,-227.88 398.16,-229.12 396.32,-230.38 388.29,-232.13 355.13,-239.37 347.3,-248.91 313.4,-247.13"/>
+<path fill="none" stroke="#000000" stroke-dasharray="5,2" d="M311.4,-247.13C238.72,-243.24 215.32,-254 149.39,-223.13"/>
+<text xml:space="preserve" text-anchor="middle" x="485.41" y="-230.11" font-family="Helvetica,sans-Serif" font-size="9.50">dependency, option_dependency</text>
+</g>
+<!-- type~file_descriptor_proto&#45;&gt;type~descriptor_proto -->
+<g id="type~~pb_string~~InheritedByGraph_edge9" class="edge">
+<title>type~file_descriptor_proto&#45;&gt;type~descriptor_proto</title>
+<path fill="none" stroke="#000000" stroke-dasharray="5,2" d="M804.5,-158.13C770.88,-158.13 728.95,-158.13 695.26,-158.13"/>
+<polygon fill="#000000" stroke="#000000" points="695.69,-154.64 685.69,-158.14 695.69,-161.64 695.69,-154.64"/>
+<text xml:space="preserve" text-anchor="middle" x="745.56" y="-160.36" font-family="Helvetica,sans-Serif" font-size="9.50">message_type</text>
+</g>
+<!-- type~file_descriptor_proto&#45;&gt;type~enum_descriptor_proto -->
+<g id="type~~pb_string~~InheritedByGraph_edge11" class="edge">
+<title>type~file_descriptor_proto&#45;&gt;type~enum_descriptor_proto</title>
+<path fill="none" stroke="#000000" stroke-dasharray="5,2" d="M809.08,-145.54C774.15,-138.18 727.83,-129.62 686.31,-125.89 584.6,-116.73 466.73,-123.49 391.19,-130.05"/>
+<polygon fill="#000000" stroke="#000000" points="391.05,-126.54 381.4,-130.92 391.67,-133.52 391.05,-126.54"/>
+<text xml:space="preserve" text-anchor="middle" x="634.42" y="-128.11" font-family="Helvetica,sans-Serif" font-size="9.50">enum_type</text>
+</g>
+<!-- type~source_code_info -->
+<g id="type~~pb_string~~InheritedByGraph_node10" class="node">
+<title>type~source_code_info</title>
+<g id="a_type~~pb_string~~InheritedByGraph_node10"><a xlink:href="../type/source_code_info.html" xlink:title="source_code_info">
+<polygon fill="#5cb85c" stroke="#5cb85c" points="686.31,-81.27 582.54,-81.27 582.54,-57 686.31,-57 686.31,-81.27"/>
+<text xml:space="preserve" text-anchor="middle" x="634.42" y="-65.54" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">source_code_info</text>
+</a>
+</g>
+</g>
+<!-- type~file_descriptor_proto&#45;&gt;type~source_code_info -->
+<g id="type~~pb_string~~InheritedByGraph_edge15" class="edge">
+<title>type~file_descriptor_proto&#45;&gt;type~source_code_info</title>
+<path fill="none" stroke="#000000" stroke-dasharray="5,2" d="M853.4,-145.5C839.75,-130.09 814.42,-104.53 786.81,-91.89 759.2,-79.24 726.08,-73.35 697.87,-70.71"/>
+<polygon fill="#000000" stroke="#000000" points="698.27,-67.23 688.02,-69.91 697.71,-74.21 698.27,-67.23"/>
+<text xml:space="preserve" text-anchor="middle" x="745.56" y="-94.11" font-family="Helvetica,sans-Serif" font-size="9.50">source_code_info</text>
+</g>
+<!-- type~source_code_info_location -->
+<g id="type~~pb_string~~InheritedByGraph_node7" class="node">
+<title>type~source_code_info_location</title>
+<g id="a_type~~pb_string~~InheritedByGraph_node7"><a xlink:href="../type/source_code_info_location.html" xlink:title="source_code_info_location">
+<polygon fill="#5cb85c" stroke="#5cb85c" points="388.29,-108.27 236.52,-108.27 236.52,-84 388.29,-84 388.29,-108.27"/>
+<text xml:space="preserve" text-anchor="middle" x="312.4" y="-92.54" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">source_code_info_location</text>
+</a>
+</g>
+</g>
+<!-- type~source_code_info_location&#45;&gt;type~pb_string -->
+<g id="type~~pb_string~~InheritedByGraph_edge6" class="edge">
+<title>type~source_code_info_location&#45;&gt;type~pb_string</title>
+<path fill="none" stroke="#000000" stroke-dasharray="5,2" d="M236.3,-96.14C183.53,-96.14 114.97,-96.14 72,-96.14"/>
+<polygon fill="#000000" stroke="#000000" points="72.1,-92.64 62.1,-96.14 72.1,-99.64 72.1,-92.64"/>
+<text xml:space="preserve" text-anchor="middle" x="148.39" y="-98.36" font-family="Helvetica,sans-Serif" font-size="9.50">leading_detached_comments</text>
+</g>
+<!-- type~type_2 -->
+<g id="type~~pb_string~~InheritedByGraph_node8" class="node">
+<title>type~type_2</title>
+<g id="a_type~~pb_string~~InheritedByGraph_node8"><a xlink:href="../type/type_2.html" xlink:title="type_2">
+<polygon fill="#5cb85c" stroke="#5cb85c" points="339.4,-24.27 285.4,-24.27 285.4,0 339.4,0 339.4,-24.27"/>
+<text xml:space="preserve" text-anchor="middle" x="312.4" y="-8.54" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">type_2</text>
+</a>
+</g>
+</g>
+<!-- type~type_2&#45;&gt;type~pb_string -->
+<g id="type~~pb_string~~InheritedByGraph_edge1" class="edge">
+<title>type~type_2&#45;&gt;type~pb_string</title>
+<path fill="none" stroke="#000000" stroke-dasharray="5,2" d="M285.23,-10.49C240.22,-8.8 146.45,-10.34 78.27,-45.89 65.44,-52.57 54.21,-64.16 45.93,-74.52"/>
+<polygon fill="#000000" stroke="#000000" points="43.3,-72.21 40.11,-82.31 48.9,-76.4 43.3,-72.21"/>
+<text xml:space="preserve" text-anchor="middle" x="148.39" y="-48.11" font-family="Helvetica,sans-Serif" font-size="9.50">oneofs</text>
+</g>
+<!-- type~file_descriptor_set -->
+<g id="type~~pb_string~~InheritedByGraph_node9" class="node">
+<title>type~file_descriptor_set</title>
+<g id="a_type~~pb_string~~InheritedByGraph_node9"><a xlink:href="../type/file_descriptor_set.html" xlink:title="file_descriptor_set">
+<polygon fill="#5cb85c" stroke="#5cb85c" points="1247.1,-170.27 1138.83,-170.27 1138.83,-146 1247.1,-146 1247.1,-170.27"/>
+<text xml:space="preserve" text-anchor="middle" x="1192.96" y="-154.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">file_descriptor_set</text>
+</a>
+</g>
+</g>
+<!-- type~file_descriptor_set&#45;&gt;type~file_descriptor_proto -->
+<g id="type~~pb_string~~InheritedByGraph_edge13" class="edge">
+<title>type~file_descriptor_set&#45;&gt;type~file_descriptor_proto</title>
+<path fill="none" stroke="#000000" stroke-dasharray="5,2" d="M1138.49,-158.13C1083.51,-158.13 997.57,-158.13 936.92,-158.13"/>
+<polygon fill="#000000" stroke="#000000" points="937.04,-154.64 927.04,-158.14 937.04,-161.64 937.04,-154.64"/>
+<text xml:space="preserve" text-anchor="middle" x="1023.7" y="-160.36" font-family="Helvetica,sans-Serif" font-size="9.50">file</text>
+</g>
+<!-- type~source_code_info&#45;&gt;type~source_code_info_location -->
+<g id="type~~pb_string~~InheritedByGraph_edge14" class="edge">
+<title>type~source_code_info&#45;&gt;type~source_code_info_location</title>
+<path fill="none" stroke="#000000" stroke-dasharray="5,2" d="M582.36,-73.44C533.39,-77.57 458.5,-83.89 400.17,-88.82"/>
+<polygon fill="#000000" stroke="#000000" points="399.91,-85.32 390.24,-89.65 400.5,-92.3 399.91,-85.32"/>
+<text xml:space="preserve" text-anchor="middle" x="485.41" y="-90.38" font-family="Helvetica,sans-Serif" font-size="9.50">location</text>
+</g>
+</g>
+</svg>
+</div>                <script>
+                  var pantypepb_stringInheritedByGraph = svgPanZoom('#typepb_stringInheritedByGraph',
+                    {zoomEnabled: true, controlIconsEnabled: true, fit: true, center: true,}
+                  );
+                </script>          <div>
+            <a type="button" class="graph-help" data-bs-toggle="modal" href="#InheritedByGraph-help-text">Help</a>
+          </div>
+          <div class="modal fade" id="InheritedByGraph-help-text" tabindex="-1" role="dialog">
+            <div class="modal-dialog modal-lg" role="document">
+              <div class="modal-content">
+                <div class="modal-header">
+                  <h4 class="modal-title" id="-graph-help-label">Graph Key</h4>
+                  <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+<p>Nodes of different colours represent the following: </p>
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN"
+ "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
+<!-- Generated by graphviz version 14.1.2 (20260126.1125)
+ -->
+<!-- Title: Graph Key Pages: 1 -->
+<svg width="184pt" height="32pt"
+ viewBox="0.00 0.00 184.00 32.00" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<g id="graph0" class="graph" transform="scale(1 1) rotate(0) translate(4 28.27)">
+<title>Graph Key</title>
+<polygon fill="white" stroke="none" points="-4,4 -4,-28.27 179.88,-28.27 179.88,4 -4,4"/>
+<!-- Type -->
+<g id="node1" class="node">
+<title>Type</title>
+<polygon fill="#5cb85c" stroke="#5cb85c" points="54,-24.27 0,-24.27 0,0 54,0 54,-24.27"/>
+<text xml:space="preserve" text-anchor="middle" x="27" y="-8.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">Type</text>
+</g>
+<!-- This Page&#39;s Entity -->
+<g id="node2" class="node">
+<title>This Page&#39;s Entity</title>
+<polygon fill="none" stroke="black" points="175.88,-24.27 72.12,-24.27 72.12,0 175.88,0 175.88,-24.27"/>
+<text xml:space="preserve" text-anchor="middle" x="124" y="-8.53" font-family="Helvetica,sans-Serif" font-size="10.50">This Page&#39;s Entity</text>
+</g>
+</g>
+</svg>
+
+<p>Solid arrows point from a derived type to the parent type which it
+extends. Dashed arrows point from a derived type to the other
+types it contains as a components, with a label listing the name(s) of
+said component(s).
+</p>
+ </div>
+            </div>
+          </div>
+        </div>
+        </div>
+      </div>
+    <br>
+
+    <section>
+    <h2>Components</h2>
+      <table class="table table-striped varlist">
+    <thead>
+      <tr>
+        <th scope="col">Type</th>
+<th scope="col">Visibility</th>        <th scope="col">Attributes</th>
+        <th scope="col"></th>
+        <th scope="col">Name</th>
+<th></th><th scope="col">Initial</th>        <th scope="col"></th>
+    </thead>
+    <tbody>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-s~9"></span>
+              character(len=:),
+            </td>
+              <td>public,</td>
+            <td>
+              allocatable
+            </td>
+            <td>::</td>
+            <td><strong>s</strong></td>
+                <td></td>
+                <td></td>
+            <td>
+                
+            </td>
+        </tr>
+    </tbody>
+  </table>
+
+    </section>
+    <br>
+    
+
+
+
+    <section>
+    <h3><span class="anchor" id="src"></span>Source Code</h3>
+    <div class="hl codehilite"><pre><span></span><span class="w">    </span><span class="k">type</span><span class="p">,</span><span class="w"> </span><span class="k">public</span><span class="w"> </span><span class="kd">::</span><span class="w"> </span><span class="n">pb_string</span><span class="w"></span>
+<span class="w">        </span><span class="kt">character</span><span class="p">(</span><span class="nb">len</span><span class="o">=</span><span class="p">:),</span><span class="w"> </span><span class="k">allocatable</span><span class="w"> </span><span class="kd">::</span><span class="w"> </span><span class="n">s</span><span class="w"></span>
+<span class="w">    </span><span class="k">end type </span><span class="n">pb_string</span><span class="w"></span>
+</pre></div>
+
+    </section>
+    
+    </div>
+  </div>
+
+      <hr>
+    </div> <!-- /container -->
+    <footer>
+      <div class="container">
+        <div class="row justify-content-between">
+          <div class="col">
+            <p>
+              protobuf-fortran
+ was developed by Jacob Williams<br>              &copy; 2026 <a rel="license" href="http://www.freebsd.org/copyright/freebsd-doc-license.html">FreeBSD Documentation License</a>
+</p>
+          </div>
+          <div class="col">
+            <p class="text-end">
+              Documentation generated by
+              <a href="https://github.com/Fortran-FOSS-Programmers/ford">FORD</a>
+            </p>
+          </div>
+        </div>
+        <br>
+      </div> <!-- /container -->
+    </footer>
+  </body>
+</html>

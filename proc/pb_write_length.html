@@ -1,0 +1,808 @@
+<!-- -*- mode: jinja2 -*- -->
+
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+      <meta name="description" content="Protocol Buffers for modern Fortran">
+    <meta name="author" content="Jacob Williams" >
+    <link rel="icon" href="../favicon.png">
+
+    <title>pb_write_length &ndash; protobuf-fortran</title>
+
+    <!-- Bootstrap -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet"
+          integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"
+            integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz" crossorigin="anonymous"></script>
+    <!-- Font Awesome -->
+    <link href="../css/fontawesome.min.css" rel="stylesheet">
+    <link href="../css/brands.min.css" rel="stylesheet">
+    <link href="../css/regular.min.css" rel="stylesheet">
+    <link href="../css/solid.min.css" rel="stylesheet">
+    <link href="../css/v4-font-face.min.css" rel="stylesheet">
+    <link href="../css/v4-shims.min.css" rel="stylesheet">
+    <!-- MathJax -->
+    <script type="text/x-mathjax-config">
+      MathJax.Hub.Config({
+        TeX: { equationNumbers: { autoNumber: "AMS" } }
+      });
+    </script>
+    <script src="https://cdn.jsdelivr.net/npm/mathjax@2.7.9/MathJax.js?config=TeX-AMS-MML_HTMLorMML" async
+            integrity="sha256-DViIOMYdwlM/axqoGDPeUyf0urLoHMN4QACBKyB58Uw=" crossorigin="anonymous"></script>
+    <!-- Other scripts and stylesheets -->
+    <link href="../css/local.css" rel="stylesheet">
+    <link href="../css/pygments.css" rel="stylesheet">
+    <script src="../js/svg-pan-zoom.min.js"></script>
+  </head>
+
+  <body>
+
+    <!-- Fixed navbar -->
+    <div class="container-fluid mb-sm-4 mb-xl-2">
+      <nav class="navbar navbar-expand-lg navbar-dark bg-dark fixed-top">
+        <div class="container">
+          <a class="navbar-brand" href="../index.html">protobuf-fortran </a>
+          <button type="button" class="navbar-toggler" data-bs-toggle="collapse" data-bs-target="#navbar"
+                  aria-expanded="false" aria-controls="navbar" aria-label="Toggle navigation">
+                  <span class="navbar-toggler-icon">
+          </button>
+
+          <div id="navbar" class="navbar-collapse collapse">
+            <ul class="navbar-nav">
+                  <li class="nav-item">
+                    <a class="nav-link" href="../lists/files.html">Source Files</a>
+                  </li>
+                <li class="nav-item">
+                  <a class="nav-link" href="../lists/modules.html">Modules</a>
+                </li>
+                <li class="nav-item">
+                  <a class="nav-link" href="../lists/procedures.html">Procedures</a>
+                </li>
+                <li class="nav-item">
+                  <a class="nav-link" href="../lists/types.html">Derived Types</a>
+                </li>
+            </ul>
+              <div class="d-flex align-items-end flex-grow-1">
+                <form action="../search.html" role="search" class="ms-auto">
+                  <input type="text" class="form-control" aria-label="Search" placeholder="Search" name="q" id="tipue_search_input" autocomplete="off" required>
+                </form>
+              </div>
+          </div><!--/.nav-collapse -->
+        </div>
+      </nav>
+    </div>
+
+    <div class="container">
+  <div class="row">
+    <h1>pb_write_length
+      <small>Subroutine</small>
+      
+    </h1>
+      <div class="container p-2 mb-4 bg-light border rounded-3">
+    <div class="row align-items-center justify-content-between" id="info-bar">
+      <div class="col">
+        <ul class="list-inline" style="margin-bottom:0px;display:inline">
+            <li class="list-inline-item" id="meta-license"><i class="fa fa-legal"></i> <a rel="license" href="http://www.freebsd.org/copyright/freebsd-doc-license.html">FreeBSD Documentation License</a></li>
+
+            <li class="list-inline-item" id="statements"><i class="fa fa-list-ol"></i>
+              <a data-bs-toggle="tooltip" data-bs-placement="bottom" data-bs-html="true"
+                 title=" 0.3% of total for procedures.">5 statements</a>
+            </li>
+
+            <li class="list-inline-item" id="source-file">
+              <i class="fa fa-code"></i>
+              <a href="../src/pb_wire.f90"> Source File</a>
+            </li>
+        </ul>
+      </div>
+      <div class="col">
+        <nav aria-label="breadcrumb">
+          <ol class="breadcrumb justify-content-end mb-0">
+                <li class="breadcrumb-item"><a href='../sourcefile/pb_wire.f90.html'>pb_wire.f90</a></li>
+                <li class="breadcrumb-item"><a href='../module/pb_wire.html'>pb_wire</a></li>
+            <li class="breadcrumb-item active" aria-current="page">pb_write_length</li>
+          </ol>
+        </nav>
+      </div>
+    </div>
+  </div>
+  <script>
+    // Enable Bootstrap tooltips
+    (function () {
+      const tooltipTriggerList = document.querySelectorAll('[data-bs-toggle="tooltip"]')
+      const tooltipList = [...tooltipTriggerList].map(tooltipTriggerEl => new bootstrap.Tooltip(tooltipTriggerEl))
+    })();
+  </script>
+
+  </div>
+  
+  <div class="row">
+    <div class="col-md-3 hidden-xs hidden-sm visible-md visible-lg">
+      <div id="sidebar">
+      <h3>Contents</h3>
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+    <div class="card card-primary">
+      <div class="card-header text-left"><h3 class="card-title">Source Code</h3></div>
+      <div class="list-group">
+        <a class="list-group-item" href="../proc/pb_write_length.html#src">pb_write_length</a>
+      </div>
+    </div>
+
+
+  </div>
+
+    </div>
+    
+    <div class="col-md-9" id='text'>
+    <h2>public pure subroutine pb_write_length(out, n)  
+</h2>
+    
+
+    <p>Length prefix (a varint). Also the separator of a stream of length-delimited messages.</p>
+
+
+    <h3>Arguments</h3>
+        <table class="table table-striped varlist">
+    <thead>
+      <tr>
+        <th scope="col">Type</th>
+<th scope="col">Intent</th><th scope="col">Optional</th>        <th scope="col">Attributes</th>
+        <th scope="col"></th>
+        <th scope="col">Name</th>
+        <th scope="col"></th>
+    </thead>
+    <tbody>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-out~29"></span>
+              type(<a href='../type/pb_output.html'>pb_output</a>),
+            </td>
+<td>intent(inout)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>out</strong></td>
+            <td>
+                
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-n~17"></span>
+              integer,
+            </td>
+<td>intent(in)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>n</strong></td>
+            <td>
+                
+            </td>
+        </tr>
+    </tbody>
+  </table>
+
+    <br>
+    <div class="card">
+      <div class="card-header">
+  <h3 class="card-title">Calls</h3>
+      </div>
+      <div class="card-body">
+  <div class="depgraph"><?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN"
+ "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
+<!-- Generated by graphviz version 14.1.2 (20260126.1125)
+ -->
+<!-- Title: proc~~pb_write_length~~CallsGraph Pages: 1 -->
+<svg id="procpb_write_lengthCallsGraph" width="382pt" height="74pt"
+ viewBox="0.00 0.00 382.00 74.00" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<g id="proc~~pb_write_length~~CallsGraph" class="graph" transform="scale(1 1) rotate(0) translate(4 70.27)">
+<title>proc~~pb_write_length~~CallsGraph</title>
+<polygon fill="white" stroke="none" points="-4,4 -4,-70.27 378.31,-70.27 378.31,4 -4,4"/>
+<!-- proc~pb_write_length -->
+<g id="proc~~pb_write_length~~CallsGraph_node1" class="node">
+<title>proc~pb_write_length</title>
+<polygon fill="none" stroke="black" points="95.52,-45.27 0,-45.27 0,-21 95.52,-21 95.52,-45.27"/>
+<text xml:space="preserve" text-anchor="middle" x="47.76" y="-29.53" font-family="Helvetica,sans-Serif" font-size="10.50">pb_write_length</text>
+</g>
+<!-- proc~pb_write_varint -->
+<g id="proc~~pb_write_length~~CallsGraph_node2" class="node">
+<title>proc~pb_write_varint</title>
+<g id="a_proc~~pb_write_length~~CallsGraph_node2"><a xlink:href="../proc/pb_write_varint.html" xlink:title="pb_write_varint">
+<polygon fill="#d9534f" stroke="#d9534f" points="224.04,-45.27 131.52,-45.27 131.52,-21 224.04,-21 224.04,-45.27"/>
+<text xml:space="preserve" text-anchor="middle" x="177.78" y="-29.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">pb_write_varint</text>
+</a>
+</g>
+</g>
+<!-- proc~pb_write_length&#45;&gt;proc~pb_write_varint -->
+<g id="proc~~pb_write_length~~CallsGraph_edge1" class="edge">
+<title>proc~pb_write_length&#45;&gt;proc~pb_write_varint</title>
+<path fill="none" stroke="#000000" d="M95.7,-33.13C103.56,-33.13 111.79,-33.13 119.86,-33.13"/>
+<polygon fill="#000000" stroke="#000000" points="119.61,-36.64 129.61,-33.14 119.61,-29.64 119.61,-36.64"/>
+</g>
+<!-- none~reserve -->
+<g id="proc~~pb_write_length~~CallsGraph_node3" class="node">
+<title>none~reserve</title>
+<g id="a_proc~~pb_write_length~~CallsGraph_node3"><a xlink:href="../type/pb_output.html#boundprocedure-reserve" xlink:title="pb_output%reserve">
+<polygon fill="#a7506f" stroke="#a7506f" points="374.31,-66.27 260.04,-66.27 260.04,-42 374.31,-42 374.31,-66.27"/>
+<text xml:space="preserve" text-anchor="middle" x="317.17" y="-50.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">pb_output%reserve</text>
+</a>
+</g>
+</g>
+<!-- proc~pb_write_varint&#45;&gt;none~reserve -->
+<g id="proc~~pb_write_length~~CallsGraph_edge2" class="edge">
+<title>proc~pb_write_varint&#45;&gt;none~reserve</title>
+<path fill="none" stroke="#000000" d="M224.53,-40.13C232.17,-41.3 240.24,-42.53 248.29,-43.76"/>
+<polygon fill="#000000" stroke="#000000" points="247.71,-47.21 258.13,-45.26 248.77,-40.29 247.71,-47.21"/>
+</g>
+<!-- proc~pb_to_byte -->
+<g id="proc~~pb_write_length~~CallsGraph_node4" class="node">
+<title>proc~pb_to_byte</title>
+<g id="a_proc~~pb_write_length~~CallsGraph_node4"><a xlink:href="../proc/pb_to_byte.html" xlink:title="pb_to_byte">
+<polygon fill="#d94e8f" stroke="#d94e8f" points="351.81,-24.27 282.54,-24.27 282.54,0 351.81,0 351.81,-24.27"/>
+<text xml:space="preserve" text-anchor="middle" x="317.17" y="-8.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">pb_to_byte</text>
+</a>
+</g>
+</g>
+<!-- proc~pb_write_varint&#45;&gt;proc~pb_to_byte -->
+<g id="proc~~pb_write_length~~CallsGraph_edge3" class="edge">
+<title>proc~pb_write_varint&#45;&gt;proc~pb_to_byte</title>
+<path fill="none" stroke="#000000" d="M224.53,-26.14C239.58,-23.84 256.3,-21.29 271.29,-19"/>
+<polygon fill="#000000" stroke="#000000" points="271.51,-22.5 280.86,-17.53 270.45,-15.58 271.51,-22.5"/>
+</g>
+</g>
+</svg>
+</div>          <div>
+            <a type="button" class="graph-help" data-bs-toggle="modal" href="#CallsGraph-help-text">Help</a>
+          </div>
+          <div class="modal fade" id="CallsGraph-help-text" tabindex="-1" role="dialog">
+            <div class="modal-dialog modal-lg" role="document">
+              <div class="modal-content">
+                <div class="modal-header">
+                  <h4 class="modal-title" id="-graph-help-label">Graph Key</h4>
+                  <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+<p>Nodes of different colours represent the following: </p>
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN"
+ "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
+<!-- Generated by graphviz version 14.1.2 (20260126.1125)
+ -->
+<!-- Title: Graph Key Pages: 1 -->
+<svg width="641pt" height="28pt"
+ viewBox="0.00 0.00 641.00 28.00" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<g id="graph0" class="graph" transform="scale(0.873868 0.873868) rotate(0) translate(4 28.27)">
+<title>Graph Key</title>
+<polygon fill="white" stroke="none" points="-4,4 -4,-28.27 729.52,-28.27 729.52,4 -4,4"/>
+<!-- Subroutine -->
+<g id="node1" class="node">
+<title>Subroutine</title>
+<polygon fill="#d9534f" stroke="#d9534f" points="69.27,-24.27 0,-24.27 0,0 69.27,0 69.27,-24.27"/>
+<text xml:space="preserve" text-anchor="middle" x="34.63" y="-8.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">Subroutine</text>
+</g>
+<!-- Function -->
+<g id="node2" class="node">
+<title>Function</title>
+<polygon fill="#d94e8f" stroke="#d94e8f" points="143.89,-24.27 87.38,-24.27 87.38,0 143.89,0 143.89,-24.27"/>
+<text xml:space="preserve" text-anchor="middle" x="115.63" y="-8.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">Function</text>
+</g>
+<!-- Interface -->
+<g id="node3" class="node">
+<title>Interface</title>
+<polygon fill="#a7506f" stroke="#a7506f" points="221.39,-24.27 161.88,-24.27 161.88,0 221.39,0 221.39,-24.27"/>
+<text xml:space="preserve" text-anchor="middle" x="191.63" y="-8.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">Interface</text>
+</g>
+<!-- Type Bound Procedure -->
+<g id="node4" class="node">
+<title>Type Bound Procedure</title>
+<polygon fill="#a7506f" stroke="#a7506f" points="368.27,-24.27 239,-24.27 239,0 368.27,0 368.27,-24.27"/>
+<text xml:space="preserve" text-anchor="middle" x="303.63" y="-8.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">Type Bound Procedure</text>
+</g>
+<!-- Unknown Procedure Type -->
+<g id="node5" class="node">
+<title>Unknown Procedure Type</title>
+<polygon fill="#777777" stroke="#777777" points="529.39,-24.27 385.88,-24.27 385.88,0 529.39,0 529.39,-24.27"/>
+<text xml:space="preserve" text-anchor="middle" x="457.63" y="-8.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">Unknown Procedure Type</text>
+</g>
+<!-- Program -->
+<g id="node6" class="node">
+<title>Program</title>
+<polygon fill="#f0ad4e" stroke="#f0ad4e" points="603.89,-24.27 547.38,-24.27 547.38,0 603.89,0 603.89,-24.27"/>
+<text xml:space="preserve" text-anchor="middle" x="575.63" y="-8.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">Program</text>
+</g>
+<!-- This Page&#39;s Entity -->
+<g id="node7" class="node">
+<title>This Page&#39;s Entity</title>
+<polygon fill="none" stroke="black" points="725.52,-24.27 621.75,-24.27 621.75,0 725.52,0 725.52,-24.27"/>
+<text xml:space="preserve" text-anchor="middle" x="673.63" y="-8.53" font-family="Helvetica,sans-Serif" font-size="10.50">This Page&#39;s Entity</text>
+</g>
+</g>
+</svg>
+
+<p>Solid arrows point from a procedure to one which it calls. Dashed 
+arrows point from an interface to procedures which implement that interface.
+This could include the module procedures in a generic interface or the
+implementation in a submodule of an interface in a parent module.
+</p>
+ </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-header">
+  <h3 class="card-title">Called by</h3>
+      </div>
+      <div class="card-body">
+  <div class="depgraph"><?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN"
+ "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
+<!-- Generated by graphviz version 14.1.2 (20260126.1125)
+ -->
+<!-- Title: proc~~pb_write_length~~CalledByGraph Pages: 1 -->
+<svg id="procpb_write_lengthCalledByGraph" width="581pt" height="695pt"
+ viewBox="0.00 0.00 581.00 695.00" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<g id="proc~~pb_write_length~~CalledByGraph" class="graph" transform="scale(1 1) rotate(0) translate(4 691.34)">
+<title>proc~~pb_write_length~~CalledByGraph</title>
+<polygon fill="white" stroke="none" points="-4,4 -4,-691.34 577.33,-691.34 577.33,4 -4,4"/>
+<!-- proc~pb_write_length -->
+<g id="proc~~pb_write_length~~CalledByGraph_node1" class="node">
+<title>proc~pb_write_length</title>
+<polygon fill="none" stroke="black" points="573.33,-360.27 477.81,-360.27 477.81,-336 573.33,-336 573.33,-360.27"/>
+<text xml:space="preserve" text-anchor="middle" x="525.57" y="-344.53" font-family="Helvetica,sans-Serif" font-size="10.50">pb_write_length</text>
+</g>
+<!-- proc~pb_write_abytes -->
+<g id="proc~~pb_write_length~~CalledByGraph_node2" class="node">
+<title>proc~pb_write_abytes</title>
+<g id="a_proc~~pb_write_length~~CalledByGraph_node2"><a xlink:href="../proc/pb_write_abytes.html" xlink:title="pb_write_abytes">
+<polygon fill="#d9534f" stroke="#d9534f" points="254.04,-670.27 157.02,-670.27 157.02,-646 254.04,-646 254.04,-670.27"/>
+<text xml:space="preserve" text-anchor="middle" x="205.53" y="-654.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">pb_write_abytes</text>
+</a>
+</g>
+</g>
+<!-- proc~pb_write_abytes&#45;&gt;proc~pb_write_length -->
+<g id="proc~~pb_write_length~~CalledByGraph_edge1" class="edge">
+<title>proc~pb_write_abytes&#45;&gt;proc~pb_write_length</title>
+<path fill="none" stroke="#000000" d="M242.69,-670.7C292.93,-685.65 384.16,-703.45 441.81,-659.13 488.21,-623.47 514.09,-437.9 521.96,-371.66"/>
+<polygon fill="#000000" stroke="#000000" points="525.42,-372.25 523.09,-361.92 518.46,-371.45 525.42,-372.25"/>
+</g>
+<!-- proc~pb_write_bytes -->
+<g id="proc~~pb_write_length~~CalledByGraph_node4" class="node">
+<title>proc~pb_write_bytes</title>
+<g id="a_proc~~pb_write_length~~CalledByGraph_node4"><a xlink:href="../proc/pb_write_bytes.html" xlink:title="pb_write_bytes">
+<polygon fill="#d9534f" stroke="#d9534f" points="411.43,-650.27 321.16,-650.27 321.16,-626 411.43,-626 411.43,-650.27"/>
+<text xml:space="preserve" text-anchor="middle" x="366.3" y="-634.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">pb_write_bytes</text>
+</a>
+</g>
+</g>
+<!-- proc~pb_write_abytes&#45;&gt;proc~pb_write_bytes -->
+<g id="proc~~pb_write_length~~CalledByGraph_edge20" class="edge">
+<title>proc~pb_write_abytes&#45;&gt;proc~pb_write_bytes</title>
+<path fill="none" stroke="#000000" d="M254.17,-652.13C271.56,-649.94 291.38,-647.45 309.43,-645.17"/>
+<polygon fill="#000000" stroke="#000000" points="309.7,-648.67 319.18,-643.94 308.83,-641.72 309.7,-648.67"/>
+</g>
+<!-- proc~pb_write_astring -->
+<g id="proc~~pb_write_length~~CalledByGraph_node3" class="node">
+<title>proc~pb_write_astring</title>
+<g id="a_proc~~pb_write_length~~CalledByGraph_node3"><a xlink:href="../proc/pb_write_astring.html" xlink:title="pb_write_astring">
+<polygon fill="#d9534f" stroke="#d9534f" points="254.79,-589.27 156.27,-589.27 156.27,-565 254.79,-565 254.79,-589.27"/>
+<text xml:space="preserve" text-anchor="middle" x="205.53" y="-573.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">pb_write_astring</text>
+</a>
+</g>
+</g>
+<!-- proc~pb_write_astring&#45;&gt;proc~pb_write_length -->
+<g id="proc~~pb_write_length~~CalledByGraph_edge2" class="edge">
+<title>proc~pb_write_astring&#45;&gt;proc~pb_write_length</title>
+<path fill="none" stroke="#000000" d="M243.88,-589.72C293.86,-604.06 383.02,-620.52 441.81,-579.13 510.24,-530.96 522.38,-420.7 524.33,-372"/>
+<polygon fill="#000000" stroke="#000000" points="527.83,-372.11 524.6,-362.02 520.83,-371.93 527.83,-372.11"/>
+</g>
+<!-- proc~pb_write_string -->
+<g id="proc~~pb_write_length~~CalledByGraph_node18" class="node">
+<title>proc~pb_write_string</title>
+<g id="a_proc~~pb_write_length~~CalledByGraph_node18"><a xlink:href="../proc/pb_write_string.html" xlink:title="pb_write_string">
+<polygon fill="#d9534f" stroke="#d9534f" points="412.18,-570.27 320.41,-570.27 320.41,-546 412.18,-546 412.18,-570.27"/>
+<text xml:space="preserve" text-anchor="middle" x="366.3" y="-554.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">pb_write_string</text>
+</a>
+</g>
+</g>
+<!-- proc~pb_write_astring&#45;&gt;proc~pb_write_string -->
+<g id="proc~~pb_write_length~~CalledByGraph_edge21" class="edge">
+<title>proc~pb_write_astring&#45;&gt;proc~pb_write_string</title>
+<path fill="none" stroke="#000000" d="M255.03,-571.33C272.01,-569.3 291.23,-567 308.8,-564.9"/>
+<polygon fill="#000000" stroke="#000000" points="309.06,-568.39 318.58,-563.73 308.23,-561.44 309.06,-568.39"/>
+</g>
+<!-- proc~pb_write_bytes&#45;&gt;proc~pb_write_length -->
+<g id="proc~~pb_write_length~~CalledByGraph_edge3" class="edge">
+<title>proc~pb_write_bytes&#45;&gt;proc~pb_write_length</title>
+<path fill="none" stroke="#000000" d="M411.78,-630.03C422.77,-626.18 433.71,-620.5 441.81,-612.13 508.04,-543.75 521.33,-423.01 523.95,-371.97"/>
+<polygon fill="#000000" stroke="#000000" points="527.44,-372.22 524.35,-362.08 520.45,-371.93 527.44,-372.22"/>
+</g>
+<!-- proc~pb_write_message -->
+<g id="proc~~pb_write_length~~CalledByGraph_node5" class="node">
+<title>proc~pb_write_message</title>
+<g id="a_proc~~pb_write_length~~CalledByGraph_node5"><a xlink:href="../proc/pb_write_message.html" xlink:title="pb_write_message">
+<polygon fill="#d9534f" stroke="#d9534f" points="421.18,-528.27 311.41,-528.27 311.41,-504 421.18,-504 421.18,-528.27"/>
+<text xml:space="preserve" text-anchor="middle" x="366.3" y="-512.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">pb_write_message</text>
+</a>
+</g>
+</g>
+<!-- proc~pb_write_message&#45;&gt;proc~pb_write_length -->
+<g id="proc~~pb_write_length~~CalledByGraph_edge4" class="edge">
+<title>proc~pb_write_message&#45;&gt;proc~pb_write_length</title>
+<path fill="none" stroke="#000000" d="M421.46,-506.38C428.75,-503.54 435.79,-499.87 441.81,-495.13 483.02,-462.73 507.07,-403.76 517.8,-371.23"/>
+<polygon fill="#000000" stroke="#000000" points="521.05,-372.57 520.71,-361.98 514.37,-370.47 521.05,-372.57"/>
+</g>
+<!-- proc~pb_write_packed_bool -->
+<g id="proc~~pb_write_length~~CalledByGraph_node6" class="node">
+<title>proc~pb_write_packed_bool</title>
+<g id="a_proc~~pb_write_length~~CalledByGraph_node6"><a xlink:href="../proc/pb_write_packed_bool.html" xlink:title="pb_write_packed_bool">
+<polygon fill="#d9534f" stroke="#d9534f" points="430.93,-486.27 301.66,-486.27 301.66,-462 430.93,-462 430.93,-486.27"/>
+<text xml:space="preserve" text-anchor="middle" x="366.3" y="-470.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">pb_write_packed_bool</text>
+</a>
+</g>
+</g>
+<!-- proc~pb_write_packed_bool&#45;&gt;proc~pb_write_length -->
+<g id="proc~~pb_write_length~~CalledByGraph_edge5" class="edge">
+<title>proc~pb_write_packed_bool&#45;&gt;proc~pb_write_length</title>
+<path fill="none" stroke="#000000" d="M425.85,-461.54C431.47,-459.2 436.89,-456.42 441.81,-453.13 473.61,-431.89 498.76,-394.5 512.64,-370.54"/>
+<polygon fill="#000000" stroke="#000000" points="515.65,-372.34 517.48,-361.91 509.54,-368.93 515.65,-372.34"/>
+</g>
+<!-- proc~pb_write_packed_double -->
+<g id="proc~~pb_write_length~~CalledByGraph_node7" class="node">
+<title>proc~pb_write_packed_double</title>
+<g id="a_proc~~pb_write_length~~CalledByGraph_node7"><a xlink:href="../proc/pb_write_packed_double.html" xlink:title="pb_write_packed_double">
+<polygon fill="#d9534f" stroke="#d9534f" points="437.68,-444.27 294.91,-444.27 294.91,-420 437.68,-420 437.68,-444.27"/>
+<text xml:space="preserve" text-anchor="middle" x="366.3" y="-428.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">pb_write_packed_double</text>
+</a>
+</g>
+</g>
+<!-- proc~pb_write_packed_double&#45;&gt;proc~pb_write_length -->
+<g id="proc~~pb_write_length~~CalledByGraph_edge6" class="edge">
+<title>proc~pb_write_packed_double&#45;&gt;proc~pb_write_length</title>
+<path fill="none" stroke="#000000" d="M421.13,-419.59C428.25,-417.18 435.32,-414.37 441.81,-411.13 464.5,-399.82 487.2,-381.96 503.08,-368.14"/>
+<polygon fill="#000000" stroke="#000000" points="505.32,-370.83 510.45,-361.56 500.66,-365.6 505.32,-370.83"/>
+</g>
+<!-- proc~pb_write_packed_fixed32 -->
+<g id="proc~~pb_write_length~~CalledByGraph_node8" class="node">
+<title>proc~pb_write_packed_fixed32</title>
+<g id="a_proc~~pb_write_length~~CalledByGraph_node8"><a xlink:href="../proc/pb_write_packed_fixed32.html" xlink:title="pb_write_packed_fixed32">
+<polygon fill="#d9534f" stroke="#d9534f" points="439.18,-402.27 293.41,-402.27 293.41,-378 439.18,-378 439.18,-402.27"/>
+<text xml:space="preserve" text-anchor="middle" x="366.3" y="-386.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">pb_write_packed_fixed32</text>
+</a>
+</g>
+</g>
+<!-- proc~pb_write_packed_fixed32&#45;&gt;proc~pb_write_length -->
+<g id="proc~~pb_write_length~~CalledByGraph_edge7" class="edge">
+<title>proc~pb_write_packed_fixed32&#45;&gt;proc~pb_write_length</title>
+<path fill="none" stroke="#000000" d="M414.49,-377.53C430.81,-373.17 449.31,-368.23 466.41,-363.67"/>
+<polygon fill="#000000" stroke="#000000" points="467.2,-367.08 475.95,-361.12 465.39,-360.32 467.2,-367.08"/>
+</g>
+<!-- proc~pb_write_packed_fixed64 -->
+<g id="proc~~pb_write_length~~CalledByGraph_node9" class="node">
+<title>proc~pb_write_packed_fixed64</title>
+<g id="a_proc~~pb_write_length~~CalledByGraph_node9"><a xlink:href="../proc/pb_write_packed_fixed64.html" xlink:title="pb_write_packed_fixed64">
+<polygon fill="#d9534f" stroke="#d9534f" points="439.18,-360.27 293.41,-360.27 293.41,-336 439.18,-336 439.18,-360.27"/>
+<text xml:space="preserve" text-anchor="middle" x="366.3" y="-344.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">pb_write_packed_fixed64</text>
+</a>
+</g>
+</g>
+<!-- proc~pb_write_packed_fixed64&#45;&gt;proc~pb_write_length -->
+<g id="proc~~pb_write_length~~CalledByGraph_edge8" class="edge">
+<title>proc~pb_write_packed_fixed64&#45;&gt;proc~pb_write_length</title>
+<path fill="none" stroke="#000000" d="M439.49,-348.13C448.47,-348.13 457.57,-348.13 466.31,-348.13"/>
+<polygon fill="#000000" stroke="#000000" points="466.03,-351.64 476.03,-348.14 466.03,-344.64 466.03,-351.64"/>
+</g>
+<!-- proc~pb_write_packed_float -->
+<g id="proc~~pb_write_length~~CalledByGraph_node10" class="node">
+<title>proc~pb_write_packed_float</title>
+<g id="a_proc~~pb_write_length~~CalledByGraph_node10"><a xlink:href="../proc/pb_write_packed_float.html" xlink:title="pb_write_packed_float">
+<polygon fill="#d9534f" stroke="#d9534f" points="431.31,-318.27 301.29,-318.27 301.29,-294 431.31,-294 431.31,-318.27"/>
+<text xml:space="preserve" text-anchor="middle" x="366.3" y="-302.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">pb_write_packed_float</text>
+</a>
+</g>
+</g>
+<!-- proc~pb_write_packed_float&#45;&gt;proc~pb_write_length -->
+<g id="proc~~pb_write_length~~CalledByGraph_edge9" class="edge">
+<title>proc~pb_write_packed_float&#45;&gt;proc~pb_write_length</title>
+<path fill="none" stroke="#000000" d="M414.49,-318.74C430.81,-323.1 449.31,-328.04 466.41,-332.6"/>
+<polygon fill="#000000" stroke="#000000" points="465.39,-335.95 475.95,-335.15 467.2,-329.19 465.39,-335.95"/>
+</g>
+<!-- proc~pb_write_packed_int32 -->
+<g id="proc~~pb_write_length~~CalledByGraph_node11" class="node">
+<title>proc~pb_write_packed_int32</title>
+<g id="a_proc~~pb_write_length~~CalledByGraph_node11"><a xlink:href="../proc/pb_write_packed_int32.html" xlink:title="pb_write_packed_int32">
+<polygon fill="#d9534f" stroke="#d9534f" points="432.81,-276.27 299.79,-276.27 299.79,-252 432.81,-252 432.81,-276.27"/>
+<text xml:space="preserve" text-anchor="middle" x="366.3" y="-260.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">pb_write_packed_int32</text>
+</a>
+</g>
+</g>
+<!-- proc~pb_write_packed_int32&#45;&gt;proc~pb_write_length -->
+<g id="proc~~pb_write_length~~CalledByGraph_edge10" class="edge">
+<title>proc~pb_write_packed_int32&#45;&gt;proc~pb_write_length</title>
+<path fill="none" stroke="#000000" d="M421.13,-276.68C428.25,-279.09 435.32,-281.9 441.81,-285.13 464.5,-296.45 487.2,-314.31 503.08,-328.13"/>
+<polygon fill="#000000" stroke="#000000" points="500.66,-330.67 510.45,-334.71 505.32,-325.44 500.66,-330.67"/>
+</g>
+<!-- proc~pb_write_packed_int64 -->
+<g id="proc~~pb_write_length~~CalledByGraph_node12" class="node">
+<title>proc~pb_write_packed_int64</title>
+<g id="a_proc~~pb_write_length~~CalledByGraph_node12"><a xlink:href="../proc/pb_write_packed_int64.html" xlink:title="pb_write_packed_int64">
+<polygon fill="#d9534f" stroke="#d9534f" points="432.81,-234.27 299.79,-234.27 299.79,-210 432.81,-210 432.81,-234.27"/>
+<text xml:space="preserve" text-anchor="middle" x="366.3" y="-218.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">pb_write_packed_int64</text>
+</a>
+</g>
+</g>
+<!-- proc~pb_write_packed_int64&#45;&gt;proc~pb_write_length -->
+<g id="proc~~pb_write_length~~CalledByGraph_edge11" class="edge">
+<title>proc~pb_write_packed_int64&#45;&gt;proc~pb_write_length</title>
+<path fill="none" stroke="#000000" d="M425.85,-234.73C431.47,-237.07 436.89,-239.85 441.81,-243.13 473.61,-264.38 498.76,-301.77 512.64,-325.73"/>
+<polygon fill="#000000" stroke="#000000" points="509.54,-327.34 517.48,-334.36 515.65,-323.93 509.54,-327.34"/>
+</g>
+<!-- proc~pb_write_packed_sfixed32 -->
+<g id="proc~~pb_write_length~~CalledByGraph_node13" class="node">
+<title>proc~pb_write_packed_sfixed32</title>
+<g id="a_proc~~pb_write_length~~CalledByGraph_node13"><a xlink:href="../proc/pb_write_packed_sfixed32.html" xlink:title="pb_write_packed_sfixed32">
+<polygon fill="#d9534f" stroke="#d9534f" points="441.81,-192.27 290.79,-192.27 290.79,-168 441.81,-168 441.81,-192.27"/>
+<text xml:space="preserve" text-anchor="middle" x="366.3" y="-176.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">pb_write_packed_sfixed32</text>
+</a>
+</g>
+</g>
+<!-- proc~pb_write_packed_sfixed32&#45;&gt;proc~pb_write_length -->
+<g id="proc~~pb_write_length~~CalledByGraph_edge12" class="edge">
+<title>proc~pb_write_packed_sfixed32&#45;&gt;proc~pb_write_length</title>
+<path fill="none" stroke="#000000" d="M427.9,-192.66C432.86,-195.01 437.58,-197.81 441.81,-201.13 483.02,-233.54 507.07,-292.51 517.8,-325.04"/>
+<polygon fill="#000000" stroke="#000000" points="514.37,-325.8 520.71,-334.29 521.05,-323.7 514.37,-325.8"/>
+</g>
+<!-- proc~pb_write_packed_sint32 -->
+<g id="proc~~pb_write_length~~CalledByGraph_node14" class="node">
+<title>proc~pb_write_packed_sint32</title>
+<g id="a_proc~~pb_write_length~~CalledByGraph_node14"><a xlink:href="../proc/pb_write_packed_sint32.html" xlink:title="pb_write_packed_sint32">
+<polygon fill="#d9534f" stroke="#d9534f" points="435.43,-150.27 297.16,-150.27 297.16,-126 435.43,-126 435.43,-150.27"/>
+<text xml:space="preserve" text-anchor="middle" x="366.3" y="-134.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">pb_write_packed_sint32</text>
+</a>
+</g>
+</g>
+<!-- proc~pb_write_packed_sint32&#45;&gt;proc~pb_write_length -->
+<g id="proc~~pb_write_length~~CalledByGraph_edge13" class="edge">
+<title>proc~pb_write_packed_sint32&#45;&gt;proc~pb_write_length</title>
+<path fill="none" stroke="#000000" d="M428.99,-150.59C433.61,-152.96 437.96,-155.78 441.81,-159.13 492.62,-203.38 513.45,-284.64 520.92,-324.63"/>
+<polygon fill="#000000" stroke="#000000" points="517.45,-325.11 522.6,-334.36 524.34,-323.91 517.45,-325.11"/>
+</g>
+<!-- proc~pb_write_packed_sint64 -->
+<g id="proc~~pb_write_length~~CalledByGraph_node15" class="node">
+<title>proc~pb_write_packed_sint64</title>
+<g id="a_proc~~pb_write_length~~CalledByGraph_node15"><a xlink:href="../proc/pb_write_packed_sint64.html" xlink:title="pb_write_packed_sint64">
+<polygon fill="#d9534f" stroke="#d9534f" points="435.43,-108.27 297.16,-108.27 297.16,-84 435.43,-84 435.43,-108.27"/>
+<text xml:space="preserve" text-anchor="middle" x="366.3" y="-92.54" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">pb_write_packed_sint64</text>
+</a>
+</g>
+</g>
+<!-- proc~pb_write_packed_sint64&#45;&gt;proc~pb_write_length -->
+<g id="proc~~pb_write_length~~CalledByGraph_edge14" class="edge">
+<title>proc~pb_write_packed_sint64&#45;&gt;proc~pb_write_length</title>
+<path fill="none" stroke="#000000" d="M429.97,-108.69C434.26,-111.05 438.27,-113.83 441.81,-117.14 502.44,-173.7 518.72,-277.8 523.04,-324.44"/>
+<polygon fill="#000000" stroke="#000000" points="519.53,-324.55 523.83,-334.23 526.51,-323.98 519.53,-324.55"/>
+</g>
+<!-- proc~pb_write_packed_uint32 -->
+<g id="proc~~pb_write_length~~CalledByGraph_node16" class="node">
+<title>proc~pb_write_packed_uint32</title>
+<g id="a_proc~~pb_write_length~~CalledByGraph_node16"><a xlink:href="../proc/pb_write_packed_uint32.html" xlink:title="pb_write_packed_uint32">
+<polygon fill="#d9534f" stroke="#d9534f" points="436.18,-66.27 296.41,-66.27 296.41,-42 436.18,-42 436.18,-66.27"/>
+<text xml:space="preserve" text-anchor="middle" x="366.3" y="-50.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">pb_write_packed_uint32</text>
+</a>
+</g>
+</g>
+<!-- proc~pb_write_packed_uint32&#45;&gt;proc~pb_write_length -->
+<g id="proc~~pb_write_length~~CalledByGraph_edge15" class="edge">
+<title>proc~pb_write_packed_uint32&#45;&gt;proc~pb_write_length</title>
+<path fill="none" stroke="#000000" d="M430.5,-66.7C434.62,-69.06 438.45,-71.84 441.81,-75.14 512.37,-144.33 523.22,-271.52 524.57,-324.26"/>
+<polygon fill="#000000" stroke="#000000" points="521.07,-324.25 524.71,-334.19 528.06,-324.14 521.07,-324.25"/>
+</g>
+<!-- proc~pb_write_packed_uint64 -->
+<g id="proc~~pb_write_length~~CalledByGraph_node17" class="node">
+<title>proc~pb_write_packed_uint64</title>
+<g id="a_proc~~pb_write_length~~CalledByGraph_node17"><a xlink:href="../proc/pb_write_packed_uint64.html" xlink:title="pb_write_packed_uint64">
+<polygon fill="#d9534f" stroke="#d9534f" points="436.18,-24.27 296.41,-24.27 296.41,0 436.18,0 436.18,-24.27"/>
+<text xml:space="preserve" text-anchor="middle" x="366.3" y="-8.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">pb_write_packed_uint64</text>
+</a>
+</g>
+</g>
+<!-- proc~pb_write_packed_uint64&#45;&gt;proc~pb_write_length -->
+<g id="proc~~pb_write_length~~CalledByGraph_edge16" class="edge">
+<title>proc~pb_write_packed_uint64&#45;&gt;proc~pb_write_length</title>
+<path fill="none" stroke="#000000" d="M430.99,-24.77C434.94,-27.11 438.61,-29.88 441.81,-33.13 483.22,-75.29 512.18,-258.62 521.42,-324.47"/>
+<polygon fill="#000000" stroke="#000000" points="517.92,-324.74 522.75,-334.17 524.86,-323.79 517.92,-324.74"/>
+</g>
+<!-- proc~pb_write_string&#45;&gt;proc~pb_write_length -->
+<g id="proc~~pb_write_length~~CalledByGraph_edge17" class="edge">
+<title>proc~pb_write_string&#45;&gt;proc~pb_write_length</title>
+<path fill="none" stroke="#000000" d="M412.64,-552.13C423.13,-549.01 433.6,-544.28 441.81,-537.13 492.62,-492.89 513.45,-411.63 520.92,-371.64"/>
+<polygon fill="#000000" stroke="#000000" points="524.34,-372.36 522.6,-361.91 517.45,-371.16 524.34,-372.36"/>
+</g>
+<!-- proc~pb_write_bytes_field -->
+<g id="proc~~pb_write_length~~CalledByGraph_node19" class="node">
+<title>proc~pb_write_bytes_field</title>
+<g id="a_proc~~pb_write_length~~CalledByGraph_node19"><a xlink:href="../proc/pb_write_bytes_field.html" xlink:title="pb_write_bytes_field">
+<polygon fill="#d9534f" stroke="#d9534f" points="119.52,-670.27 0.75,-670.27 0.75,-646 119.52,-646 119.52,-670.27"/>
+<text xml:space="preserve" text-anchor="middle" x="60.13" y="-654.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">pb_write_bytes_field</text>
+</a>
+</g>
+</g>
+<!-- proc~pb_write_bytes_field&#45;&gt;proc~pb_write_abytes -->
+<g id="proc~~pb_write_length~~CalledByGraph_edge18" class="edge">
+<title>proc~pb_write_bytes_field&#45;&gt;proc~pb_write_abytes</title>
+<path fill="none" stroke="#000000" d="M119.87,-658.13C128.27,-658.13 136.92,-658.13 145.33,-658.13"/>
+<polygon fill="#000000" stroke="#000000" points="145.1,-661.64 155.1,-658.14 145.1,-654.64 145.1,-661.64"/>
+</g>
+<!-- proc~pb_write_string_field -->
+<g id="proc~~pb_write_length~~CalledByGraph_node20" class="node">
+<title>proc~pb_write_string_field</title>
+<g id="a_proc~~pb_write_length~~CalledByGraph_node20"><a xlink:href="../proc/pb_write_string_field.html" xlink:title="pb_write_string_field">
+<polygon fill="#d9534f" stroke="#d9534f" points="120.27,-589.27 0,-589.27 0,-565 120.27,-565 120.27,-589.27"/>
+<text xml:space="preserve" text-anchor="middle" x="60.13" y="-573.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">pb_write_string_field</text>
+</a>
+</g>
+</g>
+<!-- proc~pb_write_string_field&#45;&gt;proc~pb_write_astring -->
+<g id="proc~~pb_write_length~~CalledByGraph_edge19" class="edge">
+<title>proc~pb_write_string_field&#45;&gt;proc~pb_write_astring</title>
+<path fill="none" stroke="#000000" d="M120.7,-577.13C128.56,-577.13 136.62,-577.13 144.48,-577.13"/>
+<polygon fill="#000000" stroke="#000000" points="144.31,-580.64 154.31,-577.14 144.31,-573.64 144.31,-580.64"/>
+</g>
+</g>
+</svg>
+</div>          <div>
+            <a type="button" class="graph-help" data-bs-toggle="modal" href="#CalledByGraph-help-text">Help</a>
+          </div>
+          <div class="modal fade" id="CalledByGraph-help-text" tabindex="-1" role="dialog">
+            <div class="modal-dialog modal-lg" role="document">
+              <div class="modal-content">
+                <div class="modal-header">
+                  <h4 class="modal-title" id="-graph-help-label">Graph Key</h4>
+                  <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+<p>Nodes of different colours represent the following: </p>
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN"
+ "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
+<!-- Generated by graphviz version 14.1.2 (20260126.1125)
+ -->
+<!-- Title: Graph Key Pages: 1 -->
+<svg width="641pt" height="28pt"
+ viewBox="0.00 0.00 641.00 28.00" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<g id="graph0" class="graph" transform="scale(0.873868 0.873868) rotate(0) translate(4 28.27)">
+<title>Graph Key</title>
+<polygon fill="white" stroke="none" points="-4,4 -4,-28.27 729.52,-28.27 729.52,4 -4,4"/>
+<!-- Subroutine -->
+<g id="node1" class="node">
+<title>Subroutine</title>
+<polygon fill="#d9534f" stroke="#d9534f" points="69.27,-24.27 0,-24.27 0,0 69.27,0 69.27,-24.27"/>
+<text xml:space="preserve" text-anchor="middle" x="34.63" y="-8.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">Subroutine</text>
+</g>
+<!-- Function -->
+<g id="node2" class="node">
+<title>Function</title>
+<polygon fill="#d94e8f" stroke="#d94e8f" points="143.89,-24.27 87.38,-24.27 87.38,0 143.89,0 143.89,-24.27"/>
+<text xml:space="preserve" text-anchor="middle" x="115.63" y="-8.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">Function</text>
+</g>
+<!-- Interface -->
+<g id="node3" class="node">
+<title>Interface</title>
+<polygon fill="#a7506f" stroke="#a7506f" points="221.39,-24.27 161.88,-24.27 161.88,0 221.39,0 221.39,-24.27"/>
+<text xml:space="preserve" text-anchor="middle" x="191.63" y="-8.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">Interface</text>
+</g>
+<!-- Type Bound Procedure -->
+<g id="node4" class="node">
+<title>Type Bound Procedure</title>
+<polygon fill="#a7506f" stroke="#a7506f" points="368.27,-24.27 239,-24.27 239,0 368.27,0 368.27,-24.27"/>
+<text xml:space="preserve" text-anchor="middle" x="303.63" y="-8.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">Type Bound Procedure</text>
+</g>
+<!-- Unknown Procedure Type -->
+<g id="node5" class="node">
+<title>Unknown Procedure Type</title>
+<polygon fill="#777777" stroke="#777777" points="529.39,-24.27 385.88,-24.27 385.88,0 529.39,0 529.39,-24.27"/>
+<text xml:space="preserve" text-anchor="middle" x="457.63" y="-8.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">Unknown Procedure Type</text>
+</g>
+<!-- Program -->
+<g id="node6" class="node">
+<title>Program</title>
+<polygon fill="#f0ad4e" stroke="#f0ad4e" points="603.89,-24.27 547.38,-24.27 547.38,0 603.89,0 603.89,-24.27"/>
+<text xml:space="preserve" text-anchor="middle" x="575.63" y="-8.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">Program</text>
+</g>
+<!-- This Page&#39;s Entity -->
+<g id="node7" class="node">
+<title>This Page&#39;s Entity</title>
+<polygon fill="none" stroke="black" points="725.52,-24.27 621.75,-24.27 621.75,0 725.52,0 725.52,-24.27"/>
+<text xml:space="preserve" text-anchor="middle" x="673.63" y="-8.53" font-family="Helvetica,sans-Serif" font-size="10.50">This Page&#39;s Entity</text>
+</g>
+</g>
+</svg>
+
+<p>Solid arrows point from a procedure to one which it calls. Dashed 
+arrows point from an interface to procedures which implement that interface.
+This could include the module procedures in a generic interface or the
+implementation in a submodule of an interface in a parent module.
+</p>
+ </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <br>
+
+
+    
+    
+
+    
+    
+
+
+
+    
+    <section>
+    <h2><span class="anchor" id="src"></span>Source Code</h2>
+    <div class="hl codehilite"><pre><span></span><span class="w">    </span><span class="k">pure subroutine </span><span class="n">pb_write_length</span><span class="p">(</span><span class="n">out</span><span class="p">,</span><span class="w"> </span><span class="n">n</span><span class="p">)</span><span class="w"></span>
+<span class="w">        </span><span class="k">type</span><span class="p">(</span><span class="n">pb_output</span><span class="p">),</span><span class="w"> </span><span class="k">intent</span><span class="p">(</span><span class="n">inout</span><span class="p">)</span><span class="w"> </span><span class="kd">::</span><span class="w"> </span><span class="n">out</span><span class="w"></span>
+<span class="w">        </span><span class="kt">integer</span><span class="p">,</span><span class="w"> </span><span class="k">intent</span><span class="p">(</span><span class="n">in</span><span class="p">)</span><span class="w"> </span><span class="kd">::</span><span class="w"> </span><span class="n">n</span><span class="w"></span>
+<span class="w">        </span><span class="k">call </span><span class="n">pb_write_varint</span><span class="p">(</span><span class="n">out</span><span class="p">,</span><span class="w"> </span><span class="nb">int</span><span class="p">(</span><span class="n">n</span><span class="p">,</span><span class="w"> </span><span class="n">int64</span><span class="p">))</span><span class="w"></span>
+<span class="w">    </span><span class="k">end subroutine </span><span class="n">pb_write_length</span><span class="w"></span>
+</pre></div>
+
+    </section>
+    <br>
+    
+    </div>
+  </div>
+
+      <hr>
+    </div> <!-- /container -->
+    <footer>
+      <div class="container">
+        <div class="row justify-content-between">
+          <div class="col">
+            <p>
+              protobuf-fortran
+ was developed by Jacob Williams<br>              &copy; 2026 <a rel="license" href="http://www.freebsd.org/copyright/freebsd-doc-license.html">FreeBSD Documentation License</a>
+</p>
+          </div>
+          <div class="col">
+            <p class="text-end">
+              Documentation generated by
+              <a href="https://github.com/Fortran-FOSS-Programmers/ford">FORD</a>
+            </p>
+          </div>
+        </div>
+        <br>
+      </div> <!-- /container -->
+    </footer>
+  </body>
+</html>

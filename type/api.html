@@ -1,0 +1,1145 @@
+<!-- -*- mode: jinja2 -*- -->
+
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+      <meta name="description" content="Protocol Buffers for modern Fortran">
+    <meta name="author" content="Jacob Williams" >
+    <link rel="icon" href="../favicon.png">
+
+    <title>api &ndash; protobuf-fortran </title>
+
+    <!-- Bootstrap -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet"
+          integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"
+            integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz" crossorigin="anonymous"></script>
+    <!-- Font Awesome -->
+    <link href="../css/fontawesome.min.css" rel="stylesheet">
+    <link href="../css/brands.min.css" rel="stylesheet">
+    <link href="../css/regular.min.css" rel="stylesheet">
+    <link href="../css/solid.min.css" rel="stylesheet">
+    <link href="../css/v4-font-face.min.css" rel="stylesheet">
+    <link href="../css/v4-shims.min.css" rel="stylesheet">
+    <!-- MathJax -->
+    <script type="text/x-mathjax-config">
+      MathJax.Hub.Config({
+        TeX: { equationNumbers: { autoNumber: "AMS" } }
+      });
+    </script>
+    <script src="https://cdn.jsdelivr.net/npm/mathjax@2.7.9/MathJax.js?config=TeX-AMS-MML_HTMLorMML" async
+            integrity="sha256-DViIOMYdwlM/axqoGDPeUyf0urLoHMN4QACBKyB58Uw=" crossorigin="anonymous"></script>
+    <!-- Other scripts and stylesheets -->
+    <link href="../css/local.css" rel="stylesheet">
+    <link href="../css/pygments.css" rel="stylesheet">
+    <script src="../js/svg-pan-zoom.min.js"></script>
+  </head>
+
+  <body>
+
+    <!-- Fixed navbar -->
+    <div class="container-fluid mb-sm-4 mb-xl-2">
+      <nav class="navbar navbar-expand-lg navbar-dark bg-dark fixed-top">
+        <div class="container">
+          <a class="navbar-brand" href="../index.html">protobuf-fortran </a>
+          <button type="button" class="navbar-toggler" data-bs-toggle="collapse" data-bs-target="#navbar"
+                  aria-expanded="false" aria-controls="navbar" aria-label="Toggle navigation">
+                  <span class="navbar-toggler-icon">
+          </button>
+
+          <div id="navbar" class="navbar-collapse collapse">
+            <ul class="navbar-nav">
+                  <li class="nav-item">
+                    <a class="nav-link" href="../lists/files.html">Source Files</a>
+                  </li>
+                <li class="nav-item">
+                  <a class="nav-link" href="../lists/modules.html">Modules</a>
+                </li>
+                <li class="nav-item">
+                  <a class="nav-link" href="../lists/procedures.html">Procedures</a>
+                </li>
+                <li class="nav-item">
+                  <a class="nav-link" href="../lists/types.html">Derived Types</a>
+                </li>
+            </ul>
+              <div class="d-flex align-items-end flex-grow-1">
+                <form action="../search.html" role="search" class="ms-auto">
+                  <input type="text" class="form-control" aria-label="Search" placeholder="Search" name="q" id="tipue_search_input" autocomplete="off" required>
+                </form>
+              </div>
+          </div><!--/.nav-collapse -->
+        </div>
+      </nav>
+    </div>
+
+    <div class="container">
+  <div class="row">
+    <h1>api
+      <small>Derived Type</small>
+      
+    </h1>
+      <div class="container p-2 mb-4 bg-light border rounded-3">
+    <div class="row align-items-center justify-content-between" id="info-bar">
+      <div class="col">
+        <ul class="list-inline" style="margin-bottom:0px;display:inline">
+            <li class="list-inline-item" id="meta-license"><i class="fa fa-legal"></i> <a rel="license" href="http://www.freebsd.org/copyright/freebsd-doc-license.html">FreeBSD Documentation License</a></li>
+
+            <li class="list-inline-item" id="statements"><i class="fa fa-list-ol"></i>
+              <a data-bs-toggle="tooltip" data-bs-placement="bottom" data-bs-html="true"
+                 title="<p> 1.6% of total for derived types.</p>Including implementation: 271 statements,  2.2% of total for derived types.">15 statements</a>
+            </li>
+
+            <li class="list-inline-item" id="source-file">
+              <i class="fa fa-code"></i>
+              <a href="../src/api_pb.f90"> Source File</a>
+            </li>
+        </ul>
+      </div>
+      <div class="col">
+        <nav aria-label="breadcrumb">
+          <ol class="breadcrumb justify-content-end mb-0">
+                <li class="breadcrumb-item"><a href='../sourcefile/api_pb.f90.html'>api_pb.f90</a></li>
+                <li class="breadcrumb-item"><a href='../module/google_protobuf_api_pb.html'>google_protobuf_api_pb</a></li>
+            <li class="breadcrumb-item active" aria-current="page">api</li>
+          </ol>
+        </nav>
+      </div>
+    </div>
+  </div>
+  <script>
+    // Enable Bootstrap tooltips
+    (function () {
+      const tooltipTriggerList = document.querySelectorAll('[data-bs-toggle="tooltip"]')
+      const tooltipList = [...tooltipTriggerList].map(tooltipTriggerEl => new bootstrap.Tooltip(tooltipTriggerEl))
+    })();
+  </script>
+
+  </div>
+  
+  <div class="row">
+    <div class="col-md-3 hidden-xs hidden-sm visible-md visible-lg">
+      <div id="sidebar">
+      <h3>Contents</h3>
+  
+      <div class="card mb-4">
+      <a data-bs-toggle="collapse" href="#vars-0"
+         aria-expanded="false" aria-controls="vars-0">
+         <h4 class="card-header bg-primary text-white">Variables</h4>
+      </a>
+      <div id="vars-0" class="collapse">
+        <div class="list-group list-group-flush">
+            <a class="list-group-item" href="../type/api.html#variable-unknown_fields">unknown_fields</a>
+            <a class="list-group-item" href="../type/api.html#variable-name~18">name</a>
+            <a class="list-group-item" href="../type/api.html#variable-methods">methods</a>
+            <a class="list-group-item" href="../type/api.html#variable-options~15">options</a>
+            <a class="list-group-item" href="../type/api.html#variable-version">version</a>
+            <a class="list-group-item" href="../type/api.html#variable-source_context~3">source_context</a>
+            <a class="list-group-item" href="../type/api.html#variable-mixins">mixins</a>
+            <a class="list-group-item" href="../type/api.html#variable-syntax~5">syntax</a>
+            <a class="list-group-item" href="../type/api.html#variable-edition~7">edition</a>
+        </div>
+      </div>
+    </div>
+
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+      <div class="card mb-4">
+      <a data-bs-toggle="collapse" href="#boundprocs-0"
+         aria-expanded="false" aria-controls="boundprocs-0">
+         <h4 class="card-header bg-primary text-white">Type-Bound Procedures</h4>
+      </a>
+      <div id="boundprocs-0" class="collapse">
+        <div class="list-group list-group-flush">
+            <a class="list-group-item" href="../type/api.html#boundprocedure-serialize">serialize</a>
+            <a class="list-group-item" href="../type/api.html#boundprocedure-parse">parse</a>
+            <a class="list-group-item" href="../type/api.html#boundprocedure-is_initialized~23">is_initialized</a>
+            <a class="list-group-item" href="../type/api.html#boundprocedure-serialize_to~66">serialize_to</a>
+            <a class="list-group-item" href="../type/api.html#boundprocedure-parse_from~66">parse_from</a>
+            <a class="list-group-item" href="../type/api.html#boundprocedure-byte_size~66">byte_size</a>
+            <a class="list-group-item" href="../type/api.html#boundprocedure-clear~67">clear</a>
+        </div>
+      </div>
+    </div>
+
+  
+  
+    <div class="card card-primary">
+      <div class="card-header text-left"><h3 class="card-title">Source Code</h3></div>
+      <div class="list-group">
+        <a class="list-group-item" href="../type/api.html#src">api</a>
+      </div>
+    </div>
+
+
+  </div>
+
+    </div>
+    
+    <div class="col-md-9" id='text'>
+      <h2 id="type-def-statement">
+        type, public, extends(<a href='pb_message.html'>pb_message</a>) :: api</h2>
+    <p>google.protobuf.Api</p>
+<br>      <div class="card">
+        <div class="card-header">
+          <h3 class="card-title">Inherits</h3>
+        </div>
+        <div class="card-body">
+          <div class="depgraph"><?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN"
+ "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
+<!-- Generated by graphviz version 14.1.2 (20260126.1125)
+ -->
+<!-- Title: type~~api~~InheritsGraph Pages: 1 -->
+<svg id="typeapiInheritsGraph" width="641pt" height="191pt"
+ viewBox="0.00 0.00 641.00 191.00" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<g id="type~~api~~InheritsGraph" class="graph" transform="scale(0.981563 0.981563) rotate(0) translate(4 190.79)">
+<title>type~~api~~InheritsGraph</title>
+<polygon fill="white" stroke="none" points="-4,4 -4,-190.79 649.04,-190.79 649.04,4 -4,4"/>
+<!-- type~api -->
+<g id="type~~api~~InheritsGraph_node1" class="node">
+<title>type~api</title>
+<polygon fill="none" stroke="black" points="645.04,-110.22 591.04,-110.22 591.04,-85.95 645.04,-85.95 645.04,-110.22"/>
+<text xml:space="preserve" text-anchor="middle" x="618.04" y="-94.48" font-family="Helvetica,sans-Serif" font-size="10.50">api</text>
+</g>
+<!-- type~method -->
+<g id="type~~api~~InheritsGraph_node2" class="node">
+<title>type~method</title>
+<g id="a_type~~api~~InheritsGraph_node2"><a xlink:href="../type/method.html" xlink:title="method">
+<polygon fill="#5cb85c" stroke="#5cb85c" points="503.66,-174.22 449.66,-174.22 449.66,-149.95 503.66,-149.95 503.66,-174.22"/>
+<text xml:space="preserve" text-anchor="middle" x="476.66" y="-158.48" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">method</text>
+</a>
+</g>
+</g>
+<!-- type~api&#45;&gt;type~method -->
+<g id="type~~api~~InheritsGraph_edge1" class="edge">
+<title>type~api&#45;&gt;type~method</title>
+<path fill="none" stroke="#000000" stroke-dasharray="5,2" d="M605,-110.66C596.7,-118.68 585.03,-128.72 573.04,-135.08 554.99,-144.65 533.18,-151.15 514.97,-155.37"/>
+<polygon fill="#000000" stroke="#000000" points="514.4,-151.91 505.37,-157.45 515.88,-158.75 514.4,-151.91"/>
+<text xml:space="preserve" text-anchor="middle" x="552.04" y="-152.99" font-family="Helvetica,sans-Serif" font-size="9.50">methods</text>
+</g>
+<!-- type~mixin -->
+<g id="type~~api~~InheritsGraph_node3" class="node">
+<title>type~mixin</title>
+<g id="a_type~~api~~InheritsGraph_node3"><a xlink:href="../type/mixin.html" xlink:title="mixin">
+<polygon fill="#5cb85c" stroke="#5cb85c" points="422.29,-76.22 368.29,-76.22 368.29,-51.95 422.29,-51.95 422.29,-76.22"/>
+<text xml:space="preserve" text-anchor="middle" x="395.29" y="-60.48" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">mixin</text>
+</a>
+</g>
+</g>
+<!-- type~api&#45;&gt;type~mixin -->
+<g id="type~~api~~InheritsGraph_edge4" class="edge">
+<title>type~api&#45;&gt;type~mixin</title>
+<path fill="none" stroke="#000000" stroke-dasharray="5,2" d="M590.85,-94.05C551.95,-88.06 478.72,-76.78 434.04,-69.9"/>
+<polygon fill="#000000" stroke="#000000" points="434.7,-66.46 424.28,-68.39 433.64,-73.38 434.7,-66.46"/>
+<text xml:space="preserve" text-anchor="middle" x="552.04" y="-92.96" font-family="Helvetica,sans-Serif" font-size="9.50">mixins</text>
+</g>
+<!-- type~option -->
+<g id="type~~api~~InheritsGraph_node4" class="node">
+<title>type~option</title>
+<g id="a_type~~api~~InheritsGraph_node4"><a xlink:href="../type/option.html" xlink:title="option">
+<polygon fill="#5cb85c" stroke="#5cb85c" points="350.29,-116.22 296.29,-116.22 296.29,-91.95 350.29,-91.95 350.29,-116.22"/>
+<text xml:space="preserve" text-anchor="middle" x="323.29" y="-100.48" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">option</text>
+</a>
+</g>
+</g>
+<!-- type~api&#45;&gt;type~option -->
+<g id="type~~api~~InheritsGraph_edge2" class="edge">
+<title>type~api&#45;&gt;type~option</title>
+<path fill="none" stroke="#000000" stroke-dasharray="5,2" d="M590.62,-103.68C584.85,-104.68 578.76,-105.57 573.04,-106.08 498.34,-112.82 410.5,-109.49 361.74,-106.66"/>
+<polygon fill="#000000" stroke="#000000" points="362.21,-103.18 352.01,-106.07 361.78,-110.17 362.21,-103.18"/>
+<text xml:space="preserve" text-anchor="middle" x="476.66" y="-112.25" font-family="Helvetica,sans-Serif" font-size="9.50">options</text>
+</g>
+<!-- type~pb_message -->
+<g id="type~~api~~InheritsGraph_node5" class="node">
+<title>type~pb_message</title>
+<g id="a_type~~api~~InheritsGraph_node5"><a xlink:href="../type/pb_message.html" xlink:title="pb_message">
+<polygon fill="#5cb85c" stroke="#5cb85c" points="78.27,-156.22 0,-156.22 0,-131.95 78.27,-131.95 78.27,-156.22"/>
+<text xml:space="preserve" text-anchor="middle" x="39.13" y="-140.48" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">pb_message</text>
+</a>
+</g>
+</g>
+<!-- type~api&#45;&gt;type~pb_message -->
+<g id="type~~api~~InheritsGraph_edge5" class="edge">
+<title>type~api&#45;&gt;type~pb_message</title>
+<path fill="none" stroke="#000000" d="M551.04,-37.08C514.47,-19.15 408.35,-43.72 368.29,-51.08 348.24,-54.77 343.77,-58.04 324.29,-64.08"/>
+<path fill="none" stroke="#000000" d="M322.29,-64.08C280.69,-75.62 276.69,-99.4 233.78,-104.08"/>
+<path fill="none" stroke="#000000" d="M231.78,-104.08C192.67,-108.35 177.1,-84.01 143.27,-104.08"/>
+</g>
+<!-- type~source_context -->
+<g id="type~~api~~InheritsGraph_node6" class="node">
+<title>type~source_context</title>
+<g id="a_type~~api~~InheritsGraph_node6"><a xlink:href="../type/source_context.html" xlink:title="source_context">
+<polygon fill="#5cb85c" stroke="#5cb85c" points="278.29,-50.22 187.27,-50.22 187.27,-25.95 278.29,-25.95 278.29,-50.22"/>
+<text xml:space="preserve" text-anchor="middle" x="232.78" y="-34.48" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">source_context</text>
+</a>
+</g>
+</g>
+<!-- type~api&#45;&gt;type~source_context -->
+<g id="type~~api~~InheritsGraph_edge3" class="edge">
+<title>type~api&#45;&gt;type~source_context</title>
+<path fill="none" stroke="#000000" stroke-dasharray="5,2" d="M607.37,-85.54C595.92,-71.58 575.54,-49.36 553.04,-37.08"/>
+<path fill="none" stroke="#000000" stroke-dasharray="5,2" d="M551.04,-37.08C533.24,-27.37 532.45,-17.69 513.04,-11.83 434.81,11.79 339.14,-6.84 282.52,-22.47"/>
+<polygon fill="#000000" stroke="#000000" points="281.84,-19.03 273.18,-25.13 283.76,-25.76 281.84,-19.03"/>
+<text xml:space="preserve" text-anchor="middle" x="476.66" y="-14.06" font-family="Helvetica,sans-Serif" font-size="9.50">source_context</text>
+</g>
+<!-- type~method&#45;&gt;type~option -->
+<g id="type~~api~~InheritsGraph_edge6" class="edge">
+<title>type~method&#45;&gt;type~option</title>
+<path fill="none" stroke="#000000" stroke-dasharray="5,2" d="M449.21,-157.81C426.94,-153.6 394.6,-146.04 368.29,-134.08 361.66,-131.07 354.95,-127.07 348.83,-122.98"/>
+<polygon fill="#000000" stroke="#000000" points="351.22,-120.38 341.03,-117.47 347.18,-126.1 351.22,-120.38"/>
+<text xml:space="preserve" text-anchor="middle" x="395.29" y="-153.61" font-family="Helvetica,sans-Serif" font-size="9.50">options</text>
+</g>
+<!-- type~method&#45;&gt;type~pb_message -->
+<g id="type~~api~~InheritsGraph_edge7" class="edge">
+<title>type~method&#45;&gt;type~pb_message</title>
+<path fill="none" stroke="#000000" d="M449.37,-165.04C440.75,-165.87 431.12,-166.67 422.29,-167.08 398.32,-168.2 392.29,-167.18 368.29,-167.08 255.83,-166.64 217.25,-212.48 115.27,-165.08 104.12,-159.9 109.56,-144.08 97.27,-144.08"/>
+</g>
+<!-- type~mixin&#45;&gt;type~pb_message -->
+<g id="type~~api~~InheritsGraph_edge8" class="edge">
+<title>type~mixin&#45;&gt;type~pb_message</title>
+<path fill="none" stroke="#000000" d="M367.81,-60.42C354.47,-59.49 338.22,-59.76 324.29,-64.08"/>
+</g>
+<!-- type~option&#45;&gt;type~pb_message -->
+<g id="type~~api~~InheritsGraph_edge10" class="edge">
+<title>type~option&#45;&gt;type~pb_message</title>
+<path fill="none" stroke="#000000" d="M295.87,-102.59C278.24,-101.96 254.55,-101.81 233.78,-104.08"/>
+</g>
+<!-- type~any_2 -->
+<g id="type~~api~~InheritsGraph_node7" class="node">
+<title>type~any_2</title>
+<g id="a_type~~api~~InheritsGraph_node7"><a xlink:href="../type/any_2.html" xlink:title="any_2">
+<polygon fill="#5cb85c" stroke="#5cb85c" points="169.27,-156.22 115.27,-156.22 115.27,-131.95 169.27,-131.95 169.27,-156.22"/>
+<text xml:space="preserve" text-anchor="middle" x="142.27" y="-140.48" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">any_2</text>
+</a>
+</g>
+</g>
+<!-- type~option&#45;&gt;type~any_2 -->
+<g id="type~~api~~InheritsGraph_edge9" class="edge">
+<title>type~option&#45;&gt;type~any_2</title>
+<path fill="none" stroke="#000000" stroke-dasharray="5,2" d="M295.91,-113.03C290.14,-114.83 284.04,-116.62 278.29,-118.08 245.6,-126.4 207.86,-133.46 180.6,-138.11"/>
+<polygon fill="#000000" stroke="#000000" points="180.38,-134.6 171.1,-139.71 181.54,-141.5 180.38,-134.6"/>
+<text xml:space="preserve" text-anchor="middle" x="232.78" y="-138.96" font-family="Helvetica,sans-Serif" font-size="9.50">value</text>
+</g>
+<!-- type~source_context&#45;&gt;type~pb_message -->
+<g id="type~~api~~InheritsGraph_edge11" class="edge">
+<title>type~source_context&#45;&gt;type~pb_message</title>
+<path fill="none" stroke="#000000" d="M217.11,-50.55C200.08,-64.64 170.8,-87.75 143.27,-104.08"/>
+<path fill="none" stroke="#000000" d="M141.27,-104.08C128.96,-111.38 125.77,-113.36 115.27,-123.08 106.25,-131.43 109.56,-144.08 97.27,-144.08"/>
+<path fill="none" stroke="#000000" d="M96.27,-144.08C94.2,-144.08 92.09,-144.08 89.96,-144.08"/>
+<polygon fill="#000000" stroke="#000000" points="90,-140.58 80,-144.08 90,-147.58 90,-140.58"/>
+</g>
+<!-- type~any_2&#45;&gt;type~pb_message -->
+<g id="type~~api~~InheritsGraph_edge12" class="edge">
+<title>type~any_2&#45;&gt;type~pb_message</title>
+<path fill="none" stroke="#000000" d="M115.21,-144.08C109.31,-144.08 103.08,-144.08 97.27,-144.08"/>
+</g>
+</g>
+</svg>
+</div>                <script>
+                  var pantypeapiInheritsGraph = svgPanZoom('#typeapiInheritsGraph',
+                    {zoomEnabled: true, controlIconsEnabled: true, fit: true, center: true,}
+                  );
+                </script>          <div>
+            <a type="button" class="graph-help" data-bs-toggle="modal" href="#InheritsGraph-help-text">Help</a>
+          </div>
+          <div class="modal fade" id="InheritsGraph-help-text" tabindex="-1" role="dialog">
+            <div class="modal-dialog modal-lg" role="document">
+              <div class="modal-content">
+                <div class="modal-header">
+                  <h4 class="modal-title" id="-graph-help-label">Graph Key</h4>
+                  <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+<p>Nodes of different colours represent the following: </p>
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN"
+ "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
+<!-- Generated by graphviz version 14.1.2 (20260126.1125)
+ -->
+<!-- Title: Graph Key Pages: 1 -->
+<svg width="184pt" height="32pt"
+ viewBox="0.00 0.00 184.00 32.00" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<g id="graph0" class="graph" transform="scale(1 1) rotate(0) translate(4 28.27)">
+<title>Graph Key</title>
+<polygon fill="white" stroke="none" points="-4,4 -4,-28.27 179.88,-28.27 179.88,4 -4,4"/>
+<!-- Type -->
+<g id="node1" class="node">
+<title>Type</title>
+<polygon fill="#5cb85c" stroke="#5cb85c" points="54,-24.27 0,-24.27 0,0 54,0 54,-24.27"/>
+<text xml:space="preserve" text-anchor="middle" x="27" y="-8.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">Type</text>
+</g>
+<!-- This Page&#39;s Entity -->
+<g id="node2" class="node">
+<title>This Page&#39;s Entity</title>
+<polygon fill="none" stroke="black" points="175.88,-24.27 72.12,-24.27 72.12,0 175.88,0 175.88,-24.27"/>
+<text xml:space="preserve" text-anchor="middle" x="124" y="-8.53" font-family="Helvetica,sans-Serif" font-size="10.50">This Page&#39;s Entity</text>
+</g>
+</g>
+</svg>
+
+<p>Solid arrows point from a derived type to the parent type which it
+extends. Dashed arrows point from a derived type to the other
+types it contains as a components, with a label listing the name(s) of
+said component(s).
+</p>
+ </div>
+            </div>
+          </div>
+        </div>
+        </div>
+      </div>
+    <br>
+
+    <section>
+    <h2>Components</h2>
+      <table class="table table-striped varlist">
+    <thead>
+      <tr>
+        <th scope="col">Type</th>
+<th scope="col">Visibility</th>        <th scope="col">Attributes</th>
+        <th scope="col"></th>
+        <th scope="col">Name</th>
+<th></th><th scope="col">Initial</th>        <th scope="col"></th>
+    </thead>
+    <tbody>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-unknown_fields"></span>
+              integer(kind=int8),
+            </td>
+              <td>public,</td>
+            <td>
+              allocatable
+            </td>
+            <td>::</td>
+            <td><strong>unknown_fields</strong>(:)</td>
+                <td></td>
+                <td></td>
+            <td>
+                <p>Raw bytes of fields this message did not recognise, kept on round trip.</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-name~18"></span>
+              character(len=:),
+            </td>
+              <td>public,</td>
+            <td>
+              allocatable
+            </td>
+            <td>::</td>
+            <td><strong>name</strong></td>
+                <td></td>
+                <td></td>
+            <td>
+                <p>name = 1</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-methods"></span>
+              type(<a href='method.html'>method</a>),
+            </td>
+              <td>public,</td>
+            <td>
+              allocatable
+            </td>
+            <td>::</td>
+            <td><strong>methods</strong>(:)</td>
+                <td></td>
+                <td></td>
+            <td>
+                <p>methods = 2</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-options~15"></span>
+              type(<a href='option.html'>option</a>),
+            </td>
+              <td>public,</td>
+            <td>
+              allocatable
+            </td>
+            <td>::</td>
+            <td><strong>options</strong>(:)</td>
+                <td></td>
+                <td></td>
+            <td>
+                <p>options = 3</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-version"></span>
+              character(len=:),
+            </td>
+              <td>public,</td>
+            <td>
+              allocatable
+            </td>
+            <td>::</td>
+            <td><strong>version</strong></td>
+                <td></td>
+                <td></td>
+            <td>
+                <p>version = 4</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-source_context~3"></span>
+              type(<a href='source_context.html'>source_context</a>),
+            </td>
+              <td>public,</td>
+            <td>
+              allocatable
+            </td>
+            <td>::</td>
+            <td><strong>source_context</strong></td>
+                <td></td>
+                <td></td>
+            <td>
+                <p>source_context = 5</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-mixins"></span>
+              type(<a href='mixin.html'>mixin</a>),
+            </td>
+              <td>public,</td>
+            <td>
+              allocatable
+            </td>
+            <td>::</td>
+            <td><strong>mixins</strong>(:)</td>
+                <td></td>
+                <td></td>
+            <td>
+                <p>mixins = 6</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-syntax~5"></span>
+              integer(kind=int32),
+            </td>
+              <td>public</td>
+            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>syntax</strong></td>
+<td> =</td>
+                <td>0</td>
+            <td>
+                <p>syntax = 7</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-edition~7"></span>
+              character(len=:),
+            </td>
+              <td>public,</td>
+            <td>
+              allocatable
+            </td>
+            <td>::</td>
+            <td><strong>edition</strong></td>
+                <td></td>
+                <td></td>
+            <td>
+                <p>edition = 8</p>
+            </td>
+        </tr>
+    </tbody>
+  </table>
+
+    </section>
+    <br>
+    
+
+
+      <section>
+        <h2>Type-Bound Procedures</h2>
+          <div class="row">
+              <div class="card mt-3">
+    <div class="card-header codesum">
+      <span class="anchor" id="boundprocedure-serialize"></span>
+      <h3>
+          procedure, public ::
+  <strong>serialize</strong> => message_serialize
+        
+      </h3>
+    </div>
+      <ul class="list-group">
+          <li class="list-group-item">
+                    <h3>
+    private  function message_serialize(self) result(bytes)  
+</h3>
+
+  <p>Encode <code>self</code> to a new byte array.</p>
+
+  <h4>Arguments</h4>
+      <table class="table table-striped varlist">
+    <thead>
+      <tr>
+        <th scope="col">Type</th>
+<th scope="col">Intent</th><th scope="col">Optional</th>        <th scope="col">Attributes</th>
+        <th scope="col"></th>
+        <th scope="col">Name</th>
+        <th scope="col"></th>
+    </thead>
+    <tbody>
+        <tr>
+            <td>
+              <span class="anchor" ></span>
+              class(<a href='pb_message.html'>pb_message</a>),
+            </td>
+<td>intent(in)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>self</strong></td>
+            <td>
+                
+            </td>
+        </tr>
+    </tbody>
+  </table>
+
+    <h4>
+    Return Value
+    <small>integer(kind=int8), allocatable, (:)</small>
+    </h4>
+    
+
+          </li>
+      </ul>
+  </div>
+
+          </div>
+          <div class="row">
+              <div class="card mt-3">
+    <div class="card-header codesum">
+      <span class="anchor" id="boundprocedure-parse"></span>
+      <h3>
+          procedure, public ::
+  <strong>parse</strong> => message_parse
+        
+      </h3>
+    </div>
+      <ul class="list-group">
+          <li class="list-group-item">
+                    <h3>
+    private  subroutine message_parse(self, bytes, stat, errmsg, partial)  
+</h3>
+
+  <p>Replace <code>self</code> with the message in <code>bytes</code>: the result is that of
+<code>clear()</code> followed by parsing, but storage <code>self</code> already holds is
+reused (see <code>pb_input%reuse</code>). Unless <code>partial</code> is true, a
+missing <code>required</code> field (proto2) is an error, PB_ERR_MISSING_REQUIRED,
+and <code>errmsg</code> names it; the parsed fields are kept either way.</p>
+
+  <h4>Arguments</h4>
+      <table class="table table-striped varlist">
+    <thead>
+      <tr>
+        <th scope="col">Type</th>
+<th scope="col">Intent</th><th scope="col">Optional</th>        <th scope="col">Attributes</th>
+        <th scope="col"></th>
+        <th scope="col">Name</th>
+        <th scope="col"></th>
+    </thead>
+    <tbody>
+        <tr>
+            <td>
+              <span class="anchor" ></span>
+              class(<a href='pb_message.html'>pb_message</a>),
+            </td>
+<td>intent(inout)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>self</strong></td>
+            <td>
+                
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" ></span>
+              integer(kind=int8),
+            </td>
+<td>intent(in)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>bytes</strong>(:)</td>
+            <td>
+                
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" ></span>
+              integer,
+            </td>
+<td>intent(out)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>stat</strong></td>
+            <td>
+                
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" ></span>
+              character(len=:),
+            </td>
+<td>intent(out),</td>
+              <td>optional,</td>            <td>
+              allocatable
+            </td>
+            <td>::</td>
+            <td><strong>errmsg</strong></td>
+            <td>
+                
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" ></span>
+              logical,
+            </td>
+<td>intent(in),</td>
+              <td>optional</td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>partial</strong></td>
+            <td>
+                
+            </td>
+        </tr>
+    </tbody>
+  </table>
+
+
+          </li>
+      </ul>
+  </div>
+
+          </div>
+          <div class="row">
+              <div class="card mt-3">
+    <div class="card-header codesum">
+      <span class="anchor" id="boundprocedure-is_initialized~23"></span>
+      <h3>
+          procedure, public ::
+  <strong>is_initialized</strong> => message_is_initialized
+        
+      </h3>
+    </div>
+      <ul class="list-group">
+          <li class="list-group-item">
+                    <h3>
+    private recursive function message_is_initialized(self, missing) result(ok)  
+</h3>
+
+  <p>True when every <code>required</code> field (proto2), in this message and in the
+messages it contains, is present. Otherwise <code>missing</code> is the path of the
+first missing field, such as <code>child.name</code>. Messages that can't have
+missing fields don't override this.</p>
+
+  <h4>Arguments</h4>
+      <table class="table table-striped varlist">
+    <thead>
+      <tr>
+        <th scope="col">Type</th>
+<th scope="col">Intent</th><th scope="col">Optional</th>        <th scope="col">Attributes</th>
+        <th scope="col"></th>
+        <th scope="col">Name</th>
+        <th scope="col"></th>
+    </thead>
+    <tbody>
+        <tr>
+            <td>
+              <span class="anchor" ></span>
+              class(<a href='pb_message.html'>pb_message</a>),
+            </td>
+<td>intent(in)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>self</strong></td>
+            <td>
+                
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" ></span>
+              character(len=:),
+            </td>
+<td>intent(out),</td>
+              <td>optional,</td>            <td>
+              allocatable
+            </td>
+            <td>::</td>
+            <td><strong>missing</strong></td>
+            <td>
+                
+            </td>
+        </tr>
+    </tbody>
+  </table>
+
+    <h4>
+    Return Value
+    <small>logical</small>
+    </h4>
+    
+
+          </li>
+      </ul>
+  </div>
+
+          </div>
+          <div class="row">
+              <div class="card mt-3">
+    <div class="card-header codesum">
+      <span class="anchor" id="boundprocedure-serialize_to~66"></span>
+      <h3>
+          procedure, public ::
+  <strong>serialize_to</strong> => api_serialize_to
+        
+      </h3>
+    </div>
+      <ul class="list-group">
+          <li class="list-group-item">
+                    <h3>
+    private recursive subroutine api_serialize_to(self, out)  
+</h3>
+
+  
+
+  <h4>Arguments</h4>
+      <table class="table table-striped varlist">
+    <thead>
+      <tr>
+        <th scope="col">Type</th>
+<th scope="col">Intent</th><th scope="col">Optional</th>        <th scope="col">Attributes</th>
+        <th scope="col"></th>
+        <th scope="col">Name</th>
+        <th scope="col"></th>
+    </thead>
+    <tbody>
+        <tr>
+            <td>
+              <span class="anchor" ></span>
+              class(<a href='api.html'>api</a>),
+            </td>
+<td>intent(in)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>self</strong></td>
+            <td>
+                
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" ></span>
+              type(<a href='pb_output.html'>pb_output</a>),
+            </td>
+<td>intent(inout)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>out</strong></td>
+            <td>
+                
+            </td>
+        </tr>
+    </tbody>
+  </table>
+
+
+          </li>
+      </ul>
+  </div>
+
+          </div>
+          <div class="row">
+              <div class="card mt-3">
+    <div class="card-header codesum">
+      <span class="anchor" id="boundprocedure-parse_from~66"></span>
+      <h3>
+          procedure, public ::
+  <strong>parse_from</strong> => api_parse_from
+        
+      </h3>
+    </div>
+      <ul class="list-group">
+          <li class="list-group-item">
+                    <h3>
+    private recursive subroutine api_parse_from(self, in, stat)  
+</h3>
+
+  
+
+  <h4>Arguments</h4>
+      <table class="table table-striped varlist">
+    <thead>
+      <tr>
+        <th scope="col">Type</th>
+<th scope="col">Intent</th><th scope="col">Optional</th>        <th scope="col">Attributes</th>
+        <th scope="col"></th>
+        <th scope="col">Name</th>
+        <th scope="col"></th>
+    </thead>
+    <tbody>
+        <tr>
+            <td>
+              <span class="anchor" ></span>
+              class(<a href='api.html'>api</a>),
+            </td>
+<td>intent(inout)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>self</strong></td>
+            <td>
+                
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" ></span>
+              type(<a href='pb_input.html'>pb_input</a>),
+            </td>
+<td>intent(inout)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>in</strong></td>
+            <td>
+                
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" ></span>
+              integer,
+            </td>
+<td>intent(out)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>stat</strong></td>
+            <td>
+                
+            </td>
+        </tr>
+    </tbody>
+  </table>
+
+
+          </li>
+      </ul>
+  </div>
+
+          </div>
+          <div class="row">
+              <div class="card mt-3">
+    <div class="card-header codesum">
+      <span class="anchor" id="boundprocedure-byte_size~66"></span>
+      <h3>
+          procedure, public ::
+  <strong>byte_size</strong> => api_byte_size
+        
+      </h3>
+    </div>
+      <ul class="list-group">
+          <li class="list-group-item">
+                    <h3>
+    private recursive function api_byte_size(self) result(pbl_n)  
+</h3>
+
+  
+
+  <h4>Arguments</h4>
+      <table class="table table-striped varlist">
+    <thead>
+      <tr>
+        <th scope="col">Type</th>
+<th scope="col">Intent</th><th scope="col">Optional</th>        <th scope="col">Attributes</th>
+        <th scope="col"></th>
+        <th scope="col">Name</th>
+        <th scope="col"></th>
+    </thead>
+    <tbody>
+        <tr>
+            <td>
+              <span class="anchor" ></span>
+              class(<a href='api.html'>api</a>),
+            </td>
+<td>intent(in)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>self</strong></td>
+            <td>
+                
+            </td>
+        </tr>
+    </tbody>
+  </table>
+
+    <h4>
+    Return Value
+    <small>integer</small>
+    </h4>
+    
+
+          </li>
+      </ul>
+  </div>
+
+          </div>
+          <div class="row">
+              <div class="card mt-3">
+    <div class="card-header codesum">
+      <span class="anchor" id="boundprocedure-clear~67"></span>
+      <h3>
+          procedure, public ::
+  <strong>clear</strong> => api_clear
+        
+      </h3>
+    </div>
+      <ul class="list-group">
+          <li class="list-group-item">
+                    <h3>
+    private recursive subroutine api_clear(self)  
+</h3>
+
+  
+
+  <h4>Arguments</h4>
+      <table class="table table-striped varlist">
+    <thead>
+      <tr>
+        <th scope="col">Type</th>
+<th scope="col">Intent</th><th scope="col">Optional</th>        <th scope="col">Attributes</th>
+        <th scope="col"></th>
+        <th scope="col">Name</th>
+        <th scope="col"></th>
+    </thead>
+    <tbody>
+        <tr>
+            <td>
+              <span class="anchor" ></span>
+              class(<a href='api.html'>api</a>),
+            </td>
+<td>intent(inout)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>self</strong></td>
+            <td>
+                
+            </td>
+        </tr>
+    </tbody>
+  </table>
+
+
+          </li>
+      </ul>
+  </div>
+
+          </div>
+      </section>
+
+    <section>
+    <h3><span class="anchor" id="src"></span>Source Code</h3>
+    <div class="hl codehilite"><pre><span></span><span class="w">    </span><span class="k">type</span><span class="p">,</span><span class="w"> </span><span class="k">extends</span><span class="p">(</span><span class="n">pb_message</span><span class="p">),</span><span class="w"> </span><span class="k">public</span><span class="w"> </span><span class="kd">::</span><span class="w"> </span><span class="n">api</span><span class="w"></span>
+<span class="w">        </span><span class="kt">character</span><span class="p">(</span><span class="nb">len</span><span class="o">=</span><span class="p">:),</span><span class="w"> </span><span class="k">allocatable</span><span class="w"> </span><span class="kd">::</span><span class="w"> </span><span class="n">name</span><span class="w">  </span><span class="c">!! name = 1</span>
+<span class="w">        </span><span class="k">type</span><span class="p">(</span><span class="n">method</span><span class="p">),</span><span class="w"> </span><span class="k">allocatable</span><span class="w"> </span><span class="kd">::</span><span class="w"> </span><span class="n">methods</span><span class="p">(:)</span><span class="w">  </span><span class="c">!! methods = 2</span>
+<span class="w">        </span><span class="k">type</span><span class="p">(</span><span class="n">option</span><span class="p">),</span><span class="w"> </span><span class="k">allocatable</span><span class="w"> </span><span class="kd">::</span><span class="w"> </span><span class="k">options</span><span class="p">(:)</span><span class="w">  </span><span class="c">!! options = 3</span>
+<span class="w">        </span><span class="kt">character</span><span class="p">(</span><span class="nb">len</span><span class="o">=</span><span class="p">:),</span><span class="w"> </span><span class="k">allocatable</span><span class="w"> </span><span class="kd">::</span><span class="w"> </span><span class="n">version</span><span class="w">  </span><span class="c">!! version = 4</span>
+<span class="w">        </span><span class="k">type</span><span class="p">(</span><span class="n">source_context</span><span class="p">),</span><span class="w"> </span><span class="k">allocatable</span><span class="w"> </span><span class="kd">::</span><span class="w"> </span><span class="n">source_context</span><span class="w">  </span><span class="c">!! source_context = 5</span>
+<span class="w">        </span><span class="k">type</span><span class="p">(</span><span class="n">mixin</span><span class="p">),</span><span class="w"> </span><span class="k">allocatable</span><span class="w"> </span><span class="kd">::</span><span class="w"> </span><span class="n">mixins</span><span class="p">(:)</span><span class="w">  </span><span class="c">!! mixins = 6</span>
+<span class="w">        </span><span class="kt">integer</span><span class="p">(</span><span class="n">int32</span><span class="p">)</span><span class="w"> </span><span class="kd">::</span><span class="w"> </span><span class="n">syntax</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="w">  </span><span class="c">!! syntax = 7</span>
+<span class="w">        </span><span class="kt">character</span><span class="p">(</span><span class="nb">len</span><span class="o">=</span><span class="p">:),</span><span class="w"> </span><span class="k">allocatable</span><span class="w"> </span><span class="kd">::</span><span class="w"> </span><span class="n">edition</span><span class="w">  </span><span class="c">!! edition = 8</span>
+<span class="w">    </span><span class="k">contains</span>
+<span class="k">        procedure</span><span class="w"> </span><span class="kd">::</span><span class="w"> </span><span class="n">serialize_to</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="n">api_serialize_to</span><span class="w"></span>
+<span class="w">        </span><span class="k">procedure</span><span class="w"> </span><span class="kd">::</span><span class="w"> </span><span class="n">parse_from</span><span class="w">   </span><span class="o">=&gt;</span><span class="w"> </span><span class="n">api_parse_from</span><span class="w"></span>
+<span class="w">        </span><span class="k">procedure</span><span class="w"> </span><span class="kd">::</span><span class="w"> </span><span class="n">byte_size</span><span class="w">    </span><span class="o">=&gt;</span><span class="w"> </span><span class="n">api_byte_size</span><span class="w"></span>
+<span class="w">        </span><span class="k">procedure</span><span class="w"> </span><span class="kd">::</span><span class="w"> </span><span class="n">clear</span><span class="w">        </span><span class="o">=&gt;</span><span class="w"> </span><span class="n">api_clear</span><span class="w"></span>
+<span class="w">    </span><span class="k">end type </span><span class="n">api</span><span class="w"></span>
+</pre></div>
+
+    </section>
+    
+    </div>
+  </div>
+
+      <hr>
+    </div> <!-- /container -->
+    <footer>
+      <div class="container">
+        <div class="row justify-content-between">
+          <div class="col">
+            <p>
+              protobuf-fortran
+ was developed by Jacob Williams<br>              &copy; 2026 <a rel="license" href="http://www.freebsd.org/copyright/freebsd-doc-license.html">FreeBSD Documentation License</a>
+</p>
+          </div>
+          <div class="col">
+            <p class="text-end">
+              Documentation generated by
+              <a href="https://github.com/Fortran-FOSS-Programmers/ford">FORD</a>
+            </p>
+          </div>
+        </div>
+        <br>
+      </div> <!-- /container -->
+    </footer>
+  </body>
+</html>

@@ -1,0 +1,654 @@
+<!-- -*- mode: jinja2 -*- -->
+
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+      <meta name="description" content="Protocol Buffers for modern Fortran">
+    <meta name="author" content="Jacob Williams" >
+    <link rel="icon" href="../favicon.png">
+
+    <title>pb_scan &ndash; protobuf-fortran</title>
+
+    <!-- Bootstrap -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet"
+          integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"
+            integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz" crossorigin="anonymous"></script>
+    <!-- Font Awesome -->
+    <link href="../css/fontawesome.min.css" rel="stylesheet">
+    <link href="../css/brands.min.css" rel="stylesheet">
+    <link href="../css/regular.min.css" rel="stylesheet">
+    <link href="../css/solid.min.css" rel="stylesheet">
+    <link href="../css/v4-font-face.min.css" rel="stylesheet">
+    <link href="../css/v4-shims.min.css" rel="stylesheet">
+    <!-- MathJax -->
+    <script type="text/x-mathjax-config">
+      MathJax.Hub.Config({
+        TeX: { equationNumbers: { autoNumber: "AMS" } }
+      });
+    </script>
+    <script src="https://cdn.jsdelivr.net/npm/mathjax@2.7.9/MathJax.js?config=TeX-AMS-MML_HTMLorMML" async
+            integrity="sha256-DViIOMYdwlM/axqoGDPeUyf0urLoHMN4QACBKyB58Uw=" crossorigin="anonymous"></script>
+    <!-- Other scripts and stylesheets -->
+    <link href="../css/local.css" rel="stylesheet">
+    <link href="../css/pygments.css" rel="stylesheet">
+    <script src="../js/svg-pan-zoom.min.js"></script>
+  </head>
+
+  <body>
+
+    <!-- Fixed navbar -->
+    <div class="container-fluid mb-sm-4 mb-xl-2">
+      <nav class="navbar navbar-expand-lg navbar-dark bg-dark fixed-top">
+        <div class="container">
+          <a class="navbar-brand" href="../index.html">protobuf-fortran </a>
+          <button type="button" class="navbar-toggler" data-bs-toggle="collapse" data-bs-target="#navbar"
+                  aria-expanded="false" aria-controls="navbar" aria-label="Toggle navigation">
+                  <span class="navbar-toggler-icon">
+          </button>
+
+          <div id="navbar" class="navbar-collapse collapse">
+            <ul class="navbar-nav">
+                  <li class="nav-item">
+                    <a class="nav-link" href="../lists/files.html">Source Files</a>
+                  </li>
+                <li class="nav-item">
+                  <a class="nav-link" href="../lists/modules.html">Modules</a>
+                </li>
+                <li class="nav-item">
+                  <a class="nav-link" href="../lists/procedures.html">Procedures</a>
+                </li>
+                <li class="nav-item">
+                  <a class="nav-link" href="../lists/types.html">Derived Types</a>
+                </li>
+            </ul>
+              <div class="d-flex align-items-end flex-grow-1">
+                <form action="../search.html" role="search" class="ms-auto">
+                  <input type="text" class="form-control" aria-label="Search" placeholder="Search" name="q" id="tipue_search_input" autocomplete="off" required>
+                </form>
+              </div>
+          </div><!--/.nav-collapse -->
+        </div>
+      </nav>
+    </div>
+
+    <div class="container">
+  <div class="row">
+    <h1>pb_scan
+      <small>Subroutine</small>
+      
+    </h1>
+      <div class="container p-2 mb-4 bg-light border rounded-3">
+    <div class="row align-items-center justify-content-between" id="info-bar">
+      <div class="col">
+        <ul class="list-inline" style="margin-bottom:0px;display:inline">
+            <li class="list-inline-item" id="meta-license"><i class="fa fa-legal"></i> <a rel="license" href="http://www.freebsd.org/copyright/freebsd-doc-license.html">FreeBSD Documentation License</a></li>
+
+            <li class="list-inline-item" id="statements"><i class="fa fa-list-ol"></i>
+              <a data-bs-toggle="tooltip" data-bs-placement="bottom" data-bs-html="true"
+                 title=" 1.8% of total for procedures.">29 statements</a>
+            </li>
+
+            <li class="list-inline-item" id="source-file">
+              <i class="fa fa-code"></i>
+              <a href="../src/pb_message.f90"> Source File</a>
+            </li>
+        </ul>
+      </div>
+      <div class="col">
+        <nav aria-label="breadcrumb">
+          <ol class="breadcrumb justify-content-end mb-0">
+                <li class="breadcrumb-item"><a href='../sourcefile/pb_message.f90.html'>pb_message.f90</a></li>
+                <li class="breadcrumb-item"><a href='../module/pb_message_mod.html'>pb_message_mod</a></li>
+            <li class="breadcrumb-item active" aria-current="page">pb_scan</li>
+          </ol>
+        </nav>
+      </div>
+    </div>
+  </div>
+  <script>
+    // Enable Bootstrap tooltips
+    (function () {
+      const tooltipTriggerList = document.querySelectorAll('[data-bs-toggle="tooltip"]')
+      const tooltipList = [...tooltipTriggerList].map(tooltipTriggerEl => new bootstrap.Tooltip(tooltipTriggerEl))
+    })();
+  </script>
+
+  </div>
+  
+  <div class="row">
+    <div class="col-md-3 hidden-xs hidden-sm visible-md visible-lg">
+      <div id="sidebar">
+      <h3>Contents</h3>
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+    <div class="card card-primary">
+      <div class="card-header text-left"><h3 class="card-title">Source Code</h3></div>
+      <div class="list-group">
+        <a class="list-group-item" href="../proc/pb_scan.html#src">pb_scan</a>
+      </div>
+    </div>
+
+
+  </div>
+
+    </div>
+    
+    <div class="col-md-9" id='text'>
+    <h2>public pure subroutine pb_scan(in, dense, keys, kslots, first, last, counts, stat)  
+</h2>
+    
+
+    <p>Read the fields of the message being parsed, up to the input limit or
+an end-group tag, and push one token per field onto <code>in%tok_*</code> (see
+<code>pb_input</code>): tokens <code>first:last</code>. Generated <code>parse_from</code> then handles the
+tokens without decoding tags or scalar values again.</p>
+<p>Each known (field, wire type) pair has a slot. <code>dense(k)</code> is the slot of
+tag key k = field*8 + wire type for keys below 128 (fields 1 to 15);
+<code>keys</code>, sorted, and <code>kslots</code> give the others. A field of any other key
+gets slot 0 (unknown). <code>counts(slot)</code> is incremented for each field.</p>
+
+
+    <h3>Arguments</h3>
+        <table class="table table-striped varlist">
+    <thead>
+      <tr>
+        <th scope="col">Type</th>
+<th scope="col">Intent</th><th scope="col">Optional</th>        <th scope="col">Attributes</th>
+        <th scope="col"></th>
+        <th scope="col">Name</th>
+        <th scope="col"></th>
+    </thead>
+    <tbody>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-in~102"></span>
+              type(<a href='../type/pb_input.html'>pb_input</a>),
+            </td>
+<td>intent(inout)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>in</strong></td>
+            <td>
+                
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-dense"></span>
+              integer,
+            </td>
+<td>intent(in)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>dense</strong>(0:127)</td>
+            <td>
+                
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-keys"></span>
+              integer(kind=int64),
+            </td>
+<td>intent(in)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>keys</strong>(:)</td>
+            <td>
+                
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-kslots"></span>
+              integer,
+            </td>
+<td>intent(in)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>kslots</strong>(:)</td>
+            <td>
+                
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-first~2"></span>
+              integer,
+            </td>
+<td>intent(out)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>first</strong></td>
+            <td>
+                
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-last~2"></span>
+              integer,
+            </td>
+<td>intent(out)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>last</strong></td>
+            <td>
+                
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-counts"></span>
+              integer,
+            </td>
+<td>intent(inout)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>counts</strong>(:)</td>
+            <td>
+                
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-stat~105"></span>
+              integer,
+            </td>
+<td>intent(out)</td>
+              <td></td>            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>stat</strong></td>
+            <td>
+                
+            </td>
+        </tr>
+    </tbody>
+  </table>
+
+    <br>
+    <div class="card">
+      <div class="card-header">
+  <h3 class="card-title">Calls</h3>
+      </div>
+      <div class="card-body">
+  <div class="depgraph"><?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN"
+ "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
+<!-- Generated by graphviz version 14.1.2 (20260126.1125)
+ -->
+<!-- Title: proc~~pb_scan~~CallsGraph Pages: 1 -->
+<svg id="procpb_scanCallsGraph" width="592pt" height="279pt"
+ viewBox="0.00 0.00 592.00 279.00" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<g id="proc~~pb_scan~~CallsGraph" class="graph" transform="scale(1 1) rotate(0) translate(4 275.06)">
+<title>proc~~pb_scan~~CallsGraph</title>
+<polygon fill="white" stroke="none" points="-4,4 -4,-275.06 588.1,-275.06 588.1,4 -4,4"/>
+<!-- proc~pb_scan -->
+<g id="proc~~pb_scan~~CallsGraph_node1" class="node">
+<title>proc~pb_scan</title>
+<polygon fill="none" stroke="black" points="55.02,-167.27 0,-167.27 0,-143 55.02,-143 55.02,-167.27"/>
+<text xml:space="preserve" text-anchor="middle" x="27.51" y="-151.53" font-family="Helvetica,sans-Serif" font-size="10.50">pb_scan</text>
+</g>
+<!-- proc~pb_read_fixed32 -->
+<g id="proc~~pb_scan~~CallsGraph_node2" class="node">
+<title>proc~pb_read_fixed32</title>
+<g id="a_proc~~pb_scan~~CallsGraph_node2"><a xlink:href="../proc/pb_read_fixed32.html" xlink:title="pb_read_fixed32">
+<polygon fill="#d9534f" stroke="#d9534f" points="464.58,-266.27 365.31,-266.27 365.31,-242 464.58,-242 464.58,-266.27"/>
+<text xml:space="preserve" text-anchor="middle" x="414.94" y="-250.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">pb_read_fixed32</text>
+</a>
+</g>
+</g>
+<!-- proc~pb_scan&#45;&gt;proc~pb_read_fixed32 -->
+<g id="proc~~pb_scan~~CallsGraph_edge1" class="edge">
+<title>proc~pb_scan&#45;&gt;proc~pb_read_fixed32</title>
+<path fill="none" stroke="#000000" d="M34.04,-167.59C43,-186.08 62.61,-220.23 91.02,-235.13 173.88,-278.6 285.67,-273.54 353.63,-264.7"/>
+<polygon fill="#000000" stroke="#000000" points="354.05,-268.18 363.47,-263.35 353.09,-261.24 354.05,-268.18"/>
+</g>
+<!-- proc~pb_read_fixed64 -->
+<g id="proc~~pb_scan~~CallsGraph_node3" class="node">
+<title>proc~pb_read_fixed64</title>
+<g id="a_proc~~pb_scan~~CallsGraph_node3"><a xlink:href="../proc/pb_read_fixed64.html" xlink:title="pb_read_fixed64">
+<polygon fill="#d9534f" stroke="#d9534f" points="190.29,-226.27 91.02,-226.27 91.02,-202 190.29,-202 190.29,-226.27"/>
+<text xml:space="preserve" text-anchor="middle" x="140.65" y="-210.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">pb_read_fixed64</text>
+</a>
+</g>
+</g>
+<!-- proc~pb_scan&#45;&gt;proc~pb_read_fixed64 -->
+<g id="proc~~pb_scan~~CallsGraph_edge2" class="edge">
+<title>proc~pb_scan&#45;&gt;proc~pb_read_fixed64</title>
+<path fill="none" stroke="#000000" d="M52.08,-167.65C67.85,-176.02 88.83,-187.15 106.3,-196.43"/>
+<polygon fill="#000000" stroke="#000000" points="104.31,-199.33 114.78,-200.93 107.59,-193.15 104.31,-199.33"/>
+</g>
+<!-- proc~pb_read_length -->
+<g id="proc~~pb_scan~~CallsGraph_node4" class="node">
+<title>proc~pb_read_length</title>
+<g id="a_proc~~pb_scan~~CallsGraph_node4"><a xlink:href="../proc/pb_read_length.html" xlink:title="pb_read_length">
+<polygon fill="#d9534f" stroke="#d9534f" points="324.43,-24.27 231.16,-24.27 231.16,0 324.43,0 324.43,-24.27"/>
+<text xml:space="preserve" text-anchor="middle" x="277.8" y="-8.54" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">pb_read_length</text>
+</a>
+</g>
+</g>
+<!-- proc~pb_scan&#45;&gt;proc~pb_read_length -->
+<g id="proc~~pb_scan~~CallsGraph_edge3" class="edge">
+<title>proc~pb_scan&#45;&gt;proc~pb_read_length</title>
+<path fill="none" stroke="#000000" d="M32.86,-142.73C40.91,-121.7 60.15,-79.19 91.02,-57.14 128.62,-30.27 180.29,-19.32 219.59,-14.91"/>
+<polygon fill="#000000" stroke="#000000" points="219.73,-18.42 229.34,-13.94 219.04,-11.45 219.73,-18.42"/>
+</g>
+<!-- proc~pb_read_tag -->
+<g id="proc~~pb_scan~~CallsGraph_node5" class="node">
+<title>proc~pb_read_tag</title>
+<g id="a_proc~~pb_scan~~CallsGraph_node5"><a xlink:href="../proc/pb_read_tag.html" xlink:title="pb_read_tag">
+<polygon fill="#d9534f" stroke="#d9534f" points="316.18,-146.27 239.41,-146.27 239.41,-122 316.18,-122 316.18,-146.27"/>
+<text xml:space="preserve" text-anchor="middle" x="277.8" y="-130.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">pb_read_tag</text>
+</a>
+</g>
+</g>
+<!-- proc~pb_scan&#45;&gt;proc~pb_read_tag -->
+<g id="proc~~pb_scan~~CallsGraph_edge4" class="edge">
+<title>proc~pb_scan&#45;&gt;proc~pb_read_tag</title>
+<path fill="none" stroke="#000000" d="M55.08,-152.89C96.25,-149.41 176.11,-142.65 227.9,-138.27"/>
+<polygon fill="#000000" stroke="#000000" points="227.96,-141.78 237.63,-137.45 227.37,-134.8 227.96,-141.78"/>
+</g>
+<!-- proc~pb_read_varint -->
+<g id="proc~~pb_scan~~CallsGraph_node6" class="node">
+<title>proc~pb_read_varint</title>
+<g id="a_proc~~pb_scan~~CallsGraph_node6"><a xlink:href="../proc/pb_read_varint.html" xlink:title="pb_read_varint">
+<polygon fill="#d9534f" stroke="#d9534f" points="460.08,-146.27 369.81,-146.27 369.81,-122 460.08,-122 460.08,-146.27"/>
+<text xml:space="preserve" text-anchor="middle" x="414.94" y="-130.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">pb_read_varint</text>
+</a>
+</g>
+</g>
+<!-- proc~pb_scan&#45;&gt;proc~pb_read_varint -->
+<g id="proc~~pb_scan~~CallsGraph_edge5" class="edge">
+<title>proc~pb_scan&#45;&gt;proc~pb_read_varint</title>
+<path fill="none" stroke="#000000" d="M55.23,-157.55C107.95,-161.79 228.93,-168.87 329.31,-155.13 339.23,-153.78 349.67,-151.72 359.7,-149.42"/>
+<polygon fill="#000000" stroke="#000000" points="360.43,-152.84 369.33,-147.09 358.79,-146.04 360.43,-152.84"/>
+</g>
+<!-- proc~pb_skip_field -->
+<g id="proc~~pb_scan~~CallsGraph_node7" class="node">
+<title>proc~pb_skip_field</title>
+<g id="a_proc~~pb_scan~~CallsGraph_node7"><a xlink:href="../proc/pb_skip_field.html" xlink:title="pb_skip_field">
+<polygon fill="#d9534f" stroke="#d9534f" points="180.54,-90.27 100.77,-90.27 100.77,-66 180.54,-66 180.54,-90.27"/>
+<text xml:space="preserve" text-anchor="middle" x="140.65" y="-74.54" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">pb_skip_field</text>
+</a>
+</g>
+</g>
+<!-- proc~pb_scan&#45;&gt;proc~pb_skip_field -->
+<g id="proc~~pb_scan~~CallsGraph_edge6" class="edge">
+<title>proc~pb_scan&#45;&gt;proc~pb_skip_field</title>
+<path fill="none" stroke="#000000" d="M46.37,-142.76C64.09,-130.49 91.49,-111.5 112.02,-97.28"/>
+<polygon fill="#000000" stroke="#000000" points="114,-100.17 120.23,-91.59 110.02,-94.41 114,-100.17"/>
+</g>
+<!-- proc~pb_from_byte -->
+<g id="proc~~pb_scan~~CallsGraph_node9" class="node">
+<title>proc~pb_from_byte</title>
+<g id="a_proc~~pb_scan~~CallsGraph_node9"><a xlink:href="../proc/pb_from_byte.html" xlink:title="pb_from_byte">
+<polygon fill="#d94e8f" stroke="#d94e8f" points="584.1,-226.27 500.58,-226.27 500.58,-202 584.1,-202 584.1,-226.27"/>
+<text xml:space="preserve" text-anchor="middle" x="542.34" y="-210.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">pb_from_byte</text>
+</a>
+</g>
+</g>
+<!-- proc~pb_read_fixed32&#45;&gt;proc~pb_from_byte -->
+<g id="proc~~pb_scan~~CallsGraph_edge7" class="edge">
+<title>proc~pb_read_fixed32&#45;&gt;proc~pb_from_byte</title>
+<path fill="none" stroke="#000000" d="M455.28,-241.59C466.71,-237.94 479.36,-233.9 491.36,-230.08"/>
+<polygon fill="#000000" stroke="#000000" points="492.24,-233.47 500.71,-227.1 490.12,-226.8 492.24,-233.47"/>
+</g>
+<!-- proc~pb_read_fixed64&#45;&gt;proc~pb_from_byte -->
+<g id="proc~~pb_scan~~CallsGraph_edge8" class="edge">
+<title>proc~pb_read_fixed64&#45;&gt;proc~pb_from_byte</title>
+<path fill="none" stroke="#000000" d="M190.66,-214.13C266.31,-214.13 410.87,-214.13 488.67,-214.13"/>
+<polygon fill="#000000" stroke="#000000" points="488.59,-217.64 498.59,-214.14 488.59,-210.64 488.59,-217.64"/>
+</g>
+<!-- proc~pb_read_length&#45;&gt;proc~pb_read_varint -->
+<g id="proc~~pb_scan~~CallsGraph_edge9" class="edge">
+<title>proc~pb_read_length&#45;&gt;proc~pb_read_varint</title>
+<path fill="none" stroke="#000000" d="M315.01,-24.67C320.02,-27.11 324.95,-29.93 329.31,-33.14 359.21,-55.1 385.19,-89.77 400.22,-112.23"/>
+<polygon fill="#000000" stroke="#000000" points="397.11,-113.87 405.5,-120.33 402.97,-110.04 397.11,-113.87"/>
+</g>
+<!-- proc~pb_read_tag&#45;&gt;proc~pb_read_varint -->
+<g id="proc~~pb_scan~~CallsGraph_edge10" class="edge">
+<title>proc~pb_read_tag&#45;&gt;proc~pb_read_varint</title>
+<path fill="none" stroke="#000000" d="M316.45,-134.13C329.26,-134.13 343.87,-134.13 357.82,-134.13"/>
+<polygon fill="#000000" stroke="#000000" points="357.8,-137.64 367.8,-134.14 357.8,-130.64 357.8,-137.64"/>
+</g>
+<!-- proc~pb_read_varint&#45;&gt;proc~pb_from_byte -->
+<g id="proc~~pb_scan~~CallsGraph_edge11" class="edge">
+<title>proc~pb_read_varint&#45;&gt;proc~pb_from_byte</title>
+<path fill="none" stroke="#000000" d="M435.54,-146.63C456.15,-159.79 488.81,-180.62 512.39,-195.67"/>
+<polygon fill="#000000" stroke="#000000" points="510.3,-198.48 520.61,-200.91 514.06,-192.58 510.3,-198.48"/>
+</g>
+<!-- proc~pb_skip_field&#45;&gt;proc~pb_read_length -->
+<g id="proc~~pb_scan~~CallsGraph_edge13" class="edge">
+<title>proc~pb_skip_field&#45;&gt;proc~pb_read_length</title>
+<path fill="none" stroke="#000000" d="M163.99,-65.51C180.89,-56.15 204.77,-43.3 226.29,-33.14 229.05,-31.83 231.92,-30.52 234.82,-29.23"/>
+<polygon fill="#000000" stroke="#000000" points="236.17,-32.46 243.95,-25.27 233.39,-26.04 236.17,-32.46"/>
+</g>
+<!-- proc~pb_skip_field&#45;&gt;proc~pb_read_tag -->
+<g id="proc~~pb_scan~~CallsGraph_edge14" class="edge">
+<title>proc~pb_skip_field&#45;&gt;proc~pb_read_tag</title>
+<path fill="none" stroke="#000000" d="M171.98,-90.7C190.94,-98.56 215.58,-108.77 236.2,-117.31"/>
+<polygon fill="#000000" stroke="#000000" points="234.6,-120.44 245.17,-121.03 237.28,-113.97 234.6,-120.44"/>
+</g>
+<!-- proc~pb_skip_field&#45;&gt;proc~pb_read_varint -->
+<g id="proc~~pb_scan~~CallsGraph_edge15" class="edge">
+<title>proc~pb_skip_field&#45;&gt;proc~pb_read_varint</title>
+<path fill="none" stroke="#000000" d="M180.97,-84.77C219.03,-91.36 278.3,-102.06 329.31,-113.14 338.88,-115.21 349.01,-117.58 358.81,-119.96"/>
+<polygon fill="#000000" stroke="#000000" points="357.68,-123.28 368.23,-122.27 359.35,-116.49 357.68,-123.28"/>
+</g>
+<!-- proc~pb_skip_field&#45;&gt;proc~pb_skip_field -->
+<g id="proc~~pb_scan~~CallsGraph_edge16" class="edge">
+<title>proc~pb_skip_field&#45;&gt;proc~pb_skip_field</title>
+<path fill="none" stroke="#000000" d="M121.72,-90.52C115.56,-99.41 121.87,-108.27 140.65,-108.27 150.93,-108.27 157.47,-105.62 160.28,-101.76"/>
+<polygon fill="#000000" stroke="#000000" points="163.79,-101.79 159.68,-92.03 156.8,-102.22 163.79,-101.79"/>
+</g>
+<!-- none~at_end -->
+<g id="proc~~pb_scan~~CallsGraph_node8" class="node">
+<title>none~at_end</title>
+<g id="a_proc~~pb_scan~~CallsGraph_node8"><a xlink:href="../type/pb_input.html#boundprocedure-at_end" xlink:title="pb_input%at_end">
+<polygon fill="#a7506f" stroke="#a7506f" points="329.31,-66.27 226.29,-66.27 226.29,-42 329.31,-42 329.31,-66.27"/>
+<text xml:space="preserve" text-anchor="middle" x="277.8" y="-50.54" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">pb_input%at_end</text>
+</a>
+</g>
+</g>
+<!-- proc~pb_skip_field&#45;&gt;none~at_end -->
+<g id="proc~~pb_scan~~CallsGraph_edge12" class="edge">
+<title>proc~pb_skip_field&#45;&gt;none~at_end</title>
+<path fill="none" stroke="#000000" d="M180.74,-71.19C191.5,-69.28 203.43,-67.17 215.12,-65.09"/>
+<polygon fill="#000000" stroke="#000000" points="215.49,-68.58 224.72,-63.38 214.26,-61.69 215.49,-68.58"/>
+</g>
+</g>
+</svg>
+</div>          <div>
+            <a type="button" class="graph-help" data-bs-toggle="modal" href="#CallsGraph-help-text">Help</a>
+          </div>
+          <div class="modal fade" id="CallsGraph-help-text" tabindex="-1" role="dialog">
+            <div class="modal-dialog modal-lg" role="document">
+              <div class="modal-content">
+                <div class="modal-header">
+                  <h4 class="modal-title" id="-graph-help-label">Graph Key</h4>
+                  <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+<p>Nodes of different colours represent the following: </p>
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN"
+ "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
+<!-- Generated by graphviz version 14.1.2 (20260126.1125)
+ -->
+<!-- Title: Graph Key Pages: 1 -->
+<svg width="641pt" height="28pt"
+ viewBox="0.00 0.00 641.00 28.00" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<g id="graph0" class="graph" transform="scale(0.873868 0.873868) rotate(0) translate(4 28.27)">
+<title>Graph Key</title>
+<polygon fill="white" stroke="none" points="-4,4 -4,-28.27 729.52,-28.27 729.52,4 -4,4"/>
+<!-- Subroutine -->
+<g id="node1" class="node">
+<title>Subroutine</title>
+<polygon fill="#d9534f" stroke="#d9534f" points="69.27,-24.27 0,-24.27 0,0 69.27,0 69.27,-24.27"/>
+<text xml:space="preserve" text-anchor="middle" x="34.63" y="-8.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">Subroutine</text>
+</g>
+<!-- Function -->
+<g id="node2" class="node">
+<title>Function</title>
+<polygon fill="#d94e8f" stroke="#d94e8f" points="143.89,-24.27 87.38,-24.27 87.38,0 143.89,0 143.89,-24.27"/>
+<text xml:space="preserve" text-anchor="middle" x="115.63" y="-8.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">Function</text>
+</g>
+<!-- Interface -->
+<g id="node3" class="node">
+<title>Interface</title>
+<polygon fill="#a7506f" stroke="#a7506f" points="221.39,-24.27 161.88,-24.27 161.88,0 221.39,0 221.39,-24.27"/>
+<text xml:space="preserve" text-anchor="middle" x="191.63" y="-8.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">Interface</text>
+</g>
+<!-- Type Bound Procedure -->
+<g id="node4" class="node">
+<title>Type Bound Procedure</title>
+<polygon fill="#a7506f" stroke="#a7506f" points="368.27,-24.27 239,-24.27 239,0 368.27,0 368.27,-24.27"/>
+<text xml:space="preserve" text-anchor="middle" x="303.63" y="-8.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">Type Bound Procedure</text>
+</g>
+<!-- Unknown Procedure Type -->
+<g id="node5" class="node">
+<title>Unknown Procedure Type</title>
+<polygon fill="#777777" stroke="#777777" points="529.39,-24.27 385.88,-24.27 385.88,0 529.39,0 529.39,-24.27"/>
+<text xml:space="preserve" text-anchor="middle" x="457.63" y="-8.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">Unknown Procedure Type</text>
+</g>
+<!-- Program -->
+<g id="node6" class="node">
+<title>Program</title>
+<polygon fill="#f0ad4e" stroke="#f0ad4e" points="603.89,-24.27 547.38,-24.27 547.38,0 603.89,0 603.89,-24.27"/>
+<text xml:space="preserve" text-anchor="middle" x="575.63" y="-8.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">Program</text>
+</g>
+<!-- This Page&#39;s Entity -->
+<g id="node7" class="node">
+<title>This Page&#39;s Entity</title>
+<polygon fill="none" stroke="black" points="725.52,-24.27 621.75,-24.27 621.75,0 725.52,0 725.52,-24.27"/>
+<text xml:space="preserve" text-anchor="middle" x="673.63" y="-8.53" font-family="Helvetica,sans-Serif" font-size="10.50">This Page&#39;s Entity</text>
+</g>
+</g>
+</svg>
+
+<p>Solid arrows point from a procedure to one which it calls. Dashed 
+arrows point from an interface to procedures which implement that interface.
+This could include the module procedures in a generic interface or the
+implementation in a submodule of an interface in a parent module.
+</p>
+ </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <br>
+
+
+    
+    
+
+    
+    
+
+
+
+    
+    <section>
+    <h2><span class="anchor" id="src"></span>Source Code</h2>
+    <div class="hl codehilite"><pre><span></span><span class="w">    </span><span class="k">pure subroutine </span><span class="n">pb_scan</span><span class="p">(</span><span class="n">in</span><span class="p">,</span><span class="w"> </span><span class="n">dense</span><span class="p">,</span><span class="w"> </span><span class="n">keys</span><span class="p">,</span><span class="w"> </span><span class="n">kslots</span><span class="p">,</span><span class="w"> </span><span class="n">first</span><span class="p">,</span><span class="w"> </span><span class="n">last</span><span class="p">,</span><span class="w"> </span><span class="n">counts</span><span class="p">,</span><span class="w"> </span><span class="nb">stat</span><span class="p">)</span><span class="w"></span>
+<span class="w">        </span><span class="k">type</span><span class="p">(</span><span class="n">pb_input</span><span class="p">),</span><span class="w"> </span><span class="k">intent</span><span class="p">(</span><span class="n">inout</span><span class="p">)</span><span class="w"> </span><span class="kd">::</span><span class="w"> </span><span class="n">in</span><span class="w"></span>
+<span class="w">        </span><span class="kt">integer</span><span class="p">,</span><span class="w"> </span><span class="k">intent</span><span class="p">(</span><span class="n">in</span><span class="p">)</span><span class="w"> </span><span class="kd">::</span><span class="w"> </span><span class="n">dense</span><span class="p">(</span><span class="mi">0</span><span class="p">:</span><span class="mi">127</span><span class="p">)</span><span class="w"></span>
+<span class="w">        </span><span class="kt">integer</span><span class="p">(</span><span class="n">int64</span><span class="p">),</span><span class="w"> </span><span class="k">intent</span><span class="p">(</span><span class="n">in</span><span class="p">)</span><span class="w"> </span><span class="kd">::</span><span class="w"> </span><span class="n">keys</span><span class="p">(:)</span><span class="w"></span>
+<span class="w">        </span><span class="kt">integer</span><span class="p">,</span><span class="w"> </span><span class="k">intent</span><span class="p">(</span><span class="n">in</span><span class="p">)</span><span class="w"> </span><span class="kd">::</span><span class="w"> </span><span class="n">kslots</span><span class="p">(:)</span><span class="w"></span>
+<span class="w">        </span><span class="kt">integer</span><span class="p">,</span><span class="w"> </span><span class="k">intent</span><span class="p">(</span><span class="n">out</span><span class="p">)</span><span class="w"> </span><span class="kd">::</span><span class="w"> </span><span class="n">first</span><span class="p">,</span><span class="w"> </span><span class="n">last</span><span class="w"></span>
+<span class="w">        </span><span class="kt">integer</span><span class="p">,</span><span class="w"> </span><span class="k">intent</span><span class="p">(</span><span class="n">inout</span><span class="p">)</span><span class="w"> </span><span class="kd">::</span><span class="w"> </span><span class="n">counts</span><span class="p">(:)</span><span class="w"></span>
+<span class="w">        </span><span class="kt">integer</span><span class="p">,</span><span class="w"> </span><span class="k">intent</span><span class="p">(</span><span class="n">out</span><span class="p">)</span><span class="w"> </span><span class="kd">::</span><span class="w"> </span><span class="nb">stat</span>
+<span class="nb">        </span><span class="kt">integer</span><span class="w"> </span><span class="kd">::</span><span class="w"> </span><span class="n">why</span><span class="p">,</span><span class="w"> </span><span class="n">n</span><span class="w"></span>
+
+<span class="w">        </span><span class="nb">stat</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">PB_OK</span><span class="w"></span>
+<span class="w">        </span><span class="n">first</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">in</span><span class="p">%</span><span class="n">ntok</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">1</span><span class="w"></span>
+<span class="w">        </span><span class="k">if</span><span class="w"> </span><span class="p">(.</span><span class="nb">not</span><span class="p">.</span><span class="w"> </span><span class="nb">allocated</span><span class="p">(</span><span class="n">in</span><span class="p">%</span><span class="n">tok_slot</span><span class="p">))</span><span class="w"> </span><span class="k">then</span>
+<span class="k">            </span><span class="n">n</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb">max</span><span class="p">(</span><span class="mi">64</span><span class="p">,</span><span class="w"> </span><span class="p">(</span><span class="n">in</span><span class="p">%</span><span class="n">limit</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">in</span><span class="p">%</span><span class="n">pos</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">1</span><span class="p">)</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="mi">16</span><span class="p">)</span><span class="w"></span>
+<span class="w">            </span><span class="k">allocate</span><span class="p">(</span><span class="n">in</span><span class="p">%</span><span class="n">tok_slot</span><span class="p">(</span><span class="n">n</span><span class="p">),</span><span class="w"> </span><span class="n">in</span><span class="p">%</span><span class="n">tok_at</span><span class="p">(</span><span class="n">n</span><span class="p">),</span><span class="w"> </span><span class="n">in</span><span class="p">%</span><span class="n">tok_val</span><span class="p">(</span><span class="n">n</span><span class="p">))</span><span class="w"></span>
+<span class="w">        </span><span class="k">end if</span>
+<span class="k">        do</span>
+<span class="k">            call </span><span class="n">scan_fast</span><span class="p">(</span><span class="n">in</span><span class="p">%</span><span class="k">data</span><span class="p">,</span><span class="w"> </span><span class="n">in</span><span class="p">%</span><span class="n">pos</span><span class="p">,</span><span class="w"> </span><span class="n">in</span><span class="p">%</span><span class="n">limit</span><span class="p">,</span><span class="w"> </span><span class="n">dense</span><span class="p">,</span><span class="w"> </span><span class="n">size</span><span class="p">(</span><span class="n">in</span><span class="p">%</span><span class="n">tok_slot</span><span class="p">),</span><span class="w"> </span><span class="n">in</span><span class="p">%</span><span class="n">ntok</span><span class="p">,</span><span class="w"> </span><span class="p">&amp;</span><span class="w"></span>
+<span class="w">                           </span><span class="n">in</span><span class="p">%</span><span class="n">tok_slot</span><span class="p">,</span><span class="w"> </span><span class="n">in</span><span class="p">%</span><span class="n">tok_at</span><span class="p">,</span><span class="w"> </span><span class="n">in</span><span class="p">%</span><span class="n">tok_val</span><span class="p">,</span><span class="w"> </span><span class="n">counts</span><span class="p">,</span><span class="w"> </span><span class="n">why</span><span class="p">)</span><span class="w"></span>
+<span class="w">            </span><span class="k">select case</span><span class="w"> </span><span class="p">(</span><span class="n">why</span><span class="p">)</span><span class="w"></span>
+<span class="w">            </span><span class="k">case</span><span class="w"> </span><span class="p">(</span><span class="n">SCAN_DONE</span><span class="p">)</span><span class="w"></span>
+<span class="w">                </span><span class="k">exit</span>
+<span class="k">            case</span><span class="w"> </span><span class="p">(</span><span class="n">SCAN_FULL</span><span class="p">)</span><span class="w"></span>
+<span class="w">                </span><span class="k">call </span><span class="n">grow_tokens</span><span class="p">(</span><span class="n">in</span><span class="p">)</span><span class="w"></span>
+<span class="w">            </span><span class="k">case </span><span class="n">default</span><span class="w"></span>
+<span class="w">                </span><span class="k">call </span><span class="n">scan_one</span><span class="p">(</span><span class="n">in</span><span class="p">,</span><span class="w"> </span><span class="n">dense</span><span class="p">,</span><span class="w"> </span><span class="n">keys</span><span class="p">,</span><span class="w"> </span><span class="n">kslots</span><span class="p">,</span><span class="w"> </span><span class="n">counts</span><span class="p">,</span><span class="w"> </span><span class="nb">stat</span><span class="p">)</span><span class="w"></span>
+<span class="w">                </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="nb">stat</span><span class="w"> </span><span class="o">/=</span><span class="w"> </span><span class="n">PB_OK</span><span class="w"> </span><span class="p">.</span><span class="nb">or</span><span class="p">.</span><span class="w"> </span><span class="n">in</span><span class="p">%</span><span class="n">end_group</span><span class="w"> </span><span class="o">/=</span><span class="w"> </span><span class="mi">0</span><span class="p">)</span><span class="w"> </span><span class="k">exit</span>
+<span class="k">            end select</span>
+<span class="k">        end do</span>
+<span class="k">        </span><span class="n">last</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">in</span><span class="p">%</span><span class="n">ntok</span><span class="w"></span>
+<span class="w">    </span><span class="k">end subroutine </span><span class="n">pb_scan</span><span class="w"></span>
+</pre></div>
+
+    </section>
+    <br>
+    
+    </div>
+  </div>
+
+      <hr>
+    </div> <!-- /container -->
+    <footer>
+      <div class="container">
+        <div class="row justify-content-between">
+          <div class="col">
+            <p>
+              protobuf-fortran
+ was developed by Jacob Williams<br>              &copy; 2026 <a rel="license" href="http://www.freebsd.org/copyright/freebsd-doc-license.html">FreeBSD Documentation License</a>
+</p>
+          </div>
+          <div class="col">
+            <p class="text-end">
+              Documentation generated by
+              <a href="https://github.com/Fortran-FOSS-Programmers/ford">FORD</a>
+            </p>
+          </div>
+        </div>
+        <br>
+      </div> <!-- /container -->
+    </footer>
+  </body>
+</html>

@@ -1,0 +1,180 @@
+
+
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+      <meta name="description" content="Protocol Buffers for modern Fortran">
+    <meta name="author" content="Jacob Williams" >
+    <link rel="icon" href="./favicon.png">
+
+    <title> protobuf-fortran </title>
+
+    <!-- Bootstrap -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet"
+          integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"
+            integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz" crossorigin="anonymous"></script>
+    <!-- Font Awesome -->
+    <link href="./css/fontawesome.min.css" rel="stylesheet">
+    <link href="./css/brands.min.css" rel="stylesheet">
+    <link href="./css/regular.min.css" rel="stylesheet">
+    <link href="./css/solid.min.css" rel="stylesheet">
+    <link href="./css/v4-font-face.min.css" rel="stylesheet">
+    <link href="./css/v4-shims.min.css" rel="stylesheet">
+    <!-- MathJax -->
+    <script type="text/x-mathjax-config">
+      MathJax.Hub.Config({
+        TeX: { equationNumbers: { autoNumber: "AMS" } }
+      });
+    </script>
+    <script src="https://cdn.jsdelivr.net/npm/mathjax@2.7.9/MathJax.js?config=TeX-AMS-MML_HTMLorMML" async
+            integrity="sha256-DViIOMYdwlM/axqoGDPeUyf0urLoHMN4QACBKyB58Uw=" crossorigin="anonymous"></script>
+    <!-- Other scripts and stylesheets -->
+    <link href="./css/local.css" rel="stylesheet">
+    <link href="./css/pygments.css" rel="stylesheet">
+    <script src="./js/svg-pan-zoom.min.js"></script>
+  </head>
+
+  <body>
+
+    <!-- Fixed navbar -->
+    <div class="container-fluid mb-sm-4 mb-xl-2">
+      <nav class="navbar navbar-expand-lg navbar-dark bg-dark fixed-top">
+        <div class="container">
+          <a class="navbar-brand" href="./index.html">protobuf-fortran </a>
+          <button type="button" class="navbar-toggler" data-bs-toggle="collapse" data-bs-target="#navbar"
+                  aria-expanded="false" aria-controls="navbar" aria-label="Toggle navigation">
+                  <span class="navbar-toggler-icon">
+          </button>
+
+          <div id="navbar" class="navbar-collapse collapse">
+            <ul class="navbar-nav">
+                  <li class="nav-item">
+                    <a class="nav-link" href="./lists/files.html">Source Files</a>
+                  </li>
+                <li class="nav-item">
+                  <a class="nav-link" href="./lists/modules.html">Modules</a>
+                </li>
+                <li class="nav-item">
+                  <a class="nav-link" href="./lists/procedures.html">Procedures</a>
+                </li>
+                <li class="nav-item">
+                  <a class="nav-link" href="./lists/types.html">Derived Types</a>
+                </li>
+            </ul>
+              <div class="d-flex align-items-end flex-grow-1">
+                <form action="./search.html" role="search" class="ms-auto">
+                  <input type="text" class="form-control" aria-label="Search" placeholder="Search" name="q" id="tipue_search_input" autocomplete="off" required>
+                </form>
+              </div>
+          </div><!--/.nav-collapse -->
+        </div>
+      </nav>
+    </div>
+
+    <div class="container">
+  <!-- Main component for a primary marketing message or call to action -->
+    <div class="p-5 mb-4 bg-light border rounded-3" id="jumbotron">
+      <p>Protocol Buffers for modern Fortran</p>
+      </p>
+    </div>
+
+      <div class="row" id='text'>
+        <div class=col-md-8>
+          <h1>protobuf-fortran</h1>
+          <p>A pure Fortran implementation of <a href="https://protobuf.dev">Protocol Buffers</a>: the
+runtime library for the binary wire format, and the generated types for the
+well-known <code>.proto</code> files.</p>
+<p>This is the API reference. Start with the user guide (<code>doc/user-guide.md</code> in
+the repository); <code>doc/generated-code.md</code> describes what <code>protoc-gen-fortran</code>
+generates.</p>
+<p>Most programs need only:</p>
+<ul>
+<li>the generated module for their <code>.proto</code> file, whose message types extend
+  <a href="type/pb_message.html">pb_message</a> and have <code>serialize</code>, <code>parse</code>, <code>byte_size</code>, <code>clear</code> and
+  <code>is_initialized</code>;</li>
+<li><code>use pb_runtime</code>, for the kinds, the <code>PB_*</code> status codes and
+  <a href="proc/pb_error_message.html">pb_error_message</a>, and for streaming with <a href="type/pb_output.html">pb_output</a> and <a href="type/pb_input.html">pb_input</a>.</li>
+</ul>
+        </div>
+          <div class="col-md-4">
+            <div class="card card-body bg-light">
+              <h2 class="card-title">Developer Info</h2>
+              <h4 class="card-text">Jacob Williams</h4>
+              <p class="card-text"></p>
+            </div>
+          </div>
+      </div>
+        <div class="row">
+          <hr>
+          <div class="col-xs-6 col-sm-3">
+            <div>
+              <h3>Source Files</h3>
+              <ul><li><a href='sourcefile/any_pb.f90.html'>any_pb.f90</a></li><li><a href='sourcefile/api_pb.f90.html'>api_pb.f90</a></li><li><a href='sourcefile/descriptor_pb.f90.html'>descriptor_pb.f90</a></li><li><a href='sourcefile/duration_pb.f90.html'>duration_pb.f90</a></li><li><a href='sourcefile/empty_pb.f90.html'>empty_pb.f90</a></li><li><a href='sourcefile/field_mask_pb.f90.html'>field_mask_pb.f90</a></li><li><a href='sourcefile/pb_buffer.f90.html'>pb_buffer.f90</a></li><li><a href='sourcefile/pb_kinds.f90.html'>pb_kinds.f90</a></li><li><a href='sourcefile/pb_message.f90.html'>pb_message.f90</a></li><li><a href='sourcefile/pb_packed.f90.html'>pb_packed.f90</a></li></ul>
+            </div>
+            <div>
+              <ul>
+                <li><a href="./lists/files.html"><em>All source files&hellip;</em></a></li>
+              </ul>
+            </div>
+          </div>
+          <div class="col-xs-6 col-sm-3">
+            <div>
+              <h3>Modules</h3>
+              <ul><li><a href='module/google_protobuf_any_pb.html'>google_protobuf_any_pb</a></li><li><a href='module/google_protobuf_api_pb.html'>google_protobuf_api_pb</a></li><li><a href='module/google_protobuf_compiler_plugin_pb.html'>google_protobuf_compiler_plugin_pb</a></li><li><a href='module/google_protobuf_descriptor_pb.html'>google_protobuf_descriptor_pb</a></li><li><a href='module/google_protobuf_duration_pb.html'>google_protobuf_duration_pb</a></li><li><a href='module/google_protobuf_empty_pb.html'>google_protobuf_empty_pb</a></li><li><a href='module/google_protobuf_field_mask_pb.html'>google_protobuf_field_mask_pb</a></li><li><a href='module/google_protobuf_source_context_pb.html'>google_protobuf_source_context_pb</a></li><li><a href='module/google_protobuf_struct_pb.html'>google_protobuf_struct_pb</a></li><li><a href='module/google_protobuf_timestamp_pb.html'>google_protobuf_timestamp_pb</a></li></ul>
+            </div>
+            <div>
+              <ul>
+                <li><a href="./lists/modules.html"><em>All modules&hellip;</em></a></li>
+              </ul>
+            </div>
+          </div>
+          <div class="col-xs-6 col-sm-3">
+            <div>
+              <h3>Procedures</h3>
+              <ul><li><a href='proc/pb_add_unknown_varint.html'>pb_add_unknown_varint</a></li><li><a href='proc/pb_begin_message.html'>pb_begin_message</a></li><li><a href='proc/pb_bytes_of.html'>pb_bytes_of</a></li><li><a href='proc/pb_bytes_size.html'>pb_bytes_size</a></li><li><a href='proc/pb_bytes_to_string.html'>pb_bytes_to_string</a></li><li><a href='proc/pb_end_message.html'>pb_end_message</a></li><li><a href='proc/pb_enter_message.html'>pb_enter_message</a></li><li><a href='proc/pb_enter_token.html'>pb_enter_token</a></li><li><a href='proc/pb_error_message.html'>pb_error_message</a></li><li><a href='proc/pb_from_byte.html'>pb_from_byte</a></li></ul>
+            </div>
+            <div>
+              <ul>
+                <li><a href="./lists/procedures.html"><em>All procedures&hellip;</em></a></li>
+              </ul>
+            </div>
+          </div>
+          <div class="col-xs-6 col-sm-3">
+            <div>
+              <h3>Derived Types</h3>
+              <ul><li><a href='type/any_2.html'>any_2</a></li><li><a href='type/api.html'>api</a></li><li><a href='type/bool_value.html'>bool_value</a></li><li><a href='type/bytes_value.html'>bytes_value</a></li><li><a href='type/code_generator_request.html'>code_generator_request</a></li><li><a href='type/code_generator_response.html'>code_generator_response</a></li><li><a href='type/code_generator_response_file.html'>code_generator_response_file</a></li><li><a href='type/descriptor_proto.html'>descriptor_proto</a></li><li><a href='type/descriptor_proto_extension_range.html'>descriptor_proto_extension_range</a></li><li><a href='type/descriptor_proto_reserved_range.html'>descriptor_proto_reserved_range</a></li></ul>
+            </div>
+            <div>
+              <ul>
+                <li><a href="./lists/types.html"><em>All derived types&hellip;</em></a></li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      <hr>
+    </div> <!-- /container -->
+    <footer>
+      <div class="container">
+        <div class="row justify-content-between">
+          <div class="col">
+            <p>
+              protobuf-fortran
+ was developed by Jacob Williams<br>              &copy; 2026 <a rel="license" href="http://www.freebsd.org/copyright/freebsd-doc-license.html">FreeBSD Documentation License</a>
+</p>
+          </div>
+          <div class="col">
+            <p class="text-end">
+              Documentation generated by
+              <a href="https://github.com/Fortran-FOSS-Programmers/ford">FORD</a>
+            </p>
+          </div>
+        </div>
+        <br>
+      </div> <!-- /container -->
+    </footer>
+  </body>
+</html>

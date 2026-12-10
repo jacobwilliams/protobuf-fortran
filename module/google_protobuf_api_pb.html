@@ -1,0 +1,1179 @@
+<!-- -*- mode: jinja2 -*- -->
+
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+      <meta name="description" content="Protocol Buffers for modern Fortran">
+    <meta name="author" content="Jacob Williams" >
+    <link rel="icon" href="../favicon.png">
+
+    <title>google_protobuf_api_pb &ndash; protobuf-fortran</title>
+
+    <!-- Bootstrap -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet"
+          integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"
+            integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz" crossorigin="anonymous"></script>
+    <!-- Font Awesome -->
+    <link href="../css/fontawesome.min.css" rel="stylesheet">
+    <link href="../css/brands.min.css" rel="stylesheet">
+    <link href="../css/regular.min.css" rel="stylesheet">
+    <link href="../css/solid.min.css" rel="stylesheet">
+    <link href="../css/v4-font-face.min.css" rel="stylesheet">
+    <link href="../css/v4-shims.min.css" rel="stylesheet">
+    <!-- MathJax -->
+    <script type="text/x-mathjax-config">
+      MathJax.Hub.Config({
+        TeX: { equationNumbers: { autoNumber: "AMS" } }
+      });
+    </script>
+    <script src="https://cdn.jsdelivr.net/npm/mathjax@2.7.9/MathJax.js?config=TeX-AMS-MML_HTMLorMML" async
+            integrity="sha256-DViIOMYdwlM/axqoGDPeUyf0urLoHMN4QACBKyB58Uw=" crossorigin="anonymous"></script>
+    <!-- Other scripts and stylesheets -->
+    <link href="../css/local.css" rel="stylesheet">
+    <link href="../css/pygments.css" rel="stylesheet">
+    <script src="../js/svg-pan-zoom.min.js"></script>
+  </head>
+
+  <body>
+
+    <!-- Fixed navbar -->
+    <div class="container-fluid mb-sm-4 mb-xl-2">
+      <nav class="navbar navbar-expand-lg navbar-dark bg-dark fixed-top">
+        <div class="container">
+          <a class="navbar-brand" href="../index.html">protobuf-fortran </a>
+          <button type="button" class="navbar-toggler" data-bs-toggle="collapse" data-bs-target="#navbar"
+                  aria-expanded="false" aria-controls="navbar" aria-label="Toggle navigation">
+                  <span class="navbar-toggler-icon">
+          </button>
+
+          <div id="navbar" class="navbar-collapse collapse">
+            <ul class="navbar-nav">
+                  <li class="nav-item">
+                    <a class="nav-link" href="../lists/files.html">Source Files</a>
+                  </li>
+                <li class="nav-item">
+                  <a class="nav-link" href="../lists/modules.html">Modules</a>
+                </li>
+                <li class="nav-item">
+                  <a class="nav-link" href="../lists/procedures.html">Procedures</a>
+                </li>
+                <li class="nav-item">
+                  <a class="nav-link" href="../lists/types.html">Derived Types</a>
+                </li>
+            </ul>
+              <div class="d-flex align-items-end flex-grow-1">
+                <form action="../search.html" role="search" class="ms-auto">
+                  <input type="text" class="form-control" aria-label="Search" placeholder="Search" name="q" id="tipue_search_input" autocomplete="off" required>
+                </form>
+              </div>
+          </div><!--/.nav-collapse -->
+        </div>
+      </nav>
+    </div>
+
+    <div class="container">
+  <div class="row">
+    <h1>google_protobuf_api_pb
+      <small>Module</small>
+      
+    </h1>
+      <div class="container p-2 mb-4 bg-light border rounded-3">
+    <div class="row align-items-center justify-content-between" id="info-bar">
+      <div class="col">
+        <ul class="list-inline" style="margin-bottom:0px;display:inline">
+            <li class="list-inline-item" id="meta-license"><i class="fa fa-legal"></i> <a rel="license" href="http://www.freebsd.org/copyright/freebsd-doc-license.html">FreeBSD Documentation License</a></li>
+
+            <li class="list-inline-item" id="statements"><i class="fa fa-list-ol"></i>
+              <a data-bs-toggle="tooltip" data-bs-placement="bottom" data-bs-html="true"
+                 title=" 4.3% of total for modules and submodules.">532 statements</a>
+            </li>
+
+            <li class="list-inline-item" id="source-file">
+              <i class="fa fa-code"></i>
+              <a href="../src/api_pb.f90"> Source File</a>
+            </li>
+        </ul>
+      </div>
+      <div class="col">
+        <nav aria-label="breadcrumb">
+          <ol class="breadcrumb justify-content-end mb-0">
+                <li class="breadcrumb-item"><a href='../sourcefile/api_pb.f90.html'>api_pb.f90</a></li>
+            <li class="breadcrumb-item active" aria-current="page">google_protobuf_api_pb</li>
+          </ol>
+        </nav>
+      </div>
+    </div>
+  </div>
+  <script>
+    // Enable Bootstrap tooltips
+    (function () {
+      const tooltipTriggerList = document.querySelectorAll('[data-bs-toggle="tooltip"]')
+      const tooltipList = [...tooltipTriggerList].map(tooltipTriggerEl => new bootstrap.Tooltip(tooltipTriggerEl))
+    })();
+  </script>
+
+  </div>
+
+  <div class="row">
+    <div class="col-md-3">
+        <div id="sidebar">
+      <h3>Contents</h3>
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+      <div class="card mb-4">
+      <a data-bs-toggle="collapse" href="#types-0"
+         aria-expanded="false" aria-controls="types-0">
+         <h4 class="card-header bg-primary text-white">Derived Types</h4>
+      </a>
+      <div id="types-0" class="collapse">
+        <div class="list-group list-group-flush">
+            <a class="list-group-item" href="../module/google_protobuf_api_pb.html#type-method">method</a>
+            <a class="list-group-item" href="../module/google_protobuf_api_pb.html#type-mixin">mixin</a>
+            <a class="list-group-item" href="../module/google_protobuf_api_pb.html#type-api">api</a>
+        </div>
+      </div>
+    </div>
+
+  
+  
+  
+  
+  
+  
+  
+  
+  
+
+
+  </div>
+
+    </div>
+
+    <div class="col-md-9" id='text'>
+      <p>Generated by protoc-gen-fortran 0.1.0 from google/protobuf/api.proto. DO NOT EDIT.</p>
+<br>          <div class="card mb-4">
+      <h3 class="card-header card-title bg-light">Uses</h3>
+      <div class="card-body">
+        <ul class="list-group list-group-flush">
+            <li class="list-group-item">
+              <ul class="list-inline">
+                  <li class="list-inline-item"><a href='pb_runtime.html'>pb_runtime</a></li>
+                  <li class="list-inline-item"><a href='google_protobuf_type_pb.html'>google_protobuf_type_pb</a></li>
+                  <li class="list-inline-item"><a href='google_protobuf_source_context_pb.html'>google_protobuf_source_context_pb</a></li>
+              </ul>
+            </li>
+            <li class="list-group-item">
+              <div class="depgraph"><?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN"
+ "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
+<!-- Generated by graphviz version 14.1.2 (20260126.1125)
+ -->
+<!-- Title: module~~google_protobuf_api_pb~~UsesGraph Pages: 1 -->
+<svg id="modulegoogle_protobuf_api_pbUsesGraph" width="641pt" height="157pt"
+ viewBox="0.00 0.00 641.00 157.00" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<g id="module~~google_protobuf_api_pb~~UsesGraph" class="graph" transform="scale(0.502773 0.502773) rotate(0) translate(4 308.39)">
+<title>module~~google_protobuf_api_pb~~UsesGraph</title>
+<polygon fill="white" stroke="none" points="-4,4 -4,-308.39 1270.93,-308.39 1270.93,4 -4,4"/>
+<!-- module~google_protobuf_api_pb -->
+<g id="module~~google_protobuf_api_pb~~UsesGraph_node1" class="node">
+<title>module~google_protobuf_api_pb</title>
+<polygon fill="none" stroke="black" points="1266.93,-219.27 1127.91,-219.27 1127.91,-195 1266.93,-195 1266.93,-219.27"/>
+<text xml:space="preserve" text-anchor="middle" x="1197.42" y="-203.53" font-family="Helvetica,sans-Serif" font-size="10.50">google_protobuf_api_pb</text>
+</g>
+<!-- module~google_protobuf_source_context_pb -->
+<g id="module~~google_protobuf_api_pb~~UsesGraph_node2" class="node">
+<title>module~google_protobuf_source_context_pb</title>
+<g id="a_module~~google_protobuf_api_pb~~UsesGraph_node2"><a xlink:href="../module/google_protobuf_source_context_pb.html" xlink:title="google_protobuf_source_context_pb">
+<polygon fill="#337ab7" stroke="#337ab7" points="910.14,-259.27 708.12,-259.27 708.12,-235 910.14,-235 910.14,-259.27"/>
+<text xml:space="preserve" text-anchor="middle" x="809.13" y="-243.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">google_protobuf_source_context_pb</text>
+</a>
+</g>
+</g>
+<!-- module~google_protobuf_api_pb&#45;&gt;module~google_protobuf_source_context_pb -->
+<g id="module~~google_protobuf_api_pb~~UsesGraph_edge1" class="edge">
+<title>module~google_protobuf_api_pb&#45;&gt;module~google_protobuf_source_context_pb</title>
+<path fill="none" stroke="#000000" stroke-dasharray="5,2" d="M1140.78,-219.72C1125.05,-222.89 1107.87,-226 1091.91,-228.13 1036.11,-235.59 973.67,-240.18 921.78,-242.98"/>
+<polygon fill="#000000" stroke="#000000" points="921.85,-239.47 912.05,-243.48 922.22,-246.46 921.85,-239.47"/>
+</g>
+<!-- module~google_protobuf_type_pb -->
+<g id="module~~google_protobuf_api_pb~~UsesGraph_node3" class="node">
+<title>module~google_protobuf_type_pb</title>
+<g id="a_module~~google_protobuf_api_pb~~UsesGraph_node3"><a xlink:href="../module/google_protobuf_type_pb.html" xlink:title="google_protobuf_type_pb">
+<polygon fill="#337ab7" stroke="#337ab7" points="1091.91,-219.27 946.14,-219.27 946.14,-195 1091.91,-195 1091.91,-219.27"/>
+<text xml:space="preserve" text-anchor="middle" x="1019.02" y="-203.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">google_protobuf_type_pb</text>
+</a>
+</g>
+</g>
+<!-- module~google_protobuf_api_pb&#45;&gt;module~google_protobuf_type_pb -->
+<g id="module~~google_protobuf_api_pb~~UsesGraph_edge2" class="edge">
+<title>module~google_protobuf_api_pb&#45;&gt;module~google_protobuf_type_pb</title>
+<path fill="none" stroke="#000000" stroke-dasharray="5,2" d="M1127.46,-207.13C1119.58,-207.13 1111.49,-207.13 1103.44,-207.13"/>
+<polygon fill="#000000" stroke="#000000" points="1103.65,-203.64 1093.65,-207.14 1103.65,-210.64 1103.65,-203.64"/>
+</g>
+<!-- module~pb_runtime -->
+<g id="module~~google_protobuf_api_pb~~UsesGraph_node4" class="node">
+<title>module~pb_runtime</title>
+<g id="a_module~~google_protobuf_api_pb~~UsesGraph_node4"><a xlink:href="../module/pb_runtime.html" xlink:title="pb_runtime">
+<polygon fill="#337ab7" stroke="#337ab7" points="672.12,-199.27 599.85,-199.27 599.85,-175 672.12,-175 672.12,-199.27"/>
+<text xml:space="preserve" text-anchor="middle" x="635.98" y="-183.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">pb_runtime</text>
+</a>
+</g>
+</g>
+<!-- module~google_protobuf_api_pb&#45;&gt;module~pb_runtime -->
+<g id="module~~google_protobuf_api_pb~~UsesGraph_edge3" class="edge">
+<title>module~google_protobuf_api_pb&#45;&gt;module~pb_runtime</title>
+<path fill="none" stroke="#000000" stroke-dasharray="5,2" d="M1163.55,-194.5C1084.02,-165.77 875.45,-101.37 708.12,-146.13 691.77,-150.51 675.28,-159.65 662.31,-168.19"/>
+<polygon fill="#000000" stroke="#000000" points="660.62,-165.1 654.37,-173.65 664.59,-170.86 660.62,-165.1"/>
+</g>
+<!-- module~google_protobuf_source_context_pb&#45;&gt;module~pb_runtime -->
+<g id="module~~google_protobuf_api_pb~~UsesGraph_edge4" class="edge">
+<title>module~google_protobuf_source_context_pb&#45;&gt;module~pb_runtime</title>
+<path fill="none" stroke="#000000" stroke-dasharray="5,2" d="M752,-234.56C737.54,-230.77 722.11,-226.24 708.12,-221.13 695.52,-216.53 682.14,-210.47 670.43,-204.74"/>
+<polygon fill="#000000" stroke="#000000" points="672.07,-201.65 661.56,-200.31 668.94,-207.91 672.07,-201.65"/>
+</g>
+<!-- module~google_protobuf_type_pb&#45;&gt;module~google_protobuf_source_context_pb -->
+<g id="module~~google_protobuf_api_pb~~UsesGraph_edge6" class="edge">
+<title>module~google_protobuf_type_pb&#45;&gt;module~google_protobuf_source_context_pb</title>
+<path fill="none" stroke="#000000" stroke-dasharray="5,2" d="M952.53,-219.74C931.65,-223.75 908.36,-228.23 886.77,-232.39"/>
+<polygon fill="#000000" stroke="#000000" points="886.3,-228.92 877.14,-234.24 887.62,-235.79 886.3,-228.92"/>
+</g>
+<!-- module~google_protobuf_type_pb&#45;&gt;module~pb_runtime -->
+<g id="module~~google_protobuf_api_pb~~UsesGraph_edge7" class="edge">
+<title>module~google_protobuf_type_pb&#45;&gt;module~pb_runtime</title>
+<path fill="none" stroke="#000000" stroke-dasharray="5,2" d="M945.91,-203.35C868.77,-199.3 748.72,-193 683.31,-189.57"/>
+<polygon fill="#000000" stroke="#000000" points="683.82,-186.09 673.65,-189.06 683.45,-193.08 683.82,-186.09"/>
+</g>
+<!-- module~google_protobuf_any_pb -->
+<g id="module~~google_protobuf_api_pb~~UsesGraph_node5" class="node">
+<title>module~google_protobuf_any_pb</title>
+<g id="a_module~~google_protobuf_api_pb~~UsesGraph_node5"><a xlink:href="../module/google_protobuf_any_pb.html" xlink:title="google_protobuf_any_pb">
+<polygon fill="#337ab7" stroke="#337ab7" points="880.14,-179.27 738.12,-179.27 738.12,-155 880.14,-155 880.14,-179.27"/>
+<text xml:space="preserve" text-anchor="middle" x="809.13" y="-163.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">google_protobuf_any_pb</text>
+</a>
+</g>
+</g>
+<!-- module~google_protobuf_type_pb&#45;&gt;module~google_protobuf_any_pb -->
+<g id="module~~google_protobuf_api_pb~~UsesGraph_edge5" class="edge">
+<title>module~google_protobuf_type_pb&#45;&gt;module~google_protobuf_any_pb</title>
+<path fill="none" stroke="#000000" stroke-dasharray="5,2" d="M952.53,-194.53C931.65,-190.52 908.36,-186.04 886.77,-181.88"/>
+<polygon fill="#000000" stroke="#000000" points="887.62,-178.48 877.14,-180.03 886.3,-185.35 887.62,-178.48"/>
+</g>
+<!-- module~pb_buffer -->
+<g id="module~~google_protobuf_api_pb~~UsesGraph_node6" class="node">
+<title>module~pb_buffer</title>
+<g id="a_module~~google_protobuf_api_pb~~UsesGraph_node6"><a xlink:href="../module/pb_buffer.html" xlink:title="pb_buffer">
+<polygon fill="#337ab7" stroke="#337ab7" points="293.68,-184.27 231.16,-184.27 231.16,-160 293.68,-160 293.68,-184.27"/>
+<text xml:space="preserve" text-anchor="middle" x="262.42" y="-168.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">pb_buffer</text>
+</a>
+</g>
+</g>
+<!-- module~pb_runtime&#45;&gt;module~pb_buffer -->
+<g id="module~~google_protobuf_api_pb~~UsesGraph_edge8" class="edge">
+<title>module~pb_runtime&#45;&gt;module~pb_buffer</title>
+<path fill="none" stroke="#000000" stroke-dasharray="5,2" d="M509.09,-207.13C432.58,-208.52 412.91,-205.49 337.56,-192.13 326.96,-190.26 315.66,-187.57 305.17,-184.78"/>
+<polygon fill="#000000" stroke="#000000" points="306.2,-181.43 295.63,-182.14 304.33,-188.18 306.2,-181.43"/>
+</g>
+<!-- module~pb_kinds -->
+<g id="module~~google_protobuf_api_pb~~UsesGraph_node7" class="node">
+<title>module~pb_kinds</title>
+<g id="a_module~~google_protobuf_api_pb~~UsesGraph_node7"><a xlink:href="../module/pb_kinds.html" xlink:title="pb_kinds">
+<polygon fill="#337ab7" stroke="#337ab7" points="187.29,-144.27 129.27,-144.27 129.27,-120 187.29,-120 187.29,-144.27"/>
+<text xml:space="preserve" text-anchor="middle" x="158.28" y="-128.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">pb_kinds</text>
+</a>
+</g>
+</g>
+<!-- module~pb_runtime&#45;&gt;module~pb_kinds -->
+<g id="module~~google_protobuf_api_pb~~UsesGraph_edge9" class="edge">
+<title>module~pb_runtime&#45;&gt;module~pb_kinds</title>
+<path fill="none" stroke="#000000" stroke-dasharray="5,2" d="M628.54,-199.69C617.99,-218.69 595.05,-254.01 563.85,-268.13 441.97,-323.31 380.67,-313.58 263.42,-249.13"/>
+</g>
+<!-- module~pb_message_mod -->
+<g id="module~~google_protobuf_api_pb~~UsesGraph_node8" class="node">
+<title>module~pb_message_mod</title>
+<g id="a_module~~google_protobuf_api_pb~~UsesGraph_node8"><a xlink:href="../module/pb_message_mod.html" xlink:title="pb_message_mod">
+<polygon fill="#337ab7" stroke="#337ab7" points="563.85,-259.27 456.33,-259.27 456.33,-235 563.85,-235 563.85,-259.27"/>
+<text xml:space="preserve" text-anchor="middle" x="510.09" y="-243.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">pb_message_mod</text>
+</a>
+</g>
+</g>
+<!-- module~pb_runtime&#45;&gt;module~pb_message_mod -->
+<g id="module~~google_protobuf_api_pb~~UsesGraph_edge10" class="edge">
+<title>module~pb_runtime&#45;&gt;module~pb_message_mod</title>
+<path fill="none" stroke="#000000" stroke-dasharray="5,2" d="M609.01,-199.71C591.09,-208.39 567.02,-220.05 547.22,-229.64"/>
+<polygon fill="#000000" stroke="#000000" points="545.87,-226.41 538.39,-233.91 548.92,-232.71 545.87,-226.41"/>
+</g>
+<!-- module~pb_packed -->
+<g id="module~~google_protobuf_api_pb~~UsesGraph_node9" class="node">
+<title>module~pb_packed</title>
+<g id="a_module~~google_protobuf_api_pb~~UsesGraph_node9"><a xlink:href="../module/pb_packed.html" xlink:title="pb_packed">
+<polygon fill="#337ab7" stroke="#337ab7" points="544.72,-179.27 475.45,-179.27 475.45,-155 544.72,-155 544.72,-179.27"/>
+<text xml:space="preserve" text-anchor="middle" x="510.09" y="-163.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">pb_packed</text>
+</a>
+</g>
+</g>
+<!-- module~pb_runtime&#45;&gt;module~pb_packed -->
+<g id="module~~google_protobuf_api_pb~~UsesGraph_edge11" class="edge">
+<title>module~pb_runtime&#45;&gt;module~pb_packed</title>
+<path fill="none" stroke="#000000" stroke-dasharray="5,2" d="M599.48,-181.4C585.94,-179.22 570.32,-176.7 556.02,-174.39"/>
+<polygon fill="#000000" stroke="#000000" points="556.82,-170.97 546.39,-172.83 555.7,-177.88 556.82,-170.97"/>
+</g>
+<!-- module~pb_repeated -->
+<g id="module~~google_protobuf_api_pb~~UsesGraph_node10" class="node">
+<title>module~pb_repeated</title>
+<g id="a_module~~google_protobuf_api_pb~~UsesGraph_node10"><a xlink:href="../module/pb_repeated.html" xlink:title="pb_repeated">
+<polygon fill="#337ab7" stroke="#337ab7" points="301.56,-104.27 223.29,-104.27 223.29,-80 301.56,-80 301.56,-104.27"/>
+<text xml:space="preserve" text-anchor="middle" x="262.42" y="-88.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">pb_repeated</text>
+</a>
+</g>
+</g>
+<!-- module~pb_runtime&#45;&gt;module~pb_repeated -->
+<g id="module~~google_protobuf_api_pb~~UsesGraph_edge12" class="edge">
+<title>module~pb_runtime&#45;&gt;module~pb_repeated</title>
+<path fill="none" stroke="#000000" stroke-dasharray="5,2" d="M617.08,-174.62C603.16,-165.45 583.05,-153.39 563.85,-146.13 479.09,-114.12 373.54,-100.78 312.78,-95.45"/>
+<polygon fill="#000000" stroke="#000000" points="313.37,-91.99 303.11,-94.65 312.79,-98.97 313.37,-91.99"/>
+</g>
+<!-- module~pb_stdio -->
+<g id="module~~google_protobuf_api_pb~~UsesGraph_node11" class="node">
+<title>module~pb_stdio</title>
+<g id="a_module~~google_protobuf_api_pb~~UsesGraph_node11"><a xlink:href="../module/pb_stdio.html" xlink:title="pb_stdio">
+<polygon fill="#337ab7" stroke="#337ab7" points="537.97,-64.27 482.2,-64.27 482.2,-40 537.97,-40 537.97,-64.27"/>
+<text xml:space="preserve" text-anchor="middle" x="510.09" y="-48.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">pb_stdio</text>
+</a>
+</g>
+</g>
+<!-- module~pb_runtime&#45;&gt;module~pb_stdio -->
+<g id="module~~google_protobuf_api_pb~~UsesGraph_edge13" class="edge">
+<title>module~pb_runtime&#45;&gt;module~pb_stdio</title>
+<path fill="none" stroke="#000000" stroke-dasharray="5,2" d="M629.65,-174.81C619.6,-152.86 595.98,-106.61 563.85,-78.13 559.22,-74.03 553.82,-70.41 548.28,-67.28"/>
+<polygon fill="#000000" stroke="#000000" points="550.13,-64.29 539.63,-62.85 546.94,-70.52 550.13,-64.29"/>
+</g>
+<!-- module~pb_wire -->
+<g id="module~~google_protobuf_api_pb~~UsesGraph_node12" class="node">
+<title>module~pb_wire</title>
+<g id="a_module~~google_protobuf_api_pb~~UsesGraph_node12"><a xlink:href="../module/pb_wire.html" xlink:title="pb_wire">
+<polygon fill="#337ab7" stroke="#337ab7" points="405.94,-183.27 351.94,-183.27 351.94,-159 405.94,-159 405.94,-183.27"/>
+<text xml:space="preserve" text-anchor="middle" x="378.94" y="-167.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">pb_wire</text>
+</a>
+</g>
+</g>
+<!-- module~pb_runtime&#45;&gt;module~pb_wire -->
+<g id="module~~google_protobuf_api_pb~~UsesGraph_edge14" class="edge">
+<title>module~pb_runtime&#45;&gt;module~pb_wire</title>
+<path fill="none" stroke="#000000" stroke-dasharray="5,2" d="M599.44,-195.62C574.81,-200.82 541.15,-206.59 511.09,-207.13"/>
+<path fill="none" stroke="#000000" stroke-dasharray="5,2" d="M509.09,-207.13C477.06,-207.71 442.14,-197.26 416.7,-187.48"/>
+<polygon fill="#000000" stroke="#000000" points="418.06,-184.25 407.47,-183.78 415.45,-190.75 418.06,-184.25"/>
+</g>
+<!-- module~google_protobuf_any_pb&#45;&gt;module~pb_runtime -->
+<g id="module~~google_protobuf_api_pb~~UsesGraph_edge15" class="edge">
+<title>module~google_protobuf_any_pb&#45;&gt;module~pb_runtime</title>
+<path fill="none" stroke="#000000" stroke-dasharray="5,2" d="M738.02,-175.33C719.72,-177.47 700.45,-179.72 683.69,-181.68"/>
+<polygon fill="#000000" stroke="#000000" points="683.57,-178.17 674.04,-182.8 684.38,-185.12 683.57,-178.17"/>
+</g>
+<!-- module~pb_buffer&#45;&gt;module~pb_kinds -->
+<g id="module~~google_protobuf_api_pb~~UsesGraph_edge16" class="edge">
+<title>module~pb_buffer&#45;&gt;module~pb_kinds</title>
+<path fill="none" stroke="#000000" stroke-dasharray="5,2" d="M230.78,-160.13C220.46,-156.1 208.82,-151.54 197.97,-147.29"/>
+<polygon fill="#000000" stroke="#000000" points="199.46,-144.11 188.87,-143.72 196.91,-150.63 199.46,-144.11"/>
+</g>
+<!-- iso_fortran_env -->
+<g id="module~~google_protobuf_api_pb~~UsesGraph_node14" class="node">
+<title>iso_fortran_env</title>
+<g id="a_module~~google_protobuf_api_pb~~UsesGraph_node14"><a xlink:href="http://fortranwiki.org/fortran/show/iso_fortran_env" xlink:title="iso_fortran_env">
+<polygon fill="#337ab7" stroke="#337ab7" points="93.27,-144.27 0,-144.27 0,-120 93.27,-120 93.27,-144.27"/>
+<text xml:space="preserve" text-anchor="middle" x="46.63" y="-128.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">iso_fortran_env</text>
+</a>
+</g>
+</g>
+<!-- module~pb_kinds&#45;&gt;iso_fortran_env -->
+<g id="module~~google_protobuf_api_pb~~UsesGraph_edge17" class="edge">
+<title>module~pb_kinds&#45;&gt;iso_fortran_env</title>
+<path fill="none" stroke="#000000" stroke-dasharray="5,2" d="M129.04,-132.13C121.63,-132.13 113.36,-132.13 105,-132.13"/>
+<polygon fill="#000000" stroke="#000000" points="105.15,-128.64 95.15,-132.14 105.15,-135.64 105.15,-128.64"/>
+</g>
+<!-- module~pb_message_mod&#45;&gt;module~pb_buffer -->
+<g id="module~~google_protobuf_api_pb~~UsesGraph_edge18" class="edge">
+<title>module~pb_message_mod&#45;&gt;module~pb_buffer</title>
+<path fill="none" stroke="#000000" stroke-dasharray="5,2" d="M456.04,-251.93C432.59,-253.03 404.77,-252.94 379.94,-249.13"/>
+<path fill="none" stroke="#000000" stroke-dasharray="5,2" d="M377.94,-249.13C339.23,-243.21 303.26,-213.45 282.32,-192.72"/>
+<polygon fill="#000000" stroke="#000000" points="285.09,-190.55 275.61,-185.83 280.08,-195.43 285.09,-190.55"/>
+</g>
+<!-- module~pb_message_mod&#45;&gt;module~pb_kinds -->
+<g id="module~~google_protobuf_api_pb~~UsesGraph_edge19" class="edge">
+<title>module~pb_message_mod&#45;&gt;module~pb_kinds</title>
+<path fill="none" stroke="#000000" stroke-dasharray="5,2" d="M377.94,-249.13C327.63,-241.43 308.03,-273.65 263.42,-249.13"/>
+<path fill="none" stroke="#000000" stroke-dasharray="5,2" d="M261.42,-249.13C220.75,-226.78 188.59,-181.58 171.88,-154.37"/>
+<polygon fill="#000000" stroke="#000000" points="174.96,-152.69 166.84,-145.89 168.94,-156.27 174.96,-152.69"/>
+</g>
+<!-- module~pb_message_mod&#45;&gt;module~pb_wire -->
+<g id="module~~google_protobuf_api_pb~~UsesGraph_edge20" class="edge">
+<title>module~pb_message_mod&#45;&gt;module~pb_wire</title>
+<path fill="none" stroke="#000000" stroke-dasharray="5,2" d="M481.92,-234.53C473.6,-230.46 464.49,-225.79 456.33,-221.13 439.55,-211.56 421.44,-199.77 407.06,-190.04"/>
+<polygon fill="#000000" stroke="#000000" points="409.25,-187.3 399.02,-184.54 405.3,-193.08 409.25,-187.3"/>
+</g>
+<!-- module~pb_packed&#45;&gt;module~pb_buffer -->
+<g id="module~~google_protobuf_api_pb~~UsesGraph_edge21" class="edge">
+<title>module~pb_packed&#45;&gt;module~pb_buffer</title>
+<path fill="none" stroke="#000000" stroke-dasharray="5,2" d="M377.94,-131.13C347.89,-129.79 315.83,-142.63 293.3,-154.29"/>
+<polygon fill="#000000" stroke="#000000" points="291.81,-151.12 284.68,-158.96 295.14,-157.27 291.81,-151.12"/>
+</g>
+<!-- module~pb_packed&#45;&gt;module~pb_kinds -->
+<g id="module~~google_protobuf_api_pb~~UsesGraph_edge22" class="edge">
+<title>module~pb_packed&#45;&gt;module~pb_kinds</title>
+<path fill="none" stroke="#000000" stroke-dasharray="5,2" d="M478.94,-154.53C453.17,-144.79 414.82,-132.7 379.94,-131.13"/>
+<path fill="none" stroke="#000000" stroke-dasharray="5,2" d="M377.94,-131.13C327.1,-128.86 314.16,-136.24 263.42,-132.13"/>
+<path fill="none" stroke="#000000" stroke-dasharray="5,2" d="M261.42,-132.13C240.88,-130.47 217.94,-130.32 199.01,-130.65"/>
+<polygon fill="#000000" stroke="#000000" points="198.94,-127.15 189.02,-130.88 199.1,-134.15 198.94,-127.15"/>
+</g>
+<!-- module~pb_packed&#45;&gt;module~pb_wire -->
+<g id="module~~google_protobuf_api_pb~~UsesGraph_edge23" class="edge">
+<title>module~pb_packed&#45;&gt;module~pb_wire</title>
+<path fill="none" stroke="#000000" stroke-dasharray="5,2" d="M475.16,-168.19C457.5,-168.73 435.87,-169.4 417.69,-169.97"/>
+<polygon fill="#000000" stroke="#000000" points="417.71,-166.46 407.83,-170.27 417.93,-173.46 417.71,-166.46"/>
+</g>
+<!-- module~pb_repeated&#45;&gt;module~pb_kinds -->
+<g id="module~~google_protobuf_api_pb~~UsesGraph_edge24" class="edge">
+<title>module~pb_repeated&#45;&gt;module~pb_kinds</title>
+<path fill="none" stroke="#000000" stroke-dasharray="5,2" d="M229.39,-104.68C219.49,-108.56 208.47,-112.87 198.16,-116.91"/>
+<polygon fill="#000000" stroke="#000000" points="197.19,-113.53 189.16,-120.44 199.75,-120.05 197.19,-113.53"/>
+</g>
+<!-- module~pb_stdio&#45;&gt;module~pb_kinds -->
+<g id="module~~google_protobuf_api_pb~~UsesGraph_edge26" class="edge">
+<title>module~pb_stdio&#45;&gt;module~pb_kinds</title>
+<path fill="none" stroke="#000000" stroke-dasharray="5,2" d="M482.06,-48.06C429.59,-41.39 311.39,-32.44 223.29,-71.13 203.88,-79.66 186.78,-96.75 175.15,-110.67"/>
+<polygon fill="#000000" stroke="#000000" points="172.43,-108.47 168.95,-118.48 177.91,-112.82 172.43,-108.47"/>
+</g>
+<!-- iso_c_binding -->
+<g id="module~~google_protobuf_api_pb~~UsesGraph_node13" class="node">
+<title>iso_c_binding</title>
+<g id="a_module~~google_protobuf_api_pb~~UsesGraph_node13"><a xlink:href="http://fortranwiki.org/fortran/show/iso_c_binding" xlink:title="iso_c_binding">
+<polygon fill="#337ab7" stroke="#337ab7" points="420.33,-24.27 337.56,-24.27 337.56,0 420.33,0 420.33,-24.27"/>
+<text xml:space="preserve" text-anchor="middle" x="378.94" y="-8.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">iso_c_binding</text>
+</a>
+</g>
+</g>
+<!-- module~pb_stdio&#45;&gt;iso_c_binding -->
+<g id="module~~google_protobuf_api_pb~~UsesGraph_edge25" class="edge">
+<title>module~pb_stdio&#45;&gt;iso_c_binding</title>
+<path fill="none" stroke="#000000" stroke-dasharray="5,2" d="M482.02,-43.75C467.32,-39.2 448.65,-33.41 431.31,-28.04"/>
+<polygon fill="#000000" stroke="#000000" points="432.76,-24.83 422.18,-25.22 430.69,-31.52 432.76,-24.83"/>
+</g>
+<!-- module~pb_wire&#45;&gt;module~pb_buffer -->
+<g id="module~~google_protobuf_api_pb~~UsesGraph_edge27" class="edge">
+<title>module~pb_wire&#45;&gt;module~pb_buffer</title>
+<path fill="none" stroke="#000000" stroke-dasharray="5,2" d="M351.67,-171.36C337.99,-171.48 320.93,-171.63 305.47,-171.77"/>
+<polygon fill="#000000" stroke="#000000" points="305.52,-168.27 295.55,-171.85 305.58,-175.27 305.52,-168.27"/>
+</g>
+<!-- module~pb_wire&#45;&gt;module~pb_kinds -->
+<g id="module~~google_protobuf_api_pb~~UsesGraph_edge28" class="edge">
+<title>module~pb_wire&#45;&gt;module~pb_kinds</title>
+<path fill="none" stroke="#000000" stroke-dasharray="5,2" d="M352.8,-158.54C330.1,-148.15 295.46,-134.73 263.42,-132.13"/>
+</g>
+</g>
+</svg>
+</div>                <script>
+                  var panmodulegoogle_protobuf_api_pbUsesGraph = svgPanZoom('#modulegoogle_protobuf_api_pbUsesGraph',
+                    {zoomEnabled: true, controlIconsEnabled: true, fit: true, center: true,}
+                  );
+                </script>          <div>
+            <a type="button" class="graph-help" data-bs-toggle="modal" href="#UsesGraph-help-text">Help</a>
+          </div>
+          <div class="modal fade" id="UsesGraph-help-text" tabindex="-1" role="dialog">
+            <div class="modal-dialog modal-lg" role="document">
+              <div class="modal-content">
+                <div class="modal-header">
+                  <h4 class="modal-title" id="-graph-help-label">Graph Key</h4>
+                  <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+<p>Nodes of different colours represent the following: </p>
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN"
+ "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
+<!-- Generated by graphviz version 14.1.2 (20260126.1125)
+ -->
+<!-- Title: Graph Key Pages: 1 -->
+<svg width="511pt" height="32pt"
+ viewBox="0.00 0.00 511.00 32.00" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<g id="graph0" class="graph" transform="scale(1 1) rotate(0) translate(4 28.27)">
+<title>Graph Key</title>
+<polygon fill="white" stroke="none" points="-4,4 -4,-28.27 506.88,-28.27 506.88,4 -4,4"/>
+<!-- Module -->
+<g id="node1" class="node">
+<title>Module</title>
+<polygon fill="#337ab7" stroke="#337ab7" points="54,-24.27 0,-24.27 0,0 54,0 54,-24.27"/>
+<text xml:space="preserve" text-anchor="middle" x="27" y="-8.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">Module</text>
+</g>
+<!-- Submodule -->
+<g id="node2" class="node">
+<title>Submodule</title>
+<polygon fill="#5bc0de" stroke="#5bc0de" points="144.13,-24.27 71.87,-24.27 71.87,0 144.13,0 144.13,-24.27"/>
+<text xml:space="preserve" text-anchor="middle" x="108" y="-8.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">Submodule</text>
+</g>
+<!-- Subroutine -->
+<g id="node3" class="node">
+<title>Subroutine</title>
+<polygon fill="#d9534f" stroke="#d9534f" points="231.63,-24.27 162.37,-24.27 162.37,0 231.63,0 231.63,-24.27"/>
+<text xml:space="preserve" text-anchor="middle" x="197" y="-8.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">Subroutine</text>
+</g>
+<!-- Function -->
+<g id="node4" class="node">
+<title>Function</title>
+<polygon fill="#d94e8f" stroke="#d94e8f" points="306.26,-24.27 249.74,-24.27 249.74,0 306.26,0 306.26,-24.27"/>
+<text xml:space="preserve" text-anchor="middle" x="278" y="-8.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">Function</text>
+</g>
+<!-- Program -->
+<g id="node5" class="node">
+<title>Program</title>
+<polygon fill="#f0ad4e" stroke="#f0ad4e" points="381.26,-24.27 324.74,-24.27 324.74,0 381.26,0 381.26,-24.27"/>
+<text xml:space="preserve" text-anchor="middle" x="353" y="-8.53" font-family="Helvetica,sans-Serif" font-size="10.50" fill="white">Program</text>
+</g>
+<!-- This Page&#39;s Entity -->
+<g id="node6" class="node">
+<title>This Page&#39;s Entity</title>
+<polygon fill="none" stroke="black" points="502.88,-24.27 399.12,-24.27 399.12,0 502.88,0 502.88,-24.27"/>
+<text xml:space="preserve" text-anchor="middle" x="451" y="-8.53" font-family="Helvetica,sans-Serif" font-size="10.50">This Page&#39;s Entity</text>
+</g>
+</g>
+</svg>
+
+<p>Solid arrows point from a submodule to the (sub)module which it is
+descended from. Dashed arrows point from a module or program unit to 
+modules which it uses.
+</p>
+ </div>
+            </div>
+          </div>
+        </div>
+            </li>
+        </ul>
+      </div>
+    </div>
+
+      
+      <br>
+
+
+
+
+
+
+        <section>
+          <h2>Derived Types</h2>
+              <div class="card">
+    <div class="card-header codesum">
+      <span class="anchor" id="type-method"></span>
+      <h3>
+        type, public, extends(<a href='../type/pb_message.html'>pb_message</a>)&nbsp;::&nbsp;
+        <a href='../type/method.html'>method</a>
+        
+      </h3>
+    </div>
+    <div class="card-body">
+      <p>google.protobuf.Method</p>
+
+        <h4>Components</h4>
+          <table class="table table-striped varlist">
+    <thead>
+      <tr>
+        <th scope="col">Type</th>
+<th scope="col">Visibility</th>        <th scope="col">Attributes</th>
+        <th scope="col"></th>
+        <th scope="col">Name</th>
+<th></th><th scope="col">Initial</th>        <th scope="col"></th>
+    </thead>
+    <tbody>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-unknown_fields"></span>
+              integer(kind=int8),
+            </td>
+              <td>public,</td>
+            <td>
+              allocatable
+            </td>
+            <td>::</td>
+            <td><strong>unknown_fields</strong>(:)</td>
+                <td></td>
+                <td></td>
+            <td>
+<p>Raw bytes of fields this message did not recognise, kept on round trip.</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-name~16"></span>
+              character(len=:),
+            </td>
+              <td>public,</td>
+            <td>
+              allocatable
+            </td>
+            <td>::</td>
+            <td><strong>name</strong></td>
+                <td></td>
+                <td></td>
+            <td>
+<p>name = 1</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-request_type_url"></span>
+              character(len=:),
+            </td>
+              <td>public,</td>
+            <td>
+              allocatable
+            </td>
+            <td>::</td>
+            <td><strong>request_type_url</strong></td>
+                <td></td>
+                <td></td>
+            <td>
+<p>request_type_url = 2</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-request_streaming"></span>
+              logical,
+            </td>
+              <td>public</td>
+            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>request_streaming</strong></td>
+<td> =</td>
+                <td>.false.</td>
+            <td>
+<p>request_streaming = 3</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-response_type_url"></span>
+              character(len=:),
+            </td>
+              <td>public,</td>
+            <td>
+              allocatable
+            </td>
+            <td>::</td>
+            <td><strong>response_type_url</strong></td>
+                <td></td>
+                <td></td>
+            <td>
+<p>response_type_url = 4</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-response_streaming"></span>
+              logical,
+            </td>
+              <td>public</td>
+            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>response_streaming</strong></td>
+<td> =</td>
+                <td>.false.</td>
+            <td>
+<p>response_streaming = 5</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-options~14"></span>
+              type(<a href='../type/option.html'>option</a>),
+            </td>
+              <td>public,</td>
+            <td>
+              allocatable
+            </td>
+            <td>::</td>
+            <td><strong>options</strong>(:)</td>
+                <td></td>
+                <td></td>
+            <td>
+<p>options = 6</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-syntax~4"></span>
+              integer(kind=int32),
+            </td>
+              <td>public</td>
+            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>syntax</strong></td>
+<td> =</td>
+                <td>0</td>
+            <td>
+<p>syntax = 7</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-edition~6"></span>
+              character(len=:),
+            </td>
+              <td>public,</td>
+            <td>
+              allocatable
+            </td>
+            <td>::</td>
+            <td><strong>edition</strong></td>
+                <td></td>
+                <td></td>
+            <td>
+<p>edition = 8</p>
+            </td>
+        </tr>
+    </tbody>
+  </table>
+
+
+
+
+        <h4>Type-Bound Procedures</h4>
+        <table class="table table-striped varlist">
+          <tbody>
+              <tr>
+                <td>  procedure, public ::
+  <strong><a href='../type/pb_message.html#boundprocedure-serialize'>serialize</a></strong> => message_serialize</td>
+                  <td></td>
+              </tr>
+              <tr>
+                <td>  procedure, public ::
+  <strong><a href='../type/pb_message.html#boundprocedure-parse'>parse</a></strong> => message_parse</td>
+                  <td></td>
+              </tr>
+              <tr>
+                <td>  procedure, public ::
+  <strong><a href='../type/pb_message.html#boundprocedure-is_initialized~23'>is_initialized</a></strong> => message_is_initialized</td>
+                  <td></td>
+              </tr>
+              <tr>
+                <td>  procedure, public ::
+  <strong><a href='../type/method.html#boundprocedure-serialize_to~64'>serialize_to</a></strong> => method_serialize_to</td>
+                  <td></td>
+              </tr>
+              <tr>
+                <td>  procedure, public ::
+  <strong><a href='../type/method.html#boundprocedure-parse_from~64'>parse_from</a></strong> => method_parse_from</td>
+                  <td></td>
+              </tr>
+              <tr>
+                <td>  procedure, public ::
+  <strong><a href='../type/method.html#boundprocedure-byte_size~64'>byte_size</a></strong> => method_byte_size</td>
+                  <td></td>
+              </tr>
+              <tr>
+                <td>  procedure, public ::
+  <strong><a href='../type/method.html#boundprocedure-clear~65'>clear</a></strong> => method_clear</td>
+                  <td></td>
+              </tr>
+          </tbody>
+        </table>
+    </div>
+  </div>
+
+              <div class="card">
+    <div class="card-header codesum">
+      <span class="anchor" id="type-mixin"></span>
+      <h3>
+        type, public, extends(<a href='../type/pb_message.html'>pb_message</a>)&nbsp;::&nbsp;
+        <a href='../type/mixin.html'>mixin</a>
+        
+      </h3>
+    </div>
+    <div class="card-body">
+      <p>google.protobuf.Mixin</p>
+
+        <h4>Components</h4>
+          <table class="table table-striped varlist">
+    <thead>
+      <tr>
+        <th scope="col">Type</th>
+<th scope="col">Visibility</th>        <th scope="col">Attributes</th>
+        <th scope="col"></th>
+        <th scope="col">Name</th>
+<th></th><th scope="col">Initial</th>        <th scope="col"></th>
+    </thead>
+    <tbody>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-unknown_fields"></span>
+              integer(kind=int8),
+            </td>
+              <td>public,</td>
+            <td>
+              allocatable
+            </td>
+            <td>::</td>
+            <td><strong>unknown_fields</strong>(:)</td>
+                <td></td>
+                <td></td>
+            <td>
+<p>Raw bytes of fields this message did not recognise, kept on round trip.</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-name~17"></span>
+              character(len=:),
+            </td>
+              <td>public,</td>
+            <td>
+              allocatable
+            </td>
+            <td>::</td>
+            <td><strong>name</strong></td>
+                <td></td>
+                <td></td>
+            <td>
+<p>name = 1</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-root"></span>
+              character(len=:),
+            </td>
+              <td>public,</td>
+            <td>
+              allocatable
+            </td>
+            <td>::</td>
+            <td><strong>root</strong></td>
+                <td></td>
+                <td></td>
+            <td>
+<p>root = 2</p>
+            </td>
+        </tr>
+    </tbody>
+  </table>
+
+
+
+
+        <h4>Type-Bound Procedures</h4>
+        <table class="table table-striped varlist">
+          <tbody>
+              <tr>
+                <td>  procedure, public ::
+  <strong><a href='../type/pb_message.html#boundprocedure-serialize'>serialize</a></strong> => message_serialize</td>
+                  <td></td>
+              </tr>
+              <tr>
+                <td>  procedure, public ::
+  <strong><a href='../type/pb_message.html#boundprocedure-parse'>parse</a></strong> => message_parse</td>
+                  <td></td>
+              </tr>
+              <tr>
+                <td>  procedure, public ::
+  <strong><a href='../type/pb_message.html#boundprocedure-is_initialized~23'>is_initialized</a></strong> => message_is_initialized</td>
+                  <td></td>
+              </tr>
+              <tr>
+                <td>  procedure, public ::
+  <strong><a href='../type/mixin.html#boundprocedure-serialize_to~65'>serialize_to</a></strong> => mixin_serialize_to</td>
+                  <td></td>
+              </tr>
+              <tr>
+                <td>  procedure, public ::
+  <strong><a href='../type/mixin.html#boundprocedure-parse_from~65'>parse_from</a></strong> => mixin_parse_from</td>
+                  <td></td>
+              </tr>
+              <tr>
+                <td>  procedure, public ::
+  <strong><a href='../type/mixin.html#boundprocedure-byte_size~65'>byte_size</a></strong> => mixin_byte_size</td>
+                  <td></td>
+              </tr>
+              <tr>
+                <td>  procedure, public ::
+  <strong><a href='../type/mixin.html#boundprocedure-clear~66'>clear</a></strong> => mixin_clear</td>
+                  <td></td>
+              </tr>
+          </tbody>
+        </table>
+    </div>
+  </div>
+
+              <div class="card">
+    <div class="card-header codesum">
+      <span class="anchor" id="type-api"></span>
+      <h3>
+        type, public, extends(<a href='../type/pb_message.html'>pb_message</a>)&nbsp;::&nbsp;
+        <a href='../type/api.html'>api</a>
+        
+      </h3>
+    </div>
+    <div class="card-body">
+      <p>google.protobuf.Api</p>
+
+        <h4>Components</h4>
+          <table class="table table-striped varlist">
+    <thead>
+      <tr>
+        <th scope="col">Type</th>
+<th scope="col">Visibility</th>        <th scope="col">Attributes</th>
+        <th scope="col"></th>
+        <th scope="col">Name</th>
+<th></th><th scope="col">Initial</th>        <th scope="col"></th>
+    </thead>
+    <tbody>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-unknown_fields"></span>
+              integer(kind=int8),
+            </td>
+              <td>public,</td>
+            <td>
+              allocatable
+            </td>
+            <td>::</td>
+            <td><strong>unknown_fields</strong>(:)</td>
+                <td></td>
+                <td></td>
+            <td>
+<p>Raw bytes of fields this message did not recognise, kept on round trip.</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-name~18"></span>
+              character(len=:),
+            </td>
+              <td>public,</td>
+            <td>
+              allocatable
+            </td>
+            <td>::</td>
+            <td><strong>name</strong></td>
+                <td></td>
+                <td></td>
+            <td>
+<p>name = 1</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-methods"></span>
+              type(<a href='../type/method.html'>method</a>),
+            </td>
+              <td>public,</td>
+            <td>
+              allocatable
+            </td>
+            <td>::</td>
+            <td><strong>methods</strong>(:)</td>
+                <td></td>
+                <td></td>
+            <td>
+<p>methods = 2</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-options~15"></span>
+              type(<a href='../type/option.html'>option</a>),
+            </td>
+              <td>public,</td>
+            <td>
+              allocatable
+            </td>
+            <td>::</td>
+            <td><strong>options</strong>(:)</td>
+                <td></td>
+                <td></td>
+            <td>
+<p>options = 3</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-version"></span>
+              character(len=:),
+            </td>
+              <td>public,</td>
+            <td>
+              allocatable
+            </td>
+            <td>::</td>
+            <td><strong>version</strong></td>
+                <td></td>
+                <td></td>
+            <td>
+<p>version = 4</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-source_context~3"></span>
+              type(<a href='../type/source_context.html'>source_context</a>),
+            </td>
+              <td>public,</td>
+            <td>
+              allocatable
+            </td>
+            <td>::</td>
+            <td><strong>source_context</strong></td>
+                <td></td>
+                <td></td>
+            <td>
+<p>source_context = 5</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-mixins"></span>
+              type(<a href='../type/mixin.html'>mixin</a>),
+            </td>
+              <td>public,</td>
+            <td>
+              allocatable
+            </td>
+            <td>::</td>
+            <td><strong>mixins</strong>(:)</td>
+                <td></td>
+                <td></td>
+            <td>
+<p>mixins = 6</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-syntax~5"></span>
+              integer(kind=int32),
+            </td>
+              <td>public</td>
+            <td>
+              
+            </td>
+            <td>::</td>
+            <td><strong>syntax</strong></td>
+<td> =</td>
+                <td>0</td>
+            <td>
+<p>syntax = 7</p>
+            </td>
+        </tr>
+        <tr>
+            <td>
+              <span class="anchor" id="variable-edition~7"></span>
+              character(len=:),
+            </td>
+              <td>public,</td>
+            <td>
+              allocatable
+            </td>
+            <td>::</td>
+            <td><strong>edition</strong></td>
+                <td></td>
+                <td></td>
+            <td>
+<p>edition = 8</p>
+            </td>
+        </tr>
+    </tbody>
+  </table>
+
+
+
+
+        <h4>Type-Bound Procedures</h4>
+        <table class="table table-striped varlist">
+          <tbody>
+              <tr>
+                <td>  procedure, public ::
+  <strong><a href='../type/pb_message.html#boundprocedure-serialize'>serialize</a></strong> => message_serialize</td>
+                  <td></td>
+              </tr>
+              <tr>
+                <td>  procedure, public ::
+  <strong><a href='../type/pb_message.html#boundprocedure-parse'>parse</a></strong> => message_parse</td>
+                  <td></td>
+              </tr>
+              <tr>
+                <td>  procedure, public ::
+  <strong><a href='../type/pb_message.html#boundprocedure-is_initialized~23'>is_initialized</a></strong> => message_is_initialized</td>
+                  <td></td>
+              </tr>
+              <tr>
+                <td>  procedure, public ::
+  <strong><a href='../type/api.html#boundprocedure-serialize_to~66'>serialize_to</a></strong> => api_serialize_to</td>
+                  <td></td>
+              </tr>
+              <tr>
+                <td>  procedure, public ::
+  <strong><a href='../type/api.html#boundprocedure-parse_from~66'>parse_from</a></strong> => api_parse_from</td>
+                  <td></td>
+              </tr>
+              <tr>
+                <td>  procedure, public ::
+  <strong><a href='../type/api.html#boundprocedure-byte_size~66'>byte_size</a></strong> => api_byte_size</td>
+                  <td></td>
+              </tr>
+              <tr>
+                <td>  procedure, public ::
+  <strong><a href='../type/api.html#boundprocedure-clear~67'>clear</a></strong> => api_clear</td>
+                  <td></td>
+              </tr>
+          </tbody>
+        </table>
+    </div>
+  </div>
+
+        </section>
+        <br>
+
+
+
+
+
+    </div>
+  </div>
+
+      <hr>
+    </div> <!-- /container -->
+    <footer>
+      <div class="container">
+        <div class="row justify-content-between">
+          <div class="col">
+            <p>
+              protobuf-fortran
+ was developed by Jacob Williams<br>              &copy; 2026 <a rel="license" href="http://www.freebsd.org/copyright/freebsd-doc-license.html">FreeBSD Documentation License</a>
+</p>
+          </div>
+          <div class="col">
+            <p class="text-end">
+              Documentation generated by
+              <a href="https://github.com/Fortran-FOSS-Programmers/ford">FORD</a>
+            </p>
+          </div>
+        </div>
+        <br>
+      </div> <!-- /container -->
+    </footer>
+  </body>
+</html>
