@@ -2299,7 +2299,7 @@ contains
         type(minfo_t), intent(in) :: info
         integer, intent(in) :: j
         type(field_t) :: key
-        character(len=:), allocatable :: k, eq
+        character(len=:), allocatable :: k, eq, h
 
         associate (f => info%fields(j))
             key = entry_field(f, 1_int32)
@@ -2307,20 +2307,25 @@ contains
             case (T_STRING)
                 k = 'pb_string(pb_str(a(pbl_i)%' // key%comp // '))'
                 eq = 'pb_same_string(a(pbl_i)%' // key%comp // ', a(pbl_j)%' // key%comp // ')'
+                h = 'pb_string_hash(a(pbl_i)%' // key%comp // ')'
             case (T_BOOL)
                 k = 'merge(1_int64, 0_int64, a(pbl_i)%' // key%comp // ')'
                 eq = 'a(pbl_i)%' // key%comp // ' .eqv. a(pbl_j)%' // key%comp
+                h = k
             case default
                 k = 'int(a(pbl_i)%' // key%comp // ', int64)'
                 eq = 'a(pbl_i)%' // key%comp // ' == a(pbl_j)%' // key%comp
+                h = k
             end select
             call t%add('    !> Keep the last ' // f%proto_name // ' entry for each key, as a repeated key replaces the value.')
             call t%add('    subroutine ' // f%put_proc // '(a, n)')
             call t%add('        type(' // f%tname // '), allocatable, intent(inout) :: a(:)')
             call t%add('        integer, intent(inout) :: n')
             call t%add('        logical, allocatable :: pbl_keep(:)')
-            call t%add('        logical :: pbl_dup')
-            call t%add('        integer :: pbl_i, pbl_j')
+            call t%add('        integer(int64), allocatable :: pbl_h(:)')
+            call t%add('        integer, allocatable :: pbl_next(:)')
+            call t%add('        logical :: pbl_dup, pbl_ok')
+            call t%add('        integer :: pbl_i, pbl_j, pbl_miss')
             call t%add('        if (n <= 16) then    ! small maps: compare pairwise, without allocating')
             call t%add('            pbl_dup = .false.')
             call t%add('            do pbl_i = 2, n')
@@ -2330,7 +2335,33 @@ contains
             call t%add('            end do')
             call t%add('            if (.not. pbl_dup) return')
             call t%add('        end if')
-            call t%add('        call pb_map_keep_last([(' // k // ', pbl_i = 1, n)], pbl_keep)')
+            ! Entries are linked by key hash; only entries of equal hash are compared.
+            ! If many different keys share a hash (keys made to collide), sort instead.
+            call t%add('        allocate(pbl_h(n))')
+            call t%add('        do pbl_i = 1, n')
+            call t%add('            pbl_h(pbl_i) = ' // h)
+            call t%add('        end do')
+            call t%add('        call pb_hash_chain(pbl_h, pbl_next, pbl_ok)')
+            call t%add('        if (pbl_ok) then')
+            call t%add('            if (all(pbl_next == 0)) return')
+            call t%add('            allocate(pbl_keep(n))')
+            call t%add('            pbl_keep = .true.')
+            call t%add('            pbl_miss = 0     ! comparisons of different keys with equal hashes')
+            call t%add('            chains: do pbl_i = 1, n')
+            call t%add('                pbl_j = pbl_next(pbl_i)')
+            call t%add('                do while (pbl_j > 0)')
+            call t%add('                    if (' // eq // ') then')
+            call t%add('                        pbl_keep(pbl_i) = .false.')
+            call t%add('                        exit')
+            call t%add('                    end if')
+            call t%add('                    pbl_miss = pbl_miss + 1')
+            call t%add('                    if (pbl_miss > 4*n) exit chains')
+            call t%add('                    pbl_j = pbl_next(pbl_j)')
+            call t%add('                end do')
+            call t%add('            end do chains')
+            call t%add('            pbl_ok = pbl_miss <= 4*n')
+            call t%add('        end if')
+            call t%add('        if (.not. pbl_ok) call pb_map_keep_last([(' // k // ', pbl_i = 1, n)], pbl_keep)')
             call t%add('        if (all(pbl_keep)) return')
             call t%add('        a = pack(a(1:n), pbl_keep)')
             call t%add('        n = size(a)')

@@ -19,6 +19,7 @@ program test_repeated
     call test_truncated_packed()
     call test_large_int_map()
     call test_large_string_map()
+    call test_colliding_keys()
     call test_small_maps()
     call test_push_shrink()
     call test_reserve()
@@ -284,6 +285,68 @@ contains
         end do
         call assert_equal(n, 2, 'large string map: k05 and "k05 " both present')
     end subroutine test_large_string_map
+
+    !> String keys whose hashes are equal (pb_string_hash is FNV-1a, so pairs
+    !> that collide from the same state combine into 2**k colliding keys). A
+    !> few are told apart by comparing them; many make dedupe sort instead.
+    subroutine test_colliding_keys()
+        character(len=4), parameter :: a(4) = ['l9On', 'mCCn', 'lCCn', 'lCCn']
+        character(len=4), parameter :: b(4) = ['H8aa', 'q2aa', 'p2aa', 'p2aa']
+        character(len=16) :: keys(16)
+        character(len=8) :: k
+        type(maps) :: m, back
+        character(len=:), allocatable :: k1, ki
+        integer :: i, stat
+        logical :: same
+        do i = 0, 15
+            keys(i + 1) = merge(a(1), b(1), btest(i, 0)) // merge(a(2), b(2), btest(i, 1)) // &
+                merge(a(3), b(3), btest(i, 2)) // merge(a(4), b(4), btest(i, 3))
+        end do
+        k1 = keys(1)
+        same = .true.
+        do i = 2, 16
+            ki = keys(i)
+            if (pb_string_hash(ki) /= pb_string_hash(k1)) same = .false.
+        end do
+        call check(same, 'colliding keys: equal hashes')
+
+        ! two colliding keys among others: compared, both kept
+        allocate(m%by_name(23))
+        do i = 1, 20
+            write(k, '(a,i2.2)') 'k', i
+            m%by_name(i) = maps_by_name_entry(key=trim(k), value=int(i, int32))
+        end do
+        m%by_name(21) = maps_by_name_entry(key=keys(1), value=-1_int32)
+        m%by_name(22) = maps_by_name_entry(key=keys(2), value=-2_int32)
+        m%by_name(23) = maps_by_name_entry(key='k03', value=-3_int32)
+        call back%parse(m%serialize(), stat)
+        call assert_equal(stat, PB_OK, 'colliding keys, few: parse')
+        call assert_equal(size(back%by_name), 22, 'colliding keys, few: one entry per key')
+        ! the later entry of a repeated key is the one kept, so k03 moves to the end
+        call assert_equal(back%by_name(20)%key, keys(1), 'colliding keys, few: first kept')
+        call assert_equal(back%by_name(21)%key, keys(2), 'colliding keys, few: second kept')
+        call assert_equal(back%by_name(21)%value, -2_int32, 'colliding keys, few: value')
+        call assert_equal(back%by_name(22)%key, 'k03', 'colliding keys, few: repeated key')
+        call assert_equal(back%by_name(22)%value, -3_int32, 'colliding keys, few: repeated key has its last value')
+
+        ! sixteen colliding keys, two of them repeated: dedupe falls back to sorting
+        deallocate(m%by_name)
+        allocate(m%by_name(18))
+        do i = 1, 16
+            m%by_name(i) = maps_by_name_entry(key=keys(i), value=int(i, int32))
+        end do
+        m%by_name(17) = maps_by_name_entry(key=keys(1), value=100_int32)
+        m%by_name(18) = maps_by_name_entry(key=keys(16), value=200_int32)
+        call back%parse(m%serialize(), stat)
+        call assert_equal(stat, PB_OK, 'colliding keys, many: parse')
+        call assert_equal(size(back%by_name), 16, 'colliding keys, many: one entry per key')
+        do i = 1, size(back%by_name)
+            if (back%by_name(i)%key == keys(1)) call assert_equal(back%by_name(i)%value, 100_int32, &
+                'colliding keys, many: last value of a repeated key')
+            if (back%by_name(i)%key == keys(16)) call assert_equal(back%by_name(i)%value, 200_int32, &
+                'colliding keys, many: last value of another repeated key')
+        end do
+    end subroutine test_colliding_keys
 
     subroutine test_small_maps()
         type(maps) :: m, back

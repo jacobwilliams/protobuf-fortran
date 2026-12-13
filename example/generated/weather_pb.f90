@@ -394,8 +394,10 @@ contains
         type(station_tags_entry), allocatable, intent(inout) :: a(:)
         integer, intent(inout) :: n
         logical, allocatable :: pbl_keep(:)
-        logical :: pbl_dup
-        integer :: pbl_i, pbl_j
+        integer(int64), allocatable :: pbl_h(:)
+        integer, allocatable :: pbl_next(:)
+        logical :: pbl_dup, pbl_ok
+        integer :: pbl_i, pbl_j, pbl_miss
         if (n <= 16) then    ! small maps: compare pairwise, without allocating
             pbl_dup = .false.
             do pbl_i = 2, n
@@ -405,7 +407,31 @@ contains
             end do
             if (.not. pbl_dup) return
         end if
-        call pb_map_keep_last([(pb_string(pb_str(a(pbl_i)%key)), pbl_i = 1, n)], pbl_keep)
+        allocate(pbl_h(n))
+        do pbl_i = 1, n
+            pbl_h(pbl_i) = pb_string_hash(a(pbl_i)%key)
+        end do
+        call pb_hash_chain(pbl_h, pbl_next, pbl_ok)
+        if (pbl_ok) then
+            if (all(pbl_next == 0)) return
+            allocate(pbl_keep(n))
+            pbl_keep = .true.
+            pbl_miss = 0     ! comparisons of different keys with equal hashes
+            chains: do pbl_i = 1, n
+                pbl_j = pbl_next(pbl_i)
+                do while (pbl_j > 0)
+                    if (pb_same_string(a(pbl_i)%key, a(pbl_j)%key)) then
+                        pbl_keep(pbl_i) = .false.
+                        exit
+                    end if
+                    pbl_miss = pbl_miss + 1
+                    if (pbl_miss > 4*n) exit chains
+                    pbl_j = pbl_next(pbl_j)
+                end do
+            end do chains
+            pbl_ok = pbl_miss <= 4*n
+        end if
+        if (.not. pbl_ok) call pb_map_keep_last([(pb_string(pb_str(a(pbl_i)%key)), pbl_i = 1, n)], pbl_keep)
         if (all(pbl_keep)) return
         a = pack(a(1:n), pbl_keep)
         n = size(a)

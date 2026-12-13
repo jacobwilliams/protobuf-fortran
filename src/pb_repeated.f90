@@ -23,6 +23,7 @@ module pb_repeated
     public :: pb_push, pb_shrink
     public :: pb_len, pb_str, pb_size, pb_bytes_of
     public :: pb_map_keep_last, pb_same_string, pb_reserve
+    public :: pb_string_hash, pb_hash_chain
 
     !> Append `v` to `a(1:n)` and increment `n`, doubling the storage when full.
     interface pb_push
@@ -344,6 +345,61 @@ contains
     end function pb_bytes_of
 
     ! ---- map keys -----------------------------------------------------------
+
+    !> Hash of a possibly unallocated string, for finding repeated map keys:
+    !> 32-bit FNV-1a (held in an int64, so the arithmetic never overflows).
+    pure integer(int64) function pb_string_hash(s) result(h)
+        character(len=:), allocatable, intent(in) :: s
+        integer(int64), parameter :: MASK32 = int(z'FFFFFFFF', int64)
+        integer :: i
+        h = 2166136261_int64
+        if (.not. allocated(s)) return
+        do i = 1, len(s)
+            h = iand(ieor(h, int(iand(ichar(s(i:i)), 255), int64)) * 16777619_int64, MASK32)
+        end do
+    end function pb_string_hash
+
+    !> Link the entries of equal hash: nxt(i) is the next index j > i with
+    !> h(j) == h(i), or 0. Map keys whose hashes differ are different, so only
+    !> the entries of a chain need comparing. `ok` is false when the hash
+    !> table needed too many probes (for keys made to collide): `nxt` is then
+    !> incomplete and the caller sorts the keys instead.
+    pure subroutine pb_hash_chain(h, nxt, ok)
+        integer(int64), intent(in) :: h(:)
+        integer, allocatable, intent(out) :: nxt(:)
+        logical, intent(out) :: ok
+        integer(int64), parameter :: MASK32 = int(z'FFFFFFFF', int64)
+        integer, allocatable :: table(:)
+        integer :: n, bits, mask, i, s, probes
+        n = size(h)
+        bits = 4
+        do while (ishft(1, bits) < 2*n .and. bits < 30)
+            bits = bits + 1
+        end do
+        mask = ishft(1, bits) - 1
+        allocate(nxt(n), table(0:mask))
+        table = 0
+        probes = 0
+        ok = .false.
+        do i = n, 1, -1
+            ! Fibonacci hashing of the folded value: the top `bits` bits of a 32-bit product
+            s = int(ishft(iand(iand(ieor(h(i), ishft(h(i), -32)), MASK32) * 1640531527_int64, MASK32), bits - 32))
+            do
+                if (table(s) == 0) then
+                    nxt(i) = 0
+                    exit
+                else if (h(table(s)) == h(i)) then
+                    nxt(i) = table(s)
+                    exit
+                end if
+                probes = probes + 1
+                if (probes > 8*n + 64) return
+                s = iand(s + 1, mask)
+            end do
+            table(s) = i
+        end do
+        ok = .true.
+    end subroutine pb_hash_chain
 
     !> keep(i) is false when a later entry has the same key as entry i.
     subroutine keep_last_int64(keys, keep)

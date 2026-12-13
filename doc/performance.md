@@ -19,18 +19,18 @@ Measured on an Apple M5 with gfortran 16.2 (`-O3`) and clang 21 with libprotobuf
 
 | Workload | Operation | Fortran MB/s | C++ MB/s | Fortran/C++ |
 |---|---|---:|---:|---:|
-| records | serialize | 2054 | 2551 | 0.81 |
-| records | parse into a new object | 471 | 774 | 0.61 |
-| records | parse into the same object | 1391 | 1596 | 0.87 |
-| points | serialize | 2453 | 2814 | 0.87 |
-| points | parse into a new object | 1982 | 1127 | 1.76 |
-| points | parse into the same object | 3474 | 5812 | 0.60 |
-| tree | serialize | 595 | 481 | 1.24 |
-| tree | parse into a new object | 85 | 149 | 0.57 |
-| tree | parse into the same object | 400 | 604 | 0.66 |
-| map | serialize | 1188 | 771 | 1.54 |
-| map | parse into a new object | 96 | 392 | 0.24 |
-| map | parse into the same object | 144 | 388 | 0.37 |
+| records | serialize | 2083 | 2618 | 0.80 |
+| records | parse into a new object | 469 | 800 | 0.59 |
+| records | parse into the same object | 1449 | 1658 | 0.87 |
+| points | serialize | 2451 | 2849 | 0.86 |
+| points | parse into a new object | 2008 | 1176 | 1.71 |
+| points | parse into the same object | 3492 | 5883 | 0.59 |
+| tree | serialize | 597 | 480 | 1.24 |
+| tree | parse into a new object | 84 | 152 | 0.55 |
+| tree | parse into the same object | 411 | 626 | 0.66 |
+| map | serialize | 1232 | 768 | 1.60 |
+| map | parse into a new object | 258 | 412 | 0.63 |
+| map | parse into the same object | 646 | 412 | 1.57 |
 
 "Parse into the same object" parses the same input over and over into one object, as a loop reading a stream of similar messages does. Both libraries then reuse the storage the object already holds.
 
@@ -39,8 +39,8 @@ Measured on an Apple M5 with gfortran 16.2 (`-O3`) and clang 21 with libprotobuf
 - **Memory allocation dominates parsing into a new object.** Every string, array and submessage is a separate allocatable. Parsing into the same object avoids most of it, but not all:
   - a string or bytes value of a different length is reallocated;
   - a repeated message field with fewer elements than before is trimmed by copying the elements kept.
-- **Many tiny messages** (`points`, 0.60× when reused): each element costs a token pushed by the parent's `pb_scan` and one call to the decoder generated for messages with only scalar fields numbered 1 to 15. C++ inlines all of it. Other nested messages take four runtime calls each. Every message also carries a 64-byte descriptor for `unknown_fields`, so a `Point` takes 88 bytes instead of 24.
+- **Many tiny messages** (`points`, 0.59× when reused): each element costs a token pushed by the parent's `pb_scan` and one call to the decoder generated for messages with only scalar fields numbered 1 to 15. C++ inlines all of it. Other nested messages take four runtime calls each. Every message also carries a 64-byte descriptor for `unknown_fields`, so a `Point` takes 88 bytes instead of 24.
 - **Calls into the runtime are not inlined.** gfortran inlines across modules only with link-time optimization (`-flto`), and only when the objects are linked directly: fpm links programs against the library's static archive, where LTO has no effect (on macOS, measured). Built outside fpm with `-flto`, the benchmark makes about half as many calls into the runtime.
 - **Parsing copies the input.** `parse` copies the bytes into its `pb_input` (about 10% of the time for `points`).
 - **Serializing computes the size first.** `serialize()` calls `byte_size()` to allocate an exactly sized buffer. Dropping that pass and letting the buffer grow made trees and maps 5–10% faster but large flat messages 13–25% slower (the buffer is copied as it doubles and again at the end), so the size pass stays.
-- **Large maps with string keys copy every key once** to sort them.
+- **Every string is a separate allocation.** C++ stores short strings inside the `std::string` object, so parsing the `map` workload into a new object allocates nothing per key; the Fortran code allocates each key on parse and frees it with the object. Parsing into the same object keeps keys of the same length, which is why `map` is faster than C++ there.
