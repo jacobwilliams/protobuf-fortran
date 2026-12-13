@@ -15,32 +15,58 @@ All four are defined in [bench/protos/bench.proto](../bench/protos/bench.proto).
 
 ## Results
 
-Measured on an Apple M5 with gfortran 16.2 (`-O3`) and clang 21 with libprotobuf 7.36.2 (`-O2`), on 2026-12-12; each figure is the median of three runs. Ratios vary by about ±10% from run to run.
+Measured on an Apple M5 with gfortran 16.2 (fpm release profile: `-O3 -funroll-loops`) and clang 21 with libprotobuf 7.36.2 (`-O2`), on 2026-12-12; each figure is the median of five runs, alternating between the programs. Ratios vary by about ±10% from run to run.
 
 | Workload | Operation | Fortran MB/s | C++ MB/s | Fortran/C++ |
 |---|---|---:|---:|---:|
-| records | serialize | 2083 | 2618 | 0.80 |
-| records | parse into a new object | 469 | 800 | 0.59 |
-| records | parse into the same object | 1449 | 1658 | 0.87 |
-| points | serialize | 2451 | 2849 | 0.86 |
-| points | parse into a new object | 2008 | 1176 | 1.71 |
-| points | parse into the same object | 3492 | 5883 | 0.59 |
-| tree | serialize | 597 | 480 | 1.24 |
-| tree | parse into a new object | 84 | 152 | 0.55 |
-| tree | parse into the same object | 411 | 626 | 0.66 |
-| map | serialize | 1232 | 768 | 1.60 |
-| map | parse into a new object | 258 | 412 | 0.63 |
-| map | parse into the same object | 646 | 412 | 1.57 |
+| records | serialize | 2045 | 2578 | 0.79 |
+| records | parse into a new object | 454 | 775 | 0.59 |
+| records | parse into the same object | 1405 | 1608 | 0.87 |
+| points | serialize | 2390 | 2790 | 0.86 |
+| points | parse into a new object | 2054 | 1217 | 1.69 |
+| points | parse into the same object | 3557 | 5721 | 0.62 |
+| tree | serialize | 602 | 477 | 1.26 |
+| tree | parse into a new object | 86 | 155 | 0.55 |
+| tree | parse into the same object | 409 | 617 | 0.66 |
+| map | serialize | 1259 | 798 | 1.58 |
+| map | parse into a new object | 268 | 412 | 0.65 |
+| map | parse into the same object | 656 | 405 | 1.62 |
 
 "Parse into the same object" parses the same input over and over into one object, as a loop reading a stream of similar messages does. Both libraries then reuse the storage the object already holds.
+
+## With link-time optimization
+
+gfortran inlines a call into another module only with link-time optimization (`-flto` on both compile and link). fpm links programs against the library's static archive, and there LTO has no effect: on macOS, the benchmark built by `fpm build --flag -flto --link-flag -flto` makes as many calls into the runtime as without it. To measure LTO, the runtime, the generated module and the benchmark program were compiled with the same flags as fpm's release profile and their object files linked directly, once without and once with `-flto`. The build without LTO makes the same 584 calls into the runtime as fpm's and runs as fast; with LTO, 309 calls remain.
+
+Same machine, same day, median of five runs alternating between the programs (MB/s):
+
+| Workload | Operation | Without LTO | With LTO | Change | C++ | With LTO/C++ |
+|---|---|---:|---:|---:|---:|---:|
+| records | serialize | 2129 | 2210 | +4% | 2578 | 0.86 |
+| records | parse into a new object | 472 | 490 | +4% | 775 | 0.63 |
+| records | parse into the same object | 1476 | 1635 | +11% | 1608 | 1.02 |
+| points | serialize | 2324 | 2828 | +22% | 2790 | 1.01 |
+| points | parse into a new object | 2025 | 2120 | +5% | 1217 | 1.74 |
+| points | parse into the same object | 3473 | 3704 | +7% | 5721 | 0.65 |
+| tree | serialize | 588 | 460 | −22% | 477 | 0.96 |
+| tree | parse into a new object | 87 | 88 | +2% | 155 | 0.57 |
+| tree | parse into the same object | 410 | 467 | +14% | 617 | 0.76 |
+| map | serialize | 1230 | 1259 | +2% | 798 | 1.58 |
+| map | parse into a new object | 250 | 261 | +4% | 412 | 0.63 |
+| map | parse into the same object | 628 | 735 | +17% | 405 | 1.81 |
+
+- LTO helps most where calls into the runtime are a large part of the work: serializing many small messages, and parsing into an existing object.
+- It does little for parsing into a new object, where memory allocation dominates.
+- It makes serializing the tree 22% slower, in every run measured: the inlining changes inside the recursive serialize code do not pay off there.
+- `points` parsed into the same object stays at 0.65× of C++: the cost there is the work per message (see below), not calls that LTO removes.
 
 ## Where the Fortran code is slower
 
 - **Memory allocation dominates parsing into a new object.** Every string, array and submessage is a separate allocatable. Parsing into the same object avoids most of it, but not all:
   - a string or bytes value of a different length is reallocated;
   - a repeated message field with fewer elements than before is trimmed by copying the elements kept.
-- **Many tiny messages** (`points`, 0.59× when reused): each element costs a token pushed by the parent's `pb_scan` and one call to the decoder generated for messages with only scalar fields numbered 1 to 15. C++ inlines all of it. Other nested messages take four runtime calls each. Every message also carries a 64-byte descriptor for `unknown_fields`, so a `Point` takes 88 bytes instead of 24.
-- **Calls into the runtime are not inlined.** gfortran inlines across modules only with link-time optimization (`-flto`), and only when the objects are linked directly: fpm links programs against the library's static archive, where LTO has no effect (on macOS, measured). Built outside fpm with `-flto`, the benchmark makes about half as many calls into the runtime.
+- **Many tiny messages** (`points`, 0.62× when reused): each element costs a token pushed by the parent's `pb_scan` and one call to the decoder generated for messages with only scalar fields numbered 1 to 15. C++ inlines all of it. Other nested messages take four runtime calls each. Every message also carries a 64-byte descriptor for `unknown_fields`, so a `Point` takes 88 bytes instead of 24.
+- **Calls into the runtime are not inlined.** The runtime and the generated code are separate modules, and in an fpm build nothing is inlined across modules. Link-time optimization outside fpm removes about half of these calls and gains 2–22%, except for serializing trees (see [above](#with-link-time-optimization)).
 - **Parsing copies the input.** `parse` copies the bytes into its `pb_input` (about 10% of the time for `points`).
 - **Serializing computes the size first.** `serialize()` calls `byte_size()` to allocate an exactly sized buffer. Dropping that pass and letting the buffer grow made trees and maps 5–10% faster but large flat messages 13–25% slower (the buffer is copied as it doubles and again at the end), so the size pass stays.
 - **Every string is a separate allocation.** C++ stores short strings inside the `std::string` object, so parsing the `map` workload into a new object allocates nothing per key; the Fortran code allocates each key on parse and frees it with the object. Parsing into the same object keeps keys of the same length, which is why `map` is faster than C++ there.
