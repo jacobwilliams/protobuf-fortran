@@ -50,6 +50,7 @@ pixi run test-data             # regenerate test/data/*.bin with protoc
 pixi run regen                 # rebuild the plugin and regenerate all generated Fortran
 pixi run -e conformance conformance   # protobuf's conformance suite (builds the runner on first use)
 pixi run -e bench bench        # encode/decode benchmark against the C++ library (doc/performance.md)
+pixi run -e bench bench-json   # protobuf against JSON (json-fortran) in Fortran (doc/performance.md)
 pixi run -e docs docs          # API reference (FORD) into build/doc
 pixi run -e coverage coverage  # line coverage of src/ over the tests, the plugin and conformance (build/coverage.xml)
 pixi run fpm run --example --all   # run the example programs

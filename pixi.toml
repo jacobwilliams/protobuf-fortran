@@ -66,6 +66,7 @@ libabseil = "*"
 
 [feature.bench.tasks]
 bench = { cmd = "python scripts/bench.py", depends-on = ["plugin"], description = "Benchmark encode/decode against the C++ protobuf library" }
+bench-json = { cmd = "python scripts/bench_json.py", depends-on = ["plugin"], description = "Benchmark protobuf against JSON (json-fortran) in Fortran" }
 
 [feature.docs.dependencies]
 ford = "*"

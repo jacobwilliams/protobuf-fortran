@@ -1,0 +1,46 @@
+// Workloads for the JSON (json-fortran) vs protobuf benchmark.
+syntax = "proto3";
+package jbench;
+
+enum Status {
+  STATUS_UNKNOWN = 0;
+  STATUS_OK = 1;
+  STATUS_WARN = 2;
+  STATUS_FAIL = 3;
+}
+
+// A table: many rows of mixed scalar kinds.
+message Row {
+  int32 id = 1;
+  int64 count = 2;
+  uint32 flags = 3;
+  float ratio = 4;
+  double value = 5;
+  bool active = 6;
+  string name = 7;
+  Status status = 8;
+}
+message Table { repeated Row rows = 1; }
+
+// Large numeric arrays.
+message Arrays {
+  repeated double r64 = 1;
+  repeated float r32 = 2;
+  repeated int32 i32 = 3;
+  repeated int64 i64 = 4;
+  repeated bool mask = 5;
+}
+
+// Text: lines with characters JSON escapes, non-ASCII text, and a string map.
+message Doc {
+  string title = 1;
+  repeated string lines = 2;
+  map<string, string> meta = 3;
+}
+
+// A tree of nested messages.
+message Node {
+  int32 value = 1;
+  string label = 2;
+  repeated Node children = 3;
+}

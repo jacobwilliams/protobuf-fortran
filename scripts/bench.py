@@ -12,28 +12,21 @@ Use through `pixi run -e bench bench`. Pass --fortran-only to skip C++.
 import os
 import pathlib
 import shlex
-import shutil
 import subprocess
 import sys
-import tempfile
+
+import bench_gen
 
 root = pathlib.Path(__file__).resolve().parent.parent
 exe_suffix = ".exe" if os.name == "nt" else ""
 plugin = root / "build" / "install" / "bin" / ("protoc-gen-fortran" + exe_suffix)
 pkg = root / "bench"
-gen = pkg / "src" / "generated"
 work = root / "build" / "bench"
 work.mkdir(parents=True, exist_ok=True)
 fortran_only = "--fortran-only" in sys.argv[1:]
 
 # ---- Fortran -----------------------------------------------------------------
-shutil.rmtree(gen, ignore_errors=True)
-gen.mkdir(parents=True)
-with tempfile.TemporaryDirectory() as tmp:
-    subprocess.run(["protoc", f"--plugin=protoc-gen-fortran={plugin}", f"--fortran_out={tmp}",
-                    f"-I{pkg / 'protos'}", "bench.proto"], check=True)
-    for f in pathlib.Path(tmp).rglob("*.f90"):
-        shutil.copyfile(f, gen / f.name)
+bench_gen.generate_all(plugin)
 subprocess.run(["fpm", "install", "--profile", "release", "--prefix", str(work)], cwd=pkg, check=True)
 
 
