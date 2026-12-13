@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128" role="img" aria-label="protobuf-fortran">
+  <title>protobuf-fortran</title>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#8a63b3"/>
+      <stop offset="1" stop-color="#4b2c6f"/>
+    </linearGradient>
+    <linearGradient id="tag" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffbe4d"/>
+      <stop offset="1" stop-color="#f08a24"/>
+    </linearGradient>
+  </defs>
+  <rect width="128" height="128" rx="26" fill="url(#bg)"/>
+  <g>
+    <rect x="30" y="16" width="16" height="16" rx="3" fill="url(#tag)"/>
+    <rect x="50" y="16" width="16" height="16" rx="3" fill="#ffffff"/>
+    <rect x="70" y="16" width="16" height="16" rx="3" fill="#ffffff"/>
+    <rect x="90" y="16" width="16" height="16" rx="3" fill="#ffffff"/>
+    <rect x="30" y="36" width="16" height="16" rx="3" fill="#e9e1f5"/>
+    <rect x="30" y="56" width="16" height="16" rx="3" fill="url(#tag)"/>
+    <rect x="50" y="56" width="16" height="16" rx="3" fill="#ffffff"/>
+    <rect x="70" y="56" width="16" height="16" rx="3" fill="#ffffff"/>
+    <rect x="30" y="76" width="16" height="16" rx="3" fill="#e9e1f5"/>
+    <rect x="30" y="96" width="16" height="16" rx="3" fill="#e9e1f5"/>
+  </g>
+</svg>

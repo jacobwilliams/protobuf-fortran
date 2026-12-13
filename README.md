@@ -1,3 +1,5 @@
+<p align="center"><img src="media/logo.svg" alt="protobuf-fortran logo" width="128"></p>
+
 # protobuf-fortran
 
 [![Language](https://img.shields.io/badge/-Fortran-734f96?logo=fortran&logoColor=white)](https://github.com/topics/fortran)
