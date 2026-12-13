@@ -386,6 +386,54 @@ contains
         in%ntok = pbl_first - 1
     end subroutine sample_parse_from
 
+    !> Fast path of sample_parse_from for a body in data(pos:limit) of known
+    !> fields with well-formed values. Sets `ok` to .false. on anything else,
+    !> leaving `self` partly read: then parse the body with sample_parse_from.
+    subroutine sample_parse_flat(self, data, pos, limit, reuse, ok)
+        type(sample), intent(inout) :: self
+        integer(int8), intent(in) :: data(*)
+        integer, intent(in) :: pos, limit
+        logical, intent(in) :: reuse
+        logical, intent(out) :: ok
+        integer :: pbl_p, pbl_k
+        integer(int64) :: pbl_v
+        integer :: pbl_i
+        integer(int64) :: pbl_b
+        if (reuse) then
+            self%x = 0
+            self%has_x = .false.
+            if (allocated(self%unknown_fields)) deallocate(self%unknown_fields)
+        end if
+        ok = .false.
+        pbl_p = pos
+        do while (pbl_p <= limit)
+            pbl_k = data(pbl_p)
+            pbl_p = pbl_p + 1
+            select case (pbl_k)
+            case (8)
+                pbl_v = 0
+                do pbl_i = 0, 9
+                    if (pbl_p + pbl_i > limit) return
+                    pbl_b = data(pbl_p + pbl_i)
+                    if (pbl_b >= 0) exit
+                    pbl_v = ior(pbl_v, ishft(iand(pbl_b, 127_int64), 7*pbl_i))
+                end do
+                if (pbl_i > 9) return
+                if (pbl_i == 9 .and. pbl_b > 1) return
+                pbl_v = ior(pbl_v, ishft(pbl_b, 7*pbl_i))
+                pbl_p = pbl_p + pbl_i + 1
+            case default
+                return
+            end select
+            select case (pbl_k)
+            case (8)   ! x
+                self%has_x = .true.
+                self%x = int(shifta(ishft(pbl_v, 32), 32), int32)
+            end select
+        end do
+        ok = .true.
+    end subroutine sample_parse_flat
+
     recursive subroutine sample_clear(self)
         class(sample), intent(inout) :: self
         self%x = 0
@@ -535,6 +583,8 @@ contains
         integer :: pbl_cnt(28)
         integer :: pbl_n, pbl_old
         integer :: pbl_sub
+        logical :: pbl_ok
+        integer :: pbl_p, pbl_q
         logical :: pbl_reuse
         logical :: pbl_s13
         logical :: pbl_s17
@@ -724,10 +774,19 @@ contains
                     if (.not. allocated(self%local)) allocate(self%local)
                     in%reuse = pbl_reuse .and. .not. pbl_s18
                     pbl_s18 = .true.
-                    call pb_enter_token(in, pbl_v, pbl_sub, stat)
-                    if (stat == PB_OK) then
-                        call sample_parse_from(self%local, in, stat)
-                        call pb_leave_message(in, pbl_sub, stat)
+                    pbl_ok = .false.
+                    pbl_p = int(ishft(pbl_v, -32))
+                    pbl_q = pbl_p + int(iand(pbl_v, 4294967295_int64))
+                    if (in%depth < in%recursion_limit) call sample_parse_flat(self%local, in%data, pbl_p, pbl_q - 1, in%reuse,  &
+                        pbl_ok)
+                    if (pbl_ok) then
+                        in%pos = pbl_q
+                    else
+                        call pb_enter_token(in, pbl_v, pbl_sub, stat)
+                        if (stat == PB_OK) then
+                            call sample_parse_from(self%local, in, stat)
+                            call pb_leave_message(in, pbl_sub, stat)
+                        end if
                     end if
                     in%reuse = pbl_reuse
                 case (21)   ! nums
@@ -752,10 +811,19 @@ contains
                     pbl_c22 = pbl_c22 + 1
                     if (pbl_c22 > size(self%imap)) call defaults_imap_entry_grow(self%imap, pbl_c22 - 1, max(8, pbl_c22))
                     in%reuse = .true.
-                    call pb_enter_token(in, pbl_v, pbl_sub, stat)
-                    if (stat == PB_OK) then
-                        call defaults_imap_entry_parse_from(self%imap(pbl_c22), in, stat)
-                        call pb_leave_message(in, pbl_sub, stat)
+                    pbl_ok = .false.
+                    pbl_p = int(ishft(pbl_v, -32))
+                    pbl_q = pbl_p + int(iand(pbl_v, 4294967295_int64))
+                    if (in%depth < in%recursion_limit) call defaults_imap_entry_parse_flat(self%imap(pbl_c22), in%data, pbl_p,  &
+                        pbl_q - 1, in%reuse, pbl_ok)
+                    if (pbl_ok) then
+                        in%pos = pbl_q
+                    else
+                        call pb_enter_token(in, pbl_v, pbl_sub, stat)
+                        if (stat == PB_OK) then
+                            call defaults_imap_entry_parse_from(self%imap(pbl_c22), in, stat)
+                            call pb_leave_message(in, pbl_sub, stat)
+                        end if
                     end if
                     in%reuse = pbl_reuse
                 case (26)   ! bmap
@@ -776,10 +844,19 @@ contains
                     pbl_c25 = pbl_c25 + 1
                     if (pbl_c25 > size(self%kmap)) call defaults_kmap_entry_grow(self%kmap, pbl_c25 - 1, max(8, pbl_c25))
                     in%reuse = .true.
-                    call pb_enter_token(in, pbl_v, pbl_sub, stat)
-                    if (stat == PB_OK) then
-                        call defaults_kmap_entry_parse_from(self%kmap(pbl_c25), in, stat)
-                        call pb_leave_message(in, pbl_sub, stat)
+                    pbl_ok = .false.
+                    pbl_p = int(ishft(pbl_v, -32))
+                    pbl_q = pbl_p + int(iand(pbl_v, 4294967295_int64))
+                    if (in%depth < in%recursion_limit) call defaults_kmap_entry_parse_flat(self%kmap(pbl_c25), in%data, pbl_p,  &
+                        pbl_q - 1, in%reuse, pbl_ok)
+                    if (pbl_ok) then
+                        in%pos = pbl_q
+                    else
+                        call pb_enter_token(in, pbl_v, pbl_sub, stat)
+                        if (stat == PB_OK) then
+                            call defaults_kmap_entry_parse_from(self%kmap(pbl_c25), in, stat)
+                            call pb_leave_message(in, pbl_sub, stat)
+                        end if
                     end if
                     in%reuse = pbl_reuse
                     if (stat == PB_OK) then
@@ -1029,6 +1106,55 @@ contains
         in%ntok = pbl_first - 1
     end subroutine defaults_imap_entry_parse_from
 
+    !> Fast path of defaults_imap_entry_parse_from for a body in data(pos:limit) of known
+    !> fields with well-formed values. Sets `ok` to .false. on anything else,
+    !> leaving `self` partly read: then parse the body with defaults_imap_entry_parse_from.
+    subroutine defaults_imap_entry_parse_flat(self, data, pos, limit, reuse, ok)
+        type(defaults_imap_entry), intent(inout) :: self
+        integer(int8), intent(in) :: data(*)
+        integer, intent(in) :: pos, limit
+        logical, intent(in) :: reuse
+        logical, intent(out) :: ok
+        integer :: pbl_p, pbl_k
+        integer(int64) :: pbl_v
+        integer :: pbl_i
+        integer(int64) :: pbl_b
+        if (reuse) then
+            self%key = 0
+            self%value = 0
+            if (allocated(self%unknown_fields)) deallocate(self%unknown_fields)
+        end if
+        ok = .false.
+        pbl_p = pos
+        do while (pbl_p <= limit)
+            pbl_k = data(pbl_p)
+            pbl_p = pbl_p + 1
+            select case (pbl_k)
+            case (8, 16)
+                pbl_v = 0
+                do pbl_i = 0, 9
+                    if (pbl_p + pbl_i > limit) return
+                    pbl_b = data(pbl_p + pbl_i)
+                    if (pbl_b >= 0) exit
+                    pbl_v = ior(pbl_v, ishft(iand(pbl_b, 127_int64), 7*pbl_i))
+                end do
+                if (pbl_i > 9) return
+                if (pbl_i == 9 .and. pbl_b > 1) return
+                pbl_v = ior(pbl_v, ishft(pbl_b, 7*pbl_i))
+                pbl_p = pbl_p + pbl_i + 1
+            case default
+                return
+            end select
+            select case (pbl_k)
+            case (8)   ! key
+                self%key = int(shifta(ishft(pbl_v, 32), 32), int32)
+            case (16)   ! value
+                self%value = pbl_v
+            end select
+        end do
+        ok = .true.
+    end subroutine defaults_imap_entry_parse_flat
+
     recursive subroutine defaults_imap_entry_clear(self)
         class(defaults_imap_entry), intent(inout) :: self
         self%key = 0
@@ -1200,6 +1326,55 @@ contains
         in%ntok = pbl_first - 1
     end subroutine defaults_kmap_entry_parse_from
 
+    !> Fast path of defaults_kmap_entry_parse_from for a body in data(pos:limit) of known
+    !> fields with well-formed values. Sets `ok` to .false. on anything else,
+    !> leaving `self` partly read: then parse the body with defaults_kmap_entry_parse_from.
+    subroutine defaults_kmap_entry_parse_flat(self, data, pos, limit, reuse, ok)
+        type(defaults_kmap_entry), intent(inout) :: self
+        integer(int8), intent(in) :: data(*)
+        integer, intent(in) :: pos, limit
+        logical, intent(in) :: reuse
+        logical, intent(out) :: ok
+        integer :: pbl_p, pbl_k
+        integer(int64) :: pbl_v
+        integer :: pbl_i
+        integer(int64) :: pbl_b
+        if (reuse) then
+            self%key = 0
+            self%value = 0
+            if (allocated(self%unknown_fields)) deallocate(self%unknown_fields)
+        end if
+        ok = .false.
+        pbl_p = pos
+        do while (pbl_p <= limit)
+            pbl_k = data(pbl_p)
+            pbl_p = pbl_p + 1
+            select case (pbl_k)
+            case (8, 16)
+                pbl_v = 0
+                do pbl_i = 0, 9
+                    if (pbl_p + pbl_i > limit) return
+                    pbl_b = data(pbl_p + pbl_i)
+                    if (pbl_b >= 0) exit
+                    pbl_v = ior(pbl_v, ishft(iand(pbl_b, 127_int64), 7*pbl_i))
+                end do
+                if (pbl_i > 9) return
+                if (pbl_i == 9 .and. pbl_b > 1) return
+                pbl_v = ior(pbl_v, ishft(pbl_b, 7*pbl_i))
+                pbl_p = pbl_p + pbl_i + 1
+            case default
+                return
+            end select
+            select case (pbl_k)
+            case (8)   ! key
+                self%key = int(shifta(ishft(pbl_v, 32), 32), int32)
+            case (16)   ! value
+                self%value = int(shifta(ishft(pbl_v, 32), 32), int32)
+            end select
+        end do
+        ok = .true.
+    end subroutine defaults_kmap_entry_parse_flat
+
     recursive subroutine defaults_kmap_entry_clear(self)
         class(defaults_kmap_entry), intent(inout) :: self
         self%key = 0
@@ -1271,6 +1446,8 @@ contains
         integer(int64) :: pbl_v
         integer :: pbl_cnt(14)
         integer :: pbl_sub
+        logical :: pbl_ok
+        integer :: pbl_p, pbl_q
         logical :: pbl_reuse
         logical :: pbl_s11
         logical :: pbl_s12
@@ -1349,20 +1526,39 @@ contains
                     if (.not. allocated(self%nested_in)) allocate(self%nested_in)
                     in%reuse = pbl_reuse .and. .not. pbl_s11
                     pbl_s11 = .true.
-                    call pb_enter_token(in, pbl_v, pbl_sub, stat)
-                    if (stat == PB_OK) then
-                        call names_in_parse_from(self%nested_in, in, stat)
-                        call pb_leave_message(in, pbl_sub, stat)
+                    pbl_ok = .false.
+                    pbl_p = int(ishft(pbl_v, -32))
+                    pbl_q = pbl_p + int(iand(pbl_v, 4294967295_int64))
+                    if (in%depth < in%recursion_limit) call names_in_parse_flat(self%nested_in, in%data, pbl_p, pbl_q - 1,  &
+                        in%reuse, pbl_ok)
+                    if (pbl_ok) then
+                        in%pos = pbl_q
+                    else
+                        call pb_enter_token(in, pbl_v, pbl_sub, stat)
+                        if (stat == PB_OK) then
+                            call names_in_parse_from(self%nested_in, in, stat)
+                            call pb_leave_message(in, pbl_sub, stat)
+                        end if
                     end if
                     in%reuse = pbl_reuse
                 case (12)   ! long
                     if (.not. allocated(self%long)) allocate(self%long)
                     in%reuse = pbl_reuse .and. .not. pbl_s12
                     pbl_s12 = .true.
-                    call pb_enter_token(in, pbl_v, pbl_sub, stat)
-                    if (stat == PB_OK) then
-                        call names_a_very_long_nested_message_name_that_will_certai_be8a6fd4(self%long, in, stat)
-                        call pb_leave_message(in, pbl_sub, stat)
+                    pbl_ok = .false.
+                    pbl_p = int(ishft(pbl_v, -32))
+                    pbl_q = pbl_p + int(iand(pbl_v, 4294967295_int64))
+                    if (in%depth < in%recursion_limit) call  &
+                        names_a_very_long_nested_message_name_that_will_certai_35816513(self%long, in%data, pbl_p, pbl_q - 1,  &
+                            in%reuse, pbl_ok)
+                    if (pbl_ok) then
+                        in%pos = pbl_q
+                    else
+                        call pb_enter_token(in, pbl_v, pbl_sub, stat)
+                        if (stat == PB_OK) then
+                            call names_a_very_long_nested_message_name_that_will_certai_be8a6fd4(self%long, in, stat)
+                            call pb_leave_message(in, pbl_sub, stat)
+                        end if
                     end if
                     in%reuse = pbl_reuse
                 case (13)   ! mode
@@ -1492,6 +1688,54 @@ contains
         in%ntok = pbl_first - 1
     end subroutine names_in_parse_from
 
+    !> Fast path of names_in_parse_from for a body in data(pos:limit) of known
+    !> fields with well-formed values. Sets `ok` to .false. on anything else,
+    !> leaving `self` partly read: then parse the body with names_in_parse_from.
+    subroutine names_in_parse_flat(self, data, pos, limit, reuse, ok)
+        type(names_in), intent(inout) :: self
+        integer(int8), intent(in) :: data(*)
+        integer, intent(in) :: pos, limit
+        logical, intent(in) :: reuse
+        logical, intent(out) :: ok
+        integer :: pbl_p, pbl_k
+        integer(int64) :: pbl_v
+        integer :: pbl_i
+        integer(int64) :: pbl_b
+        if (reuse) then
+            self%v = 0
+            self%has_v = .false.
+            if (allocated(self%unknown_fields)) deallocate(self%unknown_fields)
+        end if
+        ok = .false.
+        pbl_p = pos
+        do while (pbl_p <= limit)
+            pbl_k = data(pbl_p)
+            pbl_p = pbl_p + 1
+            select case (pbl_k)
+            case (8)
+                pbl_v = 0
+                do pbl_i = 0, 9
+                    if (pbl_p + pbl_i > limit) return
+                    pbl_b = data(pbl_p + pbl_i)
+                    if (pbl_b >= 0) exit
+                    pbl_v = ior(pbl_v, ishft(iand(pbl_b, 127_int64), 7*pbl_i))
+                end do
+                if (pbl_i > 9) return
+                if (pbl_i == 9 .and. pbl_b > 1) return
+                pbl_v = ior(pbl_v, ishft(pbl_b, 7*pbl_i))
+                pbl_p = pbl_p + pbl_i + 1
+            case default
+                return
+            end select
+            select case (pbl_k)
+            case (8)   ! v
+                self%has_v = .true.
+                self%v = int(shifta(ishft(pbl_v, 32), 32), int32)
+            end select
+        end do
+        ok = .true.
+    end subroutine names_in_parse_flat
+
     recursive subroutine names_in_clear(self)
         class(names_in), intent(inout) :: self
         self%v = 0
@@ -1560,6 +1804,54 @@ contains
         end if
         in%ntok = pbl_first - 1
     end subroutine names_a_very_long_nested_message_name_that_will_certai_be8a6fd4
+
+    !> Fast path of names_a_very_long_nested_message_name_that_will_certai_be8a6fd4 for a body in data(pos:limit) of known
+    !> fields with well-formed values. Sets `ok` to .false. on anything else,
+    !> leaving `self` partly read: then parse the body with names_a_very_long_nested_message_name_that_will_certai_be8a6fd4.
+    subroutine names_a_very_long_nested_message_name_that_will_certai_35816513(self, data, pos, limit, reuse, ok)
+        type(names_a_very_long_nested_message_name_that_will_certai_3dc8e730), intent(inout) :: self
+        integer(int8), intent(in) :: data(*)
+        integer, intent(in) :: pos, limit
+        logical, intent(in) :: reuse
+        logical, intent(out) :: ok
+        integer :: pbl_p, pbl_k
+        integer(int64) :: pbl_v
+        integer :: pbl_i
+        integer(int64) :: pbl_b
+        if (reuse) then
+            self%v = 0
+            self%has_v = .false.
+            if (allocated(self%unknown_fields)) deallocate(self%unknown_fields)
+        end if
+        ok = .false.
+        pbl_p = pos
+        do while (pbl_p <= limit)
+            pbl_k = data(pbl_p)
+            pbl_p = pbl_p + 1
+            select case (pbl_k)
+            case (8)
+                pbl_v = 0
+                do pbl_i = 0, 9
+                    if (pbl_p + pbl_i > limit) return
+                    pbl_b = data(pbl_p + pbl_i)
+                    if (pbl_b >= 0) exit
+                    pbl_v = ior(pbl_v, ishft(iand(pbl_b, 127_int64), 7*pbl_i))
+                end do
+                if (pbl_i > 9) return
+                if (pbl_i == 9 .and. pbl_b > 1) return
+                pbl_v = ior(pbl_v, ishft(pbl_b, 7*pbl_i))
+                pbl_p = pbl_p + pbl_i + 1
+            case default
+                return
+            end select
+            select case (pbl_k)
+            case (8)   ! v
+                self%has_v = .true.
+                self%v = int(shifta(ishft(pbl_v, 32), 32), int32)
+            end select
+        end do
+        ok = .true.
+    end subroutine names_a_very_long_nested_message_name_that_will_certai_35816513
 
     recursive subroutine names_a_very_long_nested_message_name_that_will_certai_24060bc1(self)
         class(names_a_very_long_nested_message_name_that_will_certai_3dc8e730), intent(inout) :: self
@@ -1630,6 +1922,54 @@ contains
         in%ntok = pbl_first - 1
     end subroutine stat_2_parse_from
 
+    !> Fast path of stat_2_parse_from for a body in data(pos:limit) of known
+    !> fields with well-formed values. Sets `ok` to .false. on anything else,
+    !> leaving `self` partly read: then parse the body with stat_2_parse_from.
+    subroutine stat_2_parse_flat(self, data, pos, limit, reuse, ok)
+        type(stat_2), intent(inout) :: self
+        integer(int8), intent(in) :: data(*)
+        integer, intent(in) :: pos, limit
+        logical, intent(in) :: reuse
+        logical, intent(out) :: ok
+        integer :: pbl_p, pbl_k
+        integer(int64) :: pbl_v
+        integer :: pbl_i
+        integer(int64) :: pbl_b
+        if (reuse) then
+            self%v = 0
+            self%has_v = .false.
+            if (allocated(self%unknown_fields)) deallocate(self%unknown_fields)
+        end if
+        ok = .false.
+        pbl_p = pos
+        do while (pbl_p <= limit)
+            pbl_k = data(pbl_p)
+            pbl_p = pbl_p + 1
+            select case (pbl_k)
+            case (8)
+                pbl_v = 0
+                do pbl_i = 0, 9
+                    if (pbl_p + pbl_i > limit) return
+                    pbl_b = data(pbl_p + pbl_i)
+                    if (pbl_b >= 0) exit
+                    pbl_v = ior(pbl_v, ishft(iand(pbl_b, 127_int64), 7*pbl_i))
+                end do
+                if (pbl_i > 9) return
+                if (pbl_i == 9 .and. pbl_b > 1) return
+                pbl_v = ior(pbl_v, ishft(pbl_b, 7*pbl_i))
+                pbl_p = pbl_p + pbl_i + 1
+            case default
+                return
+            end select
+            select case (pbl_k)
+            case (8)   ! v
+                self%has_v = .true.
+                self%v = int(shifta(ishft(pbl_v, 32), 32), int32)
+            end select
+        end do
+        ok = .true.
+    end subroutine stat_2_parse_flat
+
     recursive subroutine stat_2_clear(self)
         class(stat_2), intent(inout) :: self
         self%v = 0
@@ -1670,6 +2010,8 @@ contains
         integer(int64) :: pbl_v
         integer :: pbl_cnt(1)
         integer :: pbl_sub
+        logical :: pbl_ok
+        integer :: pbl_p, pbl_q
         logical :: pbl_reuse
         logical :: pbl_s1
         pbl_reuse = in%reuse
@@ -1691,10 +2033,18 @@ contains
                     if (.not. allocated(self%s)) allocate(self%s)
                     in%reuse = pbl_reuse .and. .not. pbl_s1
                     pbl_s1 = .true.
-                    call pb_enter_token(in, pbl_v, pbl_sub, stat)
-                    if (stat == PB_OK) then
-                        call stat_2_parse_from(self%s, in, stat)
-                        call pb_leave_message(in, pbl_sub, stat)
+                    pbl_ok = .false.
+                    pbl_p = int(ishft(pbl_v, -32))
+                    pbl_q = pbl_p + int(iand(pbl_v, 4294967295_int64))
+                    if (in%depth < in%recursion_limit) call stat_2_parse_flat(self%s, in%data, pbl_p, pbl_q - 1, in%reuse, pbl_ok)
+                    if (pbl_ok) then
+                        in%pos = pbl_q
+                    else
+                        call pb_enter_token(in, pbl_v, pbl_sub, stat)
+                        if (stat == PB_OK) then
+                            call stat_2_parse_from(self%s, in, stat)
+                            call pb_leave_message(in, pbl_sub, stat)
+                        end if
                     end if
                     in%reuse = pbl_reuse
                 case default   ! unknown field: in%pos is at its tag

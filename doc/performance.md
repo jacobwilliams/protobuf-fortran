@@ -15,22 +15,22 @@ All four are defined in [bench/protos/bench.proto](../bench/protos/bench.proto).
 
 ## Results
 
-Measured on an Apple M5 with gfortran 16.2 (`-O3`) and clang 21 with libprotobuf 7.36.2 (`-O2`), on 2026-12-10; each figure is the median of three runs. Ratios vary by about ±10% from run to run.
+Measured on an Apple M5 with gfortran 16.2 (`-O3`) and clang 21 with libprotobuf 7.36.2 (`-O2`), on 2026-12-12; each figure is the median of three runs. Ratios vary by about ±10% from run to run.
 
 | Workload | Operation | Fortran MB/s | C++ MB/s | Fortran/C++ |
 |---|---|---:|---:|---:|
-| records | serialize | 2086 | 2550 | 0.82 |
-| records | parse into a new object | 474 | 788 | 0.60 |
-| records | parse into the same object | 1420 | 1618 | 0.88 |
-| points | serialize | 2491 | 2835 | 0.88 |
-| points | parse into a new object | 1195 | 1195 | 1.00 |
-| points | parse into the same object | 1589 | 5733 | 0.28 |
-| tree | serialize | 610 | 482 | 1.26 |
-| tree | parse into a new object | 86 | 154 | 0.55 |
-| tree | parse into the same object | 411 | 614 | 0.67 |
-| map | serialize | 1195 | 792 | 1.51 |
-| map | parse into a new object | 100 | 409 | 0.24 |
-| map | parse into the same object | 152 | 420 | 0.36 |
+| records | serialize | 2054 | 2551 | 0.81 |
+| records | parse into a new object | 471 | 774 | 0.61 |
+| records | parse into the same object | 1391 | 1596 | 0.87 |
+| points | serialize | 2453 | 2814 | 0.87 |
+| points | parse into a new object | 1982 | 1127 | 1.76 |
+| points | parse into the same object | 3474 | 5812 | 0.60 |
+| tree | serialize | 595 | 481 | 1.24 |
+| tree | parse into a new object | 85 | 149 | 0.57 |
+| tree | parse into the same object | 400 | 604 | 0.66 |
+| map | serialize | 1188 | 771 | 1.54 |
+| map | parse into a new object | 96 | 392 | 0.24 |
+| map | parse into the same object | 144 | 388 | 0.37 |
 
 "Parse into the same object" parses the same input over and over into one object, as a loop reading a stream of similar messages does. Both libraries reuse the object's storage then; see below.
 
@@ -41,9 +41,10 @@ These are the speedups over the first version of the generated code:
 | | records | points | tree | map |
 |---|---:|---:|---:|---:|
 | serialize | 6× | 3.3× | 8× | 7.5× |
-| parse | 5.5× | 2.8× | 8× | quadratic → linear |
+| parse | 5.5× | 4.6× | 8× | quadratic → linear |
 
 - **Each message's fields are read in one runtime call.** `pb_scan` reads all the tags of the message being parsed, decodes its scalar values and the lengths of its length-delimited fields, and pushes one token per field (slot, position, value) onto a stack in `pb_input`. Generated `parse_from` then loops over its tokens without calling the runtime: scalars are assigned from the decoded values, and nested messages are entered at the position and length in their token. Only strings, bytes, packed arrays and unknown fields call the runtime again. The generated code passes a constant table mapping each tag key (field × 8 + wire type) to a slot, so the runtime knows which fields the message has. The scan's inner loop works on plain arrays and locals, which gfortran keeps in registers, and hands anything unusual (long tags, groups, unknown fields, malformed input) to a general routine. This removed about two thirds of the calls per field: points parse 33% faster, records 39% and trees 76%.
+- **Flat nested messages skip the scan.** A message whose fields are all singular scalars with field numbers 1 to 15 (such as `Point`, or a `map<int32, int64>` entry) gets a generated `<msg>_parse_flat`. When it is nested in another message of the same file, the parent calls it directly on the token's bytes, instead of `pb_enter_token`, `parse_from`, `pb_scan` and `pb_leave_message`. It decodes the one-byte tags and values in a single loop with no runtime calls. Anything else, such as an unknown field, a wrong wire type or a truncated value, makes it return `ok = .false.`, and the parent parses the body again the general way. This is safe because re-reading scalars gives the same result. Points parse 2.2 times faster into the same object and 1.7 times faster into a new one.
 - **Repeated message, string and bytes fields, and maps, are allocated once.** The scan also counts each field, so each array is allocated at its final size before the fields are parsed. Elements are then parsed in place. Previously, growing an array copied every element in full (deep-copied), and so did trimming it to size at the end. In the tree, that happened again at every level.
 - **Duplicate map keys are removed after the loop.** When a key is repeated, the last value wins. Small maps are checked pair by pair. Larger maps use a stable sort, which is O(n log n); the old linear search per entry was O(n²).
 - **Packed arrays are decoded in one call.** A runtime reader (`pb_read_packed_*`) works out the element count from the length prefix, allocates the array once, and decodes in a tight loop.
@@ -67,7 +68,7 @@ These are the speedups over the first version of the generated code:
 - **Memory allocation dominates parsing into a new object.** Every string, array and submessage is a separate allocatable. Parsing into the same object avoids most of it, but not all:
   - a string or bytes value of a different length is reallocated;
   - a repeated message field with fewer elements than before is trimmed by copying the elements kept.
-- **Many tiny messages** (`points`, 0.28× when reused): per element there are still four calls (`pb_enter_token`, the nested `parse_from`, its `pb_scan`, `pb_leave_message`), the reset and the token loop; C++ inlines all of it. Every message also carries a 64-byte descriptor for `unknown_fields`, so a `Point` takes 88 bytes instead of 24.
+- **Many tiny messages** (`points`, 0.60× when reused): each element is still one token pushed by the parent's `pb_scan` and one call to the flat parse, and C++ inlines all of it. Nested messages that aren't flat (with strings, submessages or repeated fields) still take four calls each. Every message also carries a 64-byte descriptor for `unknown_fields`, so a `Point` takes 88 bytes instead of 24.
 - **Calls into the runtime are not inlined.** gfortran inlines across modules only with link-time optimization (`-flto`), and only when the objects are linked directly: fpm links programs against the library's static archive, where LTO has no effect (on macOS, measured). Built outside fpm with `-flto`, the benchmark makes about half as many calls into the runtime.
 - **Parsing copies the input.** `parse` copies the bytes into its `pb_input` (about 10% of the time for `points`).
 - **Serializing still computes the size first.** `serialize()` calls `byte_size()` to allocate an exactly sized buffer. Dropping that pass and letting the buffer grow made trees and maps 5–10% faster but large flat messages 13–25% slower (the buffer is copied as it doubles and again at the end), so the size pass stays.

@@ -798,6 +798,8 @@ contains
         integer(int64) :: pbl_v
         integer :: pbl_cnt(4)
         integer :: pbl_sub
+        logical :: pbl_ok
+        integer :: pbl_p, pbl_q
         logical :: pbl_reuse
         integer :: pbl_c1
         integer :: pbl_c2
@@ -863,10 +865,19 @@ contains
                     pbl_c4 = pbl_c4 + 1
                     if (pbl_c4 > size(self%flags)) call maps_flags_entry_grow(self%flags, pbl_c4 - 1, max(8, pbl_c4))
                     in%reuse = .true.
-                    call pb_enter_token(in, pbl_v, pbl_sub, stat)
-                    if (stat == PB_OK) then
-                        call maps_flags_entry_parse_from(self%flags(pbl_c4), in, stat)
-                        call pb_leave_message(in, pbl_sub, stat)
+                    pbl_ok = .false.
+                    pbl_p = int(ishft(pbl_v, -32))
+                    pbl_q = pbl_p + int(iand(pbl_v, 4294967295_int64))
+                    if (in%depth < in%recursion_limit) call maps_flags_entry_parse_flat(self%flags(pbl_c4), in%data, pbl_p,  &
+                        pbl_q - 1, in%reuse, pbl_ok)
+                    if (pbl_ok) then
+                        in%pos = pbl_q
+                    else
+                        call pb_enter_token(in, pbl_v, pbl_sub, stat)
+                        if (stat == PB_OK) then
+                            call maps_flags_entry_parse_from(self%flags(pbl_c4), in, stat)
+                            call pb_leave_message(in, pbl_sub, stat)
+                        end if
                     end if
                     in%reuse = pbl_reuse
                 case default   ! unknown field: in%pos is at its tag
@@ -1294,6 +1305,59 @@ contains
         end if
         in%ntok = pbl_first - 1
     end subroutine maps_flags_entry_parse_from
+
+    !> Fast path of maps_flags_entry_parse_from for a body in data(pos:limit) of known
+    !> fields with well-formed values. Sets `ok` to .false. on anything else,
+    !> leaving `self` partly read: then parse the body with maps_flags_entry_parse_from.
+    subroutine maps_flags_entry_parse_flat(self, data, pos, limit, reuse, ok)
+        type(maps_flags_entry), intent(inout) :: self
+        integer(int8), intent(in) :: data(*)
+        integer, intent(in) :: pos, limit
+        logical, intent(in) :: reuse
+        logical, intent(out) :: ok
+        integer :: pbl_p, pbl_k
+        integer(int64) :: pbl_v
+        integer :: pbl_i
+        integer(int64) :: pbl_b
+        if (reuse) then
+            self%key = .false.
+            self%value = 0
+            if (allocated(self%unknown_fields)) deallocate(self%unknown_fields)
+        end if
+        ok = .false.
+        pbl_p = pos
+        do while (pbl_p <= limit)
+            pbl_k = data(pbl_p)
+            pbl_p = pbl_p + 1
+            select case (pbl_k)
+            case (8)
+                pbl_v = 0
+                do pbl_i = 0, 9
+                    if (pbl_p + pbl_i > limit) return
+                    pbl_b = data(pbl_p + pbl_i)
+                    if (pbl_b >= 0) exit
+                    pbl_v = ior(pbl_v, ishft(iand(pbl_b, 127_int64), 7*pbl_i))
+                end do
+                if (pbl_i > 9) return
+                if (pbl_i == 9 .and. pbl_b > 1) return
+                pbl_v = ior(pbl_v, ishft(pbl_b, 7*pbl_i))
+                pbl_p = pbl_p + pbl_i + 1
+            case (17)
+                if (.not. PB_LITTLE_ENDIAN .or. limit - pbl_p < 7) return
+                pbl_v = transfer(data(pbl_p:pbl_p + 7), pbl_v)
+                pbl_p = pbl_p + 8
+            case default
+                return
+            end select
+            select case (pbl_k)
+            case (8)   ! key
+                self%key = pbl_v /= 0
+            case (17)   ! value
+                self%value = transfer(pbl_v, 0._real64)
+            end select
+        end do
+        ok = .true.
+    end subroutine maps_flags_entry_parse_flat
 
     recursive subroutine maps_flags_entry_clear(self)
         class(maps_flags_entry), intent(inout) :: self

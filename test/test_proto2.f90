@@ -19,6 +19,7 @@ program test_proto2
     call test_required()
     call test_string_defaults()
     call test_closed_enum_map()
+    call test_flat_fallback()
     call assert_summary()
 
 contains
@@ -300,5 +301,62 @@ contains
         call assert_equal(m%unknown_fields, unknown, 'closed enum map: whole entry is an unknown field')
         call assert_equal(m%serialize(), [known, unknown], 'closed enum map: round trip')
     end subroutine test_closed_enum_map
+
+    !> Defaults.local (field 18) is a flat message: parsed by the generated fast
+    !> path, which hands anything unusual to the general parse_from.
+    subroutine test_flat_fallback()
+        type(defaults) :: m
+        integer :: stat
+
+        call parse_local(m, [8, 5], stat)
+        call assert_equal(stat, PB_OK, 'flat: stat')
+        call assert_equal(m%local%x, 5_int32, 'flat: value')
+        call assert_equal(m%local%has_x, .true., 'flat: presence')
+        call check(.not. allocated(m%local%unknown_fields), 'flat: no unknown fields')
+
+        call parse_local(m, [8, 255, 255, 255, 255, 255, 255, 255, 255, 255, 1], stat)
+        call assert_equal(stat, PB_OK, 'flat: 10-byte varint: stat')
+        call assert_equal(m%local%x, -1_int32, 'flat: 10-byte varint: value')
+
+        call parse_local(m, [8, 5, 24, 7], stat)
+        call assert_equal(stat, PB_OK, 'flat: unknown field: stat')
+        call assert_equal(m%local%x, 5_int32, 'flat: unknown field: known value')
+        call assert_equal(m%local%unknown_fields, pb_to_byte([24_int64, 7_int64]), 'flat: unknown field kept')
+
+        ! parse into the same object: the unknown field and the value go
+        call parse_local(m, [integer ::], stat)
+        call assert_equal(stat, PB_OK, 'flat: reuse: stat')
+        call check(allocated(m%local), 'flat: reuse: empty message present')
+        call assert_equal(m%local%has_x, .false., 'flat: reuse: value cleared')
+        call check(.not. allocated(m%local%unknown_fields), 'flat: reuse: unknown fields cleared')
+
+        call parse_local(m, [13, 1, 0, 0, 0], stat)     ! field 1 with the wrong wire type
+        call assert_equal(stat, PB_OK, 'flat: wrong wire type: stat')
+        call assert_equal(m%local%has_x, .false., 'flat: wrong wire type: not stored')
+        call assert_equal(m%local%unknown_fields, pb_to_byte(int([13, 1, 0, 0, 0], int64)), &
+            'flat: wrong wire type: kept as unknown')
+
+        call parse_local(m, [8, 128], stat)
+        call check(stat /= PB_OK, 'flat: truncated varint is an error')
+        call parse_local(m, [8, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 1], stat)
+        call check(stat /= PB_OK, 'flat: 11-byte varint is an error')
+        call parse_local(m, [9, 1, 2, 3], stat)          ! fixed64 cut short
+        call check(stat /= PB_OK, 'flat: truncated fixed64 is an error')
+
+        ! a repeated singular message field merges
+        call m%parse(pb_to_byte(int([146, 1, 2, 8, 5, 146, 1, 0], int64)), stat, partial=.true.)
+        call assert_equal(stat, PB_OK, 'flat: merge: stat')
+        call assert_equal(m%local%x, 5_int32, 'flat: merge: empty occurrence keeps the value')
+        call m%parse(pb_to_byte(int([146, 1, 2, 8, 5, 146, 1, 2, 8, 6], int64)), stat, partial=.true.)
+        call assert_equal(m%local%x, 6_int32, 'flat: merge: last value wins')
+    end subroutine test_flat_fallback
+
+    !> Parse a Defaults holding only `local` with body `body`.
+    subroutine parse_local(m, body, stat)
+        type(defaults), intent(inout) :: m
+        integer, intent(in) :: body(:)
+        integer, intent(out) :: stat
+        call m%parse(pb_to_byte(int([146, 1, size(body), body], int64)), stat, partial=.true.)
+    end subroutine parse_local
 
 end program test_proto2

@@ -78,6 +78,8 @@ module pbgen_generator
         type(oneof_t), allocatable :: oneofs(:)
         integer, allocatable :: by_number(:)
         character(len=:), allocatable :: p_ser, p_parse, p_size, p_clear, p_init
+        !> Fast parse of a flat message (see emit_parse_flat), or '' if it has none.
+        character(len=:), allocatable :: p_flat
     end type minfo_t
 
     ! Generator state: one generation per process.
@@ -93,6 +95,7 @@ module pbgen_generator
     type(pb_string), allocatable :: grow_type(:), grow_proc(:)
     logical :: used_i32, used_i64, used_r32, used_r64, used_l, used_s, used_b, used_t32
     logical :: used_at, used_sub   ! locals for embedded messages (serialize / parse)
+    logical :: used_flat           ! local pbl_ok, for nested flat messages (parse)
 
 contains
 
@@ -508,6 +511,13 @@ contains
             if (len(err) > 0) return
         end do
 
+        ! fast parse of flat messages nested (not as groups) in a message of this file
+        do k = 1, n_local
+            if (.not. is_flat(infos(k))) cycle
+            if (.not. nested_here(infos(k)%m)) cycle
+            infos(k)%p_flat = files(i)%ns%claim(msgs(infos(k)%m)%fname // '_parse_flat')
+        end do
+
         ! helpers: oneof clearers, growers, map put
         do k = 1, n_local
             do j = 1, size(infos(k)%oneofs)
@@ -574,6 +584,18 @@ contains
         src = t%str()
         deallocate(infos, imp_fqn, imp_alias, imp_name, imp_module, grow_type, grow_proc)
     end function generate_file
+
+    !> True if a message of this file has a field of message type `m`.
+    logical function nested_here(m)
+        integer, intent(in) :: m
+        integer :: k, j
+        nested_here = .false.
+        do k = 1, size(infos)
+            do j = 1, size(infos(k)%fields)
+                if (infos(k)%fields(j)%msg == m .and. infos(k)%fields(j)%type == T_MESSAGE) nested_here = .true.
+            end do
+        end do
+    end function nested_here
 
     subroutine cleanup_on_entry()
         if (allocated(infos)) deallocate(infos)
@@ -808,7 +830,24 @@ contains
         info%p_size  = files(i)%ns%claim(msgs(m)%fname // '_byte_size')
         info%p_clear = files(i)%ns%claim(msgs(m)%fname // '_clear')
         if (msgs(m)%needs_init) info%p_init = files(i)%ns%claim(msgs(m)%fname // '_is_initialized')
+        info%p_flat = ''   ! set in generate_file
     end subroutine layout
+
+    !> True for a message whose fields are all singular scalars outside a oneof
+    !> (no strings, bytes, messages or closed enums) with field numbers 1 to 15,
+    !> so that every field has a one-byte tag. Such a message gets a fast parse
+    !> (see emit_parse_flat).
+    logical function is_flat(info)
+        type(minfo_t), intent(in) :: info
+        integer :: j
+        is_flat = size(info%fields) > 0
+        do j = 1, size(info%fields)
+            associate (f => info%fields(j))
+                if (f%presence /= P_IMPLICIT .and. f%presence /= P_HAS .and. f%presence /= P_ALWAYS) is_flat = .false.
+                if (.not. packable(f%type) .or. f%closed_enum .or. f%num > 15) is_flat = .false.
+            end associate
+        end do
+    end function is_flat
 
     logical function is_msg(t)
         integer, intent(in) :: t
@@ -901,6 +940,7 @@ contains
         type(field_t), intent(in) :: f
         integer, intent(in) :: mode
         character(len=*), intent(in), optional :: seen
+        integer :: k
         select case (mode)
         case (MODE_REPLACE)
             call b%add(ind // 'in%reuse = .true.')
@@ -910,8 +950,29 @@ contains
         case default
             call b%add(ind // 'in%reuse = .false.')
         end select
+        k = local_info(f%msg)
         if (f%type == T_GROUP) then
             call b%add(ind // 'call pb_read_group(in, ' // itoa(f%num) // '_int32, ' // x // ', stat)')
+        else if (k > 0 .and. len(infos(max(k, 1))%p_flat) > 0) then
+            ! flat message: try the fast parse of its body; on anything
+            ! unusual, parse it again the general way
+            used_sub = .true.
+            used_flat = .true.
+            ! (token value: body position * 2**32 + length; see pb_scan)
+            call b%add(ind // 'pbl_ok = .false.')
+            call b%add(ind // 'pbl_p = int(ishft(pbl_v, -32))')
+            call b%add(ind // 'pbl_q = pbl_p + int(iand(pbl_v, 4294967295_int64))')
+            call b%add(ind // 'if (in%depth < in%recursion_limit) call ' // infos(k)%p_flat // '(' // x // &
+                ', in%data, pbl_p, pbl_q - 1, in%reuse, pbl_ok)')
+            call b%add(ind // 'if (pbl_ok) then')
+            call b%add(ind // '    in%pos = pbl_q')
+            call b%add(ind // 'else')
+            call b%add(ind // '    call pb_enter_token(in, pbl_v, pbl_sub, stat)')
+            call b%add(ind // '    if (stat == PB_OK) then')
+            call b%add(ind // '        call ' // msg_call(f%msg, 'parse', x, 'in, stat'))
+            call b%add(ind // '        call pb_leave_message(in, pbl_sub, stat)')
+            call b%add(ind // '    end if')
+            call b%add(ind // 'end if')
         else
             used_sub = .true.
             call b%add(ind // 'call pb_enter_token(in, pbl_v, pbl_sub, stat)')
@@ -1506,6 +1567,10 @@ contains
         call t%add('')
         call emit_parse(t, info)
         call t%add('')
+        if (len(info%p_flat) > 0) then
+            call emit_parse_flat(t, info)
+            call t%add('')
+        end if
         call emit_clear(t, info)
         if (msgs(info%m)%needs_init) then
             call t%add('')
@@ -1718,6 +1783,7 @@ contains
         used_l = .false.; used_s = .false.; used_b = .false.; used_t32 = .false.
         uses_limit = .false.
         used_sub = .false.
+        used_flat = .false.
 
         ! slots: one per (field, wire type) accepted; repeated scalars accept
         ! both their own wire type and packed (LEN)
@@ -1855,6 +1921,10 @@ contains
         call t%add('        integer :: pbl_cnt(' // itoa(max(1, nslot)) // ')')
         if (uses_limit) call t%add('        integer :: pbl_n, pbl_old')
         if (used_sub) call t%add('        integer :: pbl_sub')
+        if (used_flat) then
+            call t%add('        logical :: pbl_ok')
+            call t%add('        integer :: pbl_p, pbl_q')
+        end if
         call t%add('        logical :: pbl_reuse')
         do j = 1, size(info%fields)
             if (tracked(info%fields(j))) call t%add('        logical :: pbl_s' // itoa(j))
@@ -2004,6 +2074,106 @@ contains
         end subroutine sort_keys
 
     end subroutine emit_parse
+
+    !> Fast parse of a flat message (see is_flat), for a nested message: it
+    !> decodes the body in data(pos:limit) directly, without pb_scan's tokens
+    !> or any runtime call. It handles only fields with known keys and
+    !> well-formed values; on anything else (an unknown field, a wrong wire
+    !> type, a truncated value) it stops with ok = .false. and the caller
+    !> parses the body again with parse_from. Fields read before that are
+    !> simply read again: they are scalars, and the last value wins.
+    subroutine emit_parse_flat(t, info)
+        type(text_t), intent(inout) :: t
+        type(minfo_t), intent(in) :: info
+        integer :: j, wt
+
+        call t%add('    !> Fast path of ' // info%p_parse // ' for a body in data(pos:limit) of known')
+        call t%add('    !> fields with well-formed values. Sets `ok` to .false. on anything else,')
+        call t%add('    !> leaving `self` partly read: then parse the body with ' // info%p_parse // '.')
+        call t%add('    subroutine ' // info%p_flat // '(self, data, pos, limit, reuse, ok)')
+        call t%add('        type(' // msgs(info%m)%fname // '), intent(inout) :: self')
+        call t%add('        integer(int8), intent(in) :: data(*)')
+        call t%add('        integer, intent(in) :: pos, limit')
+        call t%add('        logical, intent(in) :: reuse')
+        call t%add('        logical, intent(out) :: ok')
+        call t%add('        integer :: pbl_p, pbl_k')
+        call t%add('        integer(int64) :: pbl_v')
+        if (len(keys_of(PB_WT_VARINT)) > 0) then
+            call t%add('        integer :: pbl_i')
+            call t%add('        integer(int64) :: pbl_b')
+        end if
+        call t%add('        if (reuse) then')
+        do j = 1, size(info%fields)
+            call clear_field(t, info%fields(j), '            ')
+        end do
+        call t%add('            if (allocated(self%unknown_fields)) deallocate(self%unknown_fields)')
+        call t%add('        end if')
+        call t%add('        ok = .false.')
+        call t%add('        pbl_p = pos')
+        call t%add('        do while (pbl_p <= limit)')
+        call t%add('            pbl_k = data(pbl_p)')
+        call t%add('            pbl_p = pbl_p + 1')
+        call t%add('            select case (pbl_k)')
+        ! read the value by wire type
+        do wt = PB_WT_VARINT, PB_WT_I32
+            if (len(keys_of(wt)) == 0) cycle
+            call t%add('            case (' // keys_of(wt) // ')')
+            select case (wt)
+            case (PB_WT_VARINT)
+                call t%add('                pbl_v = 0')
+                call t%add('                do pbl_i = 0, 9')
+                call t%add('                    if (pbl_p + pbl_i > limit) return')
+                call t%add('                    pbl_b = data(pbl_p + pbl_i)')
+                call t%add('                    if (pbl_b >= 0) exit')
+                call t%add('                    pbl_v = ior(pbl_v, ishft(iand(pbl_b, 127_int64), 7*pbl_i))')
+                call t%add('                end do')
+                call t%add('                if (pbl_i > 9) return')
+                call t%add('                if (pbl_i == 9 .and. pbl_b > 1) return')
+                call t%add('                pbl_v = ior(pbl_v, ishft(pbl_b, 7*pbl_i))')
+                call t%add('                pbl_p = pbl_p + pbl_i + 1')
+            case (PB_WT_I64)
+                call t%add('                if (.not. PB_LITTLE_ENDIAN .or. limit - pbl_p < 7) return')
+                call t%add('                pbl_v = transfer(data(pbl_p:pbl_p + 7), pbl_v)')
+                call t%add('                pbl_p = pbl_p + 8')
+            case (PB_WT_I32)
+                call t%add('                if (.not. PB_LITTLE_ENDIAN .or. limit - pbl_p < 3) return')
+                call t%add('                pbl_v = iand(int(transfer(data(pbl_p:pbl_p + 3), 0_int32), int64), ' // &
+                    '4294967295_int64)')
+                call t%add('                pbl_p = pbl_p + 4')
+            end select
+        end do
+        call t%add('            case default')
+        call t%add('                return')
+        call t%add('            end select')
+        ! store it in its field
+        call t%add('            select case (pbl_k)')
+        do j = 1, size(info%fields)
+            associate (f => info%fields(j))
+                call t%add('            case (' // itoa(int(f%num, int64) * 8 + wire_type(f%type)) // ')   ! ' // f%comp)
+                if (f%presence == P_HAS) call t%add('                self%' // f%has_comp // ' = .true.')
+                call t%add('                self%' // f%comp // ' = ' // tok_value(f%type))
+            end associate
+        end do
+        call t%add('            end select')
+        call t%add('        end do')
+        call t%add('        ok = .true.')
+        call t%add('    end subroutine ' // info%p_flat)
+
+    contains
+
+        !> Keys (field*8 + wire type) of the fields with wire type `w`, comma-separated.
+        function keys_of(w) result(s)
+            integer, intent(in) :: w
+            character(len=:), allocatable :: s
+            integer :: jj
+            s = ''
+            do jj = 1, size(info%fields)
+                if (wire_type(info%fields(jj)%type) /= w) cycle
+                if (len(s) > 0) s = s // ', '
+                s = s // itoa(int(info%fields(jj)%num, int64) * 8 + w)
+            end do
+        end function keys_of
+    end subroutine emit_parse_flat
 
     !> Fortran array constructor of int64 values (empty: a typed empty constructor).
     function int64_list(a) result(s)

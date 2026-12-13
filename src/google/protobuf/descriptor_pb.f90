@@ -1428,6 +1428,8 @@ contains
         integer(int64) :: pbl_v
         integer :: pbl_cnt(11)
         integer :: pbl_sub
+        logical :: pbl_ok
+        integer :: pbl_p, pbl_q
         logical :: pbl_reuse
         logical :: pbl_s1
         logical :: pbl_s8
@@ -1563,10 +1565,20 @@ contains
                     if (pbl_c9 > size(self%reserved_range)) call descriptor_proto_reserved_range_grow(self%reserved_range,  &
                         pbl_c9 - 1, max(8, pbl_c9))
                     in%reuse = .true.
-                    call pb_enter_token(in, pbl_v, pbl_sub, stat)
-                    if (stat == PB_OK) then
-                        call descriptor_proto_reserved_range_parse_from(self%reserved_range(pbl_c9), in, stat)
-                        call pb_leave_message(in, pbl_sub, stat)
+                    pbl_ok = .false.
+                    pbl_p = int(ishft(pbl_v, -32))
+                    pbl_q = pbl_p + int(iand(pbl_v, 4294967295_int64))
+                    if (in%depth < in%recursion_limit) call  &
+                        descriptor_proto_reserved_range_parse_flat(self%reserved_range(pbl_c9), in%data, pbl_p, pbl_q - 1,  &
+                            in%reuse, pbl_ok)
+                    if (pbl_ok) then
+                        in%pos = pbl_q
+                    else
+                        call pb_enter_token(in, pbl_v, pbl_sub, stat)
+                        if (stat == PB_OK) then
+                            call descriptor_proto_reserved_range_parse_from(self%reserved_range(pbl_c9), in, stat)
+                            call pb_leave_message(in, pbl_sub, stat)
+                        end if
                     end if
                     in%reuse = pbl_reuse
                 case (10)   ! reserved_name
@@ -1891,6 +1903,59 @@ contains
         end if
         in%ntok = pbl_first - 1
     end subroutine descriptor_proto_reserved_range_parse_from
+
+    !> Fast path of descriptor_proto_reserved_range_parse_from for a body in data(pos:limit) of known
+    !> fields with well-formed values. Sets `ok` to .false. on anything else,
+    !> leaving `self` partly read: then parse the body with descriptor_proto_reserved_range_parse_from.
+    subroutine descriptor_proto_reserved_range_parse_flat(self, data, pos, limit, reuse, ok)
+        type(descriptor_proto_reserved_range), intent(inout) :: self
+        integer(int8), intent(in) :: data(*)
+        integer, intent(in) :: pos, limit
+        logical, intent(in) :: reuse
+        logical, intent(out) :: ok
+        integer :: pbl_p, pbl_k
+        integer(int64) :: pbl_v
+        integer :: pbl_i
+        integer(int64) :: pbl_b
+        if (reuse) then
+            self%start = 0
+            self%has_start = .false.
+            self%end = 0
+            self%has_end = .false.
+            if (allocated(self%unknown_fields)) deallocate(self%unknown_fields)
+        end if
+        ok = .false.
+        pbl_p = pos
+        do while (pbl_p <= limit)
+            pbl_k = data(pbl_p)
+            pbl_p = pbl_p + 1
+            select case (pbl_k)
+            case (8, 16)
+                pbl_v = 0
+                do pbl_i = 0, 9
+                    if (pbl_p + pbl_i > limit) return
+                    pbl_b = data(pbl_p + pbl_i)
+                    if (pbl_b >= 0) exit
+                    pbl_v = ior(pbl_v, ishft(iand(pbl_b, 127_int64), 7*pbl_i))
+                end do
+                if (pbl_i > 9) return
+                if (pbl_i == 9 .and. pbl_b > 1) return
+                pbl_v = ior(pbl_v, ishft(pbl_b, 7*pbl_i))
+                pbl_p = pbl_p + pbl_i + 1
+            case default
+                return
+            end select
+            select case (pbl_k)
+            case (8)   ! start
+                self%has_start = .true.
+                self%start = int(shifta(ishft(pbl_v, 32), 32), int32)
+            case (16)   ! end
+                self%has_end = .true.
+                self%end = int(shifta(ishft(pbl_v, 32), 32), int32)
+            end select
+        end do
+        ok = .true.
+    end subroutine descriptor_proto_reserved_range_parse_flat
 
     recursive subroutine descriptor_proto_reserved_range_clear(self)
         class(descriptor_proto_reserved_range), intent(inout) :: self
@@ -2618,6 +2683,8 @@ contains
         integer(int64) :: pbl_v
         integer :: pbl_cnt(6)
         integer :: pbl_sub
+        logical :: pbl_ok
+        integer :: pbl_p, pbl_q
         logical :: pbl_reuse
         logical :: pbl_s1
         logical :: pbl_s3
@@ -2681,10 +2748,20 @@ contains
                     if (pbl_c4 > size(self%reserved_range)) call  &
                         enum_descriptor_proto_enum_reserved_range_grow(self%reserved_range, pbl_c4 - 1, max(8, pbl_c4))
                     in%reuse = .true.
-                    call pb_enter_token(in, pbl_v, pbl_sub, stat)
-                    if (stat == PB_OK) then
-                        call enum_descriptor_proto_enum_reserved_range_parse_from(self%reserved_range(pbl_c4), in, stat)
-                        call pb_leave_message(in, pbl_sub, stat)
+                    pbl_ok = .false.
+                    pbl_p = int(ishft(pbl_v, -32))
+                    pbl_q = pbl_p + int(iand(pbl_v, 4294967295_int64))
+                    if (in%depth < in%recursion_limit) call  &
+                        enum_descriptor_proto_enum_reserved_range_parse_flat(self%reserved_range(pbl_c4), in%data, pbl_p, pbl_q  &
+                            - 1, in%reuse, pbl_ok)
+                    if (pbl_ok) then
+                        in%pos = pbl_q
+                    else
+                        call pb_enter_token(in, pbl_v, pbl_sub, stat)
+                        if (stat == PB_OK) then
+                            call enum_descriptor_proto_enum_reserved_range_parse_from(self%reserved_range(pbl_c4), in, stat)
+                            call pb_leave_message(in, pbl_sub, stat)
+                        end if
                     end if
                     in%reuse = pbl_reuse
                 case (5)   ! reserved_name
@@ -2834,6 +2911,59 @@ contains
         end if
         in%ntok = pbl_first - 1
     end subroutine enum_descriptor_proto_enum_reserved_range_parse_from
+
+    !> Fast path of enum_descriptor_proto_enum_reserved_range_parse_from for a body in data(pos:limit) of known
+    !> fields with well-formed values. Sets `ok` to .false. on anything else,
+    !> leaving `self` partly read: then parse the body with enum_descriptor_proto_enum_reserved_range_parse_from.
+    subroutine enum_descriptor_proto_enum_reserved_range_parse_flat(self, data, pos, limit, reuse, ok)
+        type(enum_descriptor_proto_enum_reserved_range), intent(inout) :: self
+        integer(int8), intent(in) :: data(*)
+        integer, intent(in) :: pos, limit
+        logical, intent(in) :: reuse
+        logical, intent(out) :: ok
+        integer :: pbl_p, pbl_k
+        integer(int64) :: pbl_v
+        integer :: pbl_i
+        integer(int64) :: pbl_b
+        if (reuse) then
+            self%start = 0
+            self%has_start = .false.
+            self%end = 0
+            self%has_end = .false.
+            if (allocated(self%unknown_fields)) deallocate(self%unknown_fields)
+        end if
+        ok = .false.
+        pbl_p = pos
+        do while (pbl_p <= limit)
+            pbl_k = data(pbl_p)
+            pbl_p = pbl_p + 1
+            select case (pbl_k)
+            case (8, 16)
+                pbl_v = 0
+                do pbl_i = 0, 9
+                    if (pbl_p + pbl_i > limit) return
+                    pbl_b = data(pbl_p + pbl_i)
+                    if (pbl_b >= 0) exit
+                    pbl_v = ior(pbl_v, ishft(iand(pbl_b, 127_int64), 7*pbl_i))
+                end do
+                if (pbl_i > 9) return
+                if (pbl_i == 9 .and. pbl_b > 1) return
+                pbl_v = ior(pbl_v, ishft(pbl_b, 7*pbl_i))
+                pbl_p = pbl_p + pbl_i + 1
+            case default
+                return
+            end select
+            select case (pbl_k)
+            case (8)   ! start
+                self%has_start = .true.
+                self%start = int(shifta(ishft(pbl_v, 32), 32), int32)
+            case (16)   ! end
+                self%has_end = .true.
+                self%end = int(shifta(ishft(pbl_v, 32), 32), int32)
+            end select
+        end do
+        ok = .true.
+    end subroutine enum_descriptor_proto_enum_reserved_range_parse_flat
 
     recursive subroutine enum_descriptor_proto_enum_reserved_range_clear(self)
         class(enum_descriptor_proto_enum_reserved_range), intent(inout) :: self

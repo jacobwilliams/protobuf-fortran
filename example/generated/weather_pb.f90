@@ -254,6 +254,8 @@ contains
         integer(int64) :: pbl_v
         integer :: pbl_cnt(7)
         integer :: pbl_sub
+        logical :: pbl_ok
+        integer :: pbl_p, pbl_q
         logical :: pbl_reuse
         logical :: pbl_s1
         logical :: pbl_s2
@@ -294,10 +296,19 @@ contains
                     if (.not. allocated(self%location)) allocate(self%location)
                     in%reuse = pbl_reuse .and. .not. pbl_s3
                     pbl_s3 = .true.
-                    call pb_enter_token(in, pbl_v, pbl_sub, stat)
-                    if (stat == PB_OK) then
-                        call station_location_parse_from(self%location, in, stat)
-                        call pb_leave_message(in, pbl_sub, stat)
+                    pbl_ok = .false.
+                    pbl_p = int(ishft(pbl_v, -32))
+                    pbl_q = pbl_p + int(iand(pbl_v, 4294967295_int64))
+                    if (in%depth < in%recursion_limit) call station_location_parse_flat(self%location, in%data, pbl_p, pbl_q - 1, &
+                        in%reuse, pbl_ok) 
+                    if (pbl_ok) then
+                        in%pos = pbl_q
+                    else
+                        call pb_enter_token(in, pbl_v, pbl_sub, stat)
+                        if (stat == PB_OK) then
+                            call station_location_parse_from(self%location, in, stat)
+                            call pb_leave_message(in, pbl_sub, stat)
+                        end if
                     end if
                     in%reuse = pbl_reuse
                 case (4)   ! readings
@@ -464,6 +475,45 @@ contains
         end if
         in%ntok = pbl_first - 1
     end subroutine station_location_parse_from
+
+    !> Fast path of station_location_parse_from for a body in data(pos:limit) of known
+    !> fields with well-formed values. Sets `ok` to .false. on anything else,
+    !> leaving `self` partly read: then parse the body with station_location_parse_from.
+    subroutine station_location_parse_flat(self, data, pos, limit, reuse, ok)
+        type(station_location), intent(inout) :: self
+        integer(int8), intent(in) :: data(*)
+        integer, intent(in) :: pos, limit
+        logical, intent(in) :: reuse
+        logical, intent(out) :: ok
+        integer :: pbl_p, pbl_k
+        integer(int64) :: pbl_v
+        if (reuse) then
+            self%lat = 0
+            self%lon = 0
+            if (allocated(self%unknown_fields)) deallocate(self%unknown_fields)
+        end if
+        ok = .false.
+        pbl_p = pos
+        do while (pbl_p <= limit)
+            pbl_k = data(pbl_p)
+            pbl_p = pbl_p + 1
+            select case (pbl_k)
+            case (9, 17)
+                if (.not. PB_LITTLE_ENDIAN .or. limit - pbl_p < 7) return
+                pbl_v = transfer(data(pbl_p:pbl_p + 7), pbl_v)
+                pbl_p = pbl_p + 8
+            case default
+                return
+            end select
+            select case (pbl_k)
+            case (9)   ! lat
+                self%lat = transfer(pbl_v, 0._real64)
+            case (17)   ! lon
+                self%lon = transfer(pbl_v, 0._real64)
+            end select
+        end do
+        ok = .true.
+    end subroutine station_location_parse_flat
 
     recursive subroutine station_location_clear(self)
         class(station_location), intent(inout) :: self
